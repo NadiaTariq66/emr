@@ -1,0 +1,43 @@
+
+<div class="mt-15 mb-15">
+  <!-- <div class="card-widget-header">
+      <span><i class="ic_grain" ></i> Split Charge</span>
+  </div> -->
+  <div class="card-widget-body">
+		<form class="needs-validation" novalidate="" [formGroup]="splitChargeForm" (submit)="splitCharge()">
+            <div class="form-row">
+           
+              <div class="form-group col-md-4 mb-3">
+                <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && splitChargeForm.controls['procedures'].status=='INVALID' }">
+                  <label>Procedures <span class="fieldRequired">*</span></label>
+                  <ng-select id="procedures"  (change)="onChangeInsuranceRelationship($event,true)" formControlName="procedures" placeholder="Choose.."
+                   class="custom" [searchable]="false" [multiple]="true" [clearable]="true" [ngClass]="{ 'is-invalid': formSubmitted && splitChargeForm.controls['procedures'].status=='INVALID' }">
+                      <ng-option [value]="cpt.id" *ngFor="let cpt of proceduresList">{{cpt?.procedure_name}}</ng-option>
+                  </ng-select>
+                  <div class="invalid-feedback">
+                    <span *ngIf="this.form.procedures.errors?.required">Procedures is required</span>
+                  </div>
+                </div>
+             </div>
+
+
+              <app-insurance-search [selectedInsuranceID]="selectedInsuranceID" id="insurance_name" class="col-md-4" [settings]="insuranceCtrlSettings" (result)="selectedInsurance($event)"></app-insurance-search>
+                <div class="form-group col-md-4 mb-3">
+                    <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && splitChargeForm.controls['responsible_party'].status=='INVALID' }">
+                      <label>Responsible <span class="fieldRequired">*</span></label>
+                      <ng-select id="responsible_party" (change)="onChangeInsuranceRelationship($event,true)" formControlName="responsible_party" placeholder="Choose.."
+                       class="custom" [searchable]="false" [clearable]="false" [ngClass]="{ 'is-invalid': formSubmitted && splitChargeForm.controls['responsible_party'].status=='INVALID' }">
+                          <ng-option value="">Choose..</ng-option>
+                          <ng-option [value]="relation.option_id" *ngFor="let relation of insuranceRelationList">{{relation.title}}</ng-option>
+                      </ng-select>
+                      <div class="invalid-feedback">
+                        <span *ngIf="this.form.responsible_party.errors?.required">Responsible Insurance is required</span>
+                        <span *ngIf="this.form.responsible_party.errors?.pattern">Primary Insurance must exist</span>
+                      </div>
+                    </div>
+                </div>
+            </div>
+            <div class="text-right mt-15"><button class="btn-normal btn-primary" type="submit">Split Charge</button></div>
+          </form>
+	  </div>
+</div>

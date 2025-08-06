@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="16px" height="16px" viewBox="0 0 16 16" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 51.3 (57544) - http://www.bohemiancoding.com/sketch -->
+    <title>filter [#1384]</title>
+    <desc>Created with Sketch.</desc>
+    <defs></defs>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="patient_listing" transform="translate(-1317.000000, -68.000000)" fill="#FFFFFF">
+            <g id="filter_bar" transform="translate(61.000000, 43.000000)">
+                <g id="select_practice" transform="translate(882.000000, 16.000000)">
+                    <g id="filter" transform="translate(354.000000, 0.000000)">
+                        <path d="M28.8072,17 L28.8,20.2 L27.2,20.2 L27.2,17 L22.7688,10.6 L33.232,10.6 L28.8072,17 Z M27.2,23.4 L28.8,23.4 L28.8,21.8 L27.2,21.8 L27.2,23.4 Z M20,9 L25.6,17.6856 L25.6,25 L30.4,25 L30.4,17.6856 L36,9 L20,9 Z" id="filter-[#1384]"></path>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

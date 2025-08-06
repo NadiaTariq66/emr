@@ -1,0 +1,217 @@
+<div class="card-widget mb-15 listing-view">
+  <div class="card-widget-header">
+    <div class="card-widget-heading">
+      <app-search-options [searchOptions]="searchOptions"  [defaultOptions]="defaultOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+    </div>
+    <div class="reason-title pull-left" [ngClass]="{'wopen':isOpen==true,'wclose':isOpen==false}">
+       <p placement="right" [ngbTooltip]="reason_code_description">
+          {{ reason_code }} - {{ reason_code_description }}
+       </p>
+    </div>
+      <div class="pull-right" [ngClass]="{'fopen':isOpen==true,'fclose':isOpen==false}">
+        <button *ngIf="this.popupSettings.view=='template'" type="button" class="close-gray ml-20 mt-2 pull-right" aria-label="Close" (click)="Close()">
+          <span aria-hidden="true"></span>
+        </button>
+        <div class="patient-search pull-right">
+            <form (ngSubmit)="searchkeywordDeniedClaims(true)">
+                  <input (keyup)="checkKeywordSearch($event)" autocomplete="off" type="text" class="form-control" name="deninedClaimsSearch" id="deninedClaimsSearch" aria-describedby="deninedClaimsSearch" placeholder="Search by Patient Name, DOS, Rendring Provider..." [(ngModel)]="KeywordSearchField" />
+                  <button (click)="clearKeywordSearch()" *ngIf="KeywordSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+                          <span aria-hidden="true"></span>
+                  </button>
+                  <button  class="btn patient-search-btn" type="submit"><i></i></button>
+                  <div class="clearfix"></div>
+            </form>
+          </div>
+          <div class="quick-nav-slider eSuperBill-qLinks pull-right mt7">
+            <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="hideShowOption()"></a>
+            <div class="quick-nav-slider-content">
+              <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+                <li>
+                  <a ngbTooltip="Mark As" placement="top" class="filter-icon mark-as-charged"></a>
+                  <ul>
+                    <li (click)="updateDenialClaims('1');">New</li>
+                    <li (click)="updateDenialClaims('2');">In Progress</li>
+                    <li (click)="updateDenialClaims('3');">Resolved</li>
+                  </ul>
+                </li>
+                <li><a ngbTooltip="Assign To" placement="top" class="filter-icon assignee" (click)="OpenAssigneeTo(viewDenialAssigneeTo)" ></a></li>
+                <generate-claim [ngClass]="{'disable_a': selectedClaimsForGenerateClaims.length==0}" [selectedclaimslist]="selectedClaimsForGenerateClaims" [Inputs]="{selectedclaim :null , IsListOption: false , From:'deined',IsShowStatusAlert :true }" (reLoadSearch)="reLoadSearch($event)" ></generate-claim>
+              </ul>
+          </div>
+        </div>
+      </div>
+    <div class="clearfix"></div>
+  </div>
+    <div class="card-widget-body">
+      <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch"  [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" ></app-search-form>
+        <div class="list denied-claim-list mt-20" [ngClass]="{'isDental' : isDental}" >
+          <ul>
+              <li class="checkbox-col">
+                <div class="form-check">
+                  <input class="form-check-input" [checked]="isSelectAll" (click)="selectAll()" type="checkbox" >
+                  <span class="checkmark"></span>
+                  <label class="form-check-label" for=""> </label>
+                </div>
+              </li>
+              <li (click)="sortTable('patient_name',order['patient_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='patient_name') , 'asc': (order[path[0]] == 1 && path[0]=='patient_name')}" >Patient Name</li>
+              <li (click)="sortTable('dos_start',order['dos_start'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='dos_start') , 'asc': (order[path[0]] == 1 && path[0]=='dos_start')}" >DOS</li>
+              <li (click)="sortTable('rendering_provider_name',order['rendering_provider_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='rendering_provider_name') , 'asc': (order[path[0]] == 1 && path[0]=='rendering_provider_name')}" >Rendring Provider</li>
+              <li (click)="sortTable('assigned_user',order['assigned_user'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='assigned_user') , 'asc': (order[path[0]] == 1 && path[0]=='assigned_user')}" >Assigned To</li>
+              <li (click)="sortTable('plan_name',order['plan_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='plan_name') , 'asc': (order[path[0]] == 1 && path[0]=='plan_name')}" >Plan</li>
+              <li (click)="sortTable('denial_status_value',order['denial_status_value'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='denial_status_value') , 'asc': (order[path[0]] == 1 && path[0]=='denial_status_value')}" >Status</li>
+              <li (click)="sortTable('cpt_code',order['cpt_code'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='cpt_code') , 'asc': (order[path[0]] == 1 && path[0]=='cpt_code')}" >CPT</li>
+              <li (click)="sortTable('diagnosis_pointer',order['diagnosis_pointer'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='diagnosis_pointer') , 'asc': (order[path[0]] == 1 && path[0]=='diagnosis_pointer')}" >ICD</li>
+              <li (click)="sortTable('denial_amount',order['denial_amount'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='denial_amount') , 'asc': (order[path[0]] == 1 && path[0]=='denial_amount')}" >Denial Amount</li>
+              <li (click)="sortTable('denial_date',order['denial_date'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='denial_date') , 'asc': (order[path[0]] == 1 && path[0]=='denial_date')}" >Denial Date</li>
+          </ul>
+        </div>
+        <div *ngFor="let item of deniedClaimsList | Sorting:path:order[path[0]] ; let i = index;" class="list-body denied-claim-list-body" >
+            <a>
+              <div  class="checkbox-col">
+                <div class="form-check">
+                  <input class="form-check-input" [checked]="item.selected" type="checkbox" (click)="selectClaim(item,$event)" >
+                  <span class="checkmark"></span>
+                  <label class="form-check-label" for=""> </label>
+                </div>
+              </div>
+              <div fullNameDirective [fullName]="item.full_name">{{item.patient_name}}</div>
+              <div>{{item.dos_start | _Date:'MM/dd/yyyy' }}</div>
+              <div>{{item.rendering_provider_name}}</div>
+              <div>{{item.assigned_user}}</div>
+              <div>{{item.plan_name}}</div>
+              <div>{{item.denial_status_value}}</div>
+              <div>{{item.cpt_code}}</div>
+              <div>{{item.diagnosis_pointer}}</div>
+              <div>{{item.denial_amount}}</div>
+              <div>{{item.denial_date | _Date:'MM/dd/yyyy' }}</div>
+          </a>
+          <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                    <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                      <li><a class="dropdown-item" (click)="openDenialDetail(item,viewDenialAdditionalDetail)" ><i class="fa fa-eye" aria-hidden="true"></i>View Additional Detail</a></li>
+                      <generate-claim *ngIf="this.StatusToAllowGenerateClaims.indexOf(item.denial_status_value)>=0" [Inputs]="{selectedclaim :item , IsListOption: true , From:'clean',IsShowStatusAlert :true}" 
+                        [dos_date]="item.dos_date"
+                        (reLoadSearch)="reLoadSearch($event)" ></generate-claim>
+                      <li><a class="dropdown-item" (click)="generateHCFA(item,1)"><i class="fa fa-eye" aria-hidden="true"></i><span *ngIf="item.appointment_type_id == '1'">View HCFA</span><span *ngIf="item.appointment_type_id == '4'">View UB04</span></a></li>
+                      <li><a class="dropdown-item" (click)="openCharge(chargePopup,item)"><i class="action-edit" aria-hidden="true"></i>Edit Charge</a></li>
+                      <li><a class="dropdown-item"  (click)="openPatientPayment(item.billing_charge_id,postPaymentPopup)"><i class="action-dollar"></i> Post Payment</a></li>
+                      <li><a class="dropdown-item" (click)="viewEOBDetail(viewEOBModal,item.era_claim_id)"><i class="fa fa-eye" aria-hidden="true"></i>View EOB</a></li>
+                      <li><a class="dropdown-item" (click)="viewFile(viewFilePopup,item.era_file_id)"><i class="action-view-file" aria-hidden="true"></i>View 835</a></li>
+                    </ul>
+                </li>
+          </ul>
+        </div>
+    </div>
+</div>
+
+<!-- Begin Pagination -->
+<!-- <div class="clearfix"></div> -->
+<div class="pagination-denial-listing" *ngIf="deniedClaimsList.length > 0">
+  <ngb-pagination class="d-flex justify-content-center mt-35 pagination" (pageChange)=deniedClaimsListingPage($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+  <div  *ngIf="this.isPaginationCounterEnabled" class="pagination-limit">
+    <label for="appointment_type_id">Rows Per Page</label>
+    <div class="ng-select-wrap">
+    <ng-select [clearable]="false" [searchable]="false" [ngModel]="this.pagination.limit" (change)="manualPageLimit($event)" id="appointment_type_id">
+      <ng-option value="10">10</ng-option>
+      <ng-option value="30">30</ng-option>
+      <ng-option value="50">50</ng-option>
+      <ng-option value="100">100</ng-option>
+    </ng-select>
+    </div>
+  </div>
+  <div class="pagination-number">Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}</div>
+</div>
+<!-- End Pagination -->
+
+
+<!-- Begin Templates -->
+
+<ng-template #viewDenialAdditionalDetail let-c="close">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Denial Additional Detail</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-denied-additional-detail [charge_procedure_id]="charge_procedure_id" [patient_payment_detail_id]="patient_payment_detail_id" ></app-denied-additional-detail>
+  </div>
+</ng-template>
+
+<ng-template #viewDenialAssigneeTo let-c="close">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Search & select Assign</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-denied-assignee-to [charge_procedure_ids]="charge_procedure_ids" (assigned_saved)="assigned_saved($event)" ></app-denied-assignee-to>
+  </div>
+</ng-template>
+<ng-template #hcfaPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title">{{ PopUpTitle }} Form</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+  </div>
+  <div class="modal-body">
+       <app-hcfa  [is_preview]="is_preview" [hcfa_errors_list]="hcfa_errors_list" [pdf_url]="hcfa_pdf_url" [appointment_type_id]="current_appointment_type_id"  ></app-hcfa>
+  </div>
+</ng-template>
+
+<ng-template #hcfaStatusAlertPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">{{ PopUpTitle }} Status Alert</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+    </button>
+</div>
+<div class="sm-modal-body">
+  <app-hcfa-status-alert [hcfa_errors_list]="hcfa_errors_list"></app-hcfa-status-alert>
+</div>
+</ng-template>
+
+<ng-template #chargePopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title"> Edit Charge</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+  </div>
+  <div class="modal-body">
+       <app-add-charge [componentName]="'charge'" [popupSettings]="popupSettings" [view]="'popup'" [chargeId]="ChargeId" [isDental]="isDental" ></app-add-charge>
+  </div>
+</ng-template>
+
+<ng-template #viewEOBModal let-c="close">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Explanation of Benefits</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-eob-detail [InputParameters]="eobParameters"></app-eob-detail>
+  </div>
+</ng-template>
+
+<ng-template #viewFilePopup let-c="close" let-d="dismiss">
+  <app-view-edi-file [popupSettings]="popupSettings"></app-view-edi-file>
+</ng-template>
+<ng-template #postPaymentPopup let-c="close" let-d="dismiss" >
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title"> Patient Payments</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-add-patient-payment [view]="'popup'" [chargeId]="this.ChargeId" [postPaymentPopup]="this.popupSettings.modal"></app-add-patient-payment>
+  </div>
+</ng-template>
+<!-- End Templates -->
+
+

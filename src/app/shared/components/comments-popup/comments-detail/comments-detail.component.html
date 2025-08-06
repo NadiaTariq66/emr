@@ -1,0 +1,35 @@
+<ng-template #commentsPopupRef let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">{{title}}</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <div class="follow-up-notes-detail">
+      <div class="follow-up-notes noborder">
+        <div class="media">
+          <div class="media-body">
+            <!-- <h5 class="mt-0">{{ comment.created_by_user }} 
+              <small>{{comment.created | _Date:'MM/dd/yyyy hh:mm:ss a'}}</small></h5> -->
+              {{comments}}
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+  </div>
+  <div class="modal-footer">
+    <!-- <button type="button" class="btn btn-outline-dark" (click)="c('Save click')">Save</button> -->
+  </div>
+</ng-template>
+
+<a>
+  <ng-template [ngIf]="comments && comments.length>0" [ngIfElse]="addComment">
+      <i (click)="openCommentsDetailPopup(commentsPopupRef)" placement="top"  ngbTooltip="View Comments" class="fa fa-sticky-note has-comment" aria-hidden="true"></i>
+  </ng-template>
+  <ng-template #addComment>
+      <i placement="top" class="fa fa-sticky-note no-comment" aria-hidden="true"></i>
+  </ng-template>
+</a>

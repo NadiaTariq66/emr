@@ -1,0 +1,80 @@
+
+<div class="card-widget mb-15">
+  <div class="card-widget-header">
+    <i class="ic_grain"></i> Payment Codes
+    <div class="add-patient-dropdown">
+        <a (click)="addPaymentCode();" placement="top" ngbTooltip="Add Payment Code" class="ic_add_large"></a>
+    </div>
+    <app-search-options [searchOptions]="searchOptions" [defaultOptions]="defaultOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+    <div class="pull-right">
+      <div class="patient-search pull-left">
+        <form (ngSubmit)="searchkeywordPaymentCode()">
+          <input (keyup)="checkKeywordSearch($event)" autocomplete="off"  type="text" class="form-control" name="paymentCodeSearch" id="paymentCodeSearch" aria-describedby="paymentCodeSearch"  [(ngModel)]="paymentCodeSearchField"  placeholder="Search Payment Code, Description..." />
+          <button (click)="clearKeywordSearch()" *ngIf="paymentCodeSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+            <span aria-hidden="true"></span>
+          </button>
+          <button  class="btn patient-search-btn" type="submit"><i></i></button>
+          <div class="clearfix"></div>
+        </form>
+      </div>
+    </div>
+    <div class="clearfix"></div>
+  </div>
+<div class="card-widget-body">
+  <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" ></app-search-form>
+<div class="list code-list mt-20">
+    <ul>
+        <li (click)="sortTable('code',order['code'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='code') , 'asc': (order[path[0]] == 1 && path[0]=='code')}">Payment Code</li>
+        <li (click)="sortTable('description',order['description'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='description') , 'asc': (order[path[0]] == 1 && path[0]=='description')}">Description</li>
+        <li (click)="sortTable('is_patient',order['is_patient'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='is_patient') , 'asc': (order[path[0]] == 1 && path[0]=='is_patient')}">Payment By</li>
+        <li (click)="sortTable('is_positive',order['is_positive'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='is_positive') , 'asc': (order[path[0]] == 1 && path[0]=='is_positive')}">Impact</li>
+        <li (click)="sortTable('is_active',order['is_active'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='is_active') , 'asc': (order[path[0]] == 1 && path[0]=='is_active')}">Status</li>
+    </ul>
+</div>
+<div class="list-body code-list-body list-body active" *ngFor="let paymentCode of paymentCodeList | Sorting:path:order[path[0]]">
+    <a (click)="selectedIndex=paymentCode.id" [ngClass]="{'active':selectedIndex==paymentCode.id}">
+      <div>{{paymentCode.code}}</div>
+      <div>{{paymentCode.description}}</div>
+      <div>{{paymentCode.is_patient?  "Patient" : "Insurance"}}</div>
+      <div>{{paymentCode.is_positive? "Positive" : "Negative"}}</div>
+  
+      <div *ngIf="paymentCode.is_active==true"><span class="status-icon active"></span> Active</div>
+      <div *ngIf="paymentCode.is_active==false"><span class="status-icon"></span> Inactive</div>
+
+    </a>
+    <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+              <li class="nav-item dropdown">
+                  <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                  <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                      <li><a class="dropdown-item" (click)="editPaymentCode(paymentCode);" ><i class="action-edit"></i> Edit</a></li>
+                      <li><a class="dropdown-item"  (click)="deletePaymentCode(paymentCode.id,deletePaymentCodePopup)"><i class="action-remove"></i> Remove</a></li>
+                      <li *ngIf="paymentCode.is_active==true"><a  class="dropdown-item action-deactivate" (click)="changePaymentCodeStatus(paymentCode)"><i class="action-deactivate"></i> Deactivate</a></li>
+                      <li *ngIf="paymentCode.is_active==false"><a  class="dropdown-item action-active" (click)="changePaymentCodeStatus(paymentCode)"><i class="action-active"></i> Activate</a></li> 
+                  </ul>
+              </li>
+          </ul>
+</div>
+
+</div>
+</div>
+<div class="pagination-listing" *ngIf="this.paymentCodeList.length!=0">
+    <ngb-pagination class="d-flex justify-content-center" (pageChange)=loadPaymentCodeListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+    <div class="pagination-counter">
+            Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+    </div>
+    </div>
+<ng-template #deletePaymentCodePopup let-c="close" let-d="dismiss">
+<div class="modal-header">
+<h4 class="modal-title" id="specialty-modal-basic-title">Remove Payment Code</h4>
+<button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+  <span aria-hidden="true"></span>
+</button>
+</div>
+<div class="sm-modal-body">
+<span>Are you sure you want to remove the selected payment code?</span>
+</div>
+<div class="modal-footer">
+<button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+<button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+</div>
+</ng-template>

@@ -1,0 +1,40 @@
+<div class="ng-select-lookup ng-select-loader" [formGroup]="parentForm">
+  <div class="input-group">
+    <ng-select  class="custom-select" 
+                #itemsSearchLookup
+                bindLabel="eligibility_insurance_name"
+                [items]="items$ | async"
+                [typeahead]="itemsLookup$"
+                placeholder="Type min. 3 characters" 
+                [formControlName]="inputControl" 
+                [loading]="Loading"
+                [ngClass]="{'is-invalid':(formSubmitted && parentForm.get(this.inputControl).status=='INVALID')||(searchFailed)}"
+                (blur)="onFocusOutInput(itemsSearchLookup)"
+                (change)="onChange($event)"
+                (clear)="onClear()">
+    <ng-template ng-option-tmp let-ins="item" let-item$="item$" let-index="index">
+        {{ ins.eligibility_insurance_name}}
+    </ng-template>
+    </ng-select>
+   
+    <div class="input-group-append">
+      <a (click)="displayPopup(ListingPopup)" class="lookup-btn" ><i class="search_icon"></i></a>
+    </div>
+    <div class="invalid-feedback">
+      <span *ngIf="searchFailed">Sorry, suggestions could not be loaded.</span>
+      <span> EDI Eligibility Insurance is required</span>
+    </div>
+  </div>
+</div>
+
+<ng-template #ListingPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Select EDI Eligibility Insurance </h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-edi-eligibility-insurance-listing [view]="'popup'" (selectedItem)="selectItemFromList($event)" [activeID]="activeID" ></app-edi-eligibility-insurance-listing>
+  </div>
+</ng-template>

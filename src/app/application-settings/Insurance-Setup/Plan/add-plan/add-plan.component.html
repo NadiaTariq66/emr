@@ -1,0 +1,642 @@
+
+  <div class="card-widget mb-15">
+    <div class="card-widget-header">
+        <span *ngIf="planID && planID!=''"><i class="ic_grain" ></i> Edit {{isFromDentalPlans ? 'Dental' : ''}} Plan / Payer</span>
+        <span *ngIf="!planID"><i class="ic_grain" ></i> Add {{isFromDentalPlans ? 'Dental' : ''}} Plan / Payer</span>
+    <div class="pull-right" *ngIf="view =='template'">
+        <button type="button" class="close-gray" (click)="closePlanForm()"  aria-label="Close">
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+      <div *ngIf="planID && planID!=''" class="quick-nav-slider pull-right mt7">
+        <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected bulk-action-btn" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+        <div class="quick-nav-slider-content bulk-action-menu">
+          <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+              <li><a ngbTooltip="View Plan HCFA Settings" (click)="viewHcfaPlanSettings(viewHcfaPlanSettingsRef)"  placement="top" class="filter-icon view-hcfa-plan-settings"></a></li>
+          </ul>
+      </div>
+    </div>
+    </div>
+    <div class="card-widget-body">
+      <form scrollToFirstInvalid class="needs-validation" novalidate="" [formGroup]="planForm" (submit)="savePlan(planChargeAssociationPopup)">
+              <div class="form-row">
+                <div class="form-group col-md-3 mb-3">
+                  <label for="plan">Plan</label>
+                  <span class="fieldRequired">*</span>
+                  <input [patterns]="addressPatterns" autocomplete="off" mask="L*" [specialCharacters]="[' ']" [dropSpecialCharacters]="false" formControlName="name" type="text" class="form-control" id="firstName" placeholder="Enter Plan Name"  [ngClass]="{ 'is-invalid': planFormSubmitted && planForm.controls['name'].status=='INVALID' }">
+                  <div class="invalid-feedback">
+                    Plan is required.
+                  </div>
+                </div>
+                <!-- <div class="form-group col-md-3 mb-3">
+                  <label for="payer_name">Payer Name</label>
+                  <span class="fieldRequired">*</span>
+                  <input [patterns]="addressPatterns" mask="L*" [specialCharacters]="[' ']" [dropSpecialCharacters]="false" formControlName="payer_name" type="text" class="form-control" id="payer_name" placeholder="Enter Payer Name"  [ngClass]="{ 'is-invalid': planFormSubmitted && planForm.controls['payer_name'].status=='INVALID' }">
+                  <div class="invalid-feedback">
+                   Payer name is required.
+                  </div>
+                </div> -->
+                <div class="form-group col-md-2 mb-3">
+                  <label for="payer_id">Payer ID</label>
+                  <input maxlength="10" [patterns]="addressPatterns" mask="L*" formControlName="payer_id" type="text" class="form-control" id="payer_id" placeholder="Enter Payer ID" [ngClass]="{ 'is-invalid': planFormSubmitted && planForm.controls['payer_id'].status=='INVALID' }">
+                  <div class="invalid-feedback">
+                    <span>Payer ID length must be less than or equal to 10</span>
+                  </div>
+                </div>
+
+                <app-professional-dental-dropdown [formSubmitted]="planFormSubmitted" [form]="planForm" [controlName]="'plan_type'" [isFromDentalPlans]="isFromDentalPlans" class="col-md-2" (onPlanTypeChange)="onPlanTypeChange($event)"></app-professional-dental-dropdown>	
+
+                <div   class="form-group col-md-2 mb-3">
+                  <label *ngIf="!planForm.controls['eligibility_insurance_name'].value || planForm.controls['eligibility_insurance_name'].value == ''" for="">EDI Eligibility Insurance</label>
+                    <a class="customLink label-link" *ngIf="planForm.controls['eligibility_insurance_name'].value && planForm.controls['eligibility_insurance_name'].value != ''" (click)="openEDIElegibilityInsurance(editEDIEligibilityInsurancePopup)"> EDI Eligibility Insurance</a>
+                <span  *ngIf="(this.current_practice_id == this.PracticeIDs.ABODE_CARE || this.current_practice_id == this.PracticeIDs.BANGALI_HEALTH_CARE)" class="fieldRequired">*</span>
+                <app-edi-eligibility-insurance-search
+                        [form]="planForm" [name]="'eligibility_insurance_name'" [id]="'eligibility_insurance_id'"
+                        [formSubmitted]="planFormSubmitted" (selectedItem)="selectedItem('eligibility_insurance_name',$event)">
+                </app-edi-eligibility-insurance-search>
+
+                </div>
+                <div  class="form-group col-md-3 mb-3 autocomplate-scroller">
+                  <label *ngIf="!planForm.controls['submit_insurance_name'].value || planForm.controls['submit_insurance_name'].value == ''" for="">EDI Submit Insurance</label>
+                  <a class="customLink label-link" *ngIf="planForm.controls['submit_insurance_name'].value && planForm.controls['submit_insurance_name'].value != ''" (click)="openEDISubmitInsurancePlan(editEDISubmitInsurancePopup)">EDI Submit Insurance</a>
+                  <span  *ngIf="IsPlanHavePractice && this.planForm.get('is_electronic_claim').value==true" class="fieldRequired">*</span>
+                  <app-edi-submit-insurance-search
+                      [form]="planForm" [name]="'submit_insurance_name'" [id]="'submit_insurance_id'"
+                      [formSubmitted]="planFormSubmitted" (selectedItem)="selectedItem('submit_insurance_name',$event)">
+                  </app-edi-submit-insurance-search>
+
+                </div>
+              </div>
+              <div class="form-row"> 
+                    <app-provider-group-search 
+                    [form]="planForm" 
+                    [name]="'billing_provider_group_name'" 
+                    [id]="'billing_provider_group_ids'" 
+                    [providerGroupType]="'billing'"
+                    [formSubmitted]="planFormSubmitted"
+                    [validationLabel]="'Billing Provider Group'"
+                    [helpingVerb]="'is'"
+                    [isMultiple]="true"
+                    [isOpenFromPlanSettings]="this.view == 'template'?true:false"
+                    class="col-md-3"
+                    >
+                  </app-provider-group-search>
+                  <app-provider-group-search 
+                    [form]="planForm" 
+                    [name]="'payto_provider_group_name'" 
+                    [id]="'payto_provider_group_ids'" 
+                    [providerGroupType]="'payto'"
+                    [formSubmitted]="planFormSubmitted"
+                    [validationLabel]="'Payto Provider Group'"
+                    [helpingVerb]="'is'"
+                    [isMultiple]="true"
+                    class="col-md-3"
+                    >
+                  </app-provider-group-search>
+
+                  <div class="col-md-3 mb-3">
+                    <label for="provider">Participating Providers</label>
+                    <div class="ng-select-wrap typeAhead-Scroll">
+                      <app-provider-search  [isMultiple]="true" [formSubmitted]="planFormSubmitted" [form]="planForm" [validationLabel]="'Participating Providers'" [providerType]="'rendering'" [id]="'participating_provider_ids'" [name]="'participating_provider_names'"></app-provider-search>
+                    </div>
+                  </div>
+
+                    <div class="form-group col-md-3 mb-3 autocomplate-scroller">
+                      <label for="category">{{current_practice_id == '165'?'Financial Class':'Category'}}</label>
+                      <span class="fieldRequired">*</span>
+                      <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': planFormSubmitted && planForm.controls['category'].status=='INVALID' }">
+                        <ng-select id="category" placeholder="Choose.." formControlName="category" bindLabel="title" (change)="onCategoryEncounter($event)" bindValue="id" [items]="planCategoryFilteredList" [ngClass]="{ 'is-invalid': planFormSubmitted && planForm.controls['category'].status=='INVALID' }">
+                        </ng-select>
+                        <div class="invalid-feedback">
+                          {{current_practice_id == '165'?'Financial Class':'Category'}} is required.
+                        </div>
+                      </div>
+                    </div>
+
+                    <div class="form-group col-md-3 mb-3 autocomplate-scroller">
+                      <label for="lastName">Claim Filing Indicator</label>
+                      <span class="fieldRequired">*</span>
+                      <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': planFormSubmitted && planForm.controls['claim_indicator'].status=='INVALID' }">
+                        <ng-select placeholder="Choose.." (change)="ClaimFilingIndicatorChange($event)" formControlName="claim_indicator" bindLabel="title" bindValue="id" [items]="claimIndicatorFilteredList" [ngClass]="{ 'is-invalid': planFormSubmitted && planForm.controls['claim_indicator'].status=='INVALID' }">
+                        </ng-select>
+                        <div class="invalid-feedback">
+                          Claim filing indicator is required.
+                        </div>  
+                      </div>
+                    </div>
+
+                    <div class="form-group col-md-3 mb-3 autocomplate-scroller">
+                      <label for="lastName">Source of Payment Typology</label>
+                      <span class="fieldRequired">*</span>
+                      <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': planFormSubmitted && planForm.controls['payment_typology_code'].status=='INVALID' }">
+                        <ng-select placeholder="Choose.." formControlName="payment_typology_code" bindLabel="name" bindValue="code" [items]="PaymentTypologyCodeList" [ngClass]="{ 'is-invalid': planFormSubmitted && planForm.controls['payment_typology_code'].status=='INVALID' }">
+                        </ng-select>
+                        <div class="invalid-feedback">
+                          Source of Payment Typology is required.
+                        </div>  
+                      </div>
+                    </div>
+                    <app-medicare-fqhc-pps-search
+                    [form]="planForm" 
+                    [name]="'pps_rate_name'" 
+                    [id]="'pps_rate'" 
+                    [formSubmitted]="planFormSubmitted"
+                    [validationLabel]="'PPS Rate/Other'"
+                    [helpingVerb]="'is'"
+                    [isMultiple]="true"
+                    class="col-md-3"
+                    >
+                    </app-medicare-fqhc-pps-search>
+                    <app-fee-schedule-search
+                    *ngIf="(current_practice_id == '1237' || current_practice_id == '102' || current_practice_id == '111')"
+                    [form]="planForm" 
+                    [name]="'fee_schedule_name'" 
+                    [id]="'fee_schedule'" 
+                    [formSubmitted]="planFormSubmitted"
+                    [validationLabel]="'Fee Schedule'"
+                    [helpingVerb]="'is'"
+                    [isOpenFromPlanSettings]="this.view == 'template'?true:false"
+                    [isMultiple]="true"
+                    class="col-md-3"
+                    [isDental]="this.isFromDentalPlans"
+                    >
+                    </app-fee-schedule-search>
+                    
+
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group col-md-3 mb-3 autocomplate-scroller" *ngIf="isFinancialClassEnabled">
+                      <label for="financial_class_id">{{current_practice_id == '165'?'Category':'Financial Class'}}</label>
+                      <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': planFormSubmitted && planForm.controls['financial_class_id'].status=='INVALID' }">
+                        <ng-select id="financial_class_id" placeholder="Choose.." (change)="setFinancialClassText()" formControlName="financial_class_id" bindLabel="title" bindValue="option_id" [items]="financialClassList" [ngClass]="{ 'is-invalid': planFormSubmitted && planForm.controls['financial_class_id'].status=='INVALID' }">
+                        </ng-select>
+                        <div class="invalid-feedback">
+                          {{current_practice_id == '165'?'Category':'Financial Class'}} is required.
+                        </div>  
+                      </div>
+                    </div>
+                    <div class="form-group col-md-3 mb-3 autocomplate-scroller">
+                      <label for="sub_category">{{current_practice_id == '165'?'Type':'Managed Care Plan Type'}}</label>
+                      <div class="ng-select-wrap">
+                        <ng-select id="sub_category" (change)="setFinancialClassText()" placeholder="Choose.." formControlName="sub_category" bindLabel="title" bindValue="option_id" [items]="mcrPlanTypeFilteredList">
+                        </ng-select> 
+                      </div>
+                    </div>
+                    <div class="col-md-6 pt-c2">
+                      <div class="row">
+                        <div class="col-md-3">
+                          <div class="form-group">
+                            <div class="form-check">
+                              <input (change)="setFinancialClassText()"  formControlName="is_capitation" id="chkCapitation" class="form-check-input"  type="checkbox" >
+                              <span class="checkmark"></span>
+                              <label class="form-check-label" for="chkCapitation"> Is Capitation </label>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-md-3" *ngIf="current_practice_id == '165'">
+                          <div class="form-group">
+                            <div class="form-check">
+                              <input (change)="setFinancialClassText()" formControlName="is_fee_for_service" id="is_fee_for_service" class="form-check-input"  type="checkbox" >
+                              <span class="checkmark"></span>
+                              <label class="form-check-label" for="is_fee_for_service"> Is Fee For Service </label>
+                            </div>
+                          </div>
+                        </div>
+                        <div *ngIf="isFinancialClassEnabled && current_practice_id != '165'" class="col-md-7">
+                          <div class="form-group">
+                            <label  class="form-check-label">Financial Class:</label>
+                            <label  class="form-check-label lbl-clause">{{ this.form.financial_clause.value }} </label>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <!-- <div class="form-row">
+                    <div class="form-group col-md-3">
+                      <label for="type">Location</label>
+                      <div class="label-checkbox"> 
+                        <div class="form-check readonly-checkbox">
+                          <input class="form-check-input" id="is_pos_default" type="checkbox" formControlName="is_pos_default">
+                          <span class="checkmark"></span>
+                          <label class="form-check-label" for="is_pos_default"> Default POS</label>
+                        </div>
+                      </div>
+                      <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': planFormSubmitted && planForm.controls['location_id'].status=='INVALID' }">
+                        <ng-select [clearable]="true" [searchable]="true" formControlName="location_id" placeholder="Choose.."  bindLabel="name" [multiple]="true" [closeOnSelect]="false" [items]="locationList" [ngClass]="{ 'is-invalid': planFormSubmitted && planForm.controls['location_id'].status=='INVALID' }">
+                        </ng-select>
+                        <div class="invalid-feedback">
+                          Location is required
+                        </div>    
+                       </div>
+                    </div>
+                    <div class="form-group col-md-3 mb-3">
+                      <div class="autocomplate-scroller">
+                        <label for="service_type">Place of service</label>
+                        <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': planFormSubmitted && planForm.controls['pos'].status=='INVALID' }">
+                          <ng-select placeholder="Choose.." class="custom mr-2" [searchable]="true" formControlName="pos" [ngClass]="{ 'is-invalid': planFormSubmitted && planForm.controls['pos'].status=='INVALID' }">
+                              <ng-option [value]="pos_code.option_id" *ngFor="let pos_code of posList">{{pos_code.title}}</ng-option>
+                          </ng-select>
+                          <div class="invalid-feedback">
+                            Type of service is required
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div> -->
+                  <div class="form-row">
+                    <div class="form-group col-md-3 mb-3 autocomplate-scroller">
+                      <label for="lastName">Policy Number Format</label>
+                      <div class="label-checkbox">
+                        <i *ngIf="this.form.insurance_policy_number_format_id.value && this.form.insurance_policy_number_format_id.value.length>0" class="fa fa-info-circle info-icon" aria-hidden="true" placement="top" (mouseenter)="showTooltip = true" (mouseleave)="showTooltip = false"></i>
+                        <div *ngIf="showTooltip" class="custom-tooltip">
+                          <div class="format-definitions-tooltip">
+                            <p class="mb-2"><strong>Format Code Definitions</strong></p>
+                            <ul>
+                              <li *ngIf="hasCharacter('A')"><strong>A:</strong> Any character or a space</li>
+                              <li *ngIf="hasCharacter('B')"><strong>B:</strong> Letter (A to Z)</li>
+                              <li *ngIf="hasCharacter('C')"><strong>C:</strong> Digit (0 to 9)</li>
+                              <li *ngIf="hasCharacter('D')"><strong>D:</strong> Letter (A to Z) or Digit (0 to 9)</li>
+                            </ul>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': planFormSubmitted && planForm.controls['insurance_policy_number_format_id'].status=='INVALID' }">
+                        <ng-select placeholder="Choose.." formControlName="insurance_policy_number_format_id" bindLabel="title" bindValue="id" [items]="insurancePolicyIDFormatList" [ngClass]="{ 'is-invalid': planFormSubmitted && planForm.controls['insurance_policy_number_format_id'].status=='INVALID' }"
+                        (change)="onChangePolicyNumberFormat($event)" [multiple]="true">
+                        </ng-select>
+                        <div class="invalid-feedback">
+                          Policy Number Format is required.
+                        </div>
+                      </div>
+                    </div>
+                    <div *ngIf="IsDefaultMedicareProvider" class="col-md-3 mb-3 autocomplate-scroller checkbox-label-wrap">
+                      <label *ngIf="!planForm.controls['default_medicare_provider_id'].value || planForm.controls['default_medicare_provider_id'].value == ''">Default Eligibility Provider</label>
+                      <a *ngIf="planForm.controls['default_medicare_provider_id'].value && planForm.controls['default_medicare_provider_id'].value != ''" class="customLink label-link" (click)="openEditProvider(editDemographicsProvider,'default_medicare_provider_id','default_medicare_provider_name','rendering',planForm)">Default Eligibility Provider</a>
+                      <!-- <span  class="fieldRequired">*</span> -->
+                      <app-provider-search [form]="planForm" [providerType]="'rendering'" [validationLabel]="'Default Eligibility Provider'" [name]="'default_medicare_provider_name'" (selectedProvider)="selectedProvider($event)" [formSubmitted]="planFormSubmitted"></app-provider-search>
+                    </div>
+
+
+                    <div class="col-md-3 pt-c2">
+                      <div class="row">
+                        <div class="col-md-6">
+                          <div class="form-group form-check">
+                            <input  formControlName="active" class="form-check-input"  type="checkbox" >
+                            <span class="checkmark"></span>
+                            <label class="form-check-label" for=""> Active </label>
+                          </div>
+                        </div>
+                        <div class="col-md-6">
+                          <div class="form-group form-check">
+                            <input (change)="changeElectronicClaim()" formControlName="is_electronic_claim" class="form-check-input" type="checkbox" [ngClass]="{'is-invalid':planFormSubmitted && planForm.controls['is_electronic_claim'].errors?.required }" value="" id="electronic_claim">
+                            <span class="checkmark"></span>
+                            <label class="form-check-label" for="electronic_claim">
+                                Is Electronic
+                            </label>
+                            <div class="invalid-feedback">
+                                Is Electronic is required
+                            </div>  
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="col-md-3 pt-c2">
+                      <div class="row">
+                        <div class="col-md-6">
+                          <div class="form-group form-check">
+                            <input formControlName="adjust_balance" class="form-check-input" type="checkbox">
+                            <span class="checkmark"></span>
+                            <label class="form-check-label" for=""> Adjust Balance </label>
+                          </div>
+                        </div>
+                        <div class="col-md-6">
+                         
+                        </div>
+                      </div>
+                    </div>
+
+                    
+
+                  
+                  </div> 
+
+                  <div class="form-row">
+                    <!-- <div class="col-md-3">
+                      <div class="row">
+                        <div class="col-md-4">
+                          <div class="form-group form-check">
+                            <input formControlName="is_subscriber_ssn" class="form-check-input" type="checkbox" value="" id="is_subscriber_ssn">
+                            <span class="checkmark"></span>
+                            <label class="form-check-label" for="is_subscriber_ssn">Subscriber SSN</label>
+                          </div>
+                        </div>
+                        <div class="col-md-8">
+                          <div class="form-group form-check">
+                            <input formControlName="cob_claims" class="form-check-input" type="checkbox" [ngClass]="{'is-invalid':planFormSubmitted && planForm.controls['cob_claims'].errors?.required }" value="" id="acceptsElectronic">
+                            <span class="checkmark"></span>
+                            <label class="form-check-label" for="acceptsElectronic">
+                                Accepts Electronic COB Claims
+                            </label>
+                            <div class="invalid-feedback">
+                                COB Claims is required
+                            </div>  
+                          </div>
+                        </div>
+                      </div>
+                    </div> -->
+                    <div class="col-md-2">
+                      <div class="form-group form-check">
+                        <input formControlName="is_subscriber_ssn" class="form-check-input" type="checkbox" value="" id="is_subscriber_ssn">
+                        <span class="checkmark"></span>
+                        <label class="form-check-label" for="is_subscriber_ssn">Subscriber SSN</label>
+                      </div>
+                    </div>
+                    <div class="col-md-2">
+                      <div class="form-group form-check">
+                          <input formControlName="cob_claims" class="form-check-input" type="checkbox" [ngClass]="{'is-invalid':planFormSubmitted && planForm.controls['cob_claims'].errors?.required }" value="" id="acceptsElectronic">
+                          <span class="checkmark"></span>
+                          <label class="form-check-label" for="acceptsElectronic">
+                              Accepts Electronic COB Claims
+                          </label>
+                          <div class="invalid-feedback">
+                              COB Claims is required
+                          </div>  
+                      </div>
+                    </div>
+                    <div class="col-md-3">
+                      <div class="form-group form-check">
+                        <input formControlName="required_rendering" class="form-check-input" type="checkbox" value="" id="providerRequired">
+                        <span class="checkmark"></span>
+                        <label class="form-check-label" for="providerRequired">
+                            Rendering Provider Required in Claims
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+
+                <div class="sub-heading mt-10">
+                  <i class="ic_grain"></i> CMS 1500 Settings
+                </div>
+                <div class="form-row">
+                  <div class="form-group col-md-4 mb-3 autocomplate-scroller">
+                    <label for="rendering_provider">Rendering Provider ID - 24J:</label>
+                    <!-- <span class="fieldRequired">*</span> -->
+                    <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': planFormSubmitted && planForm.controls['rendering_provider_id'].status=='INVALID' }">
+                      <ng-select placeholder="Choose.." formControlName="rendering_provider_id" bindLabel="title" bindValue="id" [items]="renderingProviderList" [ngClass]="{ 'is-invalid': planFormSubmitted && planForm.controls['rendering_provider_id'].status=='INVALID' }">
+                      </ng-select>
+                      <div class="invalid-feedback">
+                        Rendering provider is required.
+                      </div>  
+                    </div>
+                  </div>
+                  <div class="form-group col-md-4 mb-3 autocomplate-scroller">
+                      <label for="service_location">Service Location ID - 32B:</label>
+                      <!-- <span class="fieldRequired">*</span> -->
+                      <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': planFormSubmitted && planForm.controls['service_location_id'].status=='INVALID' }">
+                        <ng-select placeholder="Choose.." formControlName="service_location_id" bindLabel="title" bindValue="id" [items]="serviceLocationList" [ngClass]="{ 'is-invalid': planFormSubmitted && planForm.controls['service_location_id'].status=='INVALID' }">
+                        </ng-select>
+                        <div class="invalid-feedback">
+                            Service location is required.
+                          </div>  
+                      </div>
+                  </div>
+                  <div class="form-group col-md-4 mb-0 autocomplate-scroller">
+                        <label for="billing_provider">Billing Provider ID - 33B:</label>
+                        <!-- <span class="fieldRequired">*</span> --> 
+                        <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': planFormSubmitted && planForm.controls['billing_provider_id'].status=='INVALID' }">
+                          <ng-select placeholder="Choose.." formControlName="billing_provider_id" bindLabel="title" bindValue="id" [items]="billingProviderList" [ngClass]="{ 'is-invalid': planFormSubmitted && planForm.controls['billing_provider_id'].status=='INVALID' }">
+                          </ng-select>
+                          <div class="invalid-feedback">
+                            Billing provider is required.
+                          </div>    
+                        </div>
+                  </div>
+                </div>
+                <div *ngIf="!this.planID">
+                  <div class="sub-heading mt-10">
+                    <i class="ic_grain"></i> Plan Address
+                  </div>  
+                  <div class="form-row">
+                    <div class="col-md-6 mb-3">
+                      <label for="address1">Address</label>
+                      <span class="fieldRequired">*</span>
+                      <input formControlName="line1" autocomplete="contact_line1" name="line1"  type="text" class="form-control" id="address1" placeholder="Line 1" [ngClass]="{ 'is-invalid': planFormSubmitted && this.form.line1.status=='INVALID'}">
+                      <div class="invalid-feedback">
+                        Address is required
+                      </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label for="address2">&nbsp;</label>
+                      <input formControlName="line2" autocomplete="contact_line2" name="line2" type="text" class="form-control" id="address2" placeholder="Line 2" value="">
+                      <!-- <div class="invalid-feedback">
+                        Valid address2 is required.
+                      </div> -->
+                    </div>
+            
+                  </div>
+                    <app-zip [form]="planForm" [zip]="'zip'" [state]="'state'" [city]="'city'" [IsZip5to9]="true"  [formSubmitted]="planFormSubmitted" ></app-zip>
+                 <div class="form-row" formGroupName="phone">
+                    <div class="col-md-4 mb-3" >
+                      <label for="home_phone">Home</label>
+                      <!-- <span class="fieldRequired">*</span> -->
+                      <input formControlName="home" autocomplete="home1" name="home1"  mask="(000) 000-0000"  [clearIfNotMatch]="true"  placeholder="(___) ___-____" type="text" class="form-control" id="home_phone" value="" [ngClass]="{ 'is-invalid': planFormSubmitted && planForm.controls['phone'].errors?.required}">
+                      <div class="invalid-feedback">
+                        <span>Atleast one phone number is required Home, Work, or Mobile.</span>
+                      </div>
+                    </div>
+                    <div class="col-md-4 mb-3" >
+                      <label for="mobile">Mobile</label>
+                        <input  formControlName="mobile" autocomplete="mobile1" name="mobile1"  mask="(000) 000-0000" [clearIfNotMatch]="true" type="text" class="form-control" id="work_phone" placeholder="(___) ___-____" value="" [ngClass]="{ 'is-invalid': planFormSubmitted && planForm.controls['phone'].errors?.required}">
+                        <div class="invalid-feedback">
+                          <span>Atleast one phone number is required Home, Work, or Mobile.</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4 mb-3" >
+                      <label for="work">Work</label>
+                      <input  formControlName="work" autocomplete="work1" name="work1"  type="text" mask="(000) 000-0000" [clearIfNotMatch]="true" class="form-control" id="mobile_number" placeholder="(___) ___-____" value="" [ngClass]="{ 'is-invalid': planFormSubmitted && planForm.controls['phone'].errors?.required}">
+                      <div class="invalid-feedback">
+                        <span>Atleast one phone number is required Home, Work, or Mobile.</span>
+                      </div>
+                    </div>
+                 </div>
+                  <div class="row">
+                    <div class="form-group col-md-3 mb-3">
+                      <label for="fax">Fax</label>
+                      <input  formControlName="fax" autocomplete="off"  mask="(000) 000-0000" [clearIfNotMatch]="true" type="text" class="form-control" id="fax" placeholder="(___) ___-____" value="">
+                  </div>
+                    <div class="form-group col-md-3 mb-3">
+                      <label for="email">Email</label>
+                      <input formControlName="email" autocomplete="em1" name="fake-email" placeholder="Type Here.." type="text" class="form-control" [ngClass]="{ 'is-invalid': planFormSubmitted && this.form.email.status=='INVALID'}">
+                      <div class="invalid-feedback">
+                          Email is required
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              <div class="text-right mt-15" *ngIf="allowedPracticeAndUser()">
+                <button class="btn-normal btn-primary" type="submit">Save</button>
+              </div>
+            </form>
+            <div *ngIf="this.planID">
+            <div class="sub-heading mt-25">
+              <i class="ic_grain"></i> Plan Addresses
+              <div *ngIf="allowedPracticeAndUser()" class="add-patient-dropdown">
+                <add-plan-address planAddressType="add"  [planID]="this.planID" (addressAdded)="fetchPlanData()"></add-plan-address>
+              </div>
+
+              <div class="pull-right addPlanSearch">
+                <div class="patient-search pull-left">
+                  <form>
+                      <input type="text" class="form-control" name="addressSearch" id="addressSearch" aria-describedby="addressSearch" placeholder="Search your Address by Address, City, State..." [(ngModel)]="addressSearchField" />
+                      <button (click)="clearKeywordSearch()" *ngIf="addressSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+                        <span aria-hidden="true"></span>
+                     </button>
+                      <button  class="btn patient-search-btn" type="button"><i></i></button>
+                      <div class="clearfix"></div>
+                  </form>
+                </div>
+              </div>
+              <div class="clearfix"></div>
+            </div>
+    <div class="list add-plan-list mt-15">
+      <ul>
+        <li>Address</li>
+        <li>City</li>
+        <li>State</li>
+        <li>Phone</li>
+        <li>Email</li>
+        <li>Status</li>
+      </ul>
+    </div>
+
+    <div class="list-body add-plan-list-body active" *ngFor="let address of addressList | Filter : addressSearchField : localFilterParams ;let addressIndex = index;">
+	  	<a >
+          <div>{{address.line1}}</div>
+          <div>{{address.city}}</div>
+          <div>{{address.state}}</div>
+          <div class="contacts-col">
+              <section  class="phone-number" placement="right" container="body" triggers="mouseenter:mouseleave" [ngbPopover]="popContent" [popoverTitle]="popTitle">
+                  <ng-container
+                  *ngIf="address.phone.home!=''; then phone_cell; else work_phone">
+                </ng-container>
+                <ng-template #phone_cell>
+                    <span>H: {{address.phone.home |mask:'(000) 000-0000'}}</span>
+                </ng-template>
+                <ng-template #work_phone>
+                    <span *ngIf="address.phone.work!=''">W: {{address.phone.work |mask:'(000) 000-0000'}}</span>
+                    <span *ngIf="address.phone.work=='' && address.phone.mobile!=''">M: {{address.phone.mobile |mask:'(000) 000-0000'}}</span>
+                    <span *ngIf="address.phone.work=='' && address.phone.mobile=='' && address.phone.fax!=''">M: {{address.phone.fax |mask:'(000) 000-0000'}}</span>
+                </ng-template>
+              </section>
+                 <ng-template #popContent>
+                     <ul class="phone-list">
+                       <li *ngIf="address.phone.home!=''"> <span>H: {{address.phone.home |mask:'(000) 000-0000'}}</span></li>
+                       <li *ngIf="address.phone.mobile!=''"><span >M: {{address.phone.mobile |mask:'(000) 000-0000'}}</span></li>
+                       <li *ngIf="address.phone.work!=''"><span >W: {{address.phone.work |mask:'(000) 000-0000'}}</span></li>
+                       <li *ngIf="address.phone.fax!=''"><span >F: {{address.phone.fax |mask:'(000) 000-0000'}}</span></li>
+                     </ul> 
+                 </ng-template>
+                 <ng-template #popTitle> Phone Numbers</ng-template>
+          </div>
+          <div>{{address.email}}</div>
+          <div *ngIf="address.active==true">Active</div>
+	  		  <div *ngIf="address.active==false">Inactive</div>
+			</a>
+	  	<ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+					<li class="nav-item dropdown">
+						<a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+						<ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+              <li><add-plan-address planAddressType="edit"  [address_id]="address.id" [planID]="this.planID" (addressAdded)="newAddressAdded()"></add-plan-address></li>
+              <li><a class="dropdown-item" (click)="deleteAddress(address)"><i class=" action-remove"></i> Remove</a></li>
+							<li *ngIf="address.active==true"><a  (click)="changeAddressStatus(address)" class="dropdown-item action-deactivate" ><i class="action-deactivate"></i> Deactivate</a></li>
+							<li *ngIf="address.active==false"><a (click)="changeAddressStatus(address)" class="dropdown-item action-active" ><i class="action-active"></i> Activate</a></li>
+						</ul>
+					</li>
+				</ul>
+	  </div>
+  </div>
+    <app-billing-documents-list *ngIf="this.planID" [component]="'plan'" [plan_id]="this.planID" [view]="'popup'"></app-billing-documents-list>
+    </div>
+
+    </div>
+    <ng-template #planLookupTemp let-r="result" let-t="term">
+      {{r.title}}
+    </ng-template>
+    <ng-template #ediInsuranceTemp let-edi="result" let-t="term">
+        {{edi.name}}
+      </ng-template>
+
+      <ng-template #editEDISubmitInsurancePopup let-c="close" let-d="dismiss">
+        <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title">Edit EDI Submit Insurances</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')"> <span aria-hidden="true"></span> </button>
+        </div>
+        <div class="modal-body"> 
+           <app-add-edi-submit-insurance [popupSettings]="popupSettings" [view]="'popup'" (InsuranceUpdated)="EDISubmitInsuranceUpdated($event)" ></app-add-edi-submit-insurance>
+        </div>
+      </ng-template>
+
+      <ng-template #editEDIEligibilityInsurancePopup let-c="close" let-d="dismiss">
+        <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title">Edit EDI Eligibility Insurance</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')"> <span aria-hidden="true"></span> </button>
+        </div>
+        <div class="modal-body"> 
+          <app-edi-eligibility-insurance-add [popupSettings]="popupSettings" [view]="'popup'" (InsuranceUpdated)="EDIEligibilityInsuranceUpdated($event)" ></app-edi-eligibility-insurance-add>
+        </div>
+      </ng-template>
+      <ng-template #editDemographicsProvider let-c="close" let-d="dismiss">
+        <div class="modal-header">
+            <h4 class="modal-title" id="modal-basic-title">Edit Provider</h4>
+            <button type="button"class="close-gray" aria-label="Close" (click)="d('Cross click')">
+              <span aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <app-edit-provider [popupSettings]="popupSettings" (userUpdated)="popupUserAdded($event, true)"></app-edit-provider>
+        </div>
+      </ng-template>
+      
+      <ng-template #viewHcfaPlanSettingsRef let-c="close" let-d="dismiss">
+        <div class="modal-header">
+            <h4 class="modal-title" id="modal-basic-title">View Plan HCFA Settings</h4>
+            <button type="button"class="close-gray" aria-label="Close" (click)="d('Cross click')">
+              <span aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="modal-body">
+            <app-plan-hcfa-setting-listing [IsViewOnly]="true" [plan_id]="planID" [view]="'popup'"></app-plan-hcfa-setting-listing>
+        </div>
+      </ng-template>
+
+
+<ng-template #planChargeAssociationPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+      <h4 class="modal-title" id="specialty-modal-basic-title">Plan Charge Association</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+          <span aria-hidden="true"></span>
+      </button>
+  </div>
+  <div class="sm-modal-body">
+      <span>{{this.associatedChargeCount}} {{originalPlanType == '1'?'professional' : 'institutional'}} type charges associated with the plan. Are you sure you want to continue?</span>
+  </div>
+  <div class="modal-footer">
+      <button type="button" class="btn btn-primary" (click)="c('y')">Yes</button>
+      <button type="button" class="btn btn-default" (click)="c('n')">No</button>
+  </div>
+</ng-template>
+<ng-template #feeScheduleDeletionPopupRef let-c="close" let-d="dismiss">
+  <div class="modal-header">
+      <h4 class="modal-title" id="specialty-modal-basic-title">Confirmation</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+          <span aria-hidden="true"></span>
+      </button>
+  </div>
+  <div class="sm-modal-body">
+      <span>Some fee schedules associated with this plan have been removed. Are you sure you want to continue?</span>
+  </div>
+  <div class="modal-footer">
+      <button type="button" class="btn btn-primary" (click)="c('y')">Yes</button>
+      <button type="button" class="btn btn-default" (click)="c('n')">No</button>
+  </div>
+</ng-template>

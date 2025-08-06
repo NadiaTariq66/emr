@@ -1,0 +1,31 @@
+    <div *ngIf="searchOptions.fields && searchOptions?.fields.length > 0" ngbDropdown class="d-inline-block search-component">
+        <a class="ic_search22 btn btn-default" placement="top" ngbTooltip="Advance Filter"  id="searchDropdown" ngbDropdownToggle><i></i></a>
+        <div ngbDropdownMenu aria-labelledby="searchDropdown" class="arrow-dropdown filter-dropdown">
+            <!-- <div class="col-12"><a (click)="toggleSelectAll(!allSelected)"><label>{{allSelected?'Clear':'Select'}} all</label></a></div> -->
+            <ul class="searchOptionsList list-unstyled" >
+                <li class="selectAllOptions">
+                    <label class="form-check">
+                        <input (change)="toggleSelectAll(allSelected)" [checked]="allSelected" [(ngModel)]="allSelected" type="checkbox" name="allSelected">
+                        <span class="checkmark"></span>
+                        <label class="form-check-label" for="">{{allSelected?'Unselect':'Select'}} all</label>
+                    </label>
+                </li>
+                <li *ngFor="let o of searchOptions?.fields;let optionIndex = index" [ngClass]="{'hide':o?.type=='hidden'}">
+                    <label *ngIf="o?.type!='hidden'" class="form-check">
+                        <input (change)="toggleOption(o)" [checked]="o.selected" [(ngModel)]="o.selected" type="checkbox" name="o.name">
+                        <span class="checkmark"></span>
+                        <label class="form-check-label" for="">{{o.label}}</label>
+                    </label>
+                    <ul *ngIf="o.children && o.type!='hidden'" class="list-unstyled">
+                        <li *ngFor="let c of o.children;let childIndex = index">
+                            <label class="form-check">
+                                <input (change)="toggleOption(c,o)" [checked]="c.selected" [(ngModel)]="c.selected" type="checkbox" name="c.name">
+                                <span class="checkmark"></span>
+                                <label class="form-check-label" for="">{{c.label}}</label>
+                            </label>
+                        </li>
+                    </ul>
+                </li>
+            </ul> 
+        </div>
+    </div>

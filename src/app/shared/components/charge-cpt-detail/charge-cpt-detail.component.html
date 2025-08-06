@@ -1,0 +1,28 @@
+<div class="list charge-detail-list mt-20">
+  <ul>
+      <li>CPT</li>
+      <li>DOS</li>
+      <li>Amount</li>
+  </ul>
+</div>
+<ng-container *ngIf="chargeProcedures.Procedures.length>0">
+  <div  style="position: relative; height: 190px;" [perfectScrollbar]="scrollConfig">
+    <div class="list-body charge-detail-body list-body" *ngFor="let procedure of chargeProcedures.Procedures">
+        <a>
+            <div placement="top" [ngbTooltip]="procedure.pseudo_code?procedure.cpt_code.CPT_CODE:''">{{ procedure.pseudo_code?procedure.pseudo_code:(procedure.cpt_code.CPT_CODE?procedure.cpt_code.CPT_CODE:'') }}</div>
+            <div>{{ procedure.dos_start | _Date:'MM/dd/yyyy' }}</div>
+            <div>${{ procedure.total_amount }}</div>
+        </a>
+    </div>
+  </div>
+  <div class="list-body charge-detail-body list-body total_row">
+    <a class="active">
+        <div></div>
+        <div>Total:</div>
+        <div>${{ chargeProcedures.total_charge_amount }}</div>
+    </a>
+  </div>
+</ng-container>
+<div *ngIf="chargeProcedures.Procedures.length==0">
+  <div class="list-body charge-detail-body list-body empty_row">No record found.</div>
+</div>

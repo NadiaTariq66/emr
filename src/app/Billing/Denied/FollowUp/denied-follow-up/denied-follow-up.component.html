@@ -1,0 +1,72 @@
+<div class="mb-15" *ngFor="let notes_header of FollowUpNotesList ; let i = index;">
+  <div class="according-header">
+
+    <a  class="collapse-link on-print"  (click)="Collapsible[i] = !Collapsible[i]">
+        <span class="according-btn" [ngClass]="{'ic-sm-plus':(Collapsible[i]==false||!Collapsible[i]),'ic-sm-minus':Collapsible[i]==true}"></span>
+    </a>
+
+      <div class="row mb-5">
+          <div class="col-sm-3"><strong>Check Number</strong><br> {{notes_header.check_number}}</div>
+          <div class="col-sm-3"><strong>Claim Number</strong><br>{{notes_header.claim_number}}</div>
+          <div class="col-sm-3"><strong>User Name</strong><br> {{notes_header.payment_user_name}}</div>
+          <div class="col-sm-3"><strong>Payment Date</strong><br> {{notes_header.payment_created | _Date:'MM/dd/yyyy'}}</div>
+     </div>
+  </div>
+ <ng-container  *ngIf="(Collapsible[i]==true)">
+    <div class="according-list-wrap">
+        <div class="card-widget-body non-sorting-table" >
+            <div class="list cpt-according-one-list mt-20 ">
+              <ul>
+                  <li></li>
+                  <li>CPT</li>
+                  <li>Group Code</li>
+                  <li>Reason Code</li>
+                  <li>Description</li>
+              </ul>
+            </div>
+
+            <ng-container *ngFor="let notes_detail of notes_header.denial_detail_list ; let j = index;">
+                <div [ngClass]="{'list-body cpt-according-one-list-body list-body' : !notes_detail.is_note, 'notes-row' : notes_detail.is_note}" >
+                  <a *ngIf="!notes_detail.is_note">
+                    <div class="checkbox-col">
+                      <div [style.display]="FollowUpNotesList.length == i+1 && notes_detail.cpt_code ? 'block' : 'none'" class="form-check">
+                        <input class="form-check-input" [checked]="notes_detail.selected" type="checkbox" (click)="selectProcedure(notes_detail)" >
+                        <span class="checkmark"></span>
+                        <label class="form-check-label" for=""> </label>
+                      </div>
+                    </div>
+                    <div>{{ notes_detail.cpt_code }}</div>
+                    <div>{{ notes_detail.group_code }}</div>
+                    <div>{{ notes_detail.reason_code }}</div>
+                    <div>{{ notes_detail.description }}</div>
+                </a>
+                  <div *ngIf="notes_detail.is_note" class="follow-up-notes">
+                    <div class="media">
+                      <div class="media-body">
+                        <a>
+                          <h5 class="mt-0">{{ notes_detail.created_by_name  }} 
+                            <small>{{ notes_detail.created | _Date:'MM/dd/yyyy hh:mm:ss' }}</small>
+                          </h5>
+                        </a>
+                        {{ notes_detail.description }}
+                      </div>
+                    </div>
+                  </div>
+              </div>
+            </ng-container>
+           
+        </div>
+      
+    </div>
+ </ng-container>
+
+ <div class="type-notes">
+  <div class="row">
+    <div class="col-10">  
+      <textarea #followNote maxlength="1000"  class="form-control" [(ngModel)]="Notes" placeholder="type your notes..." (input)="onChange()" ></textarea>
+    </div>
+    <div class="col-2 text-right"><button class="btn btn-primary" [attr.disabled]="Notes && SelectedProcedures.length>0 ? null : ''" (click)="SaveNotes()" type="button" >Save</button></div>
+  </div>
+</div>
+
+</div>

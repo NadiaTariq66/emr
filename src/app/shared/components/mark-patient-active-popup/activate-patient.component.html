@@ -1,0 +1,70 @@
+<ng-template #content let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 *ngIf="patientStatus" class="modal-title" id="modal-basic-title">Inactive Patient</h4>
+      <h4 *ngIf="!patientStatus" class="modal-title" id="modal-basic-title">Active Patient</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+
+    </div>
+    <form #patientStatusForm="ngForm" (ngSubmit)="markingPatientStatus(patientStatusForm , patientStatus)">
+    <div class="sm-modal-body">
+        <div *ngIf="patientStatus" class="row">
+          <div class="col-md-6">
+            <label for="reason">Reason</label>
+            <span class="fieldRequired">*</span>
+            <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': patientStatusForm.form.controls.patientStatusReason?.status=='INVALID'  && patientStatusFormSubmitted}">
+              <ng-select [clearable]="false"  class="custom mr-2" placeholder="Choose.." [searchable]="false" name="patientStatusReason" [(ngModel)]="patientStatusReason" [ngClass]="{ 'is-invalid': patientStatusForm.form.controls.patientStatusReason?.status=='INVALID'  && patientStatusFormSubmitted}" required>
+                <ng-option value="" >Choose..</ng-option>
+                <ng-option [value]="reason.title" *ngFor="let reason of inactivateReasonsList">{{reason.title}}</ng-option>
+            </ng-select>
+            <div class="invalid-feedback">
+              {{inactive_error_arr['patientStatusReason']}} 
+            </div>
+            </div>
+           
+          </div>
+          <div *ngIf="this.patientStatusReason=='Deceased'" class="col-md-6">
+              <label for="deceased_date">Deceased Date</label>
+              <span class="fieldRequired">*</span>
+              <!-- ((patientStatusForm.form.controls.patientDeceasedDate?.errors?.required && patientStatusForm.form.controls.patientDeceasedDate?.touched)|| patientStatusForm.form.controls.patientDeceasedDate?.errors?.ngbDate?.invalid) -->
+              <!-- inactive_error_arr['patientDeceasedDate'] -->
+              <input type="text" [maxDate]="getToday()" [(ngModel)]="patientDeceasedDate" class="form-control" (click)="d.toggle();" ngbDatepicker #d="ngbDatepicker" placeholder="MM/DD/YYYY"  name="patientDeceasedDate" [(ngModel)]="patientDeceasedDate"  class="form-control" id="deceased_date"  [ngClass]="{ 'is-invalid': patientStatusForm.form.controls.patientDeceasedDate?.status=='INVALID' && patientStatusFormSubmitted}" required>
+              <div class="invalid-feedback">
+                <span *ngIf=" patientStatusForm.form.controls.patientDeceasedDate?.errors?.required">Select Date</span>
+                <span *ngIf=" !patientStatusForm.form.controls.patientDeceasedDate?.errors?.required && patientStatusForm.form.controls.patientDeceasedDate?.errors?.ngbDate">Invalid Date</span>
+              </div>
+          </div>
+        </div>
+        <div class="form-group">
+            <label for="comments">Comments</label>
+            <textarea name="patientStatusComments" [(ngModel)]="patientStatusComments"  class="form-control" id="comments" rows="5"></textarea>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-default" (click)="c('Cross click')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+    </div>
+  </form>
+
+  </ng-template>
+  <a *ngIf="!patientStatus && mode!='add'&& type=='list'" class="dropdown-item" (click)="open(content)"><i class="action-active"></i> Activate</a>
+  <a *ngIf="patientStatus && mode!='add'&& type=='list'" class="dropdown-item" (click)="open(content)"><i class="action-deactivate"></i> Deactivate</a>
+  <button *ngIf="patientStatus && mode!='add' && type=='form'" class="btn-normal btn-primary" type="button" (click)="open(content)">Mark Inactive</button>
+  <button *ngIf="!patientStatus && mode!='add'&& type=='form'" class="btn-normal btn-primary" type="button" (click)="open(content )">Mark Active</button>
+  
+  <ng-template #notificationPopup let-c="close" let-d="dismiss">
+    <div class="modal-header">
+        <h4 class="modal-title" id="specialty-modal-basic-title">Notification Alert</h4>
+        <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+        </button>
+    </div>
+    <div class="sm-modal-body">
+        <span>eSuperbill and Charges exists for this patient. do you really want to inactive?</span>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-primary" (click)="c('yes')">Yes</button>
+        <button type="button" class="btn btn-default" (click)="c('')">No</button>
+    </div>
+</ng-template>

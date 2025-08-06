@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="20px" height="20px" viewBox="0 0 20 20" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 51.3 (57544) - http://www.bohemiancoding.com/sketch -->
+    <title>clock [#1315]</title>
+    <desc>Created with Sketch.</desc>
+    <defs>
+        <linearGradient x1="50%" y1="0%" x2="50%" y2="100%" id="linearGradient-1">
+            <stop stop-color="#FFFFFF" stop-opacity="0.5" offset="0%"></stop>
+            <stop stop-color="#000000" stop-opacity="0.5" offset="100%"></stop>
+        </linearGradient>
+        <path d="M129,13 C129,8.589 125.411,5 121,5 C116.589,5 113,8.589 113,13 C113,17.411 116.589,21 121,21 C125.411,21 129,17.411 129,13 M131,13 C131,18.523 126.523,23 121,23 C115.477,23 111,18.523 111,13 C111,7.477 115.477,3 121,3 C126.523,3 131,7.477 131,13 M127,14 C127,14.552 126.552,15 126,15 L122,15 C120.895,15 120,14.105 120,13 L120,8 C120,7.448 120.448,7 121,7 C121.552,7 122,7.448 122,8 L122,12 C122,12.55 122.45,13 123,13 L126,13 C126.552,13 127,13.448 127,14" id="path-2"></path>
+    </defs>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="add_patient" transform="translate(-378.000000, -451.000000)">
+            <g id="appointment" transform="translate(82.000000, 238.000000)">
+                <g id="content" transform="translate(13.000000, 18.000000)">
+                    <g id="first_appointment" transform="translate(54.000000, 64.000000)">
+                        <g id="date-&amp;-time" transform="translate(118.000000, 128.000000)">
+                            <g id="clock-[#1315]">
+                                <use fill="#B0B0B0" xlink:href="#path-2"></use>
+                                <use fill="url(#linearGradient-1)" xlink:href="#path-2"></use>
+                            </g>
+                        </g>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

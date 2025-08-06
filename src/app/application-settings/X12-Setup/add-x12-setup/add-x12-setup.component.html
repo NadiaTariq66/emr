@@ -1,0 +1,386 @@
+
+<div class="card-widget mt-15 mb-15">
+  <!-- <div class="card-widget-header">
+      <span *ngIf="X12Id && X12Id!=''"><i class="ic_grain" ></i> Edit X12 Setup</span>
+      <span *ngIf="!X12Id"><i class="ic_grain" ></i> Add X12 Setup</span>
+  <div class="pull-right">
+      <button type="button" class="close-gray" aria-label="Close" (click)="close()">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+  </div> -->
+
+  <div class="card-widget-body">
+    
+    <form class="needs-validation" novalidate="" [formGroup]="x12Form">
+
+      <div class="billing-era">
+        <div class="profile-holder">
+          <div>
+            <div class="parent-close">
+              <ul class="sub-tabs">
+                  <li>
+                    <a [ngClass]="{'active': activeTab == 'Sender' }" (click)="activeShowTab('Sender')">Sender</a>
+                  </li>
+                  <li>
+                    <a [ngClass]="{'active': activeTab == 'Receiver' }" (click)="activeShowTab('Receiver')" >Receiver</a>
+                  </li>
+                  <div class="clearfix"></div>
+               </ul>
+               <div class="x12-btn-close">
+                <button type="button" class="close-gray" aria-label="Close" (click)="closeX12()">
+                  <span aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+              
+            <div ng-show="activeTab == 'Sender'" [hidden]="activeTab != 'Sender'" >
+                  
+              <div class="form-row">
+                <div class="form-group col-md-3 mb-3">
+                  <label>1000A NM103 Name Last or Organization Name</label>
+                  <span class="fieldRequired">*</span>
+                  <input formControlName="SS1000ANM103" type="text" class="form-control"  placeholder="Enter 100A NM103 Organization Last Name"  [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['SS1000ANM103'].status=='INVALID' }">
+                  <div class="invalid-feedback">
+                    NM103 is required.
+                  </div>
+                </div>
+
+                <div class="form-group col-md-3 mb-3">
+                  <div class="autocomplate-scroller">
+                    <label>Clearing House</label>
+                    <span class="fieldRequired">*</span>
+                    <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['clearing_house_id'].status=='INVALID' }">
+                      <ng-select placeholder="Choose.." [clearable]="false" (change)="onChangeClearingHouse($event)" class="custom mr-2" [searchable]="true" formControlName="clearing_house_id" [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['clearing_house_id'].status=='INVALID' }">
+                        <ng-option value="">Choose..</ng-option>
+                        <ng-option [value]="clearHouse.id" *ngFor="let clearHouse of clearingHouseList">{{clearHouse.name}}</ng-option>
+                      </ng-select>
+                      <div class="invalid-feedback">
+                        Clearing House is required.
+                      </div>
+                    </div>
+                  </div>
+                 </div>
+
+                <div class="form-group col-md-3 mb-3">
+                  <label>Sender ID</label>
+                  <span class="fieldRequired">*</span>
+                  <input formControlName="interchange_sender_id"  type="text" class="form-control" placeholder="Enter Sender ID"  [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['interchange_sender_id'].status=='INVALID' }">
+                  <div class="invalid-feedback">
+                    Sender ID is required.
+                  </div>
+                </div>
+                <div class="form-group col-md-3 mb-3">
+                  <label>1000A Per02 Contact Name</label>
+                  <span class="fieldRequired">*</span>
+                  <input formControlName="SS1000APer02" type="text" autocomplete="100A_username" name="100A_username" class="form-control" placeholder="Enter 100A Per02 Contact Name"  [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['SS1000APer02'].status=='INVALID' }">
+                  <div class="invalid-feedback">
+                    1000A Per02 Contact Name is required.
+                  </div>
+                </div>
+         
+                <!-- <div class="form-group col-md-3 mb-3">
+                  <label>AA0 7 Sender Address 1</label>
+                  <span class="fieldRequired">*</span>
+                  <input formControlName="AA07" type="text" class="form-control" placeholder="Enter AA0 7 Sender Address 1"  [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['AA07'].status=='INVALID' }">
+                  <div class="invalid-feedback">
+                    AA0 7 Sender Address 1 is required.
+                  </div>
+                </div> -->
+              </div>
+
+              <div class="form-row">
+                
+                
+                <!-- <div class="form-group col-md-3 mb-3">
+                  <label>AA0 8 Sender Address 2</label>
+                  <span class="fieldRequired">*</span>
+                  <input formControlName="AA08" type="text" class="form-control" placeholder="Enter AA0 8 Sender Address 2"  [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['AA08'].status=='INVALID' }">
+                  <div class="invalid-feedback">
+                    AA0 8 Sender Address 2 is required.
+                  </div>
+                </div> -->
+
+                <!-- <div class="form-group col-md-9 mb-3">
+                  <app-zip [form]="x12Form" [state_label]="'AA0 10 State'" [city_label]="'AA0 9 City'" [zip_label]="'AA0 11 Zipcode'"  [state]="'AA010'" [city]="'AA09'" [zip]="'AA011'"   [cssClass]="'col-md-4'" [formSubmitted]="formSubmitted" ></app-zip>
+                </div> -->
+
+              </div>
+
+              <div class="form-row">
+                
+                <!-- <div class="form-group col-md-3 mb-3">
+                  <label>AA0 12 Region</label>
+                  <span class="fieldRequired">*</span>
+                  <input formControlName="AA012" type="text" class="form-control" placeholder="Enter AA0 12 Region"  [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['AA012'].status=='INVALID' }">
+                  <div class="invalid-feedback">
+                    AA0 12 Region is required.
+                  </div>
+                </div> -->
+
+             
+
+                <div class="form-group col-md-3 mb-3">
+                  <label>1000A Per04 Contact Telephone</label>
+                  <span class="fieldRequired">*</span>
+                  <input formControlName="SS1000APer04" autocomplete="1000A_telephone" name="1000A_telephone" type="text" class="form-control" mask="(000) 000-0000" placeholder="(___) ___-____" [clearIfNotMatch]="true"  [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['SS1000APer04'].status=='INVALID' }">
+                  <div class="invalid-feedback">
+                    1000A Per04 Contact Telephone is required.
+                  </div>
+                </div>
+            
+                <div class="form-group col-md-3 mb-3">
+                  <label>1000A  NM109 Identification Code</label>
+                  <span class="fieldRequired">*</span>
+                  <input formControlName="SS1000ANM109" autocomplete="NM109_Code" name="NM109_Code" type="text" class="form-control" placeholder="Enter 1000A  NM109 Identification Code"  [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['SS1000ANM109'].status=='INVALID' }">
+                  <div class="invalid-feedback">
+                    1000A  NM109 Identification Code is required.
+                  </div>
+                </div>
+
+                <div class="form-group col-md-3">
+                  <div class="form-check mt33">
+                       <input class="form-check-input" id="is_active" formControlName="is_active" type="checkbox" >
+                       <span class="checkmark"></span>
+                       <label class="form-check-label" for="is_active"> Active </label>
+                     </div>         
+                   </div>
+   
+
+              </div>
+
+            </div>
+
+              <div ng-show="activeTab == 'Receiver'" [hidden]="activeTab != 'Receiver'">
+
+                <div class="form-row">
+
+                  <div class="form-group col-md-3 mb-3">
+                    <label>1000A NM103 Name Last or Organization Name</label>
+                    <span class="fieldRequired">*</span>
+                    <input readonly formControlName="receiver_name" type="text" class="form-control" placeholder="Enter 1000A NM103 Name Last or Organization Name"  [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['receiver_name'].status=='INVALID' }">
+                      <div class="invalid-feedback">
+                        Receiver Name is required.
+                      </div>
+                  </div>
+
+                  <div class="form-group col-md-3 mb-3">
+                      <div class="autocomplate-scroller">
+                        <label>ISA01 Auth Info Qual</label>
+                        <span class="fieldRequired">*</span>
+                        <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['ISA01'].status=='INVALID' }">
+                        <ng-select placeholder="Choose.." class="custom mr-2" [searchable]="true" formControlName="ISA01" [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['ISA01'].status=='INVALID' }">
+                          <ng-option value="">Choose..</ng-option>
+                          <ng-option [value]="ISA01.option_id" *ngFor="let ISA01 of ISA01List">{{ISA01.title}}</ng-option>
+                        
+                        </ng-select>
+                          <div class="invalid-feedback">
+                            ISA01 Qual is required.
+                          </div>
+                        </div>
+                      </div>
+                  </div>
+                  <div class="form-group col-md-3 mb-3">
+                    <label>ISA02 Auth Info</label>
+                    <span class="fieldRequired">*</span>
+                    <input formControlName="ISA02" type="password" class="form-control" placeholder="Enter ISA02 Auth Info"  [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['ISA02'].status=='INVALID' }">
+                    <div class="invalid-feedback">
+                      ISA02  is required.
+                    </div>
+                  </div>
+                  <div class="form-group col-md-3 mb-3">
+                    <div class="autocomplate-scroller">
+                      <label>ISA03 Security Info Qual</label>
+                      <span class="fieldRequired">*</span>
+                      <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['ISA03'].status=='INVALID' }">
+                        <ng-select placeholder="Choose.." class="custom mr-2" [searchable]="true" formControlName="ISA03" [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['ISA03'].status=='INVALID' }">
+                          <ng-option value="">Choose..</ng-option>
+                          <ng-option [value]="ISA03.option_id" *ngFor="let ISA03 of ISA03List">{{ISA03.title}}</ng-option>
+                       
+                        </ng-select>
+                        <div class="invalid-feedback">
+                          ISA03 Qual is required.
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                 
+                </div>
+
+                <div class="form-row">
+
+                  <div class="form-group col-md-3 mb-3">
+                    <label>ISA04 Security Info</label>
+                    <span class="fieldRequired">*</span>
+                    <input formControlName="security_info" type="password" class="form-control" placeholder="Enter ISA04 Security Info"  [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['security_info'].status=='INVALID' }">
+                    <div class="invalid-feedback">
+                      ISA04 is required.
+                    </div>
+                  </div>
+
+                  <div class="form-group col-md-3 mb-3">
+                      <div class="autocomplate-scroller">
+                        <label>ISA05 Interchange Sender ID Qual</label>
+                        <span class="fieldRequired">*</span>
+                        <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['ISA05'].status=='INVALID' }">
+                          <ng-select placeholder="Choose.." class="custom mr-2"  [searchable]="true" formControlName="ISA05" [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['ISA05'].status=='INVALID' }">
+                            <ng-option value="">Choose..</ng-option>
+                           <ng-option [value]="ISA05.option_id" *ngFor="let ISA05 of ISA05List">{{ISA05.title}}</ng-option>
+                          </ng-select>
+                          <div class="invalid-feedback">
+                            ISA05 Qual is required.
+                          </div>
+                        </div>
+                      </div>
+                  </div>
+                  <div class="form-group col-md-3 mb-3">
+                    <label>Interchange Sender ID</label>
+                    <input readonly type="text" [value]="x12Form.controls['interchange_sender_id'].value"  class="form-control" placeholder="Enter Interchange Sender ID">
+                    <div class="invalid-feedback">
+                      Interchange Sender ID is required.
+                    </div>
+                  </div>
+                  <div class="form-group col-md-3 mb-3">
+                    <div class="autocomplate-scroller">
+                      <label>ISA07 Interchange Receiver ID Qual</label>
+                      <span class="fieldRequired">*</span>
+                      <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['ISA07'].status=='INVALID' }">
+                        <ng-select placeholder="Choose.." class="custom mr-2" [searchable]="true" formControlName="ISA07" [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['ISA07'].status=='INVALID' }">
+                          <ng-option value="">Choose..</ng-option>
+                          <ng-option [value]="ISA07.option_id" *ngFor="let ISA07 of ISA07List">{{ISA07.title}}</ng-option>
+                        </ng-select>
+                        <div class="invalid-feedback">
+                          ISA07 Qual is required.
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                 
+                </div>
+
+                <div class="form-row">
+
+                  <div class="form-group col-md-3 mb-3">
+                    <label>ISA08 Interchange Receiver ID</label>
+                    <span class="fieldRequired">*</span>
+                    <input formControlName="ISA08" type="text" class="form-control" placeholder="Enter ISA08 Interchange Receiver ID"  [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['ISA08'].status=='INVALID' }">
+                    <div class="invalid-feedback">
+                      ISA08 is required.
+                    </div>
+                  </div>
+
+                  <div class="form-group col-md-3 mb-3">
+                        <label>ISA11 Repetition Separator</label>
+                        <span class="fieldRequired">*</span>
+                        <input formControlName="ISA11" type="text" class="form-control" placeholder="Enter ISA11 Repetition Separator"  [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['ISA11'].status=='INVALID' }">
+                          <div class="invalid-feedback">
+                            ISA11 is required.
+                          </div>
+                  </div>
+                
+                  <div class="form-group col-md-3 mb-3">
+                    <label>ISA12 Interchange Control Version No</label>
+                    <span class="fieldRequired">*</span>
+                    <input formControlName="ISA12" type="text" class="form-control" placeholder="Enter ISA12 Interchange Control Version No"  [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['ISA12'].status=='INVALID' }">
+                    <div class="invalid-feedback">
+                      ISA12 is required.
+                    </div>
+                  </div>
+                  <div class="form-group col-md-3 mb-3">
+                    <div class="autocomplate-scroller">
+                      <label>ISA14 Acknowledgment Requested</label>
+                      <span class="fieldRequired">*</span>
+                      <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['ISA14'].status=='INVALID' }">
+                        <ng-select placeholder="Choose.." class="custom mr-2" [searchable]="true" formControlName="ISA14" [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['ISA14'].status=='INVALID' }">
+                          <ng-option value="">Choose..</ng-option>
+                          <ng-option [value]="ISA14.option_id" *ngFor="let ISA14 of ISA14List">{{ISA14.title}}</ng-option>
+                        </ng-select>
+                        <div class="invalid-feedback">
+                          ISA14 is required.
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                </div>
+
+                <div class="form-row">
+
+                  <div class="form-group col-md-3 mb-3">
+                    <div class="autocomplate-scroller">
+                      <label>ISA15 usage indicator</label>
+                      <span class="fieldRequired">*</span>
+                      <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['ISA15'].status=='INVALID' }">
+                        <ng-select placeholder="Choose.." class="custom mr-2" [searchable]="true" formControlName="ISA15" [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['ISA15'].status=='INVALID' }">
+                          <ng-option value="">Choose..</ng-option>
+                          <ng-option [value]="ISA15.option_id" *ngFor="let ISA15 of ISA15List">{{ISA15.title}}</ng-option>
+                        </ng-select>
+                        <div class="invalid-feedback">
+                          ISA15 is required.
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="form-group col-md-3 mb-3">
+                        <label>GS08 Version/Release/industry ID</label>
+                        <span class="fieldRequired">*</span>
+                        <input formControlName="GS08" type="text" class="form-control" placeholder="Enter GS08 Version/Release/industry ID"  [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['GS08'].status=='INVALID' }">
+                          <div class="invalid-feedback">
+                            GS08 Version/Release/industry ID is required.
+                          </div>
+                  </div>
+                
+                  
+
+                  <!-- <div class="form-group col-md-3 mb-3">
+                        <label>File Counter</label>
+                        <input formControlName="file_counter" type="text" class="form-control" placeholder="Enter File Counter"  [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['file_counter'].status=='INVALID' }">
+                  </div> -->
+                  <!-- <div class="form-group col-md-3 mb-3">
+                    <label>1000B NM109 Receiver Primary ID Num</label>
+                    <span class="fieldRequired">*</span>
+                    <input formControlName="RX1000BNM109" type="text" class="form-control" placeholder="Enter 1000B NM109 Receiver Primary ID Num"  [ngClass]="{ 'is-invalid': formSubmitted && x12Form.controls['RX1000BNM109'].status=='INVALID' }">
+                    <div class="invalid-feedback">
+                      1000B NM109 is required.
+                    </div>
+                  </div> -->
+                </div>
+
+                <div class="form-row">
+
+                  <div class="form-group col-md-3 mb-3">
+                    <div class="form-check form-inline-custom mt10">
+                      <input formControlName="ONEISA" class="form-check-input" type="checkbox" id="ONEISA">
+                      <span class="checkmark"></span>
+                      <label class="form-check-label" for="ONEISA"> ONE ISA create one file for all payers </label>
+                    </div>
+                  </div>
+                 
+                  <div class="form-group col-md-3 mb-3">
+                    <div class="form-check form-inline-custom mt10">
+                      <input formControlName="ANSI5010" class="form-check-input" type="checkbox" id="ansi_5010">
+                      <span class="checkmark"></span>
+                      <label class="form-check-label" for="ansi_5010"> ANSI 5010</label>
+                    </div>
+                  </div>
+                 
+
+                </div>
+
+              </div>
+            
+            </div>
+        </div>
+      </div>
+
+      
+    
+      <div class="text-right mt-15"><button class="btn-normal btn-primary" type="button" (click)="saveX12Setup()">Save</button></div>
+
+    </form>
+
+  </div>
+
+</div>
+

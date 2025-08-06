@@ -1,0 +1,87 @@
+
+.denied-claim-list > ul li:nth-child(1), .denied-claim-list-body a div:nth-child(1){width: 10%;}
+.denied-claim-list > ul li:nth-child(2), .denied-claim-list-body a div:nth-child(2){width: 10%;}
+.denied-claim-list > ul li:nth-child(3), .denied-claim-list-body a div:nth-child(3){width: 10%;}
+.denied-claim-list > ul li:nth-child(4), .denied-claim-list-body a div:nth-child(4){width: 13%;}
+.denied-claim-list > ul li:nth-child(5), .denied-claim-list-body a div:nth-child(5){width: 10%;}
+.denied-claim-list > ul li:nth-child(6), .denied-claim-list-body a div:nth-child(6){width: 12%;}
+.denied-claim-list > ul li:nth-child(7), .denied-claim-list-body a div:nth-child(7){width: 8%;}
+.denied-claim-list > ul li:nth-child(8), .denied-claim-list-body a div:nth-child(8){width: 8%;}
+.denied-claim-list > ul li:nth-child(9), .denied-claim-list-body a div:nth-child(9){width: 8%;}
+.denied-claim-list > ul li:nth-child(10), .denied-claim-list-body a div:nth-child(10){width: 10%;}
+.denied-claim-list > ul li:nth-child(11), .denied-claim-list-body a div:nth-child(11){width: 10%;}
+
+
+.actionLinks .dropdown-item .fa {
+    margin-top: 4px;
+    margin-right: 10px;
+    width: 12px;
+}
+.disable_a{
+    cursor: not-allowed;
+    pointer-events: none;
+    opacity: .65;
+}
+.card-widget-heading {
+    margin-top: 6px !important;
+}
+.reason-title{
+    height: 33px;
+}
+.wclose{
+    width: 57%;
+}
+.wopen{
+    width: 44%;
+}
+.fclose{
+    width: 38%;
+}
+.fopen{
+    width: 51%;
+}
+.reason-title p{
+    background-color: #d3d3d3;
+    font-size: 12px;
+    width: 100%;
+    padding: 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.quick-nav-slider-content ul li ul li {
+    padding-bottom: 10px !important;
+    padding-top: 10px !important;
+    text-align: center;
+    font-size: 12px;
+    font-weight:400 ;
+    cursor: pointer;
+}
+.quick-nav-slider-content ul li ul li:hover {
+background-color: #f1f1f1 !important;
+}
+
+.clear-input-group{    
+    right: 80px !important;
+}
+.pagination-denial-listing{
+    position: relative;
+    display: flex;
+    justify-content: center;
+}
+.pagination-denial-listing .pagination{
+    margin-right: 44px;
+}
+.pagination-denial-listing .pagination-number{
+    position: absolute;
+    right: 0;
+    top: 40px;
+    font-size: 12px;
+    color: #434343;
+  }
+.pagination-denial-listing .pagination-limit{
+    margin-top: 10px;
+    font-size: 12px;
+    width: 100px;
+    color: #434343;
+}

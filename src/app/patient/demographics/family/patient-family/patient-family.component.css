@@ -1,0 +1,10 @@
+.sub-tabs-content{
+    border-top:none;
+}
+.card-widget-header{
+    height: 0px;
+    border-bottom: none;
+}
+.profile-holder .sub-tabs{
+    border-bottom:none !important;
+}

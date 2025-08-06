@@ -1,0 +1,25 @@
+
+.procedure-list > ul li:nth-child(1), 
+.procedure-list-body a div:nth-child(1){
+    width: 10%;
+}
+.procedure-list > ul li:nth-child(2), 
+.procedure-list-body a div:nth-child(2){
+    width: 30%;
+}
+.procedure-list > ul li:nth-child(3), 
+.procedure-list-body a div:nth-child(3){
+    width: 20%;
+}
+.procedure-list > ul li:nth-child(4), 
+.procedure-list-body a div:nth-child(4){
+    width: 20%;
+}
+.procedure-list > ul li:nth-child(5), 
+.procedure-list-body a div:nth-child(5){
+    width: 20%;
+}
+.procedure-list > ul li:nth-child(6), 
+.procedure-list-body a div:nth-child(6){
+    width: 10%;
+}

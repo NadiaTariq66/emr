@@ -1,0 +1,140 @@
+<form [formGroup]="eligibilityForm" (submit)="verifyEligibility()">
+  <div class="row">
+    <div class="col-md-3 mb-3">
+      <label for="patient_name">Patient Name</label>
+      <span class="fieldRequired">*</span>
+      <input formControlName="patient_name" type="text" class="form-control" id="patient_name" placeholder="Type Here.." [ngClass]="{ 'is-invalid': eFormSubmitted && error_arr['patient_name'] }">
+      <div class="invalid-feedback"> {{error_arr['patient_name']}} </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <label for="service_date">Date of Service</label>
+      <span class="fieldRequired">*</span> 
+      
+      <input (click)="dp.toggle();" ngbDatepicker #dp="ngbDatepicker" formControlName="dos"  type="text" class="form-control" id="service_date" placeholder="MM/DD/YYYY" [ngClass]="{ 'is-invalid': eFormSubmitted && error_arr['dos'] }">
+      <div class="invalid-feedback"> {{error_arr['dos']}} </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <label for="mrn">MRN</label>
+      <span class="fieldRequired">*</span>
+      <input formControlName="mrn" type="text" class="form-control" id="mrn" placeholder="Type Here.." [ngClass]="{ 'is-invalid': eFormSubmitted && error_arr['mrn']}">
+      <div class="invalid-feedback"> {{error_arr['mrn']}} </div>
+    </div>
+    <div class="col-md-3 mb-3" *ngIf="current_practice_id != '165'">
+      <label for="location">Location</label>
+      <span class="fieldRequired">*</span>
+      <div class="ng-select-wrap"  [ngClass]="{ 'is-invalid': eFormSubmitted && this.eForm.location_id.status=='INVALID' }">
+        <ng-select
+           bindLabel="name" 
+           id="location_id"
+           [items]="locationList"
+         [clearable]="false"  class="custom" placeholder="Choose.." 
+         [searchable]="false" formControlName="location_id"
+         [ngClass]="{ 'is-invalid': eFormSubmitted && this.eForm.location_id.status=='INVALID'}">
+        </ng-select> 
+        <div class="invalid-feedback">
+        Location is required
+        </div>
+        </div>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-3 mb-3 autocomplate-scroller">
+      <label *ngIf="!eligibilityForm.controls['provider_id'].value || eligibilityForm.controls['provider_id'].value == ''" for="rendering_provider">Rendering</label>
+      <label *ngIf="eligibilityForm.controls['provider_id'].value && eligibilityForm.controls['provider_id'].value != ''"> <a class="customLink" (click)="openEditProvider(editProvider,'provider_id')">Rendering</a> </label>
+      <span class="fieldRequired">*</span>
+      <div class="row">
+        <div class="col-md-12">
+          <app-provider-search [formSubmitted]="eFormSubmitted" [form]="eligibilityForm" [providerType]="'rendering'" [name]="'provider_name'"></app-provider-search>
+        </div>
+      </div>
+    </div>
+    <div class="col-md-3 mb-3">
+      <div class="autocomplate-scroller">
+        <label for="insurance_plan">Insurance Plan</label>
+        <span class="fieldRequired">*</span>
+        <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': eFormSubmitted && error_arr['insurance_plan']}">
+          <ng-select formControlName="insurance_plan" placeholder="Type Here.." [clearable]="true"  (change)="onChangeInsurancePlan($event,true)"  [searchable]="true" [ngClass]="{ 'is-invalid': eFormSubmitted && error_arr['insurance_plan']}">
+            <ng-option *ngFor="let plan of insuranceList" [value]="plan.id">{{plan.plan_name}}</ng-option>
+          </ng-select>
+          <div class="invalid-feedback"> {{	error_arr['insurance_plan']}} </div>
+        </div>
+      </div>
+    </div>
+  
+
+  <div class="col-md-3 mb-3" style="padding-left: 8px;padding-right: 0px;">
+    <div class="row">
+      <div class="col-md-6">
+        <div class="form-group payment-due-radio" style="width: 137px;">
+          <label>Statement Header</label>
+          <label class="form-radio mt10">Service Type Code
+            <input formControlName="eligibilty_check" type="radio" (change)="changePaymentDueRadio()" id="payment_due" value="service" name="eligibilty_check">
+            <span class="checkmark"></span> </label>
+        </div>
+      </div>
+      <div class="col-md-6">
+        <div class="form-group payment-due-radio">
+          <label style="content-visibility: hidden;">Statement Header</label>
+          <label class="form-radio mt-16">Procedure Code
+            <input formControlName="eligibilty_check" type="radio" (change)="changePaymentDueRadio()" id="payment_due" value="cpt" name="eligibilty_check">
+            <span class="checkmark"></span> </label>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3 mb-3" *ngIf=" this.eligibilityForm.get('eligibilty_check').value=='service'">
+    <div class="autocomplate-scroller">
+      <label for="service_type">Service Type Code</label>
+      <span class="fieldRequired">*</span> 
+      <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': eFormSubmitted && error_arr['service_type']}">
+        <ng-select formControlName="service_type" placeholder="Type Here.." [clearable]="true" [searchable]="true" [ngClass]="{ 'is-invalid': eFormSubmitted && error_arr['service_type']}">
+          <ng-option *ngFor="let serviceType of serviceTypesFilteredCodes" [value]="serviceType.id">{{serviceType.title}}</ng-option>
+        </ng-select>
+        <div class="invalid-feedback"> {{error_arr['service_type']}} </div>
+      </div>
+    </div>
+  </div>
+  <div class="form-group col-md-3 mb-3" *ngIf=" this.eligibilityForm.get('eligibilty_check').value=='cpt'"> 
+    <label for="service_type">CPT Code</label>
+    <span class="fieldRequired">*</span> 
+    <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': eFormSubmitted && error_arr['cpt_codes']}">
+      <ng-select 
+      bindLabel="id"
+      placeholder="Type min. 3 characters" 
+      formControlName="cpt_codes" 
+      #cptSearchLookup 
+      [items]="CPTs$ | async"
+      [typeahead]="cptLookup$"
+      [loading]="cptLookupLoader"
+      [searchable]="true" 
+      [closeOnSelect]="true" 
+      [multiple]="true" 
+      [ngClass]="{ 'is-invalid': eFormSubmitted && error_arr['cpt_codes']}"
+      (blur)="onFocusOutCPT(cptSearchLookup)"
+      (change)="onChangeCPT()">
+      <ng-template ng-option-tmp let-cpt="item" let-item$="item$" let-index="index">
+        {{ cpt.name}}
+    </ng-template>
+      </ng-select>
+      <div class="invalid-feedback">
+        {{error_arr['cpt_codes']}}
+      </div>
+    </div>
+  </div>
+  
+</div>
+<div class="form-row">
+
+</div>
+<div class="text-right mt-15"><button class="btn-normal btn-primary btn-space mb-3" style="margin-top: 0px !important;" type="submit">Check Eligibility</button></div>
+</form>
+<app-patients-eligibility-listing [pid]="this.pid" [insurance_plan_id]="this.insurance_plan_id" [isCheckEligibility]="isCheckEligibility" [eligibilityFormValue]="eligibilityFormValue" (isVerifyEligibility)="isVerifyEligibility($event)"></app-patients-eligibility-listing>
+<ng-template #editProvider let-c="close" let-d="dismiss">
+	<div class="modal-header">
+		<h4 class="modal-title" id="modal-basic-title">Edit Provider</h4>
+		<button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')"> <span aria-hidden="true"></span> </button>
+	</div>
+	<div class="modal-body">
+		<app-edit-provider [popupSettings]="popupSettings" (userUpdated)="popupUserAdded($event, true)"></app-edit-provider>
+	</div>
+</ng-template>

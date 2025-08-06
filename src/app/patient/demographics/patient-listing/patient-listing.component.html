@@ -1,0 +1,297 @@
+<div class="card-widget mb-15">
+  <div class="card-widget-header">
+    <div class="card-widget-heading">
+    <span><i class="ic_grain"></i> Patients</span> 
+    <!-- <a href="javascript;:" class="ic_add_large"></a> -->
+    <div class="add-patient-dropdown">
+      <button (click)="addNewPatient(addPatientPopup);"  ngbTooltip="Add Patient" placement="top"  class="ic_add_large" type="button" id="dropdownMenu3">
+          <i></i>
+      </button>
+      <!-- <app-add-patient-btn addPatientType="listingAddPatient"></app-add-patient-btn> -->
+    </div>
+    <app-search-options [searchOptions]="searchOptions" [defaultOptions]="defaultOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+  </div>
+  <div class="pull-right">
+    <div class="patient-search pull-left">
+			<form (ngSubmit)="searchPatientByKeyword()">
+
+        <input (keyup)="checkKeywordSearch()" name="searchField" type="text" class="form-control" id="patientSearch" aria-describedby="patientSearchPanel" placeholder="Search your patient by name, email, age, time…" [(ngModel)]="searchField">
+        <button (click)="clearKeywordSearch()" *ngIf="searchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+						<span aria-hidden="true"></span>
+					</button>
+        <button  class="btn patient-search-btn"><i></i></button>
+        <!-- (click)="localSearch(searchField)" -->
+        <div class="clearfix"></div>
+        </form>
+    </div>
+      <!-- [class]="listViewType=='list'?'active':''" -->
+      <!-- [class]="listViewType=='grid'?'active':''" -->
+      <a (click)="toggleListView('list')" [ngClass]="{'active':listViewType=='list'}" class="list-view"><i></i></a>
+      <a (click)="toggleListView('grid')" [ngClass]="{'active':listViewType=='grid'}"  class="grid-view"><i></i></a>
+      <!-- <a ><i class="fa fa-search"></i></a> -->
+
+    </div>
+    <div class="clearfix"></div>
+  </div>
+  <div class="card-widget-body">
+      <app-search-form [formData]="patientSearchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" ></app-search-form>
+  <div class="list patient-list mt-20" [ngClass]="{'patient-grid-list':listViewType=='grid'}">
+    <ul>
+      <li (click)="sortTable('mrn',order['mrn'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='mrn') , 'asc': (order[path[0]] == 1 && path[0]=='mrn')}">MRN #</li>
+      <li (click)="sortTable('name',order['name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='name') , 'asc': (order[path[0]] == 1 && path[0]=='name')}">Patient</li>
+      <li>Phone</li>
+      <li (click)="sortTable('provider_name',order['provider_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='provider_name') , 'asc': (order[path[0]] == 1 && path[0]=='provider_name')}">Provider</li>
+      <li (click)="sortTable('patient_location',order['patient_location'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='patient_location') , 'asc': (order[path[0]] == 1 && path[0]=='patient_location')}">Location</li>
+      <li>Status</li>
+      <li (click)="sortTable('total_time',order['total_time'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='total_time') , 'asc': (order[path[0]] == 1 && path[0]=='total_time')}">CCM</li>
+    </ul>
+    <!-- [routerLink]="['/patient',patient.pid]" -->
+    <!-- | Filter : searchField : filterParams" -->
+    <div class="list-body patient-list-body" *ngFor="let patient of patientList | Sorting:path:order[path[0]]">
+      <a (dblclick)="loadPatient(patient)" (click)="selectedIndex=patient.pid" [ngClass]="{'active':selectedIndex==patient.pid}">
+        <div>
+          {{patient.mrn}}
+        </div>
+        <div>
+          <img [src]="imageBaseUrl+patient.pid +'&attachment_id='+patient.file" alt=""  ImgFallback [is_first]="(patient.sex=='Male'||patient.sex=='male')" ImgFallback1="assets/images/patient_male.png" ImgFallback2="assets/images/patient_female.png" />
+          <div class="patient-name"  style="width:80% !important">
+            <label fullNameDirective [fullName]="patient.full_name">{{patient.name}}</label>
+            <div class="patient-list-icons">
+              <span ngbTooltip="Hospice" placement="top" *ngIf="patient.is_hospice && patient.is_hospice!='0' && patient.hospice_organization" class="hospice_status_ic"></span>
+              <span ngbTooltip="Home Health" placement="top" *ngIf="patient.is_homehealth && patient.is_homehealth!='0'" class="homeHealth_status_ic"></span>
+            </div>
+          </div>
+          <div class="patient-dob" style="margin-left: 50px;">
+              {{patient.dob | _Date:'MM/dd/yyyy'}}
+          </div>
+          <span  class="patient-alert patient-aco" ngbTooltip="ACO" placement="top" *ngIf="patient.is_aco_patient && patient.is_aco_patient =='1'" >ACO</span>
+          <span  class="patient-alert patient-qmb" ngbTooltip="QMB" placement="top" *ngIf="patient.is_qmb_patient && patient.is_qmb_patient =='1' && (currentPracticeId == '204' || currentPracticeId == '449')" >QMB</span>
+          <span  class="patient-alert patient-pcc" ngbTooltip="Point Click Care Patient" placement="top" *ngIf="patient.pcc_import == 1" >PCC</span>
+        </div>
+
+        <div class="contacts-col" >
+         <section  class="phone-number" placement="right" container="body" triggers="mouseenter:mouseleave" [ngbPopover]="popContent" [popoverTitle]="popTitle">
+            <ng-container
+            *ngIf="patient.phone_biz!=''; then phone_biz; else phone_cell">
+          </ng-container>
+          <ng-template #phone_biz>
+              <span>W: {{patient.phone_biz |mask:'(000) 000-0000'}}</span>
+          </ng-template>
+            <ng-template #phone_cell>
+                <span *ngIf="patient.phone_cell!=''">M: {{patient.phone_cell |mask:'(000) 000-0000'}}</span>
+                <span *ngIf="patient.phone_cell=='' && patient.phone_home!=''">H: {{patient.phone_home |mask:'(000) 000-0000'}}</span>
+            </ng-template>
+         </section>
+            <ng-template #popContent>
+                <ul class="phone-list">
+                  <li *ngIf="patient.phone_cell!=''"> <span>M: {{patient.phone_cell |mask:'(000) 000-0000'}}</span></li>
+                  <li *ngIf="patient.phone_home!=''"><span >H: {{patient.phone_home |mask:'(000) 000-0000'}}</span></li>
+                  <li *ngIf="patient.phone_biz!=''"><span>W: {{patient.phone_biz |mask:'(000) 000-0000'}}</span> </li>
+
+                </ul> 
+            </ng-template>
+            <ng-template #popTitle> Phone Numbers</ng-template>
+          </div>
+      
+        <!-- <div>
+          <ng-container
+            *ngIf="patient.phone_biz!=''; then phone_biz; else phone_cell">
+          </ng-container>
+          <ng-template #phone_biz>
+              <span>W: {{patient.phone_biz |mask:'(000) 000-0000'}}</span>
+          </ng-template>
+            <ng-template #phone_cell>
+                <span *ngIf="patient.phone_cell!=''">M: {{patient.phone_cell |mask:'(000) 000-0000'}}</span>
+                <span *ngIf="patient.phone_cell=='' && patient.phone_home!=''">H: {{patient.phone_home |mask:'(000) 000-0000'}}</span>
+            </ng-template>
+        </div> -->
+        <!-- <div><span>{{patient.sex}}</span> <i *ngIf="(patient.sex=='Male'||patient.sex=='male')" class="male"></i><i *ngIf="(patient.sex=='Female'||patient.sex=='female')" class="female"></i></div> -->
+        <div>{{patient.provider_name}}</div>
+        <!-- <div>{{patient.billing_time}} {{patient.billing_time>0?'mins':'min'}}</div> -->
+        <!-- <div>{{patient.is_active?'Active':'Inactive'}}</div> -->
+        <div>{{patient.patient_location}}</div>
+        <div>
+          <span *ngIf="patient.is_active==true">Active</span>
+          <span *ngIf="patient.is_active==false">Inactive - {{patient.inactive_reason}}</span>
+        </div>
+        <div>
+          <span *ngIf="patient.ccm_status && patient.ccm_status=='active'">{{patient.total_time | SecToDays}}</span>
+          <span *ngIf="patient.ccm_status && patient.ccm_status!='active'">
+            <span class="ic_error"></span>
+          </span>
+        </div>
+        <!-- <div>
+          <ul>
+            <li placement="top" [ngbTooltip]="careteamMember.user_name" *ngFor="let careteamMember of patient_careteam_list[patient.pid]"><img src="../../../assets/images/placeholder_male.svg" alt="" /></li>
+            <li><img src="../../../assets/images/placeholder_male.svg" alt="" /></li>
+            <li><img src="../../../assets/images/placeholder_male.svg" alt="" /></li> 
+            
+          </ul>
+        </div> -->
+      </a>
+      <ul ngbDropdown class="navbar-nav actionLinks">
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" ngbDropdownToggle >
+             
+          </a>
+          <!-- [routerLink]="['/patient',patient.pid,'profile']" -->
+          <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+            <li *ngIf="view == 'popup'"><a class="dropdown-item" (click)="selectPatient(patient)"><i class="action-select"></i> Select</a></li>
+            <li><a class="dropdown-item" (click)="addUpdatePatient('edit',addPatientPopup,patient)" ><i class="action-edit"></i> Edit</a></li>
+            <li>
+              <activate-patient (statusEvent)="getPatientListing()" type="list" [patientStatus]="patient.is_active" mode="edit" [pid]="patient.pid"></activate-patient>
+            </li>
+          </ul>
+        </li>
+      </ul>
+
+    </div>
+    <div class="clearfix"></div>
+    <span *ngIf="this.patientList.length==0">No record exists</span>
+  </div>
+
+
+
+  </div>
+</div>
+<div class="clearfix"></div>
+<div class="pagination-listing" *ngIf="this.patientList.length>0">
+  	<ngb-pagination class="d-flex justify-content-center" (pageChange)=loadPatientListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" [disabled]='this.patientList.length==0'  aria-label="Default pagination"></ngb-pagination>
+    <div class="pagination-counter">Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}</div>
+  </div>
+  
+
+  
+<ng-template #addPatientPopup let-c="close">
+		<div class="modal-header">
+		  <h4 class="modal-title" id="modal-basic-title">{{popupSettings.patient?'Edit':'Add'}} Patient</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+		</div>
+		<div class="modal-body">
+		  <!-- <app-add-referring-provider [popupSettings]="popupSettings" (userAdded)="popupUserAdded($event)"></app-add-referring-provider> -->
+      <app-demographics [popupSettings]="popupSettings" (patientAdded)="patientAdded($event);"></app-demographics>
+      <!-- <app-add-location [popupSettings]="popupSettings" (locationAdded)="locationAdded($event);"></app-add-location> -->
+		</div>
+  </ng-template>
+  
+  <!----------------------------------------------
+    Popups Refrences for Advance Search  
+------------------------------------------------>
+<ng-template #insurance_search>
+  <form class="needs-validation" [formGroup]="advancedSearchForm">
+      <div [ngClass]="{'disable' : advancedSearchForm.controls['insurance'].status=='DISABLED'}">
+      <label>Plan</label>
+      <app-plan-search [formSubmitted]="'false'"  
+          [parentForm]="advancedSearchForm" 
+          [planControlName]="'insurance'" 
+          (selectedPlan)="getSelectedPlan($event)"
+          >
+     </app-plan-search>
+     </div>
+  </form>
+</ng-template>
+<ng-template #rendering_id_search>
+    <form class="needs-validation" [formGroup]="advancedSearchForm">
+      <div [ngClass]="{'disable' : advancedSearchForm.controls['rendering_name'].status=='DISABLED'}">
+        <label>Rendering Provider</label>
+        <app-provider-search 
+        [form]="advancedSearchForm" 
+        [providerType]="'rendering'" 
+        [name]="'rendering_name'"
+        [id]="'rendering_id'"  
+        >
+        </app-provider-search>
+      </div>
+    </form>
+  </ng-template>
+<ng-template #pcp_id_search>
+  <form class="needs-validation" [formGroup]="advancedSearchForm">
+    <div class="form-row">
+      <div class="col-sm-6">
+        <div class="form-group">
+          <label>Type</label>
+          <ng-select (change)="changePCPType()" formControlName="pcp_type" placeholder="Choose.." [searchable]="false" [clearable]="false">
+              <ng-option value="referring">Referring</ng-option>
+              <ng-option value="provider">Provider</ng-option>
+          </ng-select>
+        </div>
+
+      </div>
+      <div class="col-sm-6">
+        <div [ngClass]="{'disable' : advancedSearchForm.controls['pcp_name'].status=='DISABLED'}">
+          <label>Primary Care Provider</label>
+          <app-referring-provider-search 
+          *ngIf="advancedSearchForm.get('pcp_type').value=='referring'"
+          [form]="advancedSearchForm" 
+          [name]="'pcp_name'" 
+          [idInputControl]="'pcp_id'"
+          (results)="getReferringProviderSearchResults($event)" 
+          ></app-referring-provider-search>
+          <app-provider-search 
+          *ngIf="advancedSearchForm.get('pcp_type').value=='provider'"
+          [form]="advancedSearchForm" 
+          [providerType]="'rendering'" 
+          [name]="'pcp_name'"
+          [id]="'pcp_id'"  
+          >
+          </app-provider-search>
+        </div>
+      </div>
+    </div>
+   
+   
+   
+  </form>
+</ng-template>
+<ng-template #referring_id_search>
+  <form class="needs-validation" [formGroup]="advancedSearchForm">
+    <div [ngClass]="{'disable' : advancedSearchForm.controls['referring_name'].status=='DISABLED'}">
+      <label>Referring Provider</label>
+        <app-referring-provider-search 
+        [form]="advancedSearchForm" 
+        [name]="'referring_name'" 
+        [idInputControl]="'referring_id'" 
+        ></app-referring-provider-search>
+    </div>
+  </form>
+</ng-template>
+<ng-template #location_id_search>
+  <form class="needs-validation" [formGroup]="advancedSearchForm">
+      <div [ngClass]="{'disable' : advancedSearchForm.controls['location_name'].status=='DISABLED'}">
+      <label>Location</label>
+      <app-location-search  
+          [parentForm]="advancedSearchForm" 
+          [controlName]="'location_name'" 
+          [controlID]="'location_id'">
+      </app-location-search>
+      </div>
+  </form>
+</ng-template>
+<!-- 
+
+<ng-template #providerSearch>
+      <form class="needs-validation" [formGroup]="advancedSearchForm">
+          <label>Provider</label>
+          <app-add-referring-provider 
+          [popupSettings]="popupSettings" 
+          (userAdded)="popupUserAdded($event)"
+          ></app-add-referring-provider>
+      </form>
+  </ng-template>
+
+<ng-template #locationSearch>
+  <form class="needs-validation" [formGroup]="advancedSearchForm">
+      <label>Location</label>
+      <app-location-search  
+          [parentForm]="advancedSearchForm" 
+          [controlName]="'location'" 
+          [controlID]="'location_id'" 
+      >
+      </app-location-search>
+  </form>
+</ng-template>
+ -->
+<!----------------------------------------->
+	

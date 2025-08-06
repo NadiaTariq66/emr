@@ -1,0 +1,32 @@
+<!-- <ol class="breadcrumb" style="position: relative;top: 50px;left: 50px;">
+  <li *ngFor="let breadcrumb of breadcrumbs$ | async"
+      class="breadcrumb-item">
+    <a [routerLink]="[breadcrumb.url, breadcrumb.params]">
+      {{ breadcrumb.label }}
+    </a>
+  </li>
+</ol> -->
+<!-- *ngIf="breadcrumb.label.title&&breadcrumb.url.substring(breadcrumb.url.length-1) == '/'||breadcrumb.label.title&&last" -->
+<ol class="breadcrumb">
+<ng-template ngFor let-breadcrumb [ngForOf]="breadcrumbs" let-last = last>
+    <!-- <span *ngIf="last">{{breadcrumb.url}}</span>
+    <span *ngIf="last">$</span> -->
+    <li class="breadcrumb-item"
+        *ngIf="breadcrumb.label.title"
+        [ngClass]="{active: last}">
+      <a *ngIf="!last" >{{breadcrumb.label.title}}</a>
+      <span *ngIf="last" >{{breadcrumb.label.title}}</span>
+      <!-- [routerLink]="breadcrumb.url"  [queryParams]="this.qParams.queryParams" -->
+    </li>
+</ng-template>
+</ol>
+
+  <!-- <span *ngFor="let breadcrumb of breadcrumbs" let-last=last>
+  <ol class="breadcrumb">
+  <li *ngIf="breadcrumb.label.title&&breadcrumb.url.substring(breadcrumb.url.length-1) == '/'||breadcrumb.label.title&&last"
+      class="breadcrumb-item">
+    <a [routerLink]="breadcrumb.url">
+      {{ breadcrumb.label.title }}
+    </a>
+  </li>
+</ol> -->

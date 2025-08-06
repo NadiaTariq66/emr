@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="46px" height="46px" viewBox="0 0 46 46" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 52.2 (67145) - http://www.bohemiancoding.com/sketch -->
+    <title>markascharged_normal</title>
+    <desc>Created with Sketch.</desc>
+    <g id="Extras" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="markascharged_normal">
+            <polygon id="Bounds" fill="#FFFFFF" points="46 0 0 0 0 46 46 46"></polygon>
+            <g id="iconfinder_SLA_2093653" transform="translate(9.000000, 9.000000)" stroke="#767676" stroke-linecap="round" stroke-width="2">
+                <g id="SLA" transform="translate(1.272727, 1.272727)">
+                    <path d="M24.4363636,25.0727273 L1.01818182,25.0727273 C0.636363636,25.0727273 0.381818182,24.8181818 0.381818182,24.4363636 L0.381818182,1.01818182 C0.381818182,0.636363636 0.636363636,0.381818182 1.01818182,0.381818182 L24.4363636,0.381818182 C24.8181818,0.381818182 25.0727273,0.636363636 25.0727273,1.01818182 L25.0727273,24.4363636 C25.0727273,24.7545455 24.7545455,25.0727273 24.4363636,25.0727273 Z" id="Path"></path>
+                    <g id="Group" transform="translate(3.818182, 4.454545)">
+                        <g transform="translate(0.000000, 12.727273)" id="Path">
+                            <path d="M0.572727273,2.67272727 L8.52727273,2.67272727"></path>
+                        </g>
+                        <g transform="translate(0.000000, 6.363636)" id="Path">
+                            <path d="M0.572727273,2.67272727 L8.52727273,2.67272727"></path>
+                            <path d="M12.5363636,1.78181818 L14.1272727,3.5"></path>
+                            <path d="M17.2454545,0.318181818 L14.1272727,3.5"></path>
+                        </g>
+                        <g id="Path">
+                            <path d="M0.572727273,2.67272727 L8.52727273,2.67272727"></path>
+                            <path d="M12.5363636,1.78181818 L14.1272727,3.5"></path>
+                            <path d="M17.2454545,0.318181818 L14.1272727,3.5"></path>
+                        </g>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

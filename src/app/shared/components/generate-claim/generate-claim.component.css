@@ -1,0 +1,10 @@
+.status-alert>div {
+    display: inline-block;
+    padding: 9px 12px;
+    vertical-align: middle;
+}
+.status-alert>div:nth-child(1) {width: 25%}
+.status-alert>div:nth-child(2) {width: 20%}
+.status-alert>div:nth-child(3) {width: 35%}
+.status-alert>div:nth-child(4) {width: 20%}
+/* .collapse-panel>div:nth-child(5) {width: 20%} */

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="80px" height="80px" viewBox="0 0 80 80" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 51.3 (57544) - http://www.bohemiancoding.com/sketch -->
+    <title>upload img</title>
+    <desc>Created with Sketch.</desc>
+    <defs></defs>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="add_patient_form" transform="translate(-150.000000, -149.000000)">
+            <g id="upload-img" transform="translate(150.000000, 149.000000)">
+                <circle id="Oval-3" fill="#15C17F" cx="40" cy="40" r="40"></circle>
+                <path d="M40,39 C35.582,39 32,42.582 32,47 C32,51.418 35.582,55 40,55 C44.418,55 48,51.418 48,47 C48,42.582 44.418,39 40,39 L40,39 Z M34,32 L34,30 C34,28.896 34.896,28 36,28 L44,28 C45.104,28 46,28.896 46,30 L46,32 L34,32 Z M46,24 L34,24 C31.79,24 30,25.79 30,28 L30,32 L24,32 C21.79,32 20,33.79 20,36 L20,52 C20,54.21 21.79,56 24,56 L26,56 C27.104,56 28,55.104 28,54 C28,52.896 27.104,52 26,52 C24.896,52 24,51.104 24,50 L24,38 C24,36.896 24.896,36 26,36 L54,36 C55.104,36 56,36.896 56,38 L56,50 C56,51.104 55.104,52 54,52 C52.896,52 52,52.896 52,54 C52,55.104 52.896,56 54,56 L56,56 C58.21,56 60,54.21 60,52 L60,32 L58,32 L58,30 C58,28.896 57.104,28 56,28 C54.896,28 54,28.896 54,30 L54,32 L50,32 L50,28 C50,25.79 48.21,24 46,24 L46,24 Z M40,43 C42.206,43 44,44.794 44,47 C44,49.206 42.206,51 40,51 C37.794,51 36,49.206 36,47 C36,44.794 37.794,43 40,43 L40,43 Z" id="camera-[#962]" fill="#FFFFFF"></path>
+            </g>
+        </g>
+    </g>
+</svg>

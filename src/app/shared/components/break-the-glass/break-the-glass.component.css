@@ -1,0 +1,11 @@
+.glass-header{
+    border-bottom: 1px solid grey;
+}
+.glass-detail{
+    padding: 20px;
+}
+.glass-description{
+    margin: auto;
+    font-size: 16px;
+    font-weight: 600;
+}

@@ -1,0 +1,137 @@
+<form [formGroup]="referralForm">
+<div  class="form-row">
+  <div class="col-md-3">
+    <div class=" mb-3">
+      <a (click)="openDialerPopup(dialerPopupRef)" class="normal-font text-primary"><i class="fa fa-phone-square" aria-hidden="true"></i>
+        Follow up with Patient</a>
+    </div>
+    <div>
+      <a (click)="openDialerPopup(dialerPopupRef)" class="normal-font text-primary"><i class="fa fa-phone-square" aria-hidden="true"></i> 
+        Follow up with Referred Provider
+        <span *ngIf="currentReferral?.referring_to_phone">- {{currentReferral?.referring_to_phone}}</span>
+      </a>
+    </div>
+    
+    
+    
+  </div>
+  <div class="col-md-3">
+    <div class="form-check mb-3">
+      <input formControlName="is_patient_instruction_given" class="form-check-input" id="" type="checkbox" >
+      <span class="checkmark"></span>
+      <label class="form-check-label" for="">Patient Referral/Instruction Given</label>
+    </div>
+    <div class="form-check">
+      <input formControlName="is_summary_of_care_sent" class="form-check-input" id="" type="checkbox" >
+      <span class="checkmark"></span>
+      <label class="form-check-label" for="">Summary of Care/Record Send</label>
+    </div>
+
+  </div>
+  <div class="col-md-3">
+    <label>Status</label>
+    <div class="ng-select-wrap">
+      <ng-select formControlName="status" placeholder="Choose.." [items]="this.statusList" bindLabel="title" bindValue="title">
+      </ng-select>
+    </div>
+  </div>
+</div>
+
+<div class="form-row mt-20">
+  <div class="col-md-6 mb-3">
+    <label for="review_remarks">Review Remarks 
+      <a class="ic_add mt-3" ngbTooltip="Add" placement="top" (click)="showAddRemarks=true"></a>
+    </label>
+    <textarea [formControlName]="'review'" *ngIf="showAddRemarks" id="comments" class="form-control" rows="4" placeholder="Type here"></textarea>
+    <div class="mt-2 add-remove-btns" *ngIf="showAddRemarks">
+      <a class="btn btn-primary" (click)="saveFollowupReferral()"><i class="fa fa-plus"></i></a>
+      <a class="btn btn-danger" (click)="showAddRemarks=false"><i class="fa fa-minus"></i></a>
+    </div>
+    <div class="review-list" >
+      <div *ngFor="let review of currentReferral?.reviews">
+        <span>{{review.review_create | date:'MM/dd/yyyy'}}</span> - 
+        <span>{{review.review_comments}} .</span> <span> ({{review.user_name}})</span>
+      </div>
+    </div>
+  </div>
+  <div>
+  </div>
+</div>
+<div class="text-right mt-20" *ngIf="view=='popup'">
+  <button class="btn-normal btn-primary" type="button" (click)="saveFollowupReferral()">Save</button>
+</div>
+</form>
+
+
+<ng-template #dialerPopupRef let-c="close">
+	<div class="modal-header">
+		<h4 class="modal-title" id="modal-basic-title">Dialer</h4>
+		<button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+			<span aria-hidden="true"></span>
+		</button>
+	</div>
+	<div class="modal-body dialer-modal">
+    <div class="row">
+      <div class="col-12">
+        <div class="form-group dailer-phone-number">
+          <label>Only US number (Without country code)</label>
+          <input [(ngModel)]="dial_number" class="form-control" id="home_phone" mask="(000) 000-0000"  type="text" value="" >
+          <button type="button" class="close-gray" aria-label="Close" (click)="clearNumber()">
+              <span aria-hidden="true"></span>
+          </button>
+        </div>
+
+      </div>
+
+    </div>  
+    
+    <div class="row no-gutters" *ngFor="let dialer of dialPad;let i = index">
+        <div class="col-4" *ngFor="let num of dialer[i]">
+          <button class="btn btn-primary btn-block" (click)="dialedNumber(num)">{{num}}</button>
+        </div>
+        <!-- <div class="col-4"><button class="btn btn-primary btn-block">2</button></div>
+        <div class="col-4"><button class="btn btn-primary btn-block">3</button></div> -->
+    </div>
+      <!-- <div class="row no-gutters">
+        <div class="col-4"><button class="btn btn-primary btn-block">4</button></div>
+        <div class="col-4"><button class="btn btn-primary btn-block">5</button></div>
+        <div class="col-4"><button class="btn btn-primary btn-block">6</button></div>
+      </div>
+      <div class="row no-gutters">
+        <div class="col-4"><button class="btn btn-primary btn-block">7</button></div>
+        <div class="col-4"><button class="btn btn-primary btn-block">8</button></div>
+        <div class="col-4"><button class="btn btn-primary btn-block">9</button></div>
+      </div> -->
+      <div class="row no-gutters">
+        <div class="col-4"><button class="btn btn-primary btn-block" (click)="openCallLogsPopup(callLogsPopupRef)"><i class="ic_call_log"></i></button></div>
+        <div class="col-4"><button class="btn btn-primary btn-block" (click)="dialedNumber(0)">0</button></div>
+        <div class="col-4"><button class="btn btn-primary btn-block" (click)="removeNumber()"><i class="ic_backspace"></i></button></div>
+      </div>
+      <div class="row justify-content-md-center">
+        <div class="col-12 text-center">
+            <button class="call-btn"><i class="fa fa-phone" aria-hidden="true"></i></button>
+
+        </div>
+         
+
+      </div>
+
+
+	</div>
+</ng-template>
+
+<ng-template #callLogsPopupRef let-c="close">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Call logs</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="sm-modal-body">
+      <span *ngIf="callHistoryList.length==0">No record found..</span>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-primary" (click)="closePopup()">Back</button>
+    </div>
+  </ng-template>
+  

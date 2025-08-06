@@ -1,0 +1,5 @@
+.diagnosis-list > ul li:nth-child(1), .diagnosis-list-body a div:nth-child(1){width: 20%;}
+.diagnosis-list > ul li:nth-child(2), .diagnosis-list-body a div:nth-child(2){width: 40%;}
+.diagnosis-list > ul li:nth-child(3), .diagnosis-list-body a div:nth-child(3){width: 20%;}
+.diagnosis-list > ul li:nth-child(4), .diagnosis-list-body a div:nth-child(4){width: 20%;}
+

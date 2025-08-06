@@ -1,0 +1,160 @@
+.sub-tabs-content{
+    border-top:none;
+}
+.card-widget-header{
+    height: 0px;
+    border-bottom: none;
+}
+.profile-holder .sub-tabs{
+    border-bottom:none;
+}
+.allocated-advance-list > ul li:nth-child(1), .allocated-advance-list-body a > div:nth-child(1){
+    width: 17.5%;
+}
+.allocated-advance-list > ul li:nth-child(2), .allocated-advance-list-body a > div:nth-child(2){
+    width: 14.5%;
+}
+.allocated-advance-list > ul li:nth-child(3), .allocated-advance-list-body a > div:nth-child(3){
+    width: 14.5%;
+}
+.allocated-advance-list > ul li:nth-child(4), .allocated-advance-list-body a > div:nth-child(4){
+    width: 14.5%;
+}
+.allocated-advance-list > ul li:nth-child(5), .allocated-advance-list-body a > div:nth-child(5){
+    width: 14.5%;
+}
+.allocated-advance-list > ul li:nth-child(6), .allocated-advance-list-body a > div:nth-child(6){
+    width: 14.5%;
+}
+.allocated-advance-list > ul li:nth-child(7), .allocated-advance-list-body a > div:nth-child(7){
+    width: 10%;
+}
+
+.total-amount > div:nth-child(4){
+  text-align: right;
+}
+.total-amount:hover{
+background-color: transparent !important;
+}
+.total-amount .total{
+    text-align: right;
+}
+.print{
+    border: none;
+}
+
+.deductible-list > ul li:nth-child(1), .deductible-list-body a > div:nth-child(1){
+    width: 20%;
+}
+.deductible-list > ul li:nth-child(2), .deductible-list-body a > div:nth-child(2){
+    width: 20%;
+}
+.deductible-list > ul li:nth-child(3), .deductible-list-body a > div:nth-child(3){
+    width: 20%;
+}
+.deductible-list > ul li:nth-child(4), .deductible-list-body a > div:nth-child(4){
+    width: 20%;
+}
+.deductible-list > ul li:nth-child(5), .deductible-list-body a > div:nth-child(5){
+    width: 20%;
+}
+.deductible-list-body a.balance > div:nth-child(1){
+    width: 75.5% !important;
+}
+.deductible-list-body a.balance > div:nth-child(2){
+    width: 25% !important;
+}
+
+.ledger-accounts-list > ul li:nth-child(1){width: 12%;}
+.ledger-accounts-list > ul li:nth-child(2){width: 10%;}
+.ledger-accounts-list > ul li:nth-child(3){width: 12%;}
+.ledger-accounts-list > ul li:nth-child(4){width: 12%;}
+.ledger-accounts-list > ul li:nth-child(5){width: 9%;}
+.ledger-accounts-list > ul li:nth-child(6){width: 9%;}
+.ledger-accounts-list > ul li:nth-child(7){width: 9%;}
+.ledger-accounts-list > ul li:nth-child(8){width: 8%;}
+.ledger-accounts-list > ul li:nth-child(9){width: 9%;}
+.ledger-accounts-list > ul li:nth-child(10){width: 10%;}
+
+.ledger-accounts-list-body a div:nth-child(1){width: 12%;}
+.ledger-accounts-list-body a div:nth-child(2){width: 10%;}
+.ledger-accounts-list-body a div:nth-child(3){width: 12%;}
+.ledger-accounts-list-body a div:nth-child(4){width: 12%;}
+.ledger-accounts-list-body a div:nth-child(5){width: 9%;}
+.ledger-accounts-list-body a div:nth-child(6){width: 9%;}
+.ledger-accounts-list-body a div:nth-child(7){width: 9%;}
+.ledger-accounts-list-body a div:nth-child(8){width: 8%;}
+.ledger-accounts-list-body a div:nth-child(9){width: 9%;}
+.ledger-accounts-list-body a div:nth-child(10){width: 10%;}
+
+
+
+.finance-charges-list > ul li:nth-child(1), .finance-charges-list-body a > div:nth-child(1){width: 20%;}
+.finance-charges-list > ul li:nth-child(2), .finance-charges-list-body a > div:nth-child(2){width: 20%;}
+.finance-charges-list > ul li:nth-child(3), .finance-charges-list-body a > div:nth-child(3){width: 20%;}
+.finance-charges-list > ul li:nth-child(4), .finance-charges-list-body a > div:nth-child(4){width: 20%;}
+.finance-charges-list > ul li:nth-child(5), .finance-charges-list-body a > div:nth-child(5){width: 20%;}
+
+.payment-paid-list > ul li:nth-child(1), .payment-paid-list-body a > div:nth-child(1){
+    width: 20%;
+}
+.payment-paid-list > ul li:nth-child(2), .payment-paid-list-body a > div:nth-child(2){
+    width: 20%;
+}
+.payment-paid-list > ul li:nth-child(3), .payment-paid-list-body a > div:nth-child(3){
+    width: 15%;
+}
+.payment-paid-list > ul li:nth-child(4), .payment-paid-list-body a > div:nth-child(4){
+    width: 15%;
+}
+.payment-paid-list > ul li:nth-child(5), .payment-paid-list-body a > div:nth-child(5){
+    width: 10%;
+}
+.payment-paid-list > ul li:nth-child(6), .payment-paid-list-body a > div:nth-child(6){
+    width: 10%;
+}
+.payment-paid-list > ul li:nth-child(7), .payment-paid-list-body a > div:nth-child(7){
+    width: 10%;
+}
+.collapse-panel {
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    background-color: #FAFAFA;
+    font-size: 13px;
+    font-weight: 300;
+    padding: 10px 14px;
+    margin-left: 41px;
+    position: relative;
+}
+.collapse-grid-row{
+    display: table;
+    width: 100%;
+}
+.collapse-grid-cell{
+    display: table-cell;
+}
+.collapse-grid-row .collapse-grid-cell:nth-child(1) { width: 28%;}
+.collapse-grid-row .collapse-grid-cell:nth-child(2) { width: 14%;}
+.collapse-grid-row .collapse-grid-cell:nth-child(3) { width: 15%;}
+.collapse-grid-row .collapse-grid-cell:nth-child(4) { width: 15%;}
+.collapse-grid-row .collapse-grid-cell:nth-child(5) { width: 10%;}
+.collapse-grid-row .collapse-grid-cell:nth-child(6) { width: 20%;}
+.p.collapse-grid-row .collapse-grid-cell:nth-child(7) { width: 10%;}
+.eye_{
+    padding-left: 5px;
+}
+
+@media print {
+    .allocated-advance-list ul li,
+    .deductible-list ul li,
+    .ledger-accounts-list ul li,
+    .finance-charges-list ul li,
+    .payment-paid-list ul li {
+      color: black !important;  /* Ensure pure black */
+      font-weight: 700 !important; /* Bold text */
+    }
+    .eye_{
+        display: none;
+    }
+}
+  

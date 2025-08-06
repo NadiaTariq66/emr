@@ -1,0 +1,325 @@
+<div class="card-widget mt-15 mb-15">
+  <div class="card-widget-header">
+	<i class="ic_grain"></i> Add {{isUser?'User':'Provider'}}
+	<div class="pull-right" *ngIf="view!='popup'">
+		<button type="button" class="close-gray" aria-label="Close" (click)="cancelAddProvider()">
+		  <span aria-hidden="true"></span>
+		</button>
+	  </div>
+	</div>
+	<form scrollToFirstInvalid [formGroup]="addProviderForm" (submit)="saveProvider()">
+  <div class="card-widget-body">
+  	<div class="row">
+  		<div class="col-md-4 autocomplate-scroller searchProviderTemp autocompProviderScroller">
+  			<div class="form-group clearInput">
+			    <label for="search">Search by Name</label>
+			    <input type="text" #providerLookupInstance="ngbTypeahead"  formControlName="srchProviderName" (focusout)="clearAddProviderLookup($event.target.value,providerLookupInstance,'srchProviderName','srchProvider')" [ngbTypeahead]="searchProvider" [inputFormatter]="formatter"  [resultTemplate]="searchProviderTemplate" placeholder="Type min. 3 characters" class="form-control">
+				<button  (click)="clearKeywordSearch(addProviderForm,'srchProviderName')" *ngIf="(this.form.srchProviderName.value!=''||this.form.srchProviderName.value) && showInputLoader==false" type="button" class="close-gray clear-input-form-search" aria-label="Close">
+					<span aria-hidden="true"></span>
+				</button>
+				<div class="lookup-loader" *ngIf="showInputLoader">
+					<img src="../assets/images/input_loader.gif" />
+				</div>
+			</div>
+			  <p>If person you are looking for, already have an account with Ethizo</p>
+	  			
+
+
+
+
+
+
+  		</div>
+  		<div class="col-md-4">
+
+
+
+  			<div class="card">
+			  <div class="card-body" >
+			  	<div class="box-list" *ngIf="providerSelected==true">
+	  				<div class="box-list-left">
+	  					<img src="../../../assets/images/patient_male.png" alt="" />
+	  				</div>
+	  				<div class="box-list-right">
+	  					<h4>{{currentProvider.fname}} {{currentProvider.lname}}</h4>
+	  					<p>{{currentProvider.user_type_title}} / Advanced Heart Failure and Transplant Cardiology</p>
+	  					<p>Email: {{currentProvider.email}}</p>
+	  					<p>Phone: {{currentProvider.phone}}</p>
+	  					<p>NPI: {{currentProvider.npi}}</p>
+	  					<a class="close-icon" (click)="clearProvider()"></a>
+	  				</div>
+	  			</div>
+				<h6 *ngIf="providerSelected==false">The person DOES NOT have a Ethizo ID, create an invitation.</h6>
+				<div *ngIf="providerSelected==false">
+					<div class="form-row mt-3">
+						<div class="form-group col-md-4">
+							<label for="">First Name</label>
+							<span class="fieldRequired">*</span>
+							
+							<input formControlName="fname" autocomplete="fname" name="fname" type="text" class="form-control" id="" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && this.form.fname.status=='INVALID'}">
+								<div class="invalid-feedback">
+								<span>First Name is required</span>
+							</div>
+						</div>
+						<div class="form-group col-md-4">
+							<label for="">Middle Name</label>
+							<input formControlName="mname" type="text" autocomplete="mname" name="mname" class="form-control" id="" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && this.form.mname.status=='INVALID'}">
+								<div class="invalid-feedback">
+								<span>Middle Name is required</span>
+							</div>
+						</div>
+						<div class="form-group col-md-4">
+							<label for="">Last Name</label>
+							<span class="fieldRequired">*</span>
+							<input formControlName="lname" type="text" autocomplete="lname" name="lname" class="form-control" id="" placeholder="Type Here.."  [ngClass]="{ 'is-invalid': formSubmitted && this.form.lname.status=='INVALID' }">
+							<div class="invalid-feedback">
+								<span>Last Name is required</span>
+							</div>
+						</div>
+			    	</div>
+			    <div class="form-group">
+						<label for="">Email</label>
+						<span class="fieldRequired">*</span>
+						
+				    <input formControlName="email" autocomplete="user_eml10" name="user_eml10" type="email" class="form-control" id="" placeholder="Type Here.."  [ngClass]="{ 'is-invalid': formSubmitted && this.form.email.status=='INVALID' }">
+				    <div class="invalid-feedback">
+							<span *ngIf="this.form?.email?.hasError('required')">Email is required</span>
+							<span *ngIf="this.form?.email?.hasError('email')">Invalid email address</span>
+						</div>
+				  </div>
+				  <div class="form-group">
+						<label for="">Mobile Number</label>
+						<span class="fieldRequired">*</span>
+						
+				    <input formControlName="phone" autocomplete="mNumber" name="mnumber" mask="(000) 000-0000" [clearIfNotMatch]="true" type="text" class="form-control" id="" placeholder="(___) ___-____"  [ngClass]="{ 'is-invalid': formSubmitted && this.form.phone.status=='INVALID'}">
+				    <div class="invalid-feedback">
+							<span *ngIf="this.form.phone.hasError('required')">Phone number is required</span>
+						</div>
+				  </div>
+				</div>
+				  <div class="form-group">
+						<label for="">Invite as</label>
+						<span class="fieldRequired">*</span>
+						
+				    <!-- <select (change)="changeUserType($event.target.value)" formControlName="user_type" class="custom-select" [ngClass]="{ 'is-invalid': formSubmitted && error_arr['user_type']}">
+				    	<option [value]="user.id" *ngFor="let user of userTypesList" [hidden]="user.title!='Provider'">{{user.title}}</option>
+					</select> -->
+					<div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && this.form.user_type.status=='INVALID'}">
+							<ng-select (change)="changeUserType($event)" [clearable]="false"  class="custom" placeholder="Choose.." [searchable]="false" formControlName="user_type"  [ngClass]="{ 'is-invalid': formSubmitted && this.form.user_type.status=='INVALID'}">
+								<ng-option value="">Choose..</ng-option>
+								<ng-option [value]="user.id" *ngFor="let user of userTypesList">{{user.title}}</ng-option>
+								
+							</ng-select>
+								<div class="invalid-feedback">
+									<span *ngIf="this.form.user_type.hasError('required')">Invite As is required</span>
+									
+								</div>
+						  </div>
+				  
+				  </div>
+					<div class="form-group autocomplate-scroller rel">
+						<label for="">User Role</label>
+						<span class="fieldRequired">*</span>
+						
+				    <input placeholder="Type Here.." formControlName="provider_role" #providerRoleLookupInstance="ngbTypeahead" (focusout)="clearLookup($event.target.value,providerRoleLookupInstance,'provider_role')" (focus)="provider_role_focus$.next($event.target.value)" type="text" class="form-control" id="" [ngbTypeahead]="providerRoleSearch" [inputFormatter]="formatter" [resultTemplate]="providerRoleSearchTemplate" [ngClass]="{ 'is-invalid': formSubmitted && this.form.provider_role.status=='INVALID'}">
+					<button  (click)="clearKeywordSearch(addProviderForm,'provider_role')" *ngIf="((this.form.provider_role.value!=''||this.form.provider_role.value) && userRoleLoader==false)"  type="button" class="close-gray clear-input-form-search" aria-label="Close">
+						<span aria-hidden="true"></span>
+					</button>
+					<div class="lookup-loader" *ngIf="userRoleLoader" >
+						<img src="../assets/images/input_loader.gif" />
+					</div>
+					<div class="invalid-feedback">
+							<span>Provider role is required</span>
+						</div>
+					</div>
+					<div *ngIf="this.addProviderForm.get('user_type').value!=''">
+					<div  class="form-group">
+						<label for="">UPIN {{this.addProviderForm.get('user_type').value}}</label>
+				    <input maxlength="11" formControlName="upin" mask="00000000000" class="form-control" [ngClass]="{ 'is-invalid': formSubmitted && this.form.upin.status=='INVALID'}" placeholder="Type Here..">
+				    <div class="invalid-feedback">
+							<span>Upin must be digits only</span>
+						</div>
+					</div>
+					<div class="form-group">
+						<label for="">State License Number</label>
+						
+				    <input maxlength="11" formControlName="state_license_number" mask="00000000000"  type="text" class="form-control" id=""  [ngClass]="{ 'is-invalid': formSubmitted && this.form.state_license_number.status=='INVALID'}" placeholder="Type Here..">
+				    <div class="invalid-feedback">
+							<span>State license number is required</span>
+						</div>
+					</div>
+					<div class="form-group">
+						<label for="">Tax Type</label>
+						<span class="fieldRequired">*</span>
+						
+				    <!-- <select (change)="changeTaxType($event.target.value)" formControlName="tax_type" class="custom-select" [ngClass]="{ 'is-invalid': formSubmitted && error_arr['tax_type']}">
+				    	<option value="EIN" selected>EIN</option>
+				    	<option value="SSN">SSN</option>
+					</select> -->
+					<div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && this.form.tax_type.status=='INVALID'}">
+							<ng-select [clearable]="false"  class="custom" placeholder="Choose.." [searchable]="false" (change)="changeTaxType($event)" formControlName="tax_type"  [ngClass]="{ 'is-invalid': formSubmitted && this.form.tax_type.status=='INVALID'}" >
+									<ng-option value="">Choose..</ng-option>
+									<ng-option value="EIN" selected>EIN</ng-option>
+									<ng-option value="SSN">SSN</ng-option>
+							</ng-select>
+							<div class="invalid-feedback">
+									<span *ngIf="this.form.tax_type.hasError('required')">Tax type is required</span>
+							</div>
+						  </div>
+
+				    
+					</div>
+					<div class="form-group">
+						<label for="">EIN</label>
+						<span *ngIf="this.form.tax_type.value=='EIN'" class="fieldRequired">*</span>
+						
+				    <input formControlName="ein" mask="00-0000000" [clearIfNotMatch]="true"  type="text" class="form-control" id="" placeholder="__-_______"  [ngClass]="{ 'is-invalid': formSubmitted && this.form.ein.status=='INVALID'}">
+				    <div class="invalid-feedback">
+							<span *ngIf="this.form.ein.hasError('required')">EIN is required</span>
+						</div>
+					</div>
+					<div class="form-group">
+						<label for="">SSN</label>
+						<span *ngIf="this.form.tax_type.value=='SSN'" class="fieldRequired">*</span>
+						
+				    <input formControlName="ssn"  mask="000-00-0000" [clearIfNotMatch]="true" type="text" class="form-control" id="" placeholder="___-__-____"  [ngClass]="{ 'is-invalid': formSubmitted && this.form.ssn.status=='INVALID'}">
+				    <div class="invalid-feedback">
+							<span *ngIf="this.form.ssn.hasError('required')">SSN is required</span>
+						</div>
+					</div>
+					<div class="form-group">
+						<label for="">NPI</label>
+						<span class="fieldRequired">*</span>
+						
+				    <input maxlength="10" formControlName="npi"  mask="0000000000" type="text" class="form-control" id=""  [ngClass]="{ 'is-invalid': formSubmitted && this.form.npi.status=='INVALID'}" placeholder="Type Here..">
+				    <div class="invalid-feedback">
+							<span *ngIf="this.form.npi.hasError('required')">Npi is required</span>
+							<span *ngIf="this.form.npi.hasError('minlength')">Npi must be exactly 10 digits</span>
+							<span *ngIf="this.form.npi.hasError('pattern')">Invalid NPI</span>
+						</div>
+					</div>
+					<div class="form-group">
+						<label for="">Specialty</label>
+						<span class="fieldRequired">*</span>
+						<app-speciality-lookup [form]="addProviderForm" [submitted]="formSubmitted" [userId]="providerId" [inputFormControl]="addProviderForm.controls['specialty_id']" ></app-speciality-lookup>
+					</div>
+					<!-- *ngIf="this.form.provider_types[billing].value==false || this.form.provider_types[billing].value==''" -->
+					<!-- <div class="form-group" *ngIf="this.addProviderForm.get('provider_types[billing]').value==false" >
+							<label for="">Location</label>
+							
+						<select (change)="changeBillingAddress($event.target.value)" formControlName="cmbBillingLocation" class="custom-select">
+							<option value="">Choose...</option>
+							<option [value]="location.id" *ngFor="let location of locationList">{{location.name}}</option>
+						</select>
+						
+					</div>
+					<div *ngIf="this.form.cmbBillingLocation.value!=''&& this.addProviderForm.get('provider_types[billing]').value==false" class="form-group" >
+						<input formControlName="billingLocationDetail"  type="text" class="form-control" [readonly]="this.form.cmbBillingLocation.value!=''">
+					</div> -->
+					<!-- *ngIf="this.form.provider_types[billing].value==true" -->
+
+					<!-- *ngIf="this.addProviderForm.get('provider_types[billing]').value==true" -->
+					<div class="form-group">
+						<label for="">Billing Address</label>
+						<ng-select [clearable]="false" [searchable]="false" (change)="changeBillingAddress($event)" formControlName="cmbBillingLocation" class="custom">
+								<ng-option value="">Choose...</ng-option>
+								<ng-option [value]="location.id" *ngFor="let location of locationList">{{location.name}}</ng-option>
+						</ng-select>
+				    
+					</div>
+					<!-- *ngIf="this.form.cmbBillingLocation.value!=''&&this.addProviderForm.get('provider_types[billing]').value==true" -->
+					<div  *ngIf="this.form.cmbBillingLocation.value!=''" class="form-group" >
+				    <input formControlName="billingLocationDetail"  type="text" class="form-control" [readonly]="this.form.cmbBillingLocation.value!=''">
+					</div>
+					<!-- *ngIf="this.form.provider_types[payto].value==true" -->
+					<!-- *ngIf="this.addProviderForm.get('provider_types[payto]').value==true" -->
+					<div class="form-group">
+						<label for="">Pay To Address</label>
+				    
+						<ng-select [clearable]="false" [searchable]="false" (change)="changePayToAddress($event)" formControlName="cmbPayAddress" class="custom">
+								<ng-option value="">Choose...</ng-option>
+								<ng-option [value]="location.id" *ngFor="let location of locationList">{{location.name}}</ng-option>
+						</ng-select>
+				    
+					</div>
+					<!-- *ngIf="this.form.cmbPayAddress.value!=''&&this.addProviderForm.get('provider_types[payto]').value==true"  -->
+					<div  *ngIf="this.form.cmbPayAddress.value!=''"  class="form-group">
+				    <input formControlName="payAddressDetail" type="text" class="form-control" [readonly]="this.form.cmbPayAddress.value!=''">
+					</div>
+					<div class="form-check form-inline-custom">
+						<input formControlName="provider_types[rendering]" class="form-check-input" type="checkbox" value="" id="defaultCheck1">
+						<span class="checkmark"></span>
+							<label class="form-check-label" for="defaultCheck1">
+								Rendering
+							</label>
+						</div>
+						<div class="form-check form-inline-custom">
+							<input (change)="changeBillingCheck($event.target.value)" formControlName="provider_types[billing]" class="form-check-input" type="checkbox" value="" id="defaultCheck1">
+							<span class="checkmark"></span>
+							<label class="form-check-label" for="defaultCheck1">
+								Billing
+							</label>
+						</div>
+						<div class="form-check form-inline-custom">
+							<input formControlName="provider_types[payto]" class="form-check-input" type="checkbox">
+							<span class="checkmark"></span>
+							<label class="form-check-label" for="defaultCheck1">
+								Pay To
+							</label>
+						</div>
+						<div class="form-check form-inline-custom">
+							<input formControlName="provider_types[supervising]" class="form-check-input" type="checkbox" value="" id="defaultCheck1">
+							<span class="checkmark"></span>
+							<label class="form-check-label" for="defaultCheck1">
+								Supervising
+							</label>
+						</div>
+						<div class="form-check form-inline-custom">
+							<input formControlName="idology" class="form-check-input" type="checkbox" value="" id="defaultCheck1">
+							<span class="checkmark"></span>
+							<label class="form-check-label" for="defaultCheck1">
+								Skip Identity verification (NOT RECOMMENDED)
+							</label>
+						</div>
+					</div>
+
+			  </div>
+			</div>
+  		</div>
+  	</div>
+    <div class="text-right">
+    	<button *ngIf="this.view!='popup'" (click)="cancelAddProvider()"  class="btn-normal btn-default" type="button">Cancel</button>
+    	<button class="btn-normal btn-primary" type="submit">Send Invitation</button>
+    </div>
+	</div>
+</form>
+</div>
+
+
+<ng-template #searchProviderTemplate let-provider="result" let-t="term" >
+	<!-- <div (click)="selectProvider(provider)">
+		<span>{{provider.fname}} {{provider.lname}}</span><br>
+		<span>{{provider.user_type_title}}</span>
+	</div> -->
+	<!-- <a [routerLink]="['/patient']" style="color: black;text-decoration:none;"> -->
+	<!-- </a> -->
+	<div class="box-list sm-box-list" (click)="selectProvider(provider)">
+		<div class="box-list-left">
+			<img src="../../../assets/images/patient_male.png" alt="" />
+		</div>
+		<div class="box-list-right">
+			<h4>{{provider.fname}} {{provider.lname}}</h4>
+			<!-- <p>{{provider.Specialty[0].specialty_title}}</p> -->
+			<p>NPI: {{provider.npi}}</p>
+			<p>Title: {{provider.user_type_title}}</p>
+		</div>
+	</div>
+
+</ng-template>
+
+<ng-template #providerRoleSearchTemplate let-role="result" let-t="term" >
+	<!-- <a [routerLink]="['/patient']" style="color: black;text-decoration:none;"> -->
+			{{ role.title}}
+	<!-- </a> -->
+
+</ng-template>

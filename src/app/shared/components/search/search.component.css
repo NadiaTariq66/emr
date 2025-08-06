@@ -1,0 +1,30 @@
+/* ul.searchOptionsContainer li+li {border-top: 1px solid} */
+ul.searchOptionsContainer label {padding: 0 10px;}
+.searchOptionsContainer{
+    position: absolute;
+    background-color: #fff;
+    width: 100%;
+    left: 0;
+    top: 100%;
+    border: 1px solid #ccc;
+    padding: 10px;
+    border-radius: 5px;
+    z-index: 2;
+}
+/* .searchOptionsContainer .form-inline .input-group, .form-inline .custom-select{
+
+} */
+.searchOptionsList > li{
+    float: left;
+    margin-right: 20px;
+}
+.dynamicSearchFields {
+    border-top: 1px solid #ddd;
+}
+.dynamicSearchFields label {
+    padding: 10px 0;
+    font-weight: bold;
+}
+.searchFormFooter{
+    padding-bottom: 20px;
+}

@@ -1,0 +1,396 @@
+<div class="card-widget mb-15">
+  <div class="card-widget-header">
+          <i class="ic_grain"></i> {{this.pid ? 'Patient Eligibility' : 'Patients Eligibility'}}
+          <app-search-options [searchOptions]="searchOptions"  [defaultOptions]="defaultOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+          
+          
+      <div class="pull-right">
+      <div *ngIf="pid == ''" class="patient-search pull-right">
+          <form (ngSubmit)="searchkeywordEligibilities()">
+                  <input (keyup)="checkKeywordSearch($event)" autocomplete="off" type="text" class="form-control" name="eligibilitySearch" id="eligibilitySearch" aria-describedby="eligibilitySearch" placeholder="Search your Eligibility by Patient Name, Provider..." [(ngModel)]="eligibilitySearchField" />
+                  <button (click)="clearKeywordSearch()" *ngIf="eligibilitySearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+                          <span aria-hidden="true"></span>
+                  </button>
+                  <button  class="btn patient-search-btn" type="submit"><i></i></button>
+                  <div class="clearfix"></div>
+          </form>
+      </div>
+	  <div class="quick-nav-slider pull-right mt7">
+		<a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected"
+			(click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+		<div class="quick-nav-slider-content bulk-action-menu">
+			<ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+				<li *ngIf="isAuditLogEnabled"><a ngbTooltip="Audit Log" (click)="openAuditLog(auditLogContent)" placement="top" class="filter-icon audit-log"></a></li>
+				<li><a class="filter-icon exportas-excel" (click)="exportAsCSV()" placement="top" ngbTooltip="Export As Excel"></a></li>
+			</ul>
+		</div>
+		</div>
+      </div>
+      <div class="clearfix"></div>
+      </div>
+<div class="card-widget-body non-sorting-table">
+
+  <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" (getAdvanceSearchFormValue)="getAdvanceSearchFormValue($event)"></app-search-form>
+
+<div class="list eligibility-list mt-20">
+    <ul>
+      <li>Patient</li>
+      <li>Policy No</li>
+      <li>Plan</li>
+      <li>DOS</li>
+      <li>Priority</li>
+      <li>Service Type / Procedure Code</li>
+      <li>Eligibility Date</li>
+      <li>Copay</li>
+      <li>Deductible</li>
+      <li>Provider</li>
+      <li>Status</li>
+      <li>Coverage Status</li>
+    </ul>
+</div>
+<div class="list-body eligibility-list-body list-body active"  *ngFor="let eHistory of eligibilityHistoryList">
+  <a>
+    <div fullNameDirective [fullName]="eHistory['full_name']">{{eHistory['patient_name']}}</div>
+    <div>{{eHistory['policy_no']}}</div>
+    <div>{{eHistory['insurance_plan_name']}}</div>
+    <div>{{eHistory['dos'] |_Date:'MM/dd/yyyy'}}</div>
+    <div>{{eHistory['type_name']}}</div>
+    <div>{{eHistory['eq_service']? eHistory['eq_service'] : eHistory['cpts']}}</div>
+    <div>{{eHistory['created']|_Date:'MM/dd/yyyy h:mm a'}}</div>
+    <div>${{eHistory['copay']}}</div>
+    <div>${{eHistory['deductible']}}</div>
+    <div>{{eHistory['provider_name']}}</div>
+    <div>{{eHistory['status']}}
+		<span>{{eHistory['insurance_plan_type'] == 1 ? '(P)' : (eHistory['insurance_plan_type'] == 2 ? '(D)' : (eHistory['insurance_plan_type'] == 4 ? '(I)' : (eHistory['insurance_plan_type'] == 5 ? '(V)' : ''))) }}</span>
+	</div>
+    <div>
+		<span [ngClass]="{'cyan-color':eHistory['eligibility_status']==true,'red-color':eHistory['eligibility_status']==false}">{{eHistory['eligibility_status']?'Eligible':eHistory['eligibility_status']==false ? 'Not Eligible': ''}}</span>
+	</div>
+    </a>
+
+    <ul #listDropdown="ngbDropdown" ngbDropdown class="navbar-nav actionLinks">
+      <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+          <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                  <li><a class="dropdown-item" (click)="getEligibilityHistory(eHistory)"><i class="fa fa-eye"></i> View</a></li>
+                  <li><a class="dropdown-item" (click)="viewFile(eHistory['id'],'270',viewFilePopup)"><i class=" action-view-file"></i> View EDI 270</a></li>
+                  <li><a class="dropdown-item" (click)="viewFile(eHistory['id'],'271',viewFilePopup)"><i class="action-view-file"></i> View EDI 271</a></li>
+          </ul>
+      </li>
+  </ul>
+</div>
+
+</div>
+</div>
+<div class="pagination-listing" *ngIf="this.eligibilityHistoryList.length!=0">
+<ngb-pagination class="d-flex justify-content-center" (pageChange)=loadEligibilityHistoryListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+<div class="pagination-counter">
+      Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+</div>
+</div>
+
+<ng-template #viewFilePopup let-c="close" let-d="dismiss">
+  <app-view-edi-file [popupSettings]="popupSettings"></app-view-edi-file>
+</ng-template>
+
+<ng-template #eligibilityDetailVew let-c="close" let-d="dismiss">
+	<div class="modal-header">
+		<h4 class="modal-title" id="modal-basic-title">Patient Eligibility Detail</h4>
+		<button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click');"> <span aria-hidden="true"> </span> </button>
+	</div>
+	<div class="box-lg">
+		<div class="modal-body gray-bg">
+			<div class="row">
+				<div class="col-md-5">
+					<div class="box min-h298">
+						<div class="box-body p-20">
+							<h4>{{patientObj.subscriber_name}}</h4>
+							<div class="clearfix"></div>
+							<p><strong>Gender:</strong> {{patientObj.gender}}</p>
+							<p><strong>Date of Birth:</strong> {{patientObj.dob | _Date:'MM/dd/yyyy'}}</p>
+							<p><strong>Status:</strong> &nbsp; <span [ngClass]="{'cyan-color':headerInfoObj['Status']=='Accepted','red-color':headerInfoObj['Status']=='Rejected'}">{{headerInfoObj['Status']}}</span> </p>
+							<p class="mt-20"><strong>Address:</strong> {{patientObj.address}}</p>
+							<p><strong>Relationship with Insured:</strong> {{patientObj.relationship}}</p>
+							<p><strong>Eligibility Date:</strong> {{headerInfoObj['EligibilityDate']|_Date:'MM/dd/yyyy hh:mm:ss'}}</p>
+							<p><strong>Eligibility Status:</strong> &nbsp; <span [ngClass]="{'cyan-color':headerInfoObj['EligibilityStatus']==true,'red-color':headerInfoObj['EligibilityStatus']==false}">{{headerInfoObj['EligibilityStatus']?'Eligible':'Not Eligible'}}</span> <span> for the Service Type({{headerInfoObj['ServiceTypeName']}})</span> </p>
+						</div>
+					</div>
+				</div>
+				<div class="col-md-7">
+					<div class="row"> 
+						
+						<!-- Subscriber Box -->
+						<div class="col-md-6">
+							<div class="box">
+								<div class="box-header">Subscriber</div>
+								<div class="sm-box-body">
+									<div class="row">
+										<div class="col-md-6">Name</div>
+										<div class="col-md-6">{{subscriberObj['subscriber_name']}}</div>
+									</div>
+									<div class="row">
+										<div class="col-md-6">Gender</div>
+										<div class="col-md-6">{{subscriberObj['gender']}}</div>
+									</div>
+									<div class="row">
+										<div class="col-md-6">Member ID</div>
+										<div class="col-md-6">{{subscriberObj['member_id']}}</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						
+						<!-- Payer Box -->
+						<div class="col-md-6">
+							<div class="box mb-0">
+								<div class="box-header">Payer</div>
+								<div class="sm-box-body">
+									<div class="row">
+										<div class="col-md-6">Payer Name</div>
+										<div class="col-md-6">{{payerObj['payer_name']}}</div>
+									</div>
+									<div class="row">
+										<div class="col-md-6">Payer Identification</div>
+										<div class="col-md-6">{{payerObj['payer_id']}}</div>
+									</div>
+									<div class="row">
+										<div class="col-md-6">Contact</div>
+										<div class="col-md-6">{{payerObj['contact']}}</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+					<div class="row"> 
+						<!-- Provider Box -->
+						<div class="col-md-6">
+							<div class="box mb-0">
+								<div class="box-header">Provider</div>
+								<div class="sm-box-body">
+									<div class="row">
+										<div class="col-md-6">Name</div>
+										<div class="col-md-6">{{providerObj['provider_name']}}</div>
+									</div>
+									<div class="row">
+										<div class="col-md-6">Speciality</div>
+										<div class="col-md-6">{{providerObj['specialty']}}</div>
+									</div>
+									<div class="row">
+										<div class="col-md-6">NPI</div>
+										<div class="col-md-6">{{providerObj['npi']}}</div>
+									</div>
+									<div class="row">
+										<div class="col-md-6">Contact</div>
+										<div class="col-md-6">{{providerObj['contact']}}</div>
+									</div>
+								</div>
+							</div>
+						</div>
+						
+						<!-- Primry Care physician Box -->
+						<div class="col-md-6">
+							<div class="box">
+								<div class="box-header">Primary Care Physician</div>
+								<div class="sm-box-body">
+									<div class="row">
+										<div class="col-md-6">Name</div>
+										<div class="col-md-6">{{primaryCareProvider['pcp_name']}}</div>
+									</div>
+									<div class="row">
+										<div class="col-md-6">Speciality</div>
+										<div class="col-md-6">{{primaryCareProvider['service_provider']}}</div>
+									</div>
+									<div class="row">
+										<div class="col-md-6">NPI</div>
+										<div class="col-md-6">{{primaryCareProvider['npi']}}</div>
+									</div>
+								</div>
+
+							</div>
+						</div>
+					</div>
+					<div class="row" *ngIf="subscriber_coverageObj && (current_practice_id == '111' || current_practice_id == '1237')"> 
+						<!-- Subscriber Covergae Information Box -->
+						<div class="col-md-6">
+							<div class="box mb-0">
+								<div class="box-header">Subscriber Coverage Information</div>
+								<div class="sm-box-body">
+									<div class="row" *ngFor="let key of objectKeys(subscriber_coverageObj)">
+										<div class="col-md-6">{{key}}</div>
+										<div class="col-md-6">{{subscriber_coverageObj[key]}}</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div *ngIf="alertKeys.length!=0" class="responsive-modal-panel non-sorting-table">
+				<div  *ngIf="alertKeys.length!=0" class="responsive-modal-header"> <span>Alerts</span> </div>
+				<ngb-accordion [ngClass]="{'responsive-accordion':alertPanelCollapsedState==true}" (panelChange)="alertPanelCollapsed($event)" #alertAcc="ngbAccordion" [closeOthers]="true">
+					<ngb-panel *ngFor="let alertKey of alertKeys" [id]="alertKey">
+						<ng-template ngbPanelTitle> <span><i [ngClass]="{'ic-plus':alertAcc.isExpanded(alertKey)==false,'ic-minus':alertAcc.isExpanded(alertKey)==true}"></i> {{alertKey}}</span> </ng-template>
+						<ng-template ngbPanelContent>
+						<div *ngIf="alertKey != 'Other Payer Exist'">
+							<div class="list list-popup-error">
+								<ul>
+									<li>Field</li>
+									<li>Inquiry Info</li>
+									<li>Payer Response Info</li>
+								</ul>
+							</div>
+							<div  class="list-body list-popup-error-body" *ngFor="let obj of benifitAlerts[alertKey]"> <a>
+								<div>{{obj.fieldname}}</div>
+								<div>{{obj.edi_270_value}}</div>
+								<div>{{obj.edi_271_value}}</div>
+								</a> 
+							</div>
+						</div>
+						<div *ngIf="alertKey == 'Other Payer Exist'">
+							<div class="other-payer-exist-message">
+								<i class="fa fa-info-circle info-icon"></i>
+								<span>
+									Please review the <b>'Other or Additional Payer'</b> and <b>'Contact Following Entity for Eligibility or Benefit Information'</b> sections for more details.
+								</span>
+							</div>
+						</div>
+						</ng-template>
+					</ngb-panel>
+				</ngb-accordion>
+			</div>
+			<!-- *ngIf="serviceTypeBenifitKeys.length>0" -->
+			<div *ngIf="errorKeys.length!=0" class="responsive-modal-panel non-sorting-table">
+				<div  *ngIf="errorKeys.length!=0" class="responsive-modal-header"> <span>Error Summary</span> </div>
+				<ngb-accordion [ngClass]="{'responsive-accordion':errorPanelCollapsedState==true}" (panelChange)="errorPanelCollapsed($event)" #errorAcc="ngbAccordion" [closeOthers]="true">
+					<ngb-panel *ngFor="let errorKey of errorKeys" [id]="errorKey">
+						<ng-template ngbPanelTitle> <span><i [ngClass]="{'ic-plus':errorAcc.isExpanded(errorKey)==false,'ic-minus':errorAcc.isExpanded(errorKey)==true}"></i> {{benifitErrors[errorKey][0]['error_type']}}</span> </ng-template>
+						<ng-template ngbPanelContent>
+							<div class="list list-popup-error">
+								<ul>
+									<li>Reject Reason</li>
+									<li>Description</li>
+									<li>Followup Action</li>
+								</ul>
+							</div>
+							<div  class="list-body list-popup-error-body" *ngFor="let obj of benifitErrors[errorKey]"> <a>
+								<div>{{obj.reject_reason}}</div>
+								<div>{{obj.error_description}}</div>
+								<div>{{obj.followup_action}}</div>
+								</a> </div>
+						</ng-template>
+					</ngb-panel>
+				</ngb-accordion>
+			</div>
+			<div *ngIf="serviceTypeBenifitKeys.length>0" class="responsive-modal-panel non-sorting-table">
+				<div *ngIf="serviceTypeBenifitKeys.length>0" class="responsive-modal-header"> <span>Service Type Benefits</span> </div>
+				<ngb-accordion [ngClass]="{'responsive-accordion':panelCollapsedState==true}" class="responsive-accordion" (panelChange)="panelCollapsed($event)" #serviceTypeAcc="ngbAccordion" [closeOthers]="true"> 
+					
+					<!--  [title]="serviceKey" -->
+					<ngb-panel *ngFor="let serviceKey of serviceTypeBenifitKeys" [id]="serviceKey">
+						<ng-template ngbPanelTitle> <span><i [ngClass]="{'ic-plus':serviceTypeAcc.isExpanded(serviceKey)==false,'ic-minus':serviceTypeAcc.isExpanded(serviceKey)==true}"></i> {{serviceKey}}</span> </ng-template>
+						<ng-template ngbPanelContent>
+							<div class="list list-popup-location">
+								<ul>
+									<li>&nbsp;</li>
+									<li>Coverage Level</li>
+									<li>Service Type</li>
+									<li>Insurance Type</li>
+									<li>Description</li>
+									<li>Amount/Quantity</li>
+									<li>Authorization</li>
+									<li>Network Indicator</li>
+									<li>Procedure Code</li>
+									<li>Benefit Date</li>
+								</ul>
+							</div>
+							<div  class="list-body list-popup-location-body" *ngFor="let obj of serviceTypeBenifits[serviceKey]; let count = index;"> <a>
+								<div>
+									<a *ngIf="(obj['message'] && obj['message']!='') || (obj['payer_name'] && obj['payer_name']!='')" [ngClass]="{'ic-sm-plus' : serviceBenifitMsgStatus[serviceKey][count]==false,'ic-sm-minus' : serviceBenifitMsgStatus[serviceKey][count]==true }" (click)="collapseBenifitStatus('service_benifit',serviceKey,count)" ngbTooltip="messages" class="ic-sm-plus"></a>
+								</div>
+								<div>{{obj.coverage_level_code}}</div>
+								<div>{{obj.service_types}}</div>
+								<div>{{obj.insurance_type}}</div>
+								<div>{{obj.description}}</div>
+								<div>{{obj.amount_quantity}}</div>
+								<div>{{obj.authorization}}</div>
+								<div>{{obj.in_plan_network_indicator}}</div>
+								<div>{{obj.procedure_code}}</div>
+								<div [innerHTML]="obj['benefit_date'] | SafeUrl:'html'"></div>
+								<div class="message-holder" *ngIf="serviceBenifitMsgStatus[serviceKey][count]==true"> 
+									<ng-container *ngIf="obj['payer_name']">
+										<pre class="message-content pre-content" [innerHTML]="obj.payer_name" ></pre> 
+										<hr *ngIf="obj['message'] && obj['message'].length>0">
+									</ng-container>
+									<ng-container *ngIf="obj['message'] && obj['message'].length>0">
+										<span *ngFor="let msg of obj['message']" class="message-content" [innerHTML]="'Message: ' + (msg | linebreaks)"></span>
+									</ng-container>
+								</div>
+								</a> 
+							</div>
+						</ng-template>
+					</ngb-panel>
+				</ngb-accordion>
+			</div>
+			<div *ngIf="otherBenifitKeys.length>0" class="responsive-modal-panel non-sorting-table">
+				<div *ngIf="otherBenifitKeys.length>0" class="responsive-modal-header"> <span>Other Benefits</span> </div>
+				<ngb-accordion [ngClass]="{'responsive-accordion':otherPanelCollapsedState==true}" (panelChange)="otherPanelCollapsed($event)" #otherBenifitAcc="ngbAccordion" [closeOthers]="true">
+					<ngb-panel *ngFor="let otherKey of otherBenifitKeys" [id]="otherKey">
+						<ng-template ngbPanelTitle> <span><i [ngClass]="{'ic-plus':otherBenifitAcc.isExpanded(otherKey)==false,'ic-minus':otherBenifitAcc.isExpanded(otherKey)==true}"></i> {{otherKey}}</span> </ng-template>
+						<ng-template ngbPanelContent>
+							<div class="list list-popup-location">
+								<ul>
+									<li>&nbsp;</li>
+									<li>Coverage Level</li>
+									<li>Service Type</li>
+									<li>Insurance Type</li>
+									<li>Description</li>
+									<li>Amount/Quantity</li>
+									<li>Authorization</li>
+									<li>Network Indicator</li>
+									<li>Procedure Code</li>
+									<li>Benefit Date</li>
+								</ul>
+							</div>
+							<div  class="list-body list-popup-location-body" *ngFor="let obj of otherBenifits[otherKey]; let count = index;"> <a>
+								<div>
+									<a *ngIf="(obj['message'] && obj['message']!='') || (obj['payer_name'] && obj['payer_name']!='')" [ngClass]="{'ic-sm-plus' : otherBenifitMsgStatus[otherKey][count]==false,'ic-sm-minus' : otherBenifitMsgStatus[otherKey][count]==true }" (click)="collapseBenifitStatus('other_benifit',otherKey,count)" ngbTooltip="messages"></a>
+								</div>
+								<div>{{obj.coverage_level_code}}</div>
+								<div>{{obj.service_types}}</div>
+								<div>{{obj.insurance_type}}</div>
+								<div>{{obj.description}}</div>
+								<div>{{obj.amount_quantity}}</div>
+								<div>{{obj.authorization}}</div>
+								<div>{{obj.in_plan_network_indicator}}</div>
+								<div>{{obj.procedure_code}}</div>
+								<div [innerHTML]="obj['benefit_date'] | SafeUrl:'html'"></div>
+								</a>
+								<div class="message-holder" *ngIf="otherBenifitMsgStatus[otherKey][count]==true"> 
+									<ng-container *ngIf="obj['payer_name']">
+										<pre class="message-content pre-content" [innerHTML]="obj.payer_name" ></pre> 
+										<hr *ngIf="obj['message'] && obj['message'].length>0">
+									</ng-container>
+									<ng-container *ngIf="obj['message']">
+										<span *ngFor="let msg of obj['message']" class="message-content" [innerHTML]="'Message: ' + (msg | linebreaks)"></span>
+									</ng-container>
+								</div>
+							</div>
+						</ng-template>
+					</ngb-panel>
+				</ngb-accordion>
+			</div>
+		</div>
+		<div class="modal-footer"> </div>
+	</div>
+</ng-template>
+
+<ng-template #auditLogContent let-c="close" let-d="dismiss">
+	<div class="modal-header">
+		<h4 class="modal-title" id="modal-basic-title">Patient Eligibility Audit Log</h4>
+		<button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')"> <span
+				aria-hidden="true"></span> </button>
+	</div>
+	<div class="modal-body">
+		<app-audit-logs-listing [component]="'patient eligibility'" [component_id]="this.insurance_plan_id" [pid]="this.pid" [view]="'popup'"></app-audit-logs-listing>
+	</div>
+</ng-template>

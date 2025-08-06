@@ -1,0 +1,12 @@
+
+.referring-provider-list > ul li:nth-child(1){width: 25%;}
+.referring-provider-list > ul li:nth-child(2){width: 30%;}
+.referring-provider-list > ul li:nth-child(3){width: 15%;}
+.referring-provider-list > ul li:nth-child(4){width: 15%;}
+.referring-provider-list > ul li:nth-child(5){width: 15%;}
+.referring-provider-list-body div{display: table-cell;padding: 10px}
+.referring-provider-list-body a div:nth-child(1){width: 25%;}
+.referring-provider-list-body a div:nth-child(2){width: 30%;}
+.referring-provider-list-body a div:nth-child(3){width: 15%;}
+.referring-provider-list-body a div:nth-child(4){width: 15%;}
+.referring-provider-list-body a div:nth-child(5){width: 15%;}

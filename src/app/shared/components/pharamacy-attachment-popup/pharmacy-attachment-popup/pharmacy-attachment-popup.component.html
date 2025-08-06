@@ -1,0 +1,39 @@
+<div class="ng-select-lookup ng-select-loader" [formGroup]="parentForm">
+  <label>Pharmacy</label>
+  <div class="input-group">
+    <ng-select
+    class="custom-select" 
+    #pharmacySearchLookup
+    bindLabel="name"
+    [items]="pharmacy$ | async"
+    [typeahead]="pharmacyLookup$"
+    placeholder="Type min. 3 characters" 
+    [formControlName]="controlName" 
+    [loading]="pharmacyLoading"
+    [ngClass]="{ 'is-invalid': formSubmitted && this.parentForm.controls[controlName]?.status=='INVALID'}"
+    (blur)="onFocusOut(pharmacySearchLookup)"
+    (change)="onChangePharmacy($event)"
+    (clear)="onClear()"
+    [multiple]="isMultiple"
+    >
+    </ng-select>
+    <div class="input-group-append">
+      <a (click)="openPharmacySearchPopup(pharmacyContent)" class="lookup-btn" ><i class="search_icon"></i></a>
+    </div>
+    <div class="invalid-feedback">
+      <span>Pharmacy is required</span>
+    </div>
+  </div>
+</div>
+
+<ng-template #pharmacyContent let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Select Pharmacy</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+     <app-pharmacy-listing (selectedItem)="selectedItem($event)"></app-pharmacy-listing>
+  </div>
+</ng-template>

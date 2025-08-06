@@ -1,0 +1,111 @@
+.follow-up-notes-wrap {
+    position: relative;
+}
+.user-avtar {
+    background: #777;
+    border-radius: 50%;
+    width: 34px;
+}
+.follow-up-notes {
+    border-bottom: 1px solid #ddd;
+    padding: 15px 15px 5px 15px;
+    border: 1px solid #ddd;
+    margin-bottom: 15px;
+    border-radius: 5px;
+}
+.follow-up-notes:hover {
+    background-color: #f2fef6 !important;
+}
+.follow-up-notes.noborder {
+    border-bottom: none !important;
+    border: none !important;
+}
+.follow-up-notes.noborder:hover {
+    background-color:#fff !important;
+}
+.follow-up-notes h5 {
+    font-size: 16px;
+    color: #212529;
+}
+.follow-up-notes h5 small {
+    float: right;
+    color: black;
+}
+.follow-up-notes .media-body {
+    color: black;
+    text-align: justify;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    max-width: 100%;
+}
+.media-body.center{
+    text-align: center !important;
+}
+.type-notes {
+    background: #fff;
+    padding: 15px;
+    box-shadow: 0 0 8px rgba(0,0,0, 0.3);
+    border-radius: 4px;
+    /* position: absolute; */
+    width: 100%;
+    bottom: 0; 
+}
+.notes-field .form-control {
+    border: none;
+    resize: none;
+}
+.notes-field .form-control:focus {
+    border: none !important;
+}
+.type-notes .btn {
+    margin-top: 6px;
+    width: 80px;
+}
+.detail-notes-btn {
+    display: inline-block;
+    width: 100%;
+    text-align: center;
+    background: #f7f7f7;
+    color: #a5a5a5;
+}
+.custom-link {
+    color: #007bff !important;
+}
+.cursor{
+    cursor: pointer;
+}
+.notes_link{
+    display: flex;
+    flex-direction: row-reverse;
+    column-gap: 1rem;
+    margin-top: 10px;
+}
+.note_description{
+    margin-bottom: none;
+    font-weight: normal ;
+}
+.notes_header{
+    height: unset !important;
+    border-bottom: unset;
+}
+.notes_header_part{
+    float: unset !important;
+    margin-bottom: 20px;
+    display: flex;
+    justify-content: space-between;
+}
+.note_remove{
+    margin-right: 20px;
+}
+.note_edit{
+    margin-right: 20px;
+    margin-top: 6px !important;
+}
+.note_share{
+    margin-right: 20px;
+    margin-top: 7px !important;
+}
+.note_email{
+    margin-right: 20px;
+    margin-top: 8px !important;
+}

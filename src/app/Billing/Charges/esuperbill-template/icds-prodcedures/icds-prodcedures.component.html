@@ -1,0 +1,96 @@
+<div class="sub-heading">
+  <i class="ic_grain"></i> Diagnosis 
+</div>
+<table class="pms-table dental-procedure-table">
+  <thead>
+    <tr>
+      <td>ICD 10 Code</td>
+      <td>Description</td>
+    </tr>
+  </thead>
+  <tbody class="procedures-charge-list-wrap">
+     <tr *ngFor="let icd of Codes.icd_10_codes" >
+       <td>
+            <div class="form-check">
+              <input class="form-check-input" [checked]="icd.selected" (click)="selectICD($event,icd)" type="checkbox" >
+              <span class="checkmark"></span>
+              <label class="form-check-label"> 
+                {{ icd.code }}
+              </label>
+            </div>
+        </td>
+       <td>
+          <div *ngIf="icd.long_desc"> {{ icd.long_desc }}</div>
+          <div *ngIf="icd.short_desc && !icd.long_desc"> {{ icd.short_desc }}</div>
+       </td>
+     </tr>
+  </tbody>
+</table>
+
+<br>
+
+<div class="sub-heading">
+  <i class="ic_grain"></i> Procedures
+</div>
+<table class="pms-table procedure-table dental-procedure-table">
+  <thead>
+    <tr>
+      <td>CPT</td>
+      <td>Description</td>
+      <td *ngIf="!isMostFrequent">Modifer</td> 
+      <td *ngIf="!isMostFrequent">Units</td>
+    </tr>
+  </thead>
+  <tbody class="procedures-charge-list-wrap">
+     <tr *ngFor="let procedure of Codes.ChargeProcedure" >
+        <td>
+            <div class="form-check">
+              <input class="form-check-input" [checked]="procedure.selected" (click)="selectCPT($event,procedure)" type="checkbox" >
+              <span class="checkmark"></span>
+              <label class="form-check-label"> 
+                {{ procedure.cpt_code.CPT_CODE }}
+              </label>
+            </div>
+        </td>
+       <td>
+         <div *ngIf="procedure.cpt_code.CPT_DESC_LONG"> {{ procedure.cpt_code.CPT_DESC_LONG }} </div>
+         <div *ngIf="procedure.cpt_code.CPT_DESC_SHORT && !procedure.cpt_code.CPT_DESC_LONG" > {{ procedure.cpt_code.CPT_DESC_SHORT }} </div>
+      </td>
+       <td *ngIf="!isMostFrequent">
+          <div class="form-group modifiers-select">
+            <div class="ng-select-wrap">
+                <ng-select
+                [maxSelectedItems]="4" 
+                [items]="procedure.modifiersArr"
+                [multiple]="true"  
+                class="custom"
+                [searchable]="false"
+                [clearable]="false"
+                bindLabel="id"
+                [(ngModel)]="procedure.modifiers"
+                bindValue="id">
+                <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                    {{ item.modifier_code }}
+                </ng-template>
+              </ng-select>
+            </div>
+        </div>
+       </td>
+       <td *ngIf="!isMostFrequent">
+        <div class="form-row">
+          <div class="form-group col-sm-6">
+            <input type="text" [(ngModel)]="procedure.unit"  disabled="disbaled"  class="form-control">
+          </div>
+          <div class="form-group col-sm-6">
+              <input type="text" [(ngModel)]="procedure.unit_type"  disabled="disbaled"  class="form-control">
+          </div>
+        </div>
+       </td>
+     </tr>
+  </tbody>
+</table>
+
+
+<div *ngIf="iseSuperBillTemplate" class="text-right mt-20 pull-right">
+   <button class="btn-normal btn-default" (click)="back()">Back</button>
+</div>

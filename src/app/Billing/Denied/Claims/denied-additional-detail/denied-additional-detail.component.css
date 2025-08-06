@@ -1,0 +1,105 @@
+.follow-up-notes-wrap {
+    position: relative;
+}
+.user-avtar {
+    background: #777;
+    border-radius: 50%;
+    width: 34px;
+}
+.follow-up-notes {
+    border-bottom: 1px solid #ddd;
+    padding: 15px;
+    border: 1px solid #ddd;
+    margin-bottom: 15px;
+    border-radius: 5px;
+}
+.follow-up-notes:hover {
+    background-color: #f2fef6 !important;
+}
+.follow-up-notes.noborder {
+    border-bottom: none !important;
+    border: none !important;
+}
+.follow-up-notes.noborder:hover {
+    background-color:#fff !important;
+}
+.follow-up-notes h5 {
+    font-size: 16px;
+    color: #212529;
+}
+.follow-up-notes h5 small {
+    float: right;
+    color: #797676;
+}
+.follow-up-notes .media-body {
+    color: #afafaf;
+    text-align: justify;
+}
+.media-body.center{
+    text-align: center !important;
+}
+.type-notes {
+    background: #fff;
+    padding: 15px;
+    box-shadow: 0 0 8px rgba(0,0,0, 0.3);
+    border-radius: 4px;
+    /* position: absolute; */
+    width: 100%;
+    bottom: 0; 
+}
+.type-notes .form-control {
+    border: none;
+    resize: none;
+}
+.type-notes .form-control:focus {
+    border: none !important;
+}
+.type-notes .btn {
+    margin-top: 6px;
+    width: 80px;
+}
+.detail-notes-btn {
+    display: inline-block;
+    width: 100%;
+    text-align: center;
+    background: #f7f7f7;
+    color: #a5a5a5;
+}
+.custom-link {
+    color: #007bff !important;
+}
+.cls-status{
+    height: 25px;
+}
+.detail{
+    padding-bottom: 20px;
+}
+.patient-detail{
+    width: 50%;
+    text-align: left;
+    margin-bottom: 15px;
+}
+.patient-detail div{
+    margin-bottom: 2px;
+}
+.insurance-detail{
+    width: 50%;
+    text-align: right;
+    margin-bottom: 15px;
+}
+.insurance-detail div{
+    margin-bottom: 2px;
+}
+.detail .name{
+    color: #76BFFF;
+    font-weight: 500;
+    margin-top: 5px;
+}
+
+.claim-info-list > ul li:nth-child(1), .claim-info-list-body a div:nth-child(1){width: 24%;}
+.claim-info-list > ul li:nth-child(2), .claim-info-list-body a div:nth-child(2){width: 12%;}
+.claim-info-list > ul li:nth-child(3), .claim-info-list-body a div:nth-child(3){width: 14%;}
+.claim-info-list > ul li:nth-child(4), .claim-info-list-body a div:nth-child(4){width: 14%;}
+.claim-info-list > ul li:nth-child(5), .claim-info-list-body a div:nth-child(5){width: 8%;}
+.claim-info-list > ul li:nth-child(6), .claim-info-list-body a div:nth-child(6){width: 12%;}
+.claim-info-list > ul li:nth-child(7), .claim-info-list-body a div:nth-child(7){width: 16%;}

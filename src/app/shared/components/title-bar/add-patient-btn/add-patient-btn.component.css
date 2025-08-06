@@ -1,0 +1,26 @@
+/*.btn-user{
+	background: none;
+    border: 0;
+    margin: 17px 10px 0 0;
+    padding: 0;
+    cursor: pointer;
+}
+.btn-user:after{display: none}
+.btn-user i{
+	background: url(../../../../../assets/images/add_patient.svg) no-repeat scroll 0 0 transparent; 
+	width: 33px;
+    height: 33px;
+    float: left;
+    background-size: 100%;
+}*/
+.dropdown-cross-check{
+    position: absolute;
+    background: url(../../../../../assets/images/close-gray.svg) no-repeat scroll 0 0 transparent; 
+    width: 16px;
+    height: 16px;
+    right: 9px;
+}
+.dropdown-menu-right.show{top:62px !important;}
+.dropdown-toggle::after{
+    display: none;
+}

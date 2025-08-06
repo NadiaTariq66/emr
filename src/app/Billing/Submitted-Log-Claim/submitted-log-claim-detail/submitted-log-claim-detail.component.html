@@ -1,0 +1,169 @@
+<div class="card-widget mb-15">
+    <div class="card-widget-header">
+        <div class="card-widget-heading">
+          <i class="ic_grain"></i> 
+          <span *ngIf="this.opened_from != 'claim-files'"> Submitted Batch Detail </span> 
+          <span *ngIf="this.opened_from == 'claim-files'"> Batch Detail </span>
+             <app-search-options [searchOptions]="searchOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+        </div>
+        <div class="pull-right" >
+            <button type="button" class="close-gray ml-20" aria-label="Close" (click)="submittedLogDetialClose()">
+                <span aria-hidden="true"></span>
+            </button>
+            <div class="patient-search submittedLog-search pull-left">
+                    <!--  -->
+                    <form  (ngSubmit)="searchkeywordBatch()">
+                        <input (keyup)="checkKeywordSearch($event)" autocomplete="off" type="text" class="form-control" name="batchSearchField" id="batchSearchField" aria-describedby="batchSearchField" placeholder="Search your Batch Claim by Patient, DOS, Plan..." [(ngModel)]="batchSearchField" />
+                        <button (click)="clearKeywordSearch()" *ngIf="batchSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+                        <span aria-hidden="true"></span>
+                        </button>
+                        <button  class="btn patient-search-btn" type="submit"><i></i></button>
+                        <div class="clearfix"></div>
+                    </form>
+                </div>
+        </div>
+      <div class="clearfix"></div>
+    </div>
+    <div class="card-widget-body">
+        <app-search-form [formData]="searchForm"  [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" ></app-search-form>
+       
+        <div class="list submittedLog-detail-list mt-20">
+          <ul>
+              <li>Patient</li>
+              <li>Date of Service</li>
+              <li>Rendering Provider</li>
+              <li>Billing Provider</li>
+              <li>Location</li>
+              <li>Plan</li>
+              <li>Claim Amount</li>
+              <li>CLM Response Status</li>
+              <li>Claim Number</li>
+          </ul>
+        </div>
+        <div class="collapse-panel">
+            <div class="row">
+                <div class="col-sm-3">Batch Number: <span>{{ batchDetailData.batch_control_no }}</span></div>
+                <div class="col-sm-3">Claim File: <span>{{ batchDetailData.batch_control_no }}.txt</span></div>
+                <div class="col-sm-3">Created by: <span>{{ batchDetailData.created_by_name }}</span></div>
+                <div class="col-sm-3">Created On: <span>{{ batchDetailData.created | _Date:'MM/dd/yyyy h:mm a' }}</span></div>
+            </div>
+            <div class="row">
+                <div class="col-sm-3">Total Claim Amount: <span>{{ batchDetailData.claim_amount ? '$'+batchDetailData.claim_amount : '$0.00' }}</span></div>
+                <!-- <div class="col-sm-3">Total Amount: <span>{{ batchDetailData.total_claim_amount ? '$'+batchDetailData.total_claim_amount : '$0.00' }}</span></div> -->
+                <div class="col-sm-3">Claim Count: <span> {{ batchDetailData.no_of_claims }}</span></div>
+                <ng-container *ngIf="!this.opened_from">
+                    <div class="col-sm-3">Submitted by: <span>{{ batchDetailData.submitted_by_name }}</span></div>
+                    <div class="col-sm-3">Submitted On: <span>{{ batchDetailData.submitted_date | _Date:'MM/dd/yyyy h:mm a' }}</span></div>
+                </ng-container>
+            </div> 
+            <ul *ngIf="batchDetailData.submit_type!='P'" ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks batch-detail-action-links">
+                <li class="nav-item dropdown">
+                   <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                   <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                       <li>
+                        <a class="dropdown-item" (click)="viewFile(batchDetailData,viewFilePopup)" ><i class="action-view-file"></i>View 837</a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" (click)="viewEOBDetail(viewEOBModal, this.batchDetailData.BillingClaim[0].era_claim_id)"><i class="fa fa-eye"></i>View EOB</a>
+                    </li>
+                   </ul>
+               </li>
+            </ul>  
+        </div>
+        <div *ngFor="let obj of batchDetailData.BillingClaim" class="list-body submittedLog-detail-list-body list-body active">
+                <ng-template *ngIf="obj.response_claim_status == '3' && obj.invalid_element_errors && obj.invalid_element_errors.length > 0; then withTooltip else noTooltip" >
+                </ng-template>
+                <ng-template #withTooltip>
+                    <a placement="top" container="body" popoverClass="error-popup" triggers="mouseenter:mouseleave"  [ngbPopover]="popContent" [popoverTitle]="popTitle" >
+                        <ng-template  #popContent>
+                            <div *ngFor="let error of obj.invalid_element_errors" >
+                                <div>{{ error["error_message"]  }}</div>
+                            </div>
+                        </ng-template>
+                        <ng-template #popTitle>
+                          <ng-container  *ngIf="obj.response_claim_status == '3' && obj.invalid_element_errors && obj.invalid_element_errors.length > 0" >
+                              <i class="error-icon"></i> <span>Error Message</span> 
+                          </ng-container>
+                        </ng-template>
+                        <ng-container *ngTemplateOutlet="claim_content" ></ng-container>
+                    </a>
+                </ng-template>
+                <ng-template #noTooltip>
+                    <a>
+                        <ng-container *ngTemplateOutlet="claim_content" ></ng-container>
+                    </a>
+                </ng-template>
+                <ng-template #claim_content>
+                    <div fullNameDirective [fullName]="obj.full_name">{{ obj.patient_name }}</div>
+                    <!-- <div>{{ obj.dos_date | _Date:'MM/dd/yyyy' }}</div> -->
+                    <div>
+                        <a class="customLink" (click)="editCharge(batchDetailData.id,obj.billing_charge_id,obj.appointment_type_id)">
+                            {{obj.dos_date | _Date:'MM/dd/yyyy'}}
+                        </a>
+                    </div>
+                    <div>{{ obj.rendering_provider_name }}</div>
+                    <div>{{ batchDetailData.billing_provider_name }}</div>
+                    <div>{{ batchDetailData.location_name }}</div>
+                    <div>{{ obj.responsible_plan_name ? obj.responsible_plan_name : obj.responsible_party == 'PA' ? 'Patient' : obj.responsible_plan_name }}</div>
+                    <div>{{ obj.claim_amount ? '$'+obj.claim_amount : '$0.00' }}</div>
+                    <div>{{ obj.response_claim_status_title }}</div>
+                    <div>{{ obj.claim_no }}</div>
+                    <ul *ngIf="obj.submit_type =='P'" ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks batch-detail-hcfa-links">
+                        <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                        <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                            <li><a class="dropdown-item" (click)="generateHCFA(obj,1)" ><i class="action-view-file"></i>
+                              <span *ngIf="obj.appointment_type_id == '1'">View HCFA</span>
+                              <span *ngIf="obj.appointment_type_id == '4'">View UB04</span>
+                            </a></li>
+                            <li><a class="dropdown-item" (click)="generateHCFA(obj,0)" ><i class="fa fa-print"></i>
+                             <span *ngIf="obj.appointment_type_id == '1'">Print HCFA</span>
+                             <span *ngIf="obj.appointment_type_id == '4'">Print UB04</span>
+                            </a></li>
+                        </ul>
+                    </li>
+                    </ul>
+                </ng-template>
+        </div>
+    </div>
+  </div>
+
+  <ng-template #viewFilePopup let-c="close" let-d="dismiss">
+    <app-view-edi-file [popupSettings]="popupSettings"></app-view-edi-file>
+  </ng-template>
+
+  <ng-template #viewEOBModal let-c="close">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Explanation of Benefits</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <app-eob-detail [InputParameters]="eobParameters"></app-eob-detail>
+    </div>
+  </ng-template>
+
+  <ng-template #hcfaPopup let-c="close" let-d="dismiss">
+    <div class="modal-header">
+            <h4 class="modal-title" id="modal-basic-title"> {{ PopUpTitle }} Form</h4>
+            <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+              <span aria-hidden="true"></span>
+            </button>
+    </div>
+    <div class="modal-body">
+         <app-hcfa  [hcfa_errors_list]="hcfa_errors_list" [is_preview]="is_preview" [pdf_url]="hcfa_pdf_url" [appointment_type_id]="current_appointment_type_id"  ></app-hcfa>
+    </div>
+  </ng-template>
+  
+  <ng-template #hcfaStatusAlertPopup let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="specialty-modal-basic-title">{{ PopUpTitle }} Status Alert</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+          <span aria-hidden="true"></span>
+      </button>
+  </div>
+  <div class="sm-modal-body">
+    <app-hcfa-status-alert [hcfa_errors_list]="hcfa_errors_list"></app-hcfa-status-alert>
+  </div>
+  </ng-template>

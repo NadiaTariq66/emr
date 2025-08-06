@@ -1,0 +1,134 @@
+<div class="card-widget mb-15">
+  <div class="card-widget-header">
+      <div class="card-widget-heading">
+          <span><i class="ic_grain"></i>Online Payment Logs</span>
+          <app-search-options [searchOptions]="searchOptions" [defaultOptions]="defaultOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+      </div>
+      <div class="pull-right">
+        <div class="patient-search pull-right">
+            <form (ngSubmit)="getOnlinePaymentLogsList(1,true)">
+              <input (keyup)="checkKeywordSearch($event)" autocomplete="off" type="text" class="form-control" name="onlinePaymentLogsSearch" id="onlinePaymentLogsSearch" aria-describedby="onlinePaymentLogsSearch" placeholder="Search by Transaction ID, Transaction Date, Status..." [(ngModel)]="searchField" />
+              <button (click)="clearKeywordSearch()" *ngIf="searchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+                      <span aria-hidden="true"></span>
+              </button>
+              <button  class="btn patient-search-btn" type="submit"><i></i></button>
+              <div class="clearfix"></div>
+            </form>
+          </div>
+      </div>
+    <div class="clearfix"></div>
+  </div>
+  <div class="card-widget-body">
+    <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" ></app-search-form>
+    <div class="list online-pay-log-list mt-20">
+      <ul>
+          <li (click)="sortTable('created_at',order['created_at'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='created_at') , 'asc': (order[path[0]] == 1 && path[0]=='transaction_id')}">Transaction Date</li>
+          <li (click)="sortTable('transaction_id',order['transaction_id'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='transaction_id') , 'asc': (order[path[0]] == 1 && path[0]=='transaction_id')}">Transaction ID</li>
+          <li (click)="sortTable('patient_name',order['patient_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='patient_name') , 'asc': (order[path[0]] == 1 && path[0]=='patient_name')}">Patient/Insurance</li>
+          <li (click)="sortTable('method',order['method'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='method') , 'asc': (order[path[0]] == 1 && path[0]=='method')}">Method</li>
+          <li (click)="sortTable('customer_name',order['customer_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='customer_name') , 'asc': (order[path[0]] == 1 && path[0]=='customer_name')}">Card Holder Name</li>
+          <li (click)="sortTable('card_last_four',order['card_last_four'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='card_last_four') , 'asc': (order[path[0]] == 1 && path[0]=='card_last_four')}">CC/Routing No</li>
+          <li (click)="sortTable('total',order['total'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='total') , 'asc': (order[path[0]] == 1 && path[0]=='total')}">Amount</li>
+          <li (click)="sortTable('ethizo_user_name',order['ethizo_user_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='ethizo_user_name') , 'asc': (order[path[0]] == 1 && path[0]=='ethizo_user_name')}">User</li>
+          <li (click)="sortTable('success',order['success'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='success') , 'asc': (order[path[0]] == 1 && path[0]=='success')}">Status</li>
+      </ul>
+    </div>
+    <div class="list-body online-pay-log-list-body list-body active" *ngFor="let payment of onlinePaymentLogList | Sorting:path:order[path[0]];let i=index">
+        <ng-template *ngIf="payment.message; then withTooltip else noTooltip" ></ng-template>
+        <ng-template #withTooltip>
+          <a placement="top" container="body" popoverClass="error-popup" triggers="mouseenter:mouseleave"  [ngbPopover]="popContent" [popoverTitle]="popTitle" (click)="selectedIndex=payment.id"  [ngClass]="{'active':selectedIndex==payment.id}">
+              <ng-template  #popContent>
+                      <div> {{ payment.message }} </div>
+              </ng-template>
+              <ng-template #popTitle>
+                    <i class="error-icon"></i> <span>Transaction Failed</span>
+              </ng-template>
+              <ng-container *ngTemplateOutlet="payment_content" ></ng-container>
+          </a>
+        </ng-template>
+        <ng-template #noTooltip>
+          <a><ng-container *ngTemplateOutlet="payment_content" ></ng-container></a>
+      </ng-template>
+      <ng-template #payment_content>
+          <div>
+            <div class="row">
+              <div class="col-sm-1" *ngIf="payment.children && payment.children.length>0">
+                  <a  class="collapse-link" [ngClass]="{'ic-sm-plus':(collapsible[i]==false||!collapsible[i]),'ic-sm-minus':collapsible[i]==true}"  (click)="collapsible[i] = !collapsible[i]"></a>
+              </div>
+              <div class="col">{{payment.created_at | _Date:'MM/dd/yyyy hh:mm a'}}</div>
+            </div>
+          </div>
+          <div>{{payment.transaction_id}}</div>
+          <div>{{!payment.full_name? payment.plan_name: payment.full_name}}</div>
+          <div>{{payment.method}}</div>
+          <div fullNameDirective [fullName]="payment.full_name">{{payment.customer_name}}</div>
+          <div>{{payment.method=='bank'?(payment.method + '...' + payment.routing_number) : (payment.card_type + '...' + payment.card_last_four)}}</div>
+          <div>${{payment.total}}</div>
+          <div>{{payment.ethizo_user_name}}</div>
+          <div>
+            <span class="badge badge-primary custom-tag" [ngClass]="{'success' : payment.success, 'error' : !payment.success}" >
+              {{payment.success?'Approved':'Failed'}}
+            </span>
+            <span *ngIf="(payment.is_external_payment && payment.is_external_payment === 'true')" class="badge badge-primary custom-tag" [ngClass]="{'external_payment' : (payment.is_external_payment && payment.is_external_payment === 'true')}" >
+              External
+            </span>
+            <div class="collapse-grid-cell" *ngIf="payment.success">
+              <ul ngbDropdown #list1Dropdown="ngbDropdown" class="navbar-nav actionLinks">
+                  <li class="nav-item dropdown">
+                      <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                          <ul  ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                              <li>
+                                <app-void-refund-payment-popup 
+                                [class]="'dropdown-item'" 
+                                [payment]="payment" 
+                                [showDropdownIc]="true" 
+                                *ngIf="(payment.is_voidable || payment.is_refundable) && payment.success && payment.payment_type != 'providerpayment'" 
+                                [componentName]="payment.billing_charge_id?'charge':(payment.charge_id?'eSuperBill':'')" 
+                                [popup_type]="checkPopupType(payment)" 
+                                [paid_payments]="payment['PatientPayment']?payment['PatientPayment'] : []" 
+                                [appointment_id]="payment.appointment_id" 
+                                [copay_advance_charge_balance]="payment['balance']" 
+                                (transactionReverted)="transactionReverted()">
+                               </app-void-refund-payment-popup>
+                              </li>
+                              <li>
+                                <app-copay-and-advance-invoice-popup 
+                                [type]="'dropdownMenu'" 
+                                [invoiceHash]="payment['invoice_hash']" 
+                                [currentPayment]="payment" 
+                                [popup_type]="checkPopupType(payment)" 
+                                [componentName]="payment.billing_charge_id?'charge':(payment.charge_id?'eSuperBill':'')" 
+                                [screen]="'online-payment-logs'"
+                                ></app-copay-and-advance-invoice-popup>
+                              </li>
+                          </ul>
+                  </li>
+              </ul>
+            </div>
+          </div>
+      </ng-template>
+      <ng-container  *ngIf="(collapsible[i]==true)">
+        <div class="collapse-panel mb-2 mt-2" *ngFor="let paymentChildLog of payment.children">
+          <div class="collapse-grid-row">
+            <div class="collapse-grid-cell">{{paymentChildLog.created_at | _Date:'MM/dd/yyyy hh:mm a'}}</div>
+            <div class="collapse-grid-cell">Transaction ID: {{paymentChildLog.transaction_id}}</div>
+            <div class="collapse-grid-cell">Amount: ${{paymentChildLog.total - paymentChildLog.total_refunded}}</div>
+            <div class="collapse-grid-cell">Action: {{paymentChildLog.type=='void'?'Voided':(paymentChildLog.type=='refund'?'Refunded':'')}}</div>
+            <div class="collapse-grid-cell">User: {{paymentChildLog.ethizo_user_name}}</div>
+            <div class="collapse-grid-cell"><span *ngIf="paymentChildLog.comments">Commments: {{paymentChildLog.comments}}</span></div>
+          </div>
+        </div>
+      </ng-container>
+    </div>
+  </div>
+</div>
+<!-- Begin Pagination -->
+<div class="pagination-listing" *ngIf="this.onlinePaymentLogList.length!=0">
+    <ngb-pagination class="d-flex justify-content-center" (pageChange)=loadPaymentLogsList($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks"   aria-label="Default pagination"></ngb-pagination>
+    <div class="pagination-counter">
+        Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+    </div>
+</div>
+<!-- End Pagination -->
+ <!-- Workaround: Adds extra space to prevent scrollbar jump when few records and pid is set -->
+ <div *ngIf="this.pid" style="margin-top: 70px;"></div>

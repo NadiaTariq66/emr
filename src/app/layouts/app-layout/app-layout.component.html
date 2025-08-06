@@ -1,0 +1,868 @@
+<nav class="navbar navbar-expand-lg navbar-light bg-white fixed-top flex-md-nowrap p-0 nav-shadow">
+  <a (click)="siderbarToggle()"  aria-expanded="false" class="nav-main">
+     <i></i>
+  </a>
+  <div class="col-5">
+    <div class="nav-search">   
+     <div class="search-icon">
+        <i class="fa fa-search"></i>
+     </div>
+      <ng-select class="search-patient" [isOpen]="openDropdown" #patientSearchLookup placeholder="Search Patients"  [items]="patients$ | async"
+        bindLabel="full_name"
+        [clearSearchOnAdd]="true"
+        [clearable]= "true"
+        [loading]="patientLoading"
+        [typeahead]="patientLookup$"
+        (change)="onSelectPatient(patientSearchLookup,$event)"
+        (blur)="onBlurPatient(patientSearchLookup);"
+      >
+      <ng-template ng-option-tmp let-patient="item" let-item$="item$" let-index="index">
+        <div class="patient-search-item">
+            <div class="patient-search-img">
+            <img height="32" width="32" *ngIf="patient?.file=='' && (patient.sex=='Male'||patient.sex=='male')" src="assets/images/male_placeholder.svg" alt="" />
+            <img height="32" width="32" *ngIf="patient?.file=='' && (patient.sex=='Female'||patient.sex=='female')" src="assets/images/female_placeholder.svg" alt="" />
+            <img height="32" width="32" *ngIf="patient?.file=='' && (patient.sex=='Other'||patient.sex=='other')" src="assets/images/female_placeholder.svg" alt="" />
+            <img height="32" width="32" *ngIf="patient?.file!=''" [src]="imageBaseUrl + '&attachment_id='+patient.file+'&pid='+patient.pid" alt="" />
+            </div>
+            <div class="patient-search-content">
+                <h3 fullNameDirective [fullName]="patient.full_name">{{ patient.name}}</h3>
+                <h4>{{ patient.sex}},
+                  <span *ngIf="(patient.dob != '0000-00-00 00:00:00')"> {{ patient.dob| date:'MM/dd/yyyy' }} </span>
+                  ({{ patient.age}}) </h4>
+                <h4 style="display:inline-block;">MRN:{{ patient.mrn}} </h4>
+                <span ngbTooltip="Home Health" placement="top" *ngIf="patient.is_homehealth && patient.is_homehealth!='0'" class="homeHealth_status_ic hospic_ic"></span>
+                <span ngbTooltip="Hospice" placement="top" *ngIf="patient.is_hospice && patient.is_hospice!='0' && patient.hospice_organization" class="hospice_status_ic hospic_ic"></span>
+            </div>
+            <div class="patient-search-right" *ngIf="patient.is_active!=true">
+              <span *ngIf="patient.inactive_reason !=''"  class="badge badge-danger">{{ patient.inactive_reason}}</span>
+              <h4> 
+                <span *ngIf="(patient.inactivate_datetime != '0000-00-00 00:00:00')">{{ patient.inactivate_datetime| date:'MM/dd/yyyy' }}</span> </h4>
+            </div>
+     </div>
+    </ng-template>
+      </ng-select>
+    </div>
+  </div>
+   <a class="navbar-brand mr-0" [routerLink]="['/dashboard']"></a>
+    <div class="collapse navbar-collapse">
+     <ul class="navbar-nav flex-row ml-md-auto mt6 d-none d-md-flex">
+       <li class="nav-item active">
+         <a class="nav-link notification" href="javascript:;"></a>
+       </li>
+       <li class="nav-item">
+         <a class="nav-link message" href="javascript:;"></a>
+       </li>
+     </ul>
+     <ul ngbDropdown class="navbar-nav flex-row d-none d-md-flex" >
+       <li class="nav-item dropdown">
+         <a class="nav-link dropdown-toggle" id="navbarDropdown" ngbDropdownToggle role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+           <img src="../../../assets/images/placeholder_male.svg" alt="" class="user-image" /> {{username}}
+         </a>
+         <div ngbDropdownMenu class="dropdown-menu menu-right" aria-labelledby="navbarDropdown">
+           <a class="dropdown-item" (click)="openEHR()">EHR</a>
+           <a class="dropdown-item" routerLink="/user/settings/report-filters">Settings</a>
+           <a *ngIf="IS_BANGALI_PRACTICE || IS_SMC_PRACTICE || IS_ETHIZO_PRACTICE" class="dropdown-item" routerLink="/setting/application-setup/ui-customization">Theme Settings</a>
+           <a class="dropdown-item" (click)="logout();">Logout</a>
+         </div>
+       </li>
+     </ul>
+   </div>
+ </nav>
+<div [ngClass]="{'toggle-title-content':(toggle==true&&onHoverSidebar==false&&sidebarToggleFlag==true)||(toggle==true&&onHoverSidebar==true&&sidebarToggleFlag==true)}" class="align-items-center main-heading slider-transition">
+    <h1 class="h2"><app-breadcrumb></app-breadcrumb></h1>
+    <button routerLink="/patients/list" ngbTooltip="Search Patient" placement="top" data-placement="left" class="btn btn-search-patient dropdown-toggle pull-right" >
+      <i class=""></i>
+    </button>
+    <button (click)="addNewPatient()" ngbTooltip="Add Patient" placement="top"  class="btn btn-user dropdown-toggle pull-right" type="button" id="dropdownMenu2" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+      <i></i>
+    </button>
+    <app-active-patients></app-active-patients>
+    <div class="form-group select-group pull-right">
+      <label for="">Location</label>
+      <ng-select [clearable]="false" (change)="changeLocation($event)" class="custom mr-2" placeholder="Choose.." [searchable]="true" [(ngModel)]="currentLocationId">
+        <ng-option value="">All</ng-option>
+        <ng-option [value]="location.id" *ngFor="let location of this.locationList[currentPracticeId]">{{location.name}}</ng-option>
+    </ng-select>
+    </div>
+    <div class="ng-select-wrap form-group select-group pull-right">
+      <label for="">Practice</label>
+      <ng-select   bindLabel="name" bindValue="id" [items]="practiceList" [clearable]="false" (change)="changePractice($event)" class="custom mr-2" placeholder="Choose.." [searchable]="true" [(ngModel)]="currentPracticeId" [loading]="practiceLoader">
+        <ng-template ng-option-tmp let-item="item">
+          <div>{{item.name}}</div>
+        </ng-template>  
+        <!-- <ng-template ng-option-tmp let-item="item" let-index="index">
+          <span [ngOptionHighlight]="searchTerm">{{ item.name }}</span>
+        </ng-template> -->
+      </ng-select>
+    </div>
+    <div class="form-group select-group pull-right claim-no-search">
+      <div class="nav-search">   
+       <div class="claimSearch-icon">
+          <i class="fa fa-search"></i>
+       </div>
+        <ng-select [isOpen]="claimNoOpenDropdown" #claimNoPatientSearchLookup placeholder="Search Patients with Claim No"  [items]="claimNoPatients$ | async"
+          bindLabel="full_name"
+          [clearSearchOnAdd]="true"
+          [clearable]= "true"
+          [loading]="claimNoPatientLoading"
+          [typeahead]="claimNoPatientLookup$"
+          (change)="onClaimNoSelectPatient(claimNoPatientSearchLookup,$event)"
+          (blur)="onClaimNoBlurPatient(claimNoPatientSearchLookup);"
+        >
+        <ng-template ng-option-tmp let-patient="item" let-item$="item$" let-index="index">
+          <div class="patient-search-item">
+              <div class="patient-search-img">
+              <img height="32" width="32" *ngIf="patient?.file=='' && (patient.sex=='Male'||patient.sex=='male')" src="assets/images/male_placeholder.svg" alt="" />
+              <img height="32" width="32" *ngIf="patient?.file=='' && (patient.sex=='Female'||patient.sex=='female')" src="assets/images/female_placeholder.svg" alt="" />
+              <img height="32" width="32" *ngIf="patient?.file=='' && (patient.sex=='Other'||patient.sex=='other')" src="assets/images/female_placeholder.svg" alt="" />
+              <img height="32" width="32" *ngIf="patient?.file!=''" [src]="imageBaseUrl + '&attachment_id='+patient.file+'&pid='+patient.pid" alt="" />
+              </div>
+              <div class="patient-search-content">
+                  <h3 fullNameDirective [fullName]="patient.full_name">{{ patient.name}}</h3>
+                  <h4>{{ patient.sex}},
+                    <span *ngIf="(patient.dob != '0000-00-00 00:00:00')"> {{ patient.dob| date:'MM/dd/yyyy' }} </span>
+                    ({{ patient.age}}) </h4>
+                  <h4 style="display:inline-block;">MRN:{{ patient.mrn}} </h4>
+                  <span ngbTooltip="Home Health" placement="top" *ngIf="patient.is_homehealth && patient.is_homehealth!='0'" class="homeHealth_status_ic hospic_ic"></span>
+                  <span ngbTooltip="Hospice" placement="top" *ngIf="patient.is_hospice && patient.is_hospice!='0' && patient.hospice_organization" class="hospice_status_ic hospic_ic"></span>
+              </div>
+              <div class="patient-search-right" *ngIf="patient.is_active!=true">
+                <span *ngIf="patient.inactive_reason !=''"  class="badge badge-danger">{{ patient.inactive_reason}}</span>
+                <h4> 
+                  <span *ngIf="(patient.inactivate_datetime != '0000-00-00 00:00:00')">{{ patient.inactivate_datetime| date:'MM/dd/yyyy' }}</span> </h4>
+              </div>
+       </div>
+      </ng-template>
+        </ng-select>
+      </div>
+    </div>
+</div>
+       <div class="container-fluid">
+         <div class="row">
+           <nav [ngClass]="{'sidebar-closed':sidebarToggleFlag==false}" class="col-2 d-md-block bg-light sidebar" id="sidebar" (mouseenter)="opensidebar()" (mouseleave)="closesidebar()">
+            <div class="sidebar-sticky ps" style="position: relative;" [perfectScrollbar]="scrollConfig">
+               <ul class="nav flex-column" >
+                 <li class="nav-item" (click)="dashboardTreeHandler();" [ngbTooltip]="!sidebarToggleFlag?'Dashboard':null">
+                   <a class="nav-link"
+                    [ngClass]="{'active': router.url=='/user'}"
+                    routerLinkActive="active">
+                     <i  class="pms-icon icon-menu-dashboard"></i>
+                     <span>Dashboard</span>
+                     <div class="clearfix"></div>
+                   </a>
+                 </li>
+                 <li class="nav-item"[ngbTooltip]="!sidebarToggleFlag?'Setting':null" >
+                    <a class="nav-link"  (click)="displayPatient()"
+                    [ngClass]="{'active': router.url.indexOf('/patient/')>-1 || router.url=='/patients/list'}"
+                    [attr.aria-expanded]="!patientCollapsed" aria-controls="patientCollapsed">
+                      <i class="pms-icon icon-menu-paitent"></i>
+                      <span>Patient</span>
+                      <span *ngIf="activePatients && activePatients.currentPatientId && activePatients.currentPatientId!=''" class="arrow-down" [ngClass]="{'up':(showNavItem.indexOf('patient')>-1)}"></span>
+                      <div class="clearfix"></div>
+                    </a>
+                    <ul [hidden]="this.isPatientRestricted" *ngIf="activePatients && activePatients.currentPatientId" [ngbCollapse]="!(showNavItem.indexOf('patient')>-1)" class="navbar-tree" id="patCollapsed">
+                        <li>
+                            <a [ngClass]="{'active': router.url == '/patient/'+activePatients.currentPatientId+'/summary' || router.url == '/patient/'+activePatients.currentPatientId}"  [routerLink]="['/patient', activePatients.currentPatientId]">Summary</a>
+                        </li>
+                      <li>
+                        <a [ngClass]="{'active': router.url.indexOf('patient')>-1 && router.url.indexOf('profile')>-1}" (click)="treeCollapsed('patient_profile',$event)">Profile
+                            <span class="arrow-down"  [ngClass]="{'up':showNavItem=='patient_profile'}"></span>
+                        </a>
+                        <ul [ngbCollapse]="!(showNavItem=='patient_profile')" class="navbar-subtree">
+                          
+                          <li>
+                              <a [ngClass]="{'active': this.router.url == '/patient/'+activePatients.currentPatientId+'/profile/demographics' || this.router.url == '/patient/'+activePatients.currentPatientId+'/profile'}"  [routerLink]="['/patient', activePatients.currentPatientId, 'profile']">Demographics</a>
+                          </li>
+                          <li>
+                            <a [ngClass]="{'active': router.url == '/patient/'+activePatients.currentPatientId+'/profile/insurance'}" [routerLink]="['/patient', activePatients.currentPatientId, 'profile', 'insurance']">Insurance</a>
+                           </li>
+                           <li>
+                              <a [ngClass]="{'active': router.url == '/patient/'+activePatients.currentPatientId+'/profile/referrals'}" [routerLink]="['/patient', activePatients.currentPatientId, 'profile', 'referrals']">Referrals</a>
+                             </li>
+                             <li>
+                              <a [ngClass]="{'active': router.url == '/patient/'+activePatients.currentPatientId+'/profile/admission'}" [routerLink]="['/patient', activePatients.currentPatientId, 'profile', 'admission']">Admission/Discharge</a>
+                             </li>
+                        </ul>
+                    </li>
+                    <!-- <li>
+                      <a [ngClass]="{'active': router.url.indexOf('patient')>-1 && router.url.indexOf('billing')>-1}" (click)="treeCollapsed('patient_billing',$event)">Billing
+                          <span class="arrow-down"  [ngClass]="{'up':showNavItem=='patient_billing'}"></span>
+                      </a>
+                      <ul [ngbCollapse]="!(showNavItem=='patient_billing')" class="navbar-subtree">
+                        <li>
+                            <a [ngClass]="{'active': this.router.url == '/patient/'+activePatients.currentPatientId+'/billing/esuperbills' || this.router.url == '/patient/'+activePatients.currentPatientId+'/billing'}"  [routerLink]="['/patient', activePatients.currentPatientId, 'billing']">eSuperBills</a>
+                        </li>
+                        <li>
+                          <a [ngClass]="{'active': this.router.url.indexOf('/patient/')>-1 && this.router.url.indexOf('charge') > -1  && this.router.url.indexOf('patient-payment') < 0 }"  [routerLink]="['/patient', activePatients.currentPatientId, 'billing','charges']">Charges</a>
+                        </li>
+                        <li>
+                          <a [ngClass]="{'active': this.router.url.indexOf('/patient/')>-1 && (this.router.url.indexOf('payment') > -1  || this.router.url.indexOf('financial-summary') > -1 )}"  [routerLink]="['/patient', activePatients.currentPatientId, 'billing','payments']">Payments</a>
+                        </li>
+                        <li>
+                          <a [ngClass]="{'active': this.router.url.indexOf('/patient/')>-1 && (this.router.url.indexOf('statements') > -1 )}"  [routerLink]="['/patient', activePatients.currentPatientId, 'billing','statements']">Statements</a>
+                        </li>
+                      </ul>
+                    </li> -->
+                   </ul>
+                  </li>
+                 <li (click)="treeCollapsed('billing');" class="nav-item">
+                    <a class="nav-link" 
+                      [ngClass]="{'active': router.url.indexOf('/patient/') == -1  && router.url.indexOf('billing/')>-1}"
+                       aria-controls="billCollapsed" >
+                      <i class="pms-icon icon-menu-billing"></i>
+                      <span>Billing</span>
+                      <span class="arrow-down" [ngClass]="{'up': (showNavItem.indexOf('patient') == -1) && (showNavItem.indexOf('billing')>-1)}" ></span>
+                      <div class="clearfix"></div>                  
+                    </a>
+                    <ul (click)="$event.stopPropagation();" [ngbCollapse]="!(showNavItem.indexOf('patient') == -1 && showNavItem.indexOf('billing')>-1)" class="navbar-tree" id="billCollapsed">
+                      <!-- <li>
+                        <a [ngClass]="{'active':router.url=='/billing/uncharged-appointments'}" routerLinkActive="active" [routerLink]="['/billing/uncharged-appointments']">Uncharged Appointments</a>
+                      </li> -->
+                    <li>
+                        <a [ngClass]="{'active':router.url=='/billing/encounters'}" routerLinkActive="active" [routerLink]="['/billing/encounters']">Encounters</a>
+                    </li>
+                    <li>
+                      <a [ngClass]="{'active':router.url=='/billing/addended-encounters'}" routerLinkActive="active" [routerLink]="['/billing/addended-encounters']">Addended Encounters</a>
+                    </li>
+                      <li>
+                          <a [ngClass]="{'active': router.url.indexOf('patient') == -1  && router.url.indexOf('esuperbill')>-1}" routerLinkActive="active" [routerLink]="['/billing/esuperbills']">eSuperBills</a>
+                      </li>
+                      <li>
+                          <a [ngClass]="{'active':router.url.indexOf('patient') == -1  && router.url=='/billing/charges'}" routerLinkActive="active" [routerLink]="['/billing/charges']">Charges</a>
+                      </li>
+                      <li>
+                          <a [ngClass]="{'active': router.url.indexOf('billing')>-1 && router.url.indexOf('electronic-claims')>-1}" (click)="treeCollapsed('billing_electronic_claims',$event)">Electronic Claims
+                              <span class="arrow-down"  [ngClass]="{'up':showNavItem=='billing_electronic_claims'}"></span>
+                          </a>
+                          <ul [ngbCollapse]="!(showNavItem.indexOf('billing_electronic_claims')>-1)" class="navbar-subtree">
+                            <li>
+                              <a [ngClass]="{'active': router.url.indexOf('billing')>-1 && router.url.indexOf('electronic-claims')>-1}" (click)="treeCollapsed('billing_electronic_claims_new',$event,'billing_electronic_claims')">New Claims 
+                                <span class="arrow-down"  [ngClass]="{'up':showNavItem=='billing_electronic_claims'}"></span>
+                              </a>
+                              <ul (click)="$event.stopPropagation();" [ngbCollapse]="!(showNavItem=='billing_electronic_claims')" class="navbar-subtree third-level-menu">
+                                <li>
+                                  <a [ngClass]="{'active': this.router.url == '/billing/electronic-claims/professional/clean' || this.router.url == '/billing/electronic-claims/professional/incomplete' || this.router.url == '/billing/electronic-claims/professional/claim-files'}" [routerLink]="['/billing/electronic-claims/professional/clean']">Professional</a>
+                                </li>
+                                <li *ngIf="this.is_institutional_active">
+                                  <a [ngClass]="{'active': this.router.url == '/billing/electronic-claims/institutional/clean' || this.router.url == '/billing/electronic-claims/institutional/incomplete' || this.router.url == '/billing/electronic-claims/institutional/claim-files'}" [routerLink]="['/billing/electronic-claims/institutional/clean']">Institutional</a>
+                                </li>
+                                <li *ngIf="this.is_dental_active">
+                                  <a [ngClass]="{'active': this.router.url == '/billing/electronic-claims/dental/clean' || this.router.url == '/billing/electronic-claims/dental/incomplete' || this.router.url == '/billing/electronic-claims/dental/claim-files'}" [routerLink]="['/billing/electronic-claims/dental/clean']">Dental</a>
+                                </li>
+                                <li *ngIf="this.currentPracticeId == '102' || this.currentPracticeId == '165'">
+                                  <a [ngClass]="{'active':router.url=='/billing/electronic-claims/ccm-claims'}" routerLinkActive="active"
+                                    [routerLink]="['/billing/electronic-claims/ccm-claims']">CCM</a>
+                                </li>
+                              </ul>
+                              <!-- <a *ngIf="!this.is_dental_active" [ngClass]="{'active': this.router.url == '/billing/electronic-claims/clean' || this.router.url == '/billing/electronic-claims/incomplete' || this.router.url == '/billing/electronic-claims/claim-files'  || this.router.url == '/billing/electronic-claims'}" routerLinkActive="active" [routerLink]="['/billing','electronic-claims']">New Claims</a> -->
+                              <!-- <a [ngClass]="{'active': this.router.url == '/billing/electronic-claims/clean' || this.router.url == '/billing/electronic-claims/incomplete' || this.router.url == '/billing/electronic-claims/claim-files'  || this.router.url == '/billing/electronic-claims'}"  [routerLink]="['/billing','electronic-claims']">New Claims</a> -->
+                            </li>
+                             <li>
+                               <a [ngClass]="{'active':router.url=='/billing/rejected-claims'}" routerLinkActive="active" [routerLink]="['/billing/rejected-claims']">Rejected Claims</a>
+                             </li>
+                             <li>
+                              <a [ngClass]="{'active':router.url=='/billing/accepted-claims'}" routerLinkActive="active" [routerLink]="['/billing/accepted-claims']">Accepted Claims</a>
+                             </li>
+                             <li>
+                                <a [ngClass]="{'active':router.url=='/billing/hold-claims'}" routerLinkActive="active"
+                                  [routerLink]="['/billing/hold-claims']">Hold Claims</a>
+                             </li>
+                             <li>
+                                <a [ngClass]="{'active':router.url=='/billing/overpayment-claims'}" routerLinkActive="active"
+                                  [routerLink]="['/billing/overpayment-claims']">Overpayment Claims</a>
+                             </li>
+                             <li>
+                               <a [ngClass]="{'active':router.url=='/billing/rebill-required-claims'}" routerLinkActive="active" [routerLink]="['/billing/rebill-required-claims']">Rebill Required Claims</a>
+                             </li>
+                             <li>
+                               <a [ngClass]="{'active':router.url=='/billing/missing-responses-claims'}" routerLinkActive="active" [routerLink]="['/billing/missing-responses-claims']">Missing Responses Claims</a>
+                             </li>
+                             <li>
+                               <a [ngClass]="{'active':router.url=='/billing/payment-overdue-claims'}" routerLinkActive="active" [routerLink]="['/billing/payment-overdue-claims']">Payment Overdue Claims</a>
+                             </li>
+                             <li>
+                              <a [ngClass]="{'active':router.url=='/billing/claim-submission-log'}" routerLinkActive="active" [routerLink]="['/billing/claim-submission-log']">Claim Submission Log </a>
+                             </li>
+                          </ul>
+                      </li>
+                      <li>
+                        <a [ngClass]="{'active': router.url.indexOf('billing')>-1 && router.url.indexOf('paper-claims')>-1}" (click)="treeCollapsed('billing_paper_claims',$event)">Paper Claims
+                          <span class="arrow-down"  [ngClass]="{'up':showNavItem=='billing_paper_claims'}"></span>
+                        </a>
+                        <ul [ngbCollapse]="!(showNavItem.indexOf('billing_paper_claims')>-1)" class="navbar-subtree">
+                          <li>
+                            <a [ngClass]="{'active': router.url.indexOf('billing')>-1 && router.url.indexOf('paper-claims')>-1}" (click)="treeCollapsed('billing_paper_claims_new',$event,'billing_paper_claims')">New Claims 
+                              <span class="arrow-down"  [ngClass]="{'up':showNavItem=='billing_paper_claims'}"></span>
+                            </a>
+                            <ul (click)="$event.stopPropagation();" [ngbCollapse]="!(showNavItem=='billing_paper_claims')" class="navbar-subtree third-level-menu">
+                              <li>
+                                <a [ngClass]="{'active': this.router.url == '/billing/paper-claims/professional'}" [routerLink]="['/billing/paper-claims/professional']">Professional</a>
+                              </li>
+                              <li *ngIf="this.is_institutional_active">
+                                <a [ngClass]="{'active': this.router.url == '/billing/paper-claims/institutional'}" [routerLink]="['/billing/paper-claims/institutional']">Institutional</a>
+                              </li>
+                              <!-- <li>
+                                <a [ngClass]="{'active': this.router.url == '/billing/paper-claims/dental'}" [routerLink]="['/billing/paper-claims/dental']">Dental</a>
+                              </li> -->
+                            </ul>
+                            <!-- <a *ngIf="!this.is_dental_active" [ngClass]="{'active': this.router.url == '/billing/paper-claims'}" routerLinkActive="active" [routerLink]="['/billing','paper-claims']">New Claims</a> -->
+                          </li>
+                           <li>
+                            <a [ngClass]="{'active':router.url=='/billing/paper-submission-log'}" routerLinkActive="active" [routerLink]="['/billing/paper-submission-log']">Paper Submission Log </a>
+                           </li>
+                        </ul>
+                      </li>
+                      <li>
+                        <a  [ngClass]="{'active': router.url.indexOf('billing')>-1 && router.url.indexOf('denied-claims')>-1}" (click)="treeCollapsed('billing_denied_claims',$event)">Denied Claims
+                          <span class="arrow-down"  [ngClass]="{'up':showNavItem=='billing_denied_claims'}"></span>
+                        </a>
+                        <ul [ngbCollapse]="!(showNavItem.indexOf('billing_denied_claims')>-1)" class="navbar-subtree">
+                              <li>
+                                <a [ngClass]="{'active': this.router.url.indexOf('/billing/denied-claims/professional')>-1}" [routerLink]="['/billing/denied-claims/professional/pending']">Professional</a>
+                              </li>
+                              <li *ngIf="this.is_institutional_active">
+                                <a [ngClass]="{'active': this.router.url.indexOf('/billing/denied-claims/institutional')>-1}" [routerLink]="['/billing/denied-claims/institutional/pending']">Institutional</a>
+                              </li>
+                              <li *ngIf="this.is_dental_active">
+                                <a [ngClass]="{'active': this.router.url.indexOf('/billing/denied-claims/dental')>-1}" [routerLink]="['/billing/denied-claims/dental/pending']">Dental</a>
+                              </li>
+                        </ul>
+                        <!-- <a *ngIf="!this.is_dental_active" [ngClass]="{'active': router.url.indexOf('billing')>-1 && router.url.indexOf('denied-claims')>-1}" [routerLink]="['/billing/denied-claims']">Denied Claims</a> -->
+                      </li>
+                      <li>
+                        <a [ngClass]="{'active': router.url.indexOf('billing')>-1 && router.url.indexOf('era')>-1}" [routerLink]="['/billing','era']">ERA
+                        </a>
+                      </li>
+                  <li>
+                      <a [ngClass]="{'active':router.url.indexOf('patient-payment')>-1}"  routerLinkActive="active" [routerLink]="['/billing/patient-payments']">Payments</a>
+                  </li> 
+                  <li>
+                      <a [ngClass]="{'active':router.url.indexOf('/payment-batch')>-1 || router.url.indexOf('/add-payment-batch')>-1 || router.url.indexOf('/edit-payment-batch')>-1}" routerLinkActive="active" [routerLink]="['/billing/payment-batches']">Payment Batches</a>
+                  </li>
+                  <li>
+                    <a [ngClass]="{'active':router.url=='/billing/bulk-write-offs'}" routerLinkActive="active" [routerLink]="['/billing/bulk-write-offs']">Bulk Write Offs </a>
+                   </li>
+                  <li>
+                    <a [ngClass]="{'active': router.url.indexOf('billing')>-1 && router.url.indexOf('patient-statements')>-1}" [routerLink]="['/billing','patient-statements']">Patient Statements 
+                    </a>
+                 </li>
+                 <li>
+                  <a *ngIf="this.is_dental_active" [ngClass]="{'active': router.url.indexOf('billing')>-1 && router.url.indexOf('fee-schedules')>-1}" (click)="treeCollapsed('billing_fee_schedule',$event)">View Fee Schedules 
+                    <span class="arrow-down"  [ngClass]="{'up':showNavItem=='billing_fee_schedule'}"></span>
+                  </a>
+                  <ul *ngIf="this.is_dental_active" [ngbCollapse]="!(showNavItem.indexOf('billing_fee_schedule')>-1)" class="navbar-subtree">
+                    <li>
+                    <a routerLinkActive="active" [routerLink]="['/billing/fee-schedules/professional']">Professional</a>
+                    </li>
+                    <li>
+                    <a routerLinkActive="active" [routerLink]="['/billing/fee-schedules/dental']">Dental</a>
+                    </li>
+                  </ul>
+                    <a *ngIf="!this.is_dental_active" routerLinkActive="active" [routerLink]="['/billing/fee-schedules']">View Fee Schedules</a>
+                </li>
+                <li>
+                  <a [ngClass]="{'active':router.url=='/billing/provider-notes'}" routerLinkActive="active" [routerLink]="['/billing/provider-notes']">Provider Notes</a>
+                </li>
+                    </ul>
+                 </li>
+                  <li (click)="treeCollapsed('batch');" class="nav-item">
+                    <a class="nav-link" 
+                      [ngClass]="{'active': router.url.indexOf('batch/')>-1}"
+                      aria-controls="batchCollapsed" >
+                   <i class="pms-icon icon-menu-batch"></i>
+                      <span>Batch</span>
+                      <span class="arrow-down" [ngClass]="{'up':(showNavItem.indexOf('batch')>-1)}" ></span>
+                      <div class="clearfix"></div>                  
+                    </a>
+                    <ul (click)="$event.stopPropagation();" [ngbCollapse]="!(showNavItem.indexOf('batch')>-1)" class="navbar-tree" id="batchCollapsed">
+                      <li>
+                        <a routerLinkActive="active" [ngClass]="{'active':router.url.indexOf('/batch/patients-insurances')>-1}" [routerLink]="['/batch/patients-insurances']">Patient Insurances</a>
+                    </li>
+                    <li>
+                      <a routerLinkActive="active" [ngClass]="{'active':router.url.indexOf('/batch/patients-insurance-coverage')>-1}" [routerLink]="['/batch/patients-insurance-coverage']">Patients Insurance Coverage</a>
+                   </li>
+                      <li>
+                          <a routerLinkActive="active" [ngClass]="{'active':router.url.indexOf('/batch/referral')>-1}" [routerLink]="['/batch/referrals']">Referrals</a>
+                      </li>
+                      <li *ngIf="currentPracticeId != '165'">
+                          <a routerLinkActive="active" [ngClass]="{'active':router.url.indexOf('/batch/advance')>-1}" [routerLink]="['/batch/advance-payments']">Advance Payments</a>
+                      </li>
+                      <li *ngIf="currentPracticeId == '165'">
+                        <a routerLinkActive="active" [ngClass]="{'active':router.url.indexOf('/batch/patient')>-1}"
+                          [routerLink]="['/batch/patient-payments']">Patient Payments</a>
+                      </li>
+                      <li>
+                        <a routerLinkActive="active" [ngClass]="{'active':router.url.indexOf('/batch/copay')>-1}" [routerLink]="['/batch/copay-payments']">Copay Payments</a>
+                    </li>
+                    <li>
+                      <a routerLinkActive="active" [ngClass]="{'active':router.url.indexOf('/batch/provider')>-1}" [routerLink]="['/batch/provider-payments']">Provider Payments</a>
+                    </li>
+                    <!-- *ngIf="(currentPracticeId == '165' || isAdmin || isPracticeAdmin || (currentPracticeId == '1218' && (this.user_id == '99412' || this.user_id == '99424')))" -->
+                      <li>
+                        <a routerLinkActive="active" [ngClass]="{'active':router.url.indexOf('/batch/era-log')>-1}" [routerLink]="['/batch/era-log']">ERA Log</a>
+                      </li>
+                      <li>
+                        <a routerLinkActive="active" [ngClass]="{'active':router.url.indexOf('/batch/clearing-house-report')>-1}" [routerLink]="['/batch/clearing-house-report']">Clearing House Reports</a>
+                      </li>
+                      <li >
+                        <a [ngClass]="{'active': this.router.url == '/batch/online-payment-logs'}" [routerLink]="['/batch/online-payment-logs']">Online Payment Logs</a>
+                      </li>
+                      <li >
+                        <a routerLinkActive="active" [ngClass]="{'active':router.url.indexOf('/batch/provider')>-1}" [routerLink]="['/batch/online-provider-payments']">Online Provider Payments</a>
+                      </li>
+                      <li>
+                        <a [ngClass]="{'active': this.router.url == '/batch/patients-eligibility'}" [routerLink]="['/batch/patients-eligibility']">Patients Eligibility</a>
+                      </li>
+                      <li>
+                        <a [ngClass]="{'active': this.router.url == '/batch/claims-search'}" [routerLink]="['/batch/claims-search']">Claims</a>
+                      </li>
+                   </ul>
+                  </li>
+                  <li (click)="treeCollapsed('report');" class="nav-item">
+                    <a class="nav-link" 
+                      [ngClass]="{'active': router.url.indexOf('/report/')>-1}"
+                       aria-controls="reportCollapsed" >
+                      <i class="pms-icon icon-menu-report"></i>
+                      <span>Reports</span>
+                      <span class="arrow-down" [ngClass]="{'up':(showNavItem.indexOf('report')>-1)}" ></span>
+                      <div class="clearfix"></div>                  
+                    </a>
+                    <ul (click)="$event.stopPropagation();" [ngbCollapse]="!(showNavItem.indexOf('report')>-1)" class="navbar-tree" id="reportCollapsed">
+                      <li>
+                        <a [ngClass]="{'active': router.url.indexOf('report')>-1 && router.url.indexOf('patient-reports')>-1}" (click)="treeCollapsed('report_patient_reports',$event)">Patient Reports
+                          <span class="arrow-down"  [ngClass]="{'up':showNavItem=='report_patient_reports'}"></span>
+                        </a>
+                        <ul [ngbCollapse]="!(showNavItem=='report_patient_reports')" class="navbar-subtree">
+                          <li>
+                            <a [ngClass]="{'active': this.router.url == '/report/patient-reports/patient-aging-report' }"  [routerLink]="['/report','patient-reports','patient-aging-report']">Patient Aging Report</a>
+                          </li>
+                          <li>
+                            <a [ngClass]="{'active': this.router.url == '/report/patient-reports/patient-payments-report' }"  [routerLink]="['/report','patient-reports','patient-payments-report']">Patient Payments Report</a>
+                          </li>
+                          <li>
+                            <a [ngClass]="{'active': this.router.url == '/report/patient-reports/copay-report' }"  [routerLink]="['/report','patient-reports','copay-report']">Copay Report</a>
+                          </li>
+                          <li>
+                            <a [ngClass]="{'active': this.router.url == '/report/patient-reports/demographics-report' }"  [routerLink]="['/report','patient-reports','demographics-report']">Demographics Report</a>
+                          </li>
+                          <li>
+                            <a [ngClass]="{'active': this.router.url == '/report/patient-reports/patient-adjustments-report' }"  [routerLink]="['/report','patient-reports','patient-adjustments-report']">Patient Adjustments Report</a>
+                          </li>
+                          <li>
+                            <a [ngClass]="{'active': this.router.url == '/report/patient-reports/transaction-report' }"  [routerLink]="['/report','patient-reports','transaction-report']">Transaction Report</a>
+                          </li>
+                          <li>
+                            <a [ngClass]="{'active': this.router.url == '/report/patient-reports/daily-collection-report' }"  [routerLink]="['/report','patient-reports','daily-collection-report']">Daily Collection Report</a>
+                          </li>
+                           <li *ngIf="this.currentPracticeId == '102' || this.currentPracticeId == '1190'">
+                            <a [ngClass]="{'active': this.router.url == '/report/patient-reports/patient-active-admission-report' }"  [routerLink]="['/report','patient-reports','patient-active-admission-report']">Patient Active Admission Report</a>
+                          </li>
+                        </ul>
+                      </li>
+                      <li>
+                        <a [ngClass]="{'active': router.url.indexOf('report')>-1 && router.url.indexOf('ar-reports')>-1}" (click)="treeCollapsed('report_ar_reports',$event)">AR Reports
+                          <span class="arrow-down"  [ngClass]="{'up':showNavItem=='report_ar_reports'}"></span>
+                        </a>
+                        <ul [ngbCollapse]="!(showNavItem=='report_ar_reports')" class="navbar-subtree">
+                          <li>
+                            <a [ngClass]="{'active': this.router.url == '/report/ar-reports/plan-aging-report' }"  [routerLink]="['/report','ar-reports','plan-aging-report']">Plan Aging Report</a>
+                          </li>
+                          <li>
+                            <a [ngClass]="{'active': this.router.url == '/report/ar-reports/ar-analysis-report' }"  [routerLink]="['/report','ar-reports','ar-analysis-report']">AR Analysis Report</a>
+                          </li>
+                           <!-- *ngIf="IsOkmad" -->
+                           <li >
+                            <a [ngClass]="{'active': this.router.url == '/report/ar-reports/cpt-analysis-report' }"  [routerLink]="['/report','ar-reports','cpt-analysis-report']">CPT Analysis Report</a>
+                          </li>
+                           <!-- *ngIf="IsOkmad" -->
+                           <li >
+                            <a [ngClass]="{'active': this.router.url == '/report/ar-reports/claim-level-aging' }"  [routerLink]="['/report','ar-reports','claim-level-aging']">Claim Level Aging Report</a>
+                          </li>
+                          <li >
+                            <a [ngClass]="{'active': this.router.url == '/report/ar-reports/procedure-level-aging' }"  [routerLink]="['/report','ar-reports','procedure-level-aging']">Procedure Level Aging Report</a>
+                          </li>
+                          <li>
+                            <a [ngClass]="{'active': this.router.url == '/report/ar-reports/aging-by-cpt-codes' }"  [routerLink]="['/report','ar-reports','aging-by-cpt-codes']">Aging By CPT Codes Report</a>
+                          </li>
+                          <li>
+                            <a [ngClass]="{'active': this.router.url == '/report/ar-reports/dos-aging-report' }"  [routerLink]="['/report','ar-reports','dos-aging-report']">Aging By DOS Report</a>
+                          </li>
+                        </ul>
+                      </li>
+                      <li>
+                        <a [ngClass]="{'active': router.url.indexOf('report')>-1 && router.url.indexOf('charges-reports')>-1}" (click)="treeCollapsed('report_charges_reports',$event)">Charges Reports
+                          <span class="arrow-down"  [ngClass]="{'up':showNavItem=='report_charges_reports'}"></span>
+                        </a>
+                        <ul [ngbCollapse]="!(showNavItem=='report_charges_reports')" class="navbar-subtree">
+                          <li>
+                            <a [ngClass]="{'active': this.router.url == '/report/charges-reports/daily-charges-report' }"  [routerLink]="['/report','charges-reports','daily-charges-report']">Daily Charges Report</a>
+                          </li>
+                           <!-- *ngIf="IsOkmad" -->
+                           <li >
+                            <a [ngClass]="{'active': this.router.url == '/report/charges-reports/charges-verification-report' }"  [routerLink]="['/report','charges-reports','charges-verification-report']">Charges Verification Report</a>
+                          </li>
+                          <li>
+                            <a [ngClass]="{'active': this.router.url == '/report/charges-reports/practice-summary-report' }"  [routerLink]="['/report','charges-reports','practice-summary-report']">Practice Summary Report</a>
+                          </li>
+                          <li>
+                            <a [ngClass]="{'active': this.router.url == '/report/charges-reports/user-activity-report' }"  [routerLink]="['/report','charges-reports','user-activity-report']">User Activity Report</a>
+                          </li>
+                          <li>
+                            <a [ngClass]="{'active': this.router.url == '/report/charges-reports/fpar-financial-report' }"  [routerLink]="['/report','charges-reports','fpar-financial-report']">FPAR Financial Report</a>
+                          </li>
+                        </ul>
+                      </li>
+                      <li>
+                        <a [ngClass]="{'active': router.url.indexOf('report')>-1 && router.url.indexOf('insurance-reports')>-1}" (click)="treeCollapsed('report_insurance_reports',$event)">Insurance Reports
+                          <span class="arrow-down"  [ngClass]="{'up':showNavItem=='report_insurance_reports'}"></span>
+                        </a>
+                        <ul [ngbCollapse]="!(showNavItem=='report_insurance_reports')" class="navbar-subtree">
+                           <!-- *ngIf="IsOkmad" -->
+                           <li >
+                            <a [ngClass]="{'active': this.router.url == '/report/insurance-reports/check-summary-report' }"  [routerLink]="['/report','insurance-reports','check-summary-report']">Check Summary Report</a>
+                          </li>
+                          <li>
+                            <a [ngClass]="{'active': this.router.url == '/report/insurance-reports/insurance-payments-report' }"  [routerLink]="['/report','insurance-reports','insurance-payments-report']">Insurance Payments Report</a>
+                          </li>
+                          <li>
+                            <a [ngClass]="{'active': this.router.url == '/report/insurance-reports/revenue-by-provider' }"  [routerLink]="['/report','insurance-reports','revenue-by-provider']">Revenue By Provider Report</a>
+                          </li>
+                          <li>
+                            <a [ngClass]="{'active': this.router.url == '/report/insurance-reports/consolidated-billing-report' }"  [routerLink]="['/report','insurance-reports','consolidated-billing-report']">Consolidated Billing Report</a>
+                          </li>
+                          <li>
+                            <a [ngClass]="{'active': this.router.url == '/report/insurance-reports/ccm-consolidated-report' }"  [routerLink]="['/report','insurance-reports','ccm-consolidated-report']">CCM Consolidated Report</a>
+                          </li>
+                          <li>
+                            <a [ngClass]="{'active': this.router.url == '/report/insurance-reports/total-adjustment-report' }"  [routerLink]="['/report','insurance-reports','total-adjustment-report']">Total Adjustment Report</a>
+                          </li>
+                        </ul>
+                      </li>
+                      <li *ngIf="isFinancialClassActive">
+                        <a [ngClass]="{'active': router.url.indexOf('report')>-1 && router.url.indexOf('financial-class-reports')>-1}" (click)="treeCollapsed('report_financial_class_reports',$event)">Reports By Financial Class
+                          <span class="arrow-down"  [ngClass]="{'up':showNavItem=='report_financial_class_reports'}"></span>
+                        </a>
+                        <ul [ngbCollapse]="!(showNavItem=='report_financial_class_reports')" class="navbar-subtree">
+                           <li>
+                            <a [ngClass]="{'active': this.router.url == '/report/financial-class-reports/revenue-by-fc-report' }"  [routerLink]="['/report','financial-class-reports','revenue-by-fc-report']">Revenue By FC Report</a>
+                          </li>
+                          <li>
+                            <a [ngClass]="{'active': this.router.url == '/report/financial-class-reports/aging-by-fc-report' }"  [routerLink]="['/report','financial-class-reports','aging-by-fc-report']">Aging By FC Report</a>
+                          </li>
+                          <li>
+                            <a [ngClass]="{'active': this.router.url == '/report/financial-class-reports/net-collection-by-fc-report' }"  [routerLink]="['/report','financial-class-reports','net-collection-by-fc-report']">Net Collection By FC Report</a>
+                          </li>
+                          <li>
+                            <a [ngClass]="{'active': this.router.url == '/report/financial-class-reports/charges-count-by-fc-report' }"  [routerLink]="['/report','financial-class-reports','charges-count-by-fc-report']">Charges Count By FC Report</a>
+                          </li>
+                        </ul>
+                      </li>
+                      <li>
+                        <a [ngClass]="{'active': router.url.indexOf('report')>-1 && router.url.indexOf('claim-submission-reports')>-1}" (click)="treeCollapsed('report_claim_submission_reports',$event)">Claim Submission Reports
+                          <span class="arrow-down" [ngClass]="{'up':showNavItem=='report_claim_submission_reports'}"></span>
+                        </a>
+                        <ul [ngbCollapse]="!(showNavItem=='report_claim_submission_reports')" class="navbar-subtree">
+                          <li>
+                            <a [ngClass]="{'active': this.router.url == '/report/claim-submission-reports/claim-summary-report' }" [routerLink]="['/report','claim-submission-reports','claim-summary-report']">Claim Summary Report</a>
+                          </li>
+                        </ul>
+                      </li>
+                    </ul>
+                 </li>
+                 <li *ngIf="is_billing_settings_enabled || isAdmin || isPracticeAdmin"  (click)="treeCollapsed('setting');" class="nav-item"  [ngbTooltip]="!sidebarToggleFlag?'Setting':null"  >
+                   <a class="nav-link" 
+                     [ngClass]="{'active': router.url.indexOf('setting')>-1}"
+                     [attr.aria-expanded]="!settingCollapsed" aria-controls="settCollapsed" >
+                     <i class="pms-icon icon-menu-settings"></i>
+                     <span>Settings</span>
+                     <span class="arrow-down" [ngClass]="{'up':(showNavItem.indexOf('setting')>-1)}" ></span>
+                     <div class="clearfix"></div>                  
+                   </a>
+
+                   <ul  [ngbCollapse]="!(showNavItem.indexOf('setting')>-1)" class="navbar-tree" id="settCollapsed">
+                      <li *ngIf="isShowProfileSetup">
+                          <a [ngClass]="{'active': router.url.indexOf('setting')>-1 && router.url.indexOf('profile')>-1}" (click)="treeCollapsed('setting_profile',$event)">Profile Setup
+                              <span class="arrow-down"  [ngClass]="{'up':showNavItem=='setting_profile'}"></span>
+                          </a>
+                          <ul (click)="$event.stopPropagation();" [ngbCollapse]="!(showNavItem=='setting_profile')" class="navbar-subtree">
+                            <li>
+                              <a routerLinkActive="active" [routerLink]="['/setting/profile/practices']">Practices</a>
+                            </li>
+                            <li>
+                                <a routerLinkActive="active" [routerLink]="['/setting/profile/providers']">Providers</a>
+                            </li>
+                            <li>
+                                <a routerLinkActive="active" [routerLink]="['/setting/profile/referring-provider']">Referring Providers</a>
+                            </li>
+                            <li>
+                              <a routerLinkActive="active" [routerLink]="['/setting/profile/ordering-provider']">Ordering Providers</a>
+                          </li>
+                           <li>
+                              <a routerLinkActive="active"  [routerLink]="['/setting/profile/billing-providers-group']">Billing Providers Group</a>
+                           </li>
+                           <li>
+                              <a routerLinkActive="active"  [routerLink]="['/setting/profile/payto-providers-group']">Pay to Providers Group</a>
+                          </li>
+                          <li>
+                              <a routerLinkActive="active" [routerLink]="['/setting/profile/locations']">Locations</a>
+                          </li>
+                          <li>
+                              <a routerLinkActive="active" [routerLink]="['/setting/profile/users']">Users</a>
+                          </li>
+                          </ul>
+                      </li>
+                      <li>
+                          <a [ngClass]="{'active': router.url.indexOf('setting')>-1 && router.url.indexOf('code-setup')>-1}" (click)="treeCollapsed('setting_code_setup',$event)">Code Setup 
+                            <span class="arrow-down"  [ngClass]="{'up':showNavItem.indexOf('setting_code_setup')>-1}"></span>
+                          </a>
+                          <!-- [ngbCollapse]="!(showNavItem=='setting_code_setup')" -->
+                          <ul (click)="$event.stopPropagation();" [ngbCollapse]="!(showNavItem.indexOf('setting_code_setup')>-1)"  class="navbar-subtree">
+                              <li>
+                                <a *ngIf="this.is_dental_active" [ngClass]="{'active': router.url.indexOf('setting')>-1 && router.url.indexOf('code-setup/procedures')>-1}" (click)="treeCollapsed('setting_code_setup_procedures',$event)">Procedures 
+                                  <span class="arrow-down"  [ngClass]="{'up':showNavItem=='setting_code_setup_procedures'}"></span>
+                                </a>
+                                <ul *ngIf="this.is_dental_active" (click)="$event.stopPropagation();" [ngbCollapse]="!(showNavItem=='setting_code_setup_procedures')" class="navbar-subtree third-level-menu">
+                                  <li>
+                                    <a routerLinkActive="active" [routerLink]="['/setting/code-setup/procedures/professional']">Professional</a>
+                                  </li>
+                                  <li>
+                                    <a routerLinkActive="active" [routerLink]="['/setting/code-setup/procedures/dental']">Dental</a>
+                                  </li>
+                                </ul>
+                                  <a *ngIf="!this.is_dental_active" routerLinkActive="active" [routerLink]="['/setting/code-setup/procedures']">Procedures</a>
+                              </li>
+                              <li *ngIf="this.is_institutional_active">
+                                <a routerLinkActive="active" [routerLink]="['/setting/code-setup/icd10procedures']">ICD-10 Procedures</a>
+                            </li>
+                              <li>
+                                  <a routerLinkActive="active" [routerLink]="['/setting/code-setup/diagnosis']">Diagnosis</a>
+                              </li>
+                              <li>
+                                  <a routerLinkActive="active" [routerLink]="['/setting/code-setup/drugs']">NDC Codes / Drugs</a>
+                              </li>
+                            <li>
+                              <a routerLinkActive="active" [routerLink]="['/setting/code-setup/modifiers']">Modifiers</a>
+                            </li>
+                            <li>
+                              <a routerLinkActive="active" [routerLink]="['/setting/code-setup/medicare-fqhc-pps']">FQHC PPS/Other</a>
+                            </li>
+                          </ul>
+                      </li>
+                      <li>
+                        <a [ngClass]="{'active': router.url.indexOf('setting')>-1 && router.url.indexOf('insurance-setup')>-1}" (click)="treeCollapsed('setting_insurance_setup',$event)">Insurance Setup
+                            <span class="arrow-down"  [ngClass]="{'up':showNavItem=='setting_insurance_setup'}"></span>
+                        </a>
+                        <ul (click)="$event.stopPropagation();" [ngbCollapse]="!(showNavItem=='setting_insurance_setup')" class="navbar-subtree">
+                          <li>
+                            <a routerLinkActive="active" [routerLink]="['/setting/insurance-setup/plan']">Plans / Payers</a>
+                          </li>
+                          <li *ngIf="this.is_dental_active">
+                            <a routerLinkActive="active" [routerLink]="['/setting/insurance-setup/dental-plan']">Dental Plans / Payers</a>
+                          </li>
+                          <li>
+                            <a routerLinkActive="active" [routerLink]="['/setting/insurance-setup/plan-hcfa-settings']">Plan HCFA Settings</a>
+                          </li>
+                          <li>
+                            <a routerLinkActive="active" [routerLink]="['/setting/insurance-setup/edi-submit-insurance-listing']">EDI Submit Insurance</a>
+                          </li>
+                          <li>
+                            <a routerLinkActive="active" [routerLink]="['/setting/insurance-setup/edi-eligibility-insurance-listing']">EDI Eligibility Insurance</a>
+                          </li>
+                          <li>
+                            <a routerLinkActive="active" [routerLink]="['/setting/insurance-setup/insurance-policy-id-format']">Insurance Policy ID Format</a>
+                          </li>
+                        </ul>
+                     </li>
+                     <li>
+                      <a [ngClass]="{'active': router.url.indexOf('setting')>-1 && router.url.indexOf('payment-setup')>-1}" (click)="treeCollapsed('setting_payment_setup',$event)">Payment Setup 
+                        <span class="arrow-down"  [ngClass]="{'up':showNavItem.indexOf('setting_payment_setup')>-1}"></span>
+                      </a>
+                      <ul (click)="$event.stopPropagation();" [ngbCollapse]="!(showNavItem.indexOf('setting_payment_setup')>-1)" class="navbar-subtree">
+                        <li>
+                          <a routerLinkActive="active" [routerLink]="['/setting/payment-setup/ledger-accounts']">Ledger Accounts</a>
+                        </li>
+                        <!-- <li>
+                          <a routerLinkActive="active" [routerLink]="['/setting/payment-setup/fee-schedules']">Fee Schedules</a>
+                        </li> -->
+
+                        <li (click)="$event.stopPropagation();">
+                          <a *ngIf="this.is_dental_active" [ngClass]="{'active': router.url.indexOf('setting')>-1 && router.url.indexOf('payment-setup/fee-schedules')>-1}" (click)="treeCollapsed('setting_payment_setup_fee',$event)">Fee Schedules 
+                            <span class="arrow-down"  [ngClass]="{'up':showNavItem=='setting_payment_setup_fee'}"></span>
+                          </a>
+                          <ul *ngIf="this.is_dental_active" (click)="$event.stopPropagation();" [ngbCollapse]="!(showNavItem=='setting_payment_setup_fee')" class="navbar-subtree third-level-menu">
+                            <li>
+                            <a routerLinkActive="active" [routerLink]="['/setting/payment-setup/fee-schedules/professional']">Professional</a>
+                            </li>
+                            <li>
+                            <a routerLinkActive="active" [routerLink]="['/setting/payment-setup/fee-schedules/dental']">Dental</a>
+                            </li>
+                          </ul>
+                            <a *ngIf="!this.is_dental_active" routerLinkActive="active" [routerLink]="['/setting/payment-setup/fee-schedules']">Fee Schedules</a>
+                        </li>
+                        <li>
+                          <a routerLinkActive="active" [routerLink]="['/setting/payment-setup/adjustment-codes']">Adjustment Codes</a>
+                        </li>
+                        <li>
+                          <a routerLinkActive="active" [routerLink]="['/setting/payment-setup/payment-codes']">Payment Codes</a>
+                        </li>
+
+                      </ul>
+                    </li>
+
+                    <li>
+                        <a [ngClass]="{'active': router.url.indexOf('setting')>-1 && router.url.indexOf('application-setup')>-1}" (click)="treeCollapsed('setting_application_setup',$event)">Application Setup 
+                          <span class="arrow-down"  [ngClass]="{'up':showNavItem.indexOf('setting_application_setup')>-1}"></span>
+                        </a>
+                          <ul (click)="$event.stopPropagation();" [ngbCollapse]="!(showNavItem.indexOf('setting_application_setup')>-1)" class="navbar-subtree">
+                            <li *ngIf="isAdmin">
+                              <a routerLinkActive="active" [routerLink]="['/setting/application-setup/clearing-houses']">Clearing House</a>
+                            </li>
+                            <li>
+                              <a routerLinkActive="active" [routerLink]="['/setting/application-setup/patient-statement']">Patient Statement</a>
+                            </li>
+                            <li>
+                              <a routerLinkActive="active" [routerLink]="['/setting/application-setup/reports']">Billing / Reports</a>
+                            </li>
+                            <li>
+                              <a routerLinkActive="active" [routerLink]="['/setting/application-setup/billing-settings']">Billing Settings</a>
+                            </li>
+                            <li *ngIf="IS_BANGALI_PRACTICE || IS_SMC_PRACTICE || IS_ETHIZO_PRACTICE">
+                              <a routerLinkActive="active" [routerLink]="['/setting/application-setup/ui-customization']">Theme Settings</a>
+                            </li>
+                            <li>
+                              <a routerLinkActive="active" [routerLink]="['/setting/application-setup/hold-charge-rules']">Charge Hold Rules</a>
+                            </li>
+                            <li *ngIf="isAdmin">
+                              <a routerLinkActive="active" [routerLink]="['/setting/application-setup/x12-setup-listing']">X12 Setup</a>
+                            </li>
+                            <li>
+                              <a routerLinkActive="active" [routerLink]="['/setting/application-setup/eSuperbill-templates']">eSuperbill Templates</a>
+                            </li>
+                            <li>
+                              <a routerLinkActive="active" [routerLink]="['/setting/application-setup/era-plan-mapping']">ERA Plan Mapping</a>
+                            </li>
+                            <li *ngIf="this.isAuditLogEnabled">
+                              <a routerLinkActive="active" [routerLink]="['/setting/application-setup/audit-logs']">Audit Logs</a>
+                            </li>
+                            <li>
+                              <a [ngClass]="{'active': router.url.indexOf('setting')>-1 && router.url.indexOf('application-setup/practice-invoices')>-1}" (click)="treeCollapsed('setting_application_setup_practice_invoices',$event)">Practice Invoices 
+                                <span class="arrow-down"  [ngClass]="{'up':showNavItem=='setting_application_setup_practice_invoices'}"></span>
+                              </a>
+                              <ul (click)="$event.stopPropagation();" [ngbCollapse]="!(showNavItem=='setting_application_setup_practice_invoices')" class="navbar-subtree third-level-menu">
+                                <li>
+                                  <a [ngClass]="{'active':router.url=='/setting/application-setup/practice-invoices/statement-invoices'}" routerLinkActive="active" [routerLink]="['/setting/application-setup/practice-invoices/statement-invoices']">Statement Invoices</a>
+                                </li>
+                                <li>
+                                  <a [ngClass]="{'active':router.url=='/setting/application-setup/practice-invoices/invoice-settings'}" routerLinkActive="active" [routerLink]="['/setting/application-setup/practice-invoices/invoice-settings']">Invoice Settings</a>
+                                </li>
+                              </ul>
+                            </li>
+                            <li>
+                              <a routerLinkActive="active" [routerLink]="['/setting/application-setup/security']">Security</a>
+                            </li>
+                          </ul>
+                    </li>
+
+                  <li *ngIf="this.is_institutional_active">
+                      <a [ngClass]="{'active': router.url.indexOf('setting')>-1 && router.url.indexOf('ub-04-setup')>-1}" (click)="treeCollapsed('setting_ub_04_setup',$event)">UB-04 Setup 
+                        <span class="arrow-down"  [ngClass]="{'up':showNavItem=='setting_ub_04_setup'}"></span>
+                      </a>
+                        <ul (click)="$event.stopPropagation();" [ngbCollapse]="!(showNavItem=='setting_ub_04_setup')" class="navbar-subtree">
+                          <li>
+                            <a routerLinkActive="active" [routerLink]="['/setting/ub-04-setup/condition-codes']">Condition Codes</a>
+                          </li>
+                          <li>
+                            <a routerLinkActive="active" [routerLink]="['/setting/ub-04-setup/value-codes']">Value Codes</a>
+                          </li>
+                          <li>
+                            <a routerLinkActive="active" [routerLink]="['/setting/ub-04-setup/occurrence-codes']">Occurrence Codes</a>
+                          </li>
+                          <li>
+                            <a routerLinkActive="active" [routerLink]="['/setting/ub-04-setup/occurrence-span-codes']">Occurrence Span Codes</a>
+                          </li>
+                          <li>
+                            <a routerLinkActive="active" [routerLink]="['/setting/ub-04-setup/revenue-codes']">Revenue Codes</a>
+                          </li>
+                        </ul>
+                    </li>
+                    <li *ngIf="this.currentPracticeId == '108' || this.currentPracticeId == '165' || this.currentPracticeId == '387'">
+                      <a [ngClass]="{'active': router.url.indexOf('setting')>-1 && router.url.indexOf('file-maintainance')>-1}" (click)="treeCollapsed('setting_file_maintainance',$event)">File Maintenance
+                        <span class="arrow-down"  [ngClass]="{'up':showNavItem.indexOf('setting_file_maintainance')>-1}"></span>
+                      </a>
+                      <ul (click)="$event.stopPropagation();" [ngbCollapse]="!(showNavItem.indexOf('setting_file_maintainance')>-1)" class="navbar-subtree">
+                        <li>
+                          <a routerLinkActive="active" [routerLink]="['/setting/file-maintainance/list-options']">List Options</a>
+                        </li>
+                      </ul>
+                    </li>
+                  </ul>
+                 </li>
+               </ul>   
+             </div>
+          
+           </nav>
+           <main role="main" [ngClass]="{'toggle-content':(toggle==true&&onHoverSidebar==false&&sidebarToggleFlag==true)||(toggle==true&&onHoverSidebar==true&&sidebarToggleFlag==true)}" class="col-md-12 col-lg-12 px-4 slider-transition">
+              <router-outlet></router-outlet>
+           </main>
+         </div>
+       </div>
+  <div #loaderWrapper>
+    <div class="loaderOverlay"></div>
+    <div class="loaderImg">
+      <img src="../assets/images/ethizo-loader.gif" />
+    </div>
+  </div>
+
+
+  
+  <ng-template #pinCodeVerification let-c="close" let-d="dismiss">
+      <!-- <div class="modal-header">
+        <h4 class="modal-title" id="modal-basic-title">Pin Code Verification</h4>
+      
+      </div> -->
+        <div class="modal-body">
+            <app-pin-code-verification (pinCodeSubmitted)="pinCodeSubmittedStatus($event)"></app-pin-code-verification>
+        </div>
+      <!-- <div class="modal-footer">
+          <button type="button" class="btn btn-primary" (click)="changePassword()">Save</button>
+      </div> -->
+    </ng-template>
+
+  <ng-template #billingEnabledPracticePopup let-c="close" let-d="dismiss">
+      <div class="modal-header">
+        <h4 class="modal-title" id="speciality-modal-basic-title">Information</h4>
+      </div>
+      <div class="modal-body">
+        <span>Billing is not enabled for this practice yet, Please contact Support Admin.</span>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" (click)="c('ok')">Ok</button>
+      </div>
+  </ng-template>
+  <ng-template #userHoldClaimStatusPopup let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="speciality-modal-basic-title">Hold Claims Alert</h4>
+    </div>
+    <div class="modal-body">
+      <span>You have claims with pending charges in Hold Claims. Review and resolve to avoid delays.</span>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary" (click)="c('ok')">Ok</button>
+    </div>
+</ng-template>
+
+<ng-template #twoFAAuthPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="speciality-modal-basic-title">Enable 2FA</h4>
+    <button *ngIf="current_two_fa_step == 6" type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-two-fa-authentication [enable2FABtnClicked]="enable2FABtnClicked" [twoFAFormStep]="1" [view]="'popup'" (two_fa_form_step_count)="two_fa_form_step_count($event)"></app-two-fa-authentication>
+  </div>
+  <div class="modal-footer">
+    <button *ngIf="!display2FAForm" type="button" class="btn btn-primary" (click)="enable2FA()">Enable 2FA</button>
+    <button *ngIf="current_two_fa_step == 6" type="button" class="btn btn-default" (click)="c('close')">Close</button>
+  </div>
+</ng-template>

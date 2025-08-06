@@ -1,0 +1,14 @@
+.provider-payment-list-body a > div  {vertical-align: top;}
+.provider-payment-list > ul li:nth-child(1),.provider-payment-list-body a > div:nth-child(1){ width: 21.5%;}
+.provider-payment-list > ul li:nth-child(2),.provider-payment-list-body a > div:nth-child(2){ width: 21.5%;}
+.provider-payment-list > ul li:nth-child(3),.provider-payment-list-body a > div:nth-child(3){ width: 20%;}
+.provider-payment-list > ul li:nth-child(4),.provider-payment-list-body a > div:nth-child(4){ width: 15%;}
+.provider-payment-list>ul li:nth-child(5),
+.provider-payment-list-body a>div:nth-child(5) {
+    width: 20%;
+}
+
+
+
+
+div.capitalized{ text-transform: lowercase; display:inline-block;width: 150px;}    /* Make all letters lowercase */

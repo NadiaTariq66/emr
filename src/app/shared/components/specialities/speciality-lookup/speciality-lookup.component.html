@@ -1,0 +1,43 @@
+<div class="specialty-lookup"  [ngClass]="{'specialityLookup':user_id,'disable' : !user_id || user_id=='' || inputFormControl.status=='DISABLED' ||user_id?.id=='' }" 
+[ngClass]="{'is-invalid': inputFormControl.status=='INVALID'}"
+[formGroup]="form">
+<div class="input-group">
+  <ng-select class="custom-select" [attr.disabled]="inputFormControl.status=='DISABLED'?true:null"
+  [ngClass]="{'is-invalid': formSubmitted && inputFormControl.status == 'INVALID'}" 
+  (change)="onChangeSpecialty($event)" 
+  [formControl]="speControl"  
+  [searchFn]="customSpecialtySearchFn" 
+  bindLabel="title"
+  bindValue="id"
+   placeholder="Choose.."
+   [ngClass]="{'disable' : inputFormControl.status=='DISABLED'}" 
+   [items]="list">
+   <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+     <span *ngIf="item.title">{{ item.title}} - {{item.taxonomy_code}}</span>
+     <span *ngIf="item.specialty_title">{{ item.specialty_title}} - {{item.taxonomy_code}}</span>
+   </ng-template>
+ </ng-select>
+
+
+  <div class="input-group-append">
+    <app-favorite-specialities  class="lookup-btn" *ngIf="user_id || user_id==''" [userId]="user_id"  [isDisable]="inputFormControl.status=='DISABLED'?true:false" [userSpecialities]="list" (specialitiesList)="getSpecialitiesList($event)"></app-favorite-specialities>
+  </div>
+  <div class="invalid-feedback">
+    <span *ngIf="inputFormControl.hasError('required')" > Specialty is required. </span>
+    <span *ngIf="inputFormControl.hasError('pattern')"> {{ inputFormControl?.custom_message }}</span>
+    
+  </div>
+
+
+</div>
+</div>
+
+<ng-template #specialityLookup let-r="result" let-t="term">
+  <span *ngIf="r.title">{{ r.title}} - {{r.taxonomy_code}}</span>
+  <span *ngIf="r.specialty_title">{{ r.specialty_title}} - {{r.taxonomy_code}}</span>
+</ng-template>
+
+
+
+
+

@@ -1,0 +1,14 @@
+.era-popup-list > ul li:nth-child(1), .era-popup-list-body > a .item-1{width: 20%;}
+.era-popup-list > ul li:nth-child(2), .era-popup-list-body > a .item-2{width: 20%;}
+.era-popup-list > ul li:nth-child(3), .era-popup-list-body > a .item-3 {width: 30%;}
+.era-popup-list > ul li:nth-child(4), .era-popup-list-body > a .item-4 {width: 30%;}
+
+.era-status-popup-list > ul li:nth-child(1), .era-status-popup-list-body > a .item-1{width: 25%;}
+.era-status-popup-list > ul li:nth-child(2), .era-status-popup-list-body > a .item-2{width: 25%;}
+.era-status-popup-list > ul li:nth-child(3), .era-status-popup-list-body > a .item-3 {width: 50%;}
+.wd-100{
+    width: 100%;
+}
+.list-body.era-popup-list-body a > div{
+    vertical-align: unset;
+}

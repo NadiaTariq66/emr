@@ -1,0 +1,100 @@
+.patient-upload-image{
+	text-align: center;
+    position: relative;
+    padding: 20px;
+}
+.patient-upload-image p{
+	margin: 10px 0 0 0;
+}
+.patient-upload-image input{
+	position: absolute;
+    left: 36px;
+    top: 19px;
+    width: 80px;
+    height: 82px;
+    opacity: 0;
+    cursor: pointer;
+}
+.mini-heading{
+	font-size: 14px;
+	color: #434343;
+	font-weight: 500;
+	text-align: center;
+}
+.patient-upload-image label {
+    cursor: pointer;
+}
+.patient-upload-image img {
+    width: 80px;
+    height: 80px;
+ }
+ 
+ .ssn_eye_ic{
+    position: absolute;
+    right: 14px;
+    bottom: 12px;
+ }
+  
+ /* 
+.ng-dropdown-panel {
+    z-index: 1000 !important;
+  } */
+
+
+
+
+  
+.history-list > ul li:nth-child(1){width: 20%;}
+.history-list > ul li:nth-child(2){width: 15%;}
+.history-list > ul li:nth-child(3){width: 20%;}
+.history-list > ul li:nth-child(4){width: 15%;}
+.history-list > ul li:nth-child(5){width: 15%;}
+.history-list > ul li:nth-child(6){width: 15%;}
+
+.history-list-body a div:nth-child(1){width: 20%;}
+.history-list-body a div:nth-child(2){width: 15%;}
+.history-list-body a div:nth-child(3){width: 20%;}
+.history-list-body a div:nth-child(4){width: 15%;}
+.history-list-body a div:nth-child(5){width: 15%;}
+.history-list-body a div:nth-child(6){width: 15%;}
+
+.scLabel{
+    font-size: 12px;
+    margin-left: 100px;
+}
+.socialHistoryPopSize{
+max-height: 600px;
+overflow-y: auto;
+}
+
+.patient-previous-list > ul li:nth-child(1){width: 27.5%;}
+.patient-previous-list > ul li:nth-child(2){width: 27.5%;}
+.patient-previous-list > ul li:nth-child(3){width: 15%;}
+.patient-previous-list > ul li:nth-child(4){width: 15%;}
+.patient-previous-list > ul li:nth-child(5){width: 15%;}
+
+
+.patient-previous-list-body a div:nth-child(1){width: 27.5%;}
+.patient-previous-list-body a div:nth-child(2){width: 27.5%;}
+.patient-previous-list-body a div:nth-child(3){width: 15%;}
+.patient-previous-list-body a div:nth-child(4){width: 15%;}
+.patient-previous-list-body a div:nth-child(5){width: 15%;}
+
+.addressTitle{
+  font-size: 15px;
+}
+.addressDiv{
+  margin-top: 10px;
+}
+.add-patient-dropdown{
+  margin-top: 7px;
+}
+.previousAddressHeader{
+  display: flex;
+}
+.close-gray{
+  margin-top: 10px;
+}
+.patientACO{
+  margin-top: 36px;
+}

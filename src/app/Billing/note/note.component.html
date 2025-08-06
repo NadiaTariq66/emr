@@ -1,0 +1,156 @@
+<div class="card-widget mb-15">
+  <div class="card-widget-header notes_header">
+    <div class="card-widget-heading notes_header_part">
+      <span class="d-flex mt-10"> <div class="checkbox-col">
+        <div class="form-check">
+          <input class="form-check-input" [checked]="isSelectAll" (click)="selectAll()" type="checkbox" >
+          <span class="checkmark"></span>
+          <label class="form-check-label" for=""> </label>
+        </div>
+      </div>Notes</span>
+      <div class="pull-right">
+        <div class="quick-nav-slider pull-right mt7">
+          <div class="quick-nav-slider-content bulk-action-menu">
+            <ul >
+              <li>
+              <button type="button" (click)="addContact(addContactPopup,'add');" class="btn btn-primary">Add</button>
+              </li>
+              <li>
+              <button type="button" (click)="downloadDocumentAttachment()" class="ml-3 btn btn-primary">Print</button>
+              </li>
+            </ul>
+          </div>
+          </div>
+      </div>
+    </div>
+    <div class="follow-up-notes-wrap">
+      <div class="follow-up-notes-list"  style="position: relative; max-height: 400px;margin-top: 10px;" [perfectScrollbar]="scrollConfig">
+        
+        <ng-container *ngFor="let note of FollowUpNotes; let i = index;">
+            <div class="follow-up-notes">
+                <div class="media">
+                  <div class="media-body">
+                    <div class="row cursor" (click)="loadDetailNote(noteDetailModal,note.id)">
+                      <div [ngClass]="{'col-md-4' : (current_practice == '204' || current_practice == '449'), 'col-md-6' : (current_practice != '204' && current_practice != '449')}">
+                        <h5 class="mt-0"><span><strong>Note Created By: </strong>{{ note.created_name  }}</span></h5>
+                      </div>
+                      <div class="col-md-3" *ngIf="current_practice == '204' || current_practice == '449'">
+                        <p class="mt-0">{{ note.follow_up_note_action }}</p>
+                      </div>
+                      <div [ngClass]="{'col-md-3' : (current_practice == '204' || current_practice == '449'), 'col-md-6' : (current_practice != '204' && current_practice != '449')}">
+                        <h5 class="mt-0">
+                          <small><strong>Created On:</strong>  {{ note.created | _Date:'MM/dd/yyyy hh:mm:ss' }}</small>
+                        </h5>
+                      </div>
+                    </div>
+                    <div class="row">
+                      <div class="col-md-6">
+                        <span class="note_description d-flex">
+                          <div class="checkbox-col">
+                            <div class="form-check">
+                              <input class="form-check-input" [checked]="note.selected" type="checkbox" (click)="selectClaims(note,$event)" >
+                              <span class="checkmark"></span>
+                              <label class="form-check-label" for=""> </label>
+                            </div>
+                          </div>{{ note.note }}</span>
+                        <a *ngIf="note.isMore" class="custom-link" (click)="loadDetailNote(noteDetailModal,note.id)">more...</a>
+                      </div>
+                      <div class="col-md-6 quick-nav-slider notes_link">
+                        <div class="quick-nav-slider-content bulk-action-menu">
+                          <ul>
+                              <li><a><i (click)="deleteTemplate(note.id,deleteTemplatePopupRef)" placement="top" ngbTooltip="Remove" class="action-remove note_remove"></i></a></li>
+                              <li *ngIf="note.read=='0'"><a><i placement="top" (click)="emailPatientNote(note.id)" ngbTooltip="Email" class="email-remove note_email"></i></a></li>
+                              <li><a (click)="addContact(addContactPopup,'share',note);"><i placement="top" ngbTooltip="Share" class="share-remove note_share"></i></a></li>
+                              <li><a (click)="addContact(addContactPopup,'edit',note);"><i placement="top" ngbTooltip="edit" class="action-edit note_edit"></i></a></li>
+                          </ul>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+            
+    
+              </div>
+        </ng-container>
+    
+        <div *ngIf="FollowUpNotes.length == 0" class="follow-up-notes noborder">
+            <div class="media">
+              <div class="media-body center">
+                 No record found.
+              </div>
+            </div>
+          </div>
+    
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<ng-template #noteDetailModal let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Note Detail</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <div class="follow-up-notes-detail">
+      <div class="follow-up-notes noborder">
+        <div class="media">
+          <div class="media-body">
+              <div class="row">
+                <div [ngClass]="{'col-md-4' : (current_practice == '204' || current_practice == '449'), 'col-md-6' : (current_practice != '204' && current_practice != '449')}">
+                  <h5 class="mt-0">{{ SelectedNote.created_by_name }}</h5>
+                </div>
+                <div class="col-md-3" *ngIf="current_practice == '204' || current_practice == '449'">
+                  <h5 class="mt-0">{{ SelectedNote.follow_up_note_action }}</h5>
+                </div>
+                <div class="col-md-2" *ngIf="current_practice == '204' || current_practice == '449'">
+                  <h5 class="mt-0"><small>{{ SelectedNote.next_follow_up_date | _Date:'MM/dd/yyyy'}}</small></h5>
+                </div>
+                <div [ngClass]="{'col-md-3' : (current_practice == '204' || current_practice == '449'), 'col-md-6' : (current_practice != '204' && current_practice != '449')}">
+                  <h5 class="mt-0">
+                    <small>{{ SelectedNote.created | _Date:'MM/dd/yyyy hh:mm:ss' }}</small>
+                  </h5>
+                </div>
+              </div>
+              {{ SelectedNote.fullnotes }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+  </div>
+  <div class="modal-footer">
+    <!-- <button type="button" class="btn btn-outline-dark" (click)="c('Save click')">Save</button> -->
+  </div>
+</ng-template>
+<ng-template #addContactPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+		<h4 class="modal-title" id="specialty-modal-basic-title">{{contactPopupTitle}}</h4>
+		<button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+			<span aria-hidden="true"></span>
+		</button>
+	</div>
+	<div class="sm-modal-body">
+		<app-add-note [popupData]="popupData" [modalRef]="modalRef" [pid]="pid" [type]="type" (NoteUpdated)="NoteUpdated($event)"></app-add-note>
+	</div>
+</ng-template>  
+<ng-template #deleteTemplatePopupRef let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">Remove Note</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="sm-modal-body">
+    <span>Are you sure you want to remove the selected Note?</span>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+    <button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+  </div>
+</ng-template>

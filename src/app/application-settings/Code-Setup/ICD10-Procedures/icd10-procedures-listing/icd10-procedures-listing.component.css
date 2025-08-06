@@ -1,0 +1,5 @@
+.icd10procedure-list > ul li:nth-child(1), .icd10procedure-list-body a div:nth-child(1){width: 20%;}
+.icd10procedure-list > ul li:nth-child(2), .icd10procedure-list-body a div:nth-child(2){width: 40%;}
+.icd10procedure-list > ul li:nth-child(3), .icd10procedure-list-body a div:nth-child(3){width: 20%;}
+.icd10procedure-list > ul li:nth-child(4), .icd10procedure-list-body a div:nth-child(4){width: 20%;}
+

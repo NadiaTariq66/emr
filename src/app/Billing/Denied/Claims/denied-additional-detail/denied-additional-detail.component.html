@@ -1,0 +1,135 @@
+<div class="detail">
+
+  <div class="patient-detail pull-left">
+
+     <div><b>Patient Detail</b></div>
+     <div class="name" fullNameDirective [fullName]="ClaimDetailResponse.PatientData.full_name">{{ ClaimDetailResponse.PatientData.fname }} {{ ClaimDetailResponse.PatientData.mname }} {{ ClaimDetailResponse.PatientData.lname }}</div>
+     <div>{{ ClaimDetailResponse.PatientData.sex }}, {{ ClaimDetailResponse.PatientData.DOB }} ({{ ClaimDetailResponse.PatientData.age }})</div> 
+     <div>MRN: {{ ClaimDetailResponse.PatientData.mrn }}</div> 
+     <div>{{ ClaimDetailResponse.PatientData.street }}, {{ ClaimDetailResponse.PatientData.postal_code }}, {{ ClaimDetailResponse.PatientData.city }}, {{ ClaimDetailResponse.PatientData.state }}</div> 
+     <div>Phone: {{ ClaimDetailResponse.PatientData.phone_cell }}</div>
+  </div>
+
+  <div class="insurance-detail pull-left">
+
+    <div><b>Insurance Detail</b></div>
+    <div class="name">{{ ClaimDetailResponse.ResponsibleInsuranceCompany.plan_name }}</div> 
+    <div>{{ ClaimDetailResponse.ResponsibleInsuranceCompany.Address.address_text }}</div> 
+    <div *ngIf="ClaimDetailResponse.ResponsibleInsuranceCompany.Address.home">Phone: {{ ClaimDetailResponse.ResponsibleInsuranceCompany.Address.home }}</div>
+    <div *ngIf="!ClaimDetailResponse.ResponsibleInsuranceCompany.Address.home && ClaimDetailResponse.ResponsibleInsuranceCompany.Address.mobile">Phone: {{ ClaimDetailResponse.ResponsibleInsuranceCompany.Address.mobile }}</div>
+    <div *ngIf="!ClaimDetailResponse.ResponsibleInsuranceCompany.Address.home && !ClaimDetailResponse.ResponsibleInsuranceCompany.Address.mobile &&  ClaimDetailResponse.ResponsibleInsuranceCompany.Address.work">Phone: {{ ClaimDetailResponse.ResponsibleInsuranceCompany.Address.work }}</div> 
+    <div *ngIf="ClaimDetailResponse.ResponsibleInsuranceCompany.Address.fax">Fax: {{ ClaimDetailResponse.ResponsibleInsuranceCompany.Address.fax }}</div> 
+    <div *ngIf="ClaimDetailResponse.ResponsibleInsuranceCompany.Address.contact_person">Contact Person: {{ ClaimDetailResponse.ResponsibleInsuranceCompany.Address.contact_person }}</div> 
+    <div *ngIf="ClaimDetailResponse.ViewEraData.check_no">Check#: {{ ClaimDetailResponse.ViewEraData.check_no }}</div>
+  </div>
+
+</div>
+
+<div class="list claim-info-list mt-20" >
+    <ul>
+        <li>ERA Claim Status</li>
+        <li>Denial Date</li>
+        <li>Claim No</li>
+        <li>Payer Claim No</li>
+        <li>CPT</li>
+        <li>ICD's</li>
+        <li>Denial Amount</li>
+    </ul>
+  </div>
+  <div class="list-body claim-info-list-body" >
+      <a>
+        <div>{{ ClaimDetailResponse.DenialData.denial_code }}- {{ ClaimDetailResponse.DenialData.denial_code_reason }} </div>
+        <div>{{ ClaimDetailResponse.DenialData.denial_date | _Date:'MM/dd/yyyy' }}</div>
+        <div>{{ ClaimDetailResponse.DenialData.claim_no }}</div>
+        <div>{{ ClaimDetailResponse.DenialData.payer_claim_no }}</div>
+        <div>{{ ClaimDetailResponse.DenialData.cpt_code }}</div>
+        <div>{{ ClaimDetailResponse.DenialData.icd_codes }}</div>
+        <div>${{ ClaimDetailResponse.DenialData.denial_amount }}</div>
+      </a>
+  </div>
+
+  
+<div class="cls-status mt-20">
+  <div class="pull-left">
+    <span><b>Status:</b> {{ ClaimDetailResponse.BillingChargeProcedure.denial_claim_status }}</span> &nbsp;&nbsp; <span><b>Assigned To:</b> {{ ClaimDetailResponse.BillingChargeProcedure.assign_to_user }}</span>
+  </div>
+  <div class="pull-right">
+    <a *ngIf="ClaimDetailResponse.ViewEraData['era_file_id']" (click)="view835(viewFilePopup)" class="customLink min-80 mr-2"> View 835 </a>
+    <a *ngIf="ClaimDetailResponse.ViewEraData['era_file_id']" (click)="viewEOB(viewEOBModal)" class="customLink min-80"> View EOB </a>
+    <a *ngIf="!ClaimDetailResponse.ViewEraData['era_file_id'] && ClaimDetailResponse.BillingCharge['id']" (click)="openFinancialSummary(viewFinancialSummary)" class="customLink min-80"> Financial Summary </a>
+  </div>
+</div>
+
+
+<div class="follow-up-notes-wrap mt-20">
+  <div class="follow-up-notes-list"  style="position: relative; height: 150px;" [perfectScrollbar]="scrollConfig">
+    
+    <ng-container *ngFor="let note of ClaimDetailResponse.denial_follow_up_notes; let i = index;">
+        <div class="follow-up-notes">
+            <div class="media">
+              <div class="media-body">
+                <a>
+                  <h5 class="mt-0">{{ note.created_by_name  }} 
+                    <small>{{ note.created | _Date:'MM/dd/yyyy hh:mm:ss' }}</small>
+                  </h5>
+                </a>
+                {{ note.notes }}
+                <!-- <a *ngIf="note.isMore" class="custom-link" (click)="loadDetailNote(noteDetailModal,note.id)">more...</a> -->
+              </div>
+            </div>
+        
+
+          </div>
+    </ng-container>
+
+    <div *ngIf="ClaimDetailResponse.denial_follow_up_notes.length == 0" class="follow-up-notes noborder">
+        <div class="media">
+          <div class="media-body center">
+             No record found.
+          </div>
+        </div>
+      </div>
+
+  </div>
+
+<div class="type-notes">
+  <div class="row">
+    <div class="col-10">  
+      <textarea #followNote maxlength="1000"  class="form-control" [(ngModel)]="Notes" placeholder="type your notes..." (input)="onChange()" ></textarea>
+    </div>
+    <div class="col-2 text-right"><button class="btn btn-primary" [attr.disabled]=" Notes?null:''" (click)="SaveNotes()" type="button" >Save</button></div>
+  </div>
+</div>
+
+  
+  
+</div>
+
+<ng-template #viewEOBModal let-c="close">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Explanation of Benefits</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-eob-detail [InputParameters]="eobParameters"></app-eob-detail>
+  </div>
+</ng-template>
+
+<ng-template #viewFilePopup let-c="close" let-d="dismiss">
+  <app-view-edi-file [popupSettings]="popupSettings"></app-view-edi-file>
+</ng-template>
+
+<ng-template #viewFinancialSummary let-c="close">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Financial Summary</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-financial-summary [popupSettings]="popupSettings"></app-financial-summary>
+  </div>
+</ng-template>
+

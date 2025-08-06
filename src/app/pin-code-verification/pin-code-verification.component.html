@@ -1,0 +1,22 @@
+
+<div id="loginForm" class="text-center">
+    <form  class="form-signin" [formGroup]="pinCodeForm" (submit)="verifyPinCode()">
+      <img src="../../assets/images/Logo.svg" alt="" width="150" height="41">
+      <div class="form-signin-content">
+      <h1>{{title}}</h1>
+      <div class="alert alert-danger" *ngIf="formSubmitted && (this.pinCodeForm.invalid || invalidPinCode)">
+        <span *ngIf="formSubmitted && this.pinCodeForm.get('pincode').hasError('required')">Pin code is required</span>
+        <span *ngIf="formSubmitted && invalidPinCode && !this.pinCodeForm.get('pincode').hasError('required')">Invalid Pin Code</span>
+      </div>
+      <div class="form-row">
+          <label for="inputPassword">Enter Your 4 digit PIN</label>
+          <input formControlName="pincode" maxlength="4"type="password" id="inputPassword" class="form-control" placeholder="Type your PIN here" [ngClass]="{'is-invalid':formSubmitted && (this.pinCodeForm.get('pincode').status=='INVALID' || invalidPinCode)}">
+      </div>
+      <button class="btn btn-lg btn-login btn-block" type="submit">Login</button>
+      <a class="mt-5 mb-3 text-muted" (click)="logout()">Logout</a>
+      </div>
+    </form>
+    <!-- <div class="circle-login"></div> -->
+    </div>
+    
+    

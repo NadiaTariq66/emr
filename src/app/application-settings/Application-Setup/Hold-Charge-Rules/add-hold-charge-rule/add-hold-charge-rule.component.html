@@ -1,0 +1,200 @@
+<div class="card-widget mt-15 mb-15">
+  <div class="card-widget-header">
+      <span *ngIf="holdChargeRuleID && holdChargeRuleID!=''"><i class="ic_grain" ></i> Edit Hold Charge Rule</span>
+      <span *ngIf="!holdChargeRuleID"><i class="ic_grain" ></i> Add Hold Charge Rule</span>
+  <div class="pull-right">
+      <button type="button" class="close-gray" aria-label="Close" (click)="closeHoldChargeRules()">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+  <div class="card-widget-body">
+		<form class="needs-validation" novalidate="" [formGroup]="holdChargeRuleForm" (submit)="saveHoldChargeRule()">
+      <div class="form-row">
+        <div class="form-group col-md-3 mb-3">
+          <label for="name">Name</label>
+          <span class="fieldRequired">*</span>
+          <input formControlName="name" autocomplete="off" type="text" class="form-control" id="name" placeholder="Enter Hold Charge Rule Name" [ngClass]="{ 'is-invalid': formSubmitted && holdChargeRuleForm.controls['name'].status=='INVALID' }">
+          <div class="invalid-feedback">
+            Hold Charge Rule Name is required
+          </div>
+        </div>
+        <div class="form-group col-md-3 mb-3">
+          <label for="dos_from">DOS From</label>
+          <input formControlName="dos_from" autocomplete="off" (click)="startD.toggle();" ngbDatepicker #startD="ngbDatepicker" type="text" class="form-control" id="dos_from" placeholder="MM/DD/YYYY"  [ngClass]="{ 'is-invalid': formSubmitted && holdChargeRuleForm.controls['dos_from'].status=='INVALID' }">
+          <div class="invalid-feedback">
+            <span *ngIf="holdChargeRuleForm.controls['dos_from']?.errors?.required">DOS From is required.</span>
+            <span *ngIf="holdChargeRuleForm.controls['dos_from']?.errors?.ngbDate">Invalid date of service.</span>
+        </div>
+        </div>
+          <div class="form-group col-md-3 mb-3">
+            <label for="lastName">DOS To</label>
+            <input formControlName="dos_to" autocomplete="off" [minDate]="holdChargeRuleForm.controls['dos_from'].value" type="text" (click)="endD.toggle();" ngbDatepicker #endD="ngbDatepicker" class="form-control" id="dos_to" placeholder="MM/DD/YYYY" [ngClass]="{ 'is-invalid': formSubmitted && holdChargeRuleForm.controls['dos_to'].status=='INVALID' }">
+            <div class="invalid-feedback">
+              <span *ngIf="holdChargeRuleForm.controls['dos_to']?.errors?.required">DOS To is required.</span>
+              <span *ngIf="holdChargeRuleForm.controls['dos_to']?.errors?.ngbDate">Invalid date of service.</span>
+            </div>
+        </div>
+        <div class="col-md-1">
+          <div class="form-check mt33">
+            <input formControlName="is_active" class="form-check-input" id="" type="checkbox" >
+            <span class="checkmark"></span>
+            <label class="form-check-label" for=""> Active </label>
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+            <div class="form-group col-md-3 mb-3 autocomplate-scroller">
+              <label for="location">Location</label>
+            <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && holdChargeRuleForm.controls['location_ids'].status=='INVALID' }">
+              <ng-select placeholder="Choose.." formControlName="location_ids" bindLabel="name" bindValue="id" [items]="locationList" [ngClass]="{ 'is-invalid': formSubmitted && holdChargeRuleForm.controls['location_ids'].status=='INVALID' }" [multiple]="true">
+              <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
+                <div class="ng-value" *ngFor="let item of items | slice:0:1">
+                    <span class="ng-value-label"> {{item.name}}</span>
+                    <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
+                </div>
+                <div class="ng-value" *ngIf="items.length > 1">
+                    <span class="ng-value-label" [ngbTooltip]="lookupTagsTooltip(items)" placement="top">{{items.length - 1}} more...</span>
+                </div>
+            </ng-template>
+              </ng-select>
+              <div class="invalid-feedback">
+                Location is required.
+              </div>
+            </div>
+            </div>
+        <div class="form-group col-md-3 mb-3 typeAhead-Scroll">
+          <label for="plan">Plan</label>
+          <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && holdChargeRuleForm.controls['responsible_plan_ids'].status=='INVALID' }">
+            <ng-select placeholder="Choose.." formControlName="responsible_plan_ids" bindLabel="name" bindValue="id" [items]="planList" [ngClass]="{ 'is-invalid': formSubmitted && holdChargeRuleForm.controls['responsible_plan_ids'].status=='INVALID' }" [multiple]="true">
+            <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
+              <div class="ng-value" *ngFor="let item of items | slice:0:1">
+                  <span class="ng-value-label"> {{item.name}}</span>
+                  <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
+              </div>
+              <div class="ng-value" *ngIf="items.length > 1">
+                  <span class="ng-value-label" [ngbTooltip]="lookupTagsTooltip(items)" placement="top">{{items.length - 1}} more...</span>
+              </div>
+          </ng-template>
+            </ng-select>
+            <div class="invalid-feedback">
+              Plan is required.
+            </div>
+          </div>
+        </div>
+          <div class="form-group col-md-3 mb-3 autocomplate-scroller">
+            <label for="rendering_provider_id">Rendering Provider</label>
+          <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && holdChargeRuleForm.controls['rendering_provider_ids'].status=='INVALID' }">
+            <ng-select placeholder="Choose.." formControlName="rendering_provider_ids" bindLabel="User.name" bindValue="User.id" [items]="renderingProvidersList" [ngClass]="{ 'is-invalid': formSubmitted && holdChargeRuleForm.controls['rendering_provider_ids'].status=='INVALID' }" [multiple]="true">
+            <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
+              <div class="ng-value" *ngFor="let item of items | slice:0:1">
+                  <span class="ng-value-label"> {{item.User?.name}}</span>
+                  <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
+              </div>
+              <div class="ng-value" *ngIf="items.length > 1">
+                  <span class="ng-value-label" [ngbTooltip]="providerLookupTagsTooltip(items)" placement="top">{{items.length - 1}} more...</span>
+              </div>
+          </ng-template>
+            </ng-select>
+            <div class="invalid-feedback">
+              Rendering Provider is required.
+            </div>
+          </div>
+          </div>
+          <div class="form-group col-md-3 mb-3 autocomplate-scroller">
+            <label for="supervising_provider_id">Supervising Provider</label>
+          <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && holdChargeRuleForm.controls['supervising_provider_ids'].status=='INVALID' }">
+            <ng-select placeholder="Choose.." formControlName="supervising_provider_ids" bindLabel="User.name" bindValue="User.id" [items]="supervisingProvidersList" [ngClass]="{ 'is-invalid': formSubmitted && holdChargeRuleForm.controls['supervising_provider_ids'].status=='INVALID' }" [multiple]="true">
+            <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
+              <div class="ng-value" *ngFor="let item of items | slice:0:1">
+                  <span class="ng-value-label"> {{item.User?.name}}</span>
+                  <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
+              </div>
+              <div class="ng-value" *ngIf="items.length > 1">
+                  <span class="ng-value-label" [ngbTooltip]="providerLookupTagsTooltip(items)" placement="top">{{items.length - 1}} more...</span>
+              </div>
+          </ng-template>
+            </ng-select>
+            <div class="invalid-feedback">
+              Supervising Provider is required.
+            </div>
+          </div>
+          </div>
+        <div class="clearfix"></div>
+      </div>    
+      <div class="form-row">
+        <div class="form-group col-md-3 mb-3">
+          <div class="autocomplate-scroller">
+            <label for="service_type">Place of Service</label>
+            <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && holdChargeRuleForm.controls['pos_ids'].status=='INVALID' }">
+              <ng-select placeholder="Choose.." class="custom mr-2" [searchable]="true" formControlName="pos_ids" [multiple]="true" [items]="posList" bindLabel="title" bindValue="option_id" [ngClass]="{ 'is-invalid': formSubmitted && holdChargeRuleForm.controls['pos_ids'].status=='INVALID' }">
+                <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
+                  <div class="ng-value" *ngFor="let item of items | slice:0:1">
+                    <span class="ng-value-label">{{item.title}}</span>
+                    <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
+                  </div>
+                  <div class="ng-value" *ngIf="items.length > 1">
+                    <span class="ng-value-label" [ngbTooltip]="lookupTagsTooltip(items)" placement="top">{{items.length - 1}} more...</span>
+                  </div>
+                </ng-template>
+              </ng-select>
+              <div class="invalid-feedback">
+                Place of Service is required
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group col-md-3 mb-3"> 
+          <label for="cpt_code">CPT Code</label>
+          <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && holdChargeRuleForm.controls['cpt_codes'].status=='INVALID' }">
+            <ng-select 
+            bindLabel="id"
+            placeholder="Type min. 3 characters" 
+            formControlName="cpt_codes" 
+            #cptSearchLookup 
+            [items]="CPTs$ | async"
+            [typeahead]="cptLookup$"
+            [loading]="cptLookupLoader"
+            [searchable]="true" 
+            [closeOnSelect]="true" 
+            [multiple]="true" 
+            [ngClass]="{ 'is-invalid': formSubmitted && holdChargeRuleForm.controls['cpt_codes'].status=='INVALID' }"
+            (blur)="onFocusOutCPT(cptSearchLookup)"
+            (change)="onChangeCPT()">
+            <ng-template ng-option-tmp let-cpt="item" let-item$="item$" let-index="index">
+              {{ cpt.name}}
+          </ng-template>
+            </ng-select>
+            <div class="invalid-feedback">
+              CPT Code is required
+            </div>
+          </div>
+        </div>
+        <div class="form-group col-md-3 mb-3" *ngIf="isHoldClaimEnabled"> 
+        <div class="autocomplate-scroller">
+          <label for="service_type">Assign To</label>
+          <span class="fieldRequired">*</span>
+          <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && holdChargeRuleForm.controls['assign_user_id'].status=='INVALID' }">
+              <ng-select placeholder="Choose.." class="custom" (change)="assignUserChange($event)" [searchable]="true" formControlName="assign_user_id" [ngClass]="{ 'is-invalid': formSubmitted && holdChargeRuleForm.controls['assign_user_id'].status=='INVALID' }">
+                  <ng-option [value]="provider['User'].id" *ngFor="let provider of providerListing">{{provider['User'].name}}</ng-option>
+              </ng-select>
+              <div class="invalid-feedback">
+                Assign To is required
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group col-md-3 mb-3" *ngIf="isHoldClaimEnabled"> 
+          <label for="reason">Reason</label>
+          <span class="fieldRequired">*</span>
+          <textarea class="form-control" rows="3" formControlName="note"  id="reason" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && holdChargeRuleForm.controls['note'].status=='INVALID' }"></textarea>
+          <div class="invalid-feedback">
+            Reason is required
+          </div>
+      </div>
+      </div>
+      <div class="text-right mt-15"><button class="btn-normal btn-primary" type="submit">Save</button></div>
+
+    </form>
+	  </div>
+  </div>

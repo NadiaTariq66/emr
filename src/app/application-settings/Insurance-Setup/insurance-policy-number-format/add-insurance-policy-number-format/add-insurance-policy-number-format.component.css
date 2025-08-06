@@ -1,0 +1,19 @@
+.format-definitions {
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 5px;
+    border: 1px solid #dee2e6;
+}
+
+.format-definitions strong {
+    color: #007bff;
+}
+
+.format-definitions ol {
+    list-style-type: decimal;
+    padding-left: 20px;
+}
+
+.format-definitions li {
+    margin-bottom: 8px;
+}

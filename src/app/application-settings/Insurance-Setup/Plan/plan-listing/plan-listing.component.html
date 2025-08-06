@@ -1,0 +1,148 @@
+<div class="card-widget mb-15">
+    <div class="card-widget-header">
+      <i class="ic_grain"></i> {{isFromDentalPlans ? 'Dental' : ''}} Plans / Payers
+      <div class="add-patient-dropdown" *ngIf="allowedPracticeAndUser() && !isOpenFromFeeSchedule">
+        <a (click)="addEditPlan('add',addPlanPopup,null)" placement="top" ngbTooltip="Add {{isFromDentalPlans ? 'Dental' : ''}} Plan"  class="ic_add_large"></a>
+      </div>
+      <app-search-options [searchOptions]="searchOptions" [defaultOptions]="defaultOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+      
+      
+    <div class="pull-right">
+    <div class="patient-search pull-right" *ngIf="!isOpenFromFeeSchedule">
+      <form (ngSubmit)="searchkeywordPlan()">
+          <input (keyup)="checkKeywordSearch($event)" autocomplete="off"  type="text" class="form-control" name="planSearch" id="planSearch" aria-describedby="planSearch" placeholder="Search your Plan by Name, Payer Name, Payer ID..." [(ngModel)]="planSearchField" />
+          <button (click)="clearKeywordSearch()" *ngIf="planSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+							<span aria-hidden="true"></span>
+					</button>
+          <button  class="btn patient-search-btn" type="submit"><i></i></button>
+          <div class="clearfix"></div>
+      </form>
+    </div>
+<div class="quick-nav-slider pull-right mt7">
+        <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+        <div class="quick-nav-slider-content bulk-action-menu">
+          <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+              <li *ngIf="!isOpenFromFeeSchedule"><a class="filter-icon exportas-excel" (click)="exportAsCSV()" placement="top" ngbTooltip="Export As Excel"></a></li>
+			        <li *ngIf="isOpenFromFeeSchedule"><a (click)="submitSelectedPlans()" placement="top" ngbTooltip="Apply Selected Plans"><i class="fa fa-check-circle text-success apply-plan-icon"></i></a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    <div class="clearfix"></div>
+    </div>
+    <div class="card-widget-body">
+        <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" (getAdvanceSearchFormValue)="getAdvanceSearchFormValue($event)" ></app-search-form>
+      <div  [ngClass]="{'isFinancialClassEnabled':isFinancialClassEnabled,'is-open-from-fee-schedule': isOpenFromFeeSchedule}" class="list plan-list mt-20">
+        <ul>
+          <li class="checkbox-col" *ngIf="isOpenFromFeeSchedule">
+            <div class="form-check">
+              <input class="form-check-input" [checked]="isSelectAll" (click)="selectAll()" type="checkbox" >
+              <span class="checkmark"></span>
+              <label class="form-check-label" for=""> </label>
+            </div>
+          </li>
+          <li (click)="sortTable('name',order['name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='name') , 'asc': (order[path[0]] == 1 && path[0]=='name')}">Plan</li>
+          <li (click)="sortTable('category_name',order['category_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='category_name') , 'asc': (order[path[0]] == 1 && path[0]=='category_name')}">Category</li>
+          <li (click)="sortTable('payer_id',order['payer_id'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='payer_id') , 'asc': (order[path[0]] == 1 && path[0]=='payer_id')}">Payer ID</li>
+          <li (click)="sortTable('payer_name',order['payer_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='payer_name') , 'asc': (order[path[0]] == 1 && path[0]=='payer_name')}">Payer Name</li>
+          <li (click)="sortTable('plan_type',order['plan_type'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='plan_type') , 'asc': (order[path[0]] == 1 && path[0]=='plan_type')}">Type</li>
+          <li *ngIf="isFinancialClassEnabled" (click)="sortTable('financial_clause',order['financial_clause'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='financial_clause') , 'asc': (order[path[0]] == 1 && path[0]=='financial_clause')}">Financial Class</li>
+          <li (click)="sortTable('active',order['active'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='active') , 'asc': (order[path[0]] == 1 && path[0]=='active')}">Status</li>
+        </ul>
+      </div>
+      <!-- [routerLink]="['']"  [queryParams]="{'id':provider['User'].id}" -->
+      <div [ngClass]="{'fee-schedule-plan-list': isOpenFromFeeSchedule}">
+      <div class="list-body plan-list-body active" [ngClass]="{'isFinancialClassEnabled':isFinancialClassEnabled,'is-open-from-fee-schedule': isOpenFromFeeSchedule}"  *ngFor="let plan of planList | Sorting:path:order[path[0]]" >
+        <a (dblclick)="selectPlan(plan)" (click)="selectedIndex=plan.id" [ngClass]="{'active':selectedIndex==plan.id}">
+          <div class="checkbox-col" *ngIf="isOpenFromFeeSchedule">
+            <div class="form-check">
+              <input class="form-check-input" [checked]="plan.selected" type="checkbox" (click)="selectPlanCheckbox(plan)" >
+              <span class="checkmark"></span>
+              <label class="form-check-label" for=""> </label>
+            </div>
+            </div>
+            <div>{{plan.name}}</div>
+            <div>{{plan.category_name}}</div>
+            <div>{{plan.payer_id}}</div>
+            <div>{{plan.payer_name}}</div>
+            <div>
+              <span *ngIf="plan.type1" class="badge badge-primary custom-tag"   [ngClass]="{'professional' : plan.type1 == 'Professional', 'dental' : plan.type1 == 'Dental'}" >{{plan.type1}}</span>
+              <span *ngIf="plan.type2"class="badge badge-primary custom-tag" [ngClass]="{'professional' : plan.type2 == 'Professional', 'dental' : plan.type2 == 'Dental'}"  >{{plan.type2}}</span>           
+            </div>
+            <div *ngIf="isFinancialClassEnabled">{{plan.financial_clause}}</div>
+          <div *ngIf="plan.active==1"><span class="status-icon active"></span> Active</div>
+          <div *ngIf="plan.active==0"><span class="status-icon"></span> Inactive</div>
+        </a>
+        <!-- <a></a> -->
+        <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks" *ngIf="!isOpenFromFeeSchedule">
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+              <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                <!--  [routerLink]="['/setting/insurance-setup/edit-plan']" [queryParams]="{'id':plan.id}" -->
+  						<li *ngIf="view == 'popup'"><a class="dropdown-item" (click)="selectPlan(plan)"><i class="action-select"></i> Select</a></li>
+              <li *ngIf="allowedPracticeAndUser()"><a class="dropdown-item"  (click)="addEditPlan('edit',addPlanPopup,plan)"><i class="action-edit"></i> Edit</a></li>
+              <li *ngIf="!allowedPracticeAndUser()"><a class="dropdown-item"  (click)="addEditPlan('edit',addPlanPopup,plan)"><i class="action-view action-view-plan"></i> View</a></li>
+							<li><a class="dropdown-item" (click)="deletePlan(plan,deletePlanPopup)"><i class=" action-remove"></i> Remove</a></li>
+							<li *ngIf="plan.active==1"><a (click)="changePlanStatus(plan)" class="dropdown-item action-deactivate" ><i class="action-deactivate"></i> Deactivate</a></li>
+							<li *ngIf="plan.active==0"><a (click)="changePlanStatus(plan)" class="dropdown-item action-active" ><i class="action-active"></i> Activate</a></li>
+              </ul>
+            </li>
+          </ul>
+      </div>
+      </div>
+    </div>
+  </div>
+  
+  
+  <div class="pagination-listing" *ngIf="this.planList.length!=0 && !isOpenFromFeeSchedule">
+      <ngb-pagination class="d-flex justify-content-center" (pageChange)=loadPlanListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+      <div class="pagination-counter">
+          Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+      </div>
+  </div>
+  <!-- <ngb-pagination class="d-flex justify-content-center" (pageChange)=loadProviderListing($event) [rotate]="true" [ellipses]="false"  [maxSize]="this.maxSize" [collectionSize]="this.collectionSize" [pageSize]="this.limit"  [(page)]="page" [boundaryLinks]="true" [disabled]='this.providerList.length==0'  aria-label="Default pagination"></ngb-pagination>
+   
+  
+  <ng-template #deleteProviderPopup let-c="close" let-d="dismiss">
+        <div class="modal-header">
+          <h4 class="modal-title" id="specialty-modal-basic-title">Delete Provider</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <span>Are you sure you want to remove the selected provider?</span>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+          <button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+        </div>
+        </ng-template> -->
+<ng-template #addPlanPopup let-c="close">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">{{popupSettings.plan?'Edit':'Add'}} Plan</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <!-- <app-add-referring-provider [popupSettings]="popupSettings" (userAdded)="popupUserAdded($event)"></app-add-referring-provider> -->
+      <app-add-plan [popupSettings]="popupSettings" [isFromDentalPlans]="isFromDentalPlans" (planAdded)="planAdded()" [view]="'popup'"></app-add-plan>
+    </div>
+</ng-template>
+
+<ng-template #deletePlanPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">Remove Plan</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="sm-modal-body">
+    <span>Are you sure you want to remove the selected plan?</span>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+    <button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+  </div>
+  </ng-template>

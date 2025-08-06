@@ -1,0 +1,17 @@
+<div class="list patient-statements-list mt-20">
+  <ul>
+      <li>User</li>
+      <li>Statement Date</li>
+  </ul>
+</div>
+<div class="sidebar-sticky">
+  <div class="sidebar-sticky ps" [perfectScrollbar]="scrollConfig">
+    <div class="list-body patient-statements-list-body list-body"  *ngFor="let history of HistoryList; let i = index" >
+      <a>
+        <div>{{ history.user_name }}</div>
+        <div>{{ history.statement_date | _Date:'MM/dd/yyyy' }}</div>
+      </a>
+    </div>
+  </div>
+</div>
+

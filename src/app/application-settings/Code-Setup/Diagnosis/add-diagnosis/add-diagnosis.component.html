@@ -1,0 +1,79 @@
+
+<div class="card-widget mt-15 mb-15">
+  <div class="card-widget-header">
+      <span *ngIf="diagnosisID && diagnosisID!=''"><i class="ic_grain" ></i> Edit Diagnosis</span>
+      <span *ngIf="!diagnosisID"><i class="ic_grain" ></i> Add Diagnosis</span>
+  <div class="pull-right" *ngIf="!popupSettings || popupSettings?.view != 'popup'">
+      <button type="button" class="close-gray" aria-label="Close" (click)="closeDiagnosis()">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+  <div class="card-widget-body">
+		<form class="needs-validation" novalidate="" [formGroup]="diagnosisForm" (submit)="saveDiagnosis()">
+            <div class="form-row">
+              <div class="form-group col-md-3 mb-3">
+                <label for="firstName">ICD Code</label>
+                <span class="fieldRequired">*</span>
+                <input formControlName="icd10_code" autocomplete="off" [patterns]="alphaNumericPatterns" [specialCharacters]="[' ','.']" [dropSpecialCharacters]="false" mask="L*" minlength="3" maxlength="11" type="text" class="form-control" id="icd10_code" placeholder="Enter ICD Code" [ngClass]="{ 'is-invalid': formSubmitted && diagnosisForm.controls['icd10_code'].status=='INVALID' }">
+               
+                <div class="invalid-feedback">
+                  <span *ngIf="diagnosisForm.controls['icd10_code']?.errors?.required">ICD code is required.</span>
+                  <span *ngIf="diagnosisForm.controls['icd10_code']?.errors?.maxlength">ICD code length must less than 8</span>
+                  <span *ngIf="diagnosisForm.controls['icd10_code']?.errors?.minlength">ICD code length must greate than 2</span>
+                </div>
+              </div>
+              <div class="form-group col-md-3 mb-3">
+                <label for="lastName">Description</label>
+                <span class="fieldRequired">*</span>
+                <input formControlName="icd10_short_description" autocomplete="off" type="text" class="form-control" id="lastName" placeholder="Enter Description"  [ngClass]="{ 'is-invalid': formSubmitted && diagnosisForm.controls['icd10_short_description'].status=='INVALID' }">
+                <div class="invalid-feedback">
+                  Description is required.
+                </div>            
+              </div>
+              <div class="col-md-1">
+	              <div class="form-check mt33">
+	              	<input formControlName="is_active" class="form-check-input" id="" type="checkbox" >
+                  <span class="checkmark"></span>
+	              	<label class="form-check-label" for=""> Active </label>
+	              </div>
+          	  </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group col-md-6 mb-3">
+                <label for="firstName">Alternate Description</label>
+                <span class="fieldRequired">*</span>
+
+                <input formControlName="icd10_long_description" autocomplete="off" type="text" class="form-control" id="icd10_long_description" placeholder="Enter Alternate Description"  [ngClass]="{ 'is-invalid': formSubmitted && diagnosisForm.controls['icd10_long_description'].status=='INVALID' }">
+                <div class="invalid-feedback">
+                  Alternate Description is required.
+                </div>
+              </div>
+              <div class="form-group col-md-3 mb-3">
+                <label for="lastName">Effective Start</label>
+                <span class="fieldRequired">*</span>
+                <input formControlName="effective_start_date" autocomplete="off" (click)="startD.toggle();" ngbDatepicker #startD="ngbDatepicker" type="text" class="form-control" id="effective_start_date" placeholder="MM/DD/YYYY"  [ngClass]="{ 'is-invalid': formSubmitted && diagnosisForm.controls['effective_start_date'].status=='INVALID' }">
+                <div class="invalid-feedback">
+                  <span *ngIf="diagnosisForm.controls['effective_start_date']?.errors?.required">Effective Start Date is required.</span>
+                  <span *ngIf="diagnosisForm.controls['effective_start_date']?.errors?.ngbDate">Effective Start Date is invalid.</span>
+                </div>
+              </div>
+              <div class="form-group col-md-3 mb-3">
+                <label for="lastName">Effective End</label>
+                <input formControlName="effective_end_date" autocomplete="off" [minDate]="diagnosisForm.controls['effective_start_date'].value" type="text" (click)="endD.toggle();" ngbDatepicker #endD="ngbDatepicker" class="form-control" id="effective_end_date" placeholder="MM/DD/YYYY" [ngClass]="{ 'is-invalid': formSubmitted && diagnosisForm.controls['effective_end_date'].status=='INVALID' }">
+                <div class="invalid-feedback">
+                  <span *ngIf="diagnosisForm.controls['effective_end_date']?.errors?.required">Effective End Date is required.</span>
+                  <span *ngIf="diagnosisForm.controls['effective_end_date']?.errors?.ngbDate">Effective End Date is invalid.</span>
+                </div>
+              </div>
+              
+            </div>
+
+           
+            
+            <div class="text-right mt-15"><button class="btn-normal btn-primary" type="submit">Save</button></div>
+
+          </form>
+	  </div>
+	</div>

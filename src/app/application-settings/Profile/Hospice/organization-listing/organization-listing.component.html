@@ -1,0 +1,132 @@
+<div class="card-widget mb-15">
+    <div class="card-widget-header">
+      <i class="ic_grain"></i> Hospice
+      <div class="add-patient-dropdown">
+        
+        <a  (click)="addOrganization()"  class="ic_add_large"></a>
+      </div>
+      <app-search-options [searchOptions]="searchOptions" [defaultOptions]="defaultOptions" (dynamicForm)="getFormObject($event)"></app-search-options>
+      
+      
+    <div class="pull-right">
+    <div class="patient-search pull-left">
+      <!-- -->
+      <form (ngSubmit)="searchOrganization(organizationSearchField)" >
+          <input (keyup)="checkKeywordSearch($event)" autocomplete="off"   type="text" class="form-control" name="organizationSearch" id="organizationSearch" aria-describedby="organizationSearch" placeholder="Search your Organization by Name, Address, Phone..." [(ngModel)]="organizationSearchField" />
+          <button (click)="clearKeywordSearch()"  *ngIf="organizationSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+							<span aria-hidden="true"></span>
+					</button>
+          <button  class="btn patient-search-btn" type="submit"><i></i></button>
+          <div class="clearfix"></div>
+      </form>
+    </div>
+    </div>
+    <div class="clearfix"></div>
+    </div>
+    <div class="card-widget-body">
+        <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" ></app-search-form>
+      <div class="list organization-list mt-20">
+        <ul>
+          <li (click)="sortTable('name',order['name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='name') , 'asc': (order[path[0]] == 1 && path[0]=='name')}">Name</li>
+          <li (click)="sortTable('category_name',order['category_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='category_name') , 'asc': (order[path[0]] == 1 && path[0]=='category_name')}">Address</li>
+          <li>Phone/Fax</li>
+          <li (click)="sortTable('payer_name',order['payer_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='payer_name') , 'asc': (order[path[0]] == 1 && path[0]=='payer_name')}">Last Updated</li>
+          <li (click)="sortTable('active',order['active'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='active') , 'asc': (order[path[0]] == 1 && path[0]=='active')}">Status</li>
+        </ul>
+      </div>
+      <!-- [routerLink]="['']"  [queryParams]="{'id':provider['User'].id}" -->
+      <div class="list-body organization-list-body active"  *ngFor="let organization of organizationList | Sorting:path:order[path[0]]" >
+        <!-- (dblclick)="selectPlan(plan)" (click)="selectedIndex=plan.id" [ngClass]="{'active':selectedIndex==plan.id}" -->
+        <a >
+            <div>{{organization.name}}</div>
+            <div>
+                <span>{{organization.address1}} </span>
+                {{organization.city}}<span *ngIf="organization?.city!=''">,</span>
+                <span>{{organization.zip}}</span>
+            </div>
+            <div>
+                <span>{{organization.phone}}</span>
+                <span *ngIf="organization.fax!=''"> -</span>
+                {{organization.fax}}
+            </div>
+            <div>
+              {{organization.updated_by_user}} on <span>{{organization.updated}}</span>
+            </div>
+          
+          <div *ngIf="organization.active==1"><span class="status-icon active"></span> Active</div>
+          <div *ngIf="organization.active==0"><span class="status-icon"></span> Inactive</div>
+        
+        </a>
+        <!-- <a></a> -->
+        <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+              <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                <li><a class="dropdown-item"  (click)="editOrganization(organization)"><i class=" action-edit"></i> Edit</a></li>
+                <li *ngIf="organization.active==1"><a (click)="changeOrganizationStatus(organization)" class="dropdown-item action-deactivate" ><i class="action-deactivate"></i> Deactivate</a></li>
+							  <li *ngIf="organization.active==0"><a (click)="changeOrganizationStatus(organization)" class="dropdown-item action-active" ><i class="action-active"></i> Activate</a></li>
+                <!--  [routerLink]="['/setting/insurance-setup/edit-plan']" [queryParams]="{'id':plan.id}" -->
+  						<!-- <li *ngIf="view == 'popup'"><a class="dropdown-item" (click)="selectPlan(plan)"><i class="action-select"></i> Select</a></li>
+              <li><a class="dropdown-item"  (click)="addEditPlan('edit',addPlanPopup,plan)"><i class=" action-edit"></i> Edit</a></li>
+							<li><a class="dropdown-item" (click)="deletePlan(plan,deletePlanPopup)"><i class=" action-remove"></i> Remove</a></li>
+							<li *ngIf="plan.active==1"><a (click)="changePlanStatus(plan)" class="dropdown-item action-deactivate" ><i class="action-deactivate"></i> Deactivate</a></li>
+							<li *ngIf="plan.active==0"><a (click)="changePlanStatus(plan)" class="dropdown-item action-active" ><i class="action-active"></i> Activate</a></li> -->
+              </ul>
+            </li>
+          </ul>
+      </div>
+    </div>
+  </div>
+  
+  
+  <!-- <div class="pagination-listing" *ngIf="this.organizationList.length!=0">
+      <ngb-pagination class="d-flex justify-content-center" (pageChange)=loadOrganizationListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+      <div class="pagination-counter">
+          Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+      </div>
+  </div> -->
+  <!-- <ngb-pagination class="d-flex justify-content-center" (pageChange)=loadProviderListing($event) [rotate]="true" [ellipses]="false"  [maxSize]="this.maxSize" [collectionSize]="this.collectionSize" [pageSize]="this.limit"  [(page)]="page" [boundaryLinks]="true" [disabled]='this.providerList.length==0'  aria-label="Default pagination"></ngb-pagination>
+   
+  
+  <ng-template #deleteProviderPopup let-c="close" let-d="dismiss">
+        <div class="modal-header">
+          <h4 class="modal-title" id="specialty-modal-basic-title">Delete Provider</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <span>Are you sure you want to remove the selected provider?</span>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+          <button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+        </div>
+        </ng-template> -->
+<!-- <ng-template #addPlanPopup let-c="close">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">{{popupSettings.plan?'Edit':'Add'}} Plan</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <app-add-plan [popupSettings]="popupSettings" (planAdded)="planAdded()"></app-add-plan>
+    </div>
+</ng-template> -->
+<!-- 
+<ng-template #deletePlanPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">Delete Plan</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="sm-modal-body">
+    <span>Are you sure you want to remove the selected plan?</span>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+    <button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+  </div>
+  </ng-template> -->

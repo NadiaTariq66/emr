@@ -1,0 +1,63 @@
+.add-plan-list > ul li:nth-child(1), .add-plan-list-body a div:nth-child(1){width: 25%;}
+.add-plan-list > ul li:nth-child(2), .add-plan-list-body a div:nth-child(2){width: 15%;}
+.add-plan-list > ul li:nth-child(3), .add-plan-list-body a div:nth-child(3){width: 15%;}
+.add-plan-list > ul li:nth-child(4), .add-plan-list-body a div:nth-child(4){width: 10%;}
+.add-plan-list > ul li:nth-child(5), .add-plan-list-body a div:nth-child(5){width: 20%;}
+.add-plan-list > ul li:nth-child(6), .add-plan-list-body a div:nth-child(6){width: 15%;}
+.addPlanSearch{margin-top: -7px}
+.patient-search{
+    position: relative; 
+}
+
+
+.phone-number {
+    min-width: 125px;
+    display: inline-block;
+}
+.contacts-col span {
+    display: inline-block;
+}
+.phone-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.lbl-clause{
+    margin-left: 8px;
+    font-size: 13px;
+}
+.pt-c2{
+    padding-top: 2.2rem !important;
+}
+
+.info-icon {
+    color: orange;
+    margin-top: 4px;
+}
+.custom-tooltip {
+    position: absolute;
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    background-color: #f8f9fa;
+    padding: 15px;
+    border-radius: 5px;
+    border: 1px solid #dee2e6;
+    z-index: 9999;
+    /* Ensure the tooltip is on top of other elements */
+    white-space: nowrap;
+}
+.format-definitions-tooltip {
+    max-width: 250px;
+    font-size: 12px !important;
+}
+.format-definitions-tooltip strong {
+    color: #007bff;
+}
+.format-definitions-tooltip ul {
+    list-style-type: none;
+    padding-left: 8px;
+}
+.format-definitions-tooltip li {
+    margin-bottom: 5px;
+}

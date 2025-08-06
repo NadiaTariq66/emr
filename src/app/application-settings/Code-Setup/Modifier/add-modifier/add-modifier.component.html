@@ -1,0 +1,50 @@
+<div class="card-widget mt-15 mb-15">
+  <div class="card-widget-header">
+      <span *ngIf="modifierID && modifierID!=''"><i class="ic_grain" ></i> Edit Modifier</span>
+      <span *ngIf="!modifierID"><i class="ic_grain" ></i> Add Modifier</span>
+  <div class="pull-right">
+      <button type="button" class="close-gray" aria-label="Close" (click)="closeModifiers()">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+  <div class="card-widget-body">
+		<form class="needs-validation" novalidate="" [formGroup]="modifiersForm" (submit)="saveModifiers()">
+            <div class="form-row">
+              <div class="form-group col-md-2 mb-3">
+                <label>Modifier Code</label>
+                <span class="fieldRequired">*</span>
+                <input formControlName="modifier_code" [patterns]="alphaNumericPatterns" [specialCharacters]="[' ']" [dropSpecialCharacters]="false" mask="L*" maxlength="2" type="text" class="form-control" id="modifier_code" placeholder="Enter Modifier Code" [ngClass]="{ 'is-invalid': formSubmitted && modifiersForm.controls['modifier_code'].status=='INVALID' }">
+               
+                <div class="invalid-feedback">
+                  <span *ngIf="modifiersForm.controls['modifier_code']?.errors?.required">Modifier code is required.</span>
+                  <span *ngIf="modifiersForm.controls['modifier_code']?.errors?.maxlength">Modifier code length is invalid</span>
+                </div>
+              </div>
+              <div class="form-group col-md-3 mb-3">
+                <label>Modifier Description</label>
+                <span class="fieldRequired">*</span>
+                <input formControlName="description" autocomplete="off" type="text" class="form-control" id="description" placeholder="Enter Description"  [ngClass]="{ 'is-invalid': formSubmitted && modifiersForm.controls['description'].status=='INVALID' }">
+                <div class="invalid-feedback">
+                  Description is required.
+                </div>
+              </div>
+              
+              <div class="col-md-1">
+	              <div class="form-check mt33">
+	              	<input formControlName="is_active" class="form-check-input" id="" type="checkbox" >
+                  <span class="checkmark"></span>
+	              	<label class="form-check-label" for=""> Active </label>
+	              </div>
+          	  </div>
+            </div>
+
+         
+
+           
+            
+            <div class="text-right mt-15"><button class="btn-normal btn-primary" type="submit">Save</button></div>
+
+          </form>
+	  </div>
+  </div>

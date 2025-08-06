@@ -1,0 +1,145 @@
+<div class="card-widget mb-15" (window:resize)="onResize($event)"  [ngClass]="{ 'listing-view': this.pid}"  >
+    <div class="card-widget-header">
+        <div class="card-widget-heading">
+            <span><i class="ic_grain"></i> Referrals</span>
+            <div class="add-patient-dropdown">
+                <a *ngIf="popupSettings?.view == 'popup'" placement="top" ngbTooltip="Add Referral" (click)="openAddItemPopup(addReferralPopup);"  class="ic_add_large"></a>
+                <a *ngIf="!popupSettings || popupSettings?.view != 'popup'" placement="top" ngbTooltip="Add Referral" (click)="addReferral()"  class="ic_add_large"></a>
+            </div>
+            <app-search-options [searchOptions]="searchOptions" [defaultOptions]="defaultOptions" (dynamicForm)="getFormObject($event)"></app-search-options>
+        </div>
+        <div class="pull-right">
+			<div class="patient-search pull-left">
+				<form (ngSubmit)="getItemListing(true)">
+					<input (keyup)="checkKeywordSearch()" autocomplete="off" type="text" class="form-control" name="refProviderSearch" id="patientSearch" aria-describedby="patientSearchPanel" placeholder="Search by Reason, Referral / Auth. No, Referred By...." [(ngModel)]="searchKeyword" />
+					<button (click)="clearKeywordSearch()" *ngIf="searchKeyword!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+						<span aria-hidden="true"></span>
+					</button>
+					<button  class="btn patient-search-btn" type="submit"><i></i></button>
+					<div class="clearfix"></div>
+				</form>
+			</div>
+		</div>
+        <div class="clearfix"></div>
+    </div>
+<div class="card-widget-body">
+    <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" ></app-search-form>
+<div class="list referral-list mt-20">
+    <ul>
+        <li (click)="sortTable('reason',order['reason'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='reason') , 'asc': (order[path[0]] == 1 && path[0]=='reason')}">Reason</li>
+        <li (click)="sortTable('provider_auth_no',order['provider_auth_no'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='provider_auth_no') , 'asc': (order[path[0]] == 1 && path[0]=='provider_auth_no')}">Auth. No.</li>
+        <li (click)="sortTable('referral_no',order['referral_no'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='referral_no') , 'asc': (order[path[0]] == 1 && path[0]=='referral_no')}">Referral No.</li>
+        <li (click)="sortTable('referring_by_name',order['referring_by_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='referring_by_name') , 'asc': (order[path[0]] == 1 && path[0]=='referring_by_name')}">Referred By</li>
+        <li (click)="sortTable('referring_to_name',order['referring_to_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='referring_to_name') , 'asc': (order[path[0]] == 1 && path[0]=='referring_to_name')}">Referred to</li>
+        <li (click)="sortTable('from_date',order['from_date'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='from_date') , 'asc': (order[path[0]] == 1 && path[0]=='from_date')}">Effective Dates</li>
+        <li (click)="sortTable('status_title',order['status_title'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='status_title') , 'asc': (order[path[0]] == 1 && path[0]=='status_title')}">Status</li>
+    </ul>
+</div>
+<div class="list-body referral-list-body list-body active" *ngFor="let r of itemList | Sorting:path:order[path[0]]" >
+    <a  (dblclick)="selectItemFromList(r)" (click)="selectedIndex=r.id" [ngClass]="{'active':selectedIndex==r.id}">
+      <div>{{r.reason || '-'}}</div>
+      <div>{{r.provider_auth_no || '-'}}</div>
+      <div>{{r.referral_no || '-'}}</div>
+      <div>{{r.referring_by_name || '-'}}</div>
+      <div>{{r.referring_to_name || '-'}}</div>
+      <div>{{(r.from_date && r.from_date != '0000-00-00')?((r.from_date | date:'MM/dd/yyyy')+' - '+(r.to_date | date:'MM/dd/yyyy')):'-'}}</div>
+    <div>{{r.status_title || '-'}}</div>
+  </a>
+    <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+        <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+        <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+            <li><a class="dropdown-item" *ngIf="popupSettings?.view == 'popup'" (click)="selectItemFromList(r)"><i class="action-select"></i>Select</a></li>
+            <li><a class="dropdown-item" *ngIf="!popupSettings || popupSettings?.view != 'popup'" (click)="editReferral(r.id)"><i class="action-edit"></i> Edit</a></li>
+            <li><a class="dropdown-item" *ngIf="popupSettings?.view == 'popup'" (click)="openAddItemPopup(addReferralPopup,r)" ><i class="action-edit"></i> Edit</a></li>
+            <!-- <li><a class="dropdown-item" (click)="openFollowupPopup(r,followupPopupRef)"><i class="action-follow-up"></i>Follow up</a></li> -->
+
+            <li><a class="dropdown-item" (click)="printReferral(r,viewReferralPdfPopup)"><i class="fa fa-print"></i>Print</a></li>
+            <li><a class="dropdown-item" (click)="removeItem(r, removeItemConfirmation)"><i class="action-remove"></i>Remove</a></li>
+            <!-- <li><a  class="dropdown-item action-deactivate" (click)="updateStatus(r)"><i class="action-deactivate"></i> {{r.is_active == true?'Deactivate':'Activate'}}</a></li> -->
+        </ul>
+        </li>
+    </ul>
+</div>
+
+</div>
+</div>
+<!-- Begin Pagination -->
+<div class="clearfix"></div>
+<div class="pagination-listing" *ngIf="itemList.length > 0">
+<ngb-pagination 
+class="d-flex justify-content-center" 
+(pageChange)=changeItemListingPage($event) 
+[rotate]="paginationSettings.rotate" 
+[ellipses]="paginationSettings.ellipses" 
+[maxSize]="paginationSettings.maxSize" 
+[collectionSize]="this.paginationSettings.collectionSize" 
+[pageSize]="this.paginationSettings.limit" 
+[(page)]="this.paginationSettings.page" 
+[boundaryLinks]="paginationSettings.boundaryLinks" 
+aria-label="Default pagination"
+>
+</ngb-pagination>
+<div class="pagination-counter">Displaying {{((paginationSettings.page * paginationSettings.limit)-paginationSettings.limit)+1}} - {{(paginationSettings.limit*paginationSettings.page) > paginationSettings.collectionSize?paginationSettings.collectionSize:paginationSettings.limit*paginationSettings.page}} of {{ paginationSettings.collectionSize}}</div>
+</div>
+<!-- End Pagination -->
+ <!-- Workaround: Adds extra space to prevent scrollbar jump when few records and pid is set -->
+<div *ngIf="this.pid" style="margin-top: 70px;"></div>
+<!-- ------------------------------------referring provider modals-------------------------------------- -->
+
+<ng-template #addReferralPopup let-c="close" let-d="dismiss">
+    <div class="modal-header">
+        <h4 class="modal-title" id="modal-basic-title">{{popupSettings.itemId?'Edit':'Add'}} Referral/Authorization</h4>
+        <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+        <span aria-hidden="true"></span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <app-add-referral [popupSettings]="popupSettings" (popupResults)="itemAddedFromPopup($event)"></app-add-referral>
+    </div>
+</ng-template>
+<ng-template #followupPopupRef let-c="close" let-d="dismiss">
+        <div class="modal-header">
+            <h4 class="modal-title" id="modal-basic-title">Actions</h4>
+            <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+            <span aria-hidden="true"></span>
+            </button>
+        </div>
+        <div class="modal-body">
+            <app-followup-referral (followupAdded)="followupAdded()" [currentReferral]="currentReferral" [referralForm]="followupReferralForm" view='popup'></app-followup-referral>
+        </div>
+    </ng-template>
+        
+<ng-template #removeItemConfirmation let-c="close" let-d="dismiss">
+    <div class="modal-header">
+        <h4 class="modal-title" id="speciality-modal-basic-title">Remove Referral</h4>
+        <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+        </button>
+    </div>
+    <div class="sm-modal-body">
+        <span>Are you sure you want to remove the selected referral?</span>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+        <button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+    </div>
+</ng-template>
+
+
+
+<ng-template #viewReferralPdfPopup  let-c="close" let-d="dismiss">
+	<div class="modal-header">
+		<h4 class="modal-title">Print Referral</h4>
+		<button type="button" class="close-gray"  aria-label="Close" (click)="c('Cross click')">
+			<span aria-hidden="true"></span>
+		</button>
+	</div>
+	<div class="lg-modal-body viewAttachmentModal">
+        <embed [ngStyle]="{'height.px': this.innerHeight}"  height="100%" class="col s12" [src]="sanitizer.bypassSecurityTrustResourceUrl(viewPdfReferralUrl+ '&attachment='+currentAttachmentID)">
+  <!-- <iframe  [ngStyle]="{'height.px': this.innerHeight}"  [src]="sanitizer.bypassSecurityTrustResourceUrl(viewPdfReferralUrl+ '&attachment='+currentAttachmentID)"></iframe> -->
+	</div>
+	<div class="modal-footer">
+		<button type="button" class="btn btn-default" (click)="c('Cross click')">Close</button>
+	</div>
+</ng-template>

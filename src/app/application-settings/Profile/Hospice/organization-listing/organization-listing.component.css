@@ -1,0 +1,6 @@
+
+.organization-list > ul li:nth-child(1), .organization-list-body a div:nth-child(1){width: 20%;}
+.organization-list > ul li:nth-child(2), .organization-list-body a div:nth-child(2){width: 20%;}
+.organization-list > ul li:nth-child(3), .organization-list-body a div:nth-child(3){width: 20%;}
+.organization-list > ul li:nth-child(4), .organization-list-body a div:nth-child(4){width: 20%;}
+.organization-list > ul li:nth-child(5), .organization-list-body a div:nth-child(5){width: 20%;}

@@ -1,0 +1,121 @@
+<div class="card-widget mb-15">
+	<div class="card-widget-header">
+		<i class="ic_grain"></i> Locations 
+		<div *ngIf="allowedPracticeAndUser() && !isOpenFromFeeSchedule" class="add-patient-dropdown">
+			<a (click)="addLocation('add',addLocationPopup,null)" placement="top" ngbTooltip="Add Location"  class="ic_add_large"></a>
+		</div>
+		<app-search-options [searchOptions]="searchOptions" [defaultOptions]="defaultOptions" (dynamicForm)="getFormObject($event)"></app-search-options>
+		
+		
+	<div class="pull-right">
+	<div class="patient-search pull-right" *ngIf="!isOpenFromFeeSchedule">
+		<form (ngSubmit)="searchkeywordLocation()">
+				<input (keyup)="checkKeywordSearch($event)" autocomplete="off"  type="text" class="form-control" name="locationSearch" id="locationSearch" aria-describedby="locationSearch" placeholder="Search your Location by Name, Email, Contact Person..." [(ngModel)]="locationSearchField" />
+				<button (click)="clearKeywordSearch()" *ngIf="locationSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+					<span aria-hidden="true"></span>
+				</button>
+				<button  class="btn patient-search-btn" type="submit"><i></i></button>
+				<div class="clearfix"></div>
+		</form>
+	</div>
+  <div class="quick-nav-slider pull-right mt7">
+        <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+        <div class="quick-nav-slider-content bulk-action-menu">
+          <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+              <li *ngIf="!isOpenFromFeeSchedule"><a class="filter-icon exportas-excel" (click)="exportAsCSV()" placement="top" ngbTooltip="Export As Excel"></a></li>
+			  <li *ngIf="isOpenFromFeeSchedule"><a (click)="submitSelectedLocations()" placement="top" ngbTooltip="Apply Selected Locations"><i class="fa fa-check-circle text-success apply-location-icon"></i></a></li>
+          </ul>
+        </div>
+      </div>
+	</div>
+	<div class="clearfix"></div>
+	</div>
+	<div class="card-widget-body">
+		<app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch"  [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" (getAdvanceSearchFormValue)="getAdvanceSearchFormValue($event)" ></app-search-form>
+		<div class="list location-list mt-20" [ngClass]="{'is-open-from-fee-schedule': isOpenFromFeeSchedule}">
+			<ul>
+				<li class="checkbox-col" *ngIf="isOpenFromFeeSchedule">
+					<div class="form-check">
+					  <input class="form-check-input" [checked]="isSelectAll" (click)="selectAll()" type="checkbox" >
+					  <span class="checkmark"></span>
+					  <label class="form-check-label" for=""> </label>
+					</div>
+				</li> 
+				<li (click)="sortTable('name',order['name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='name') , 'asc': (order[path[0]] == 1 && path[0]=='name')}">Name</li>
+				<li (click)="sortTable('pos_code_title',order['pos_code_title'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='pos_code_title') , 'asc': (order[path[0]] == 1 && path[0]=='pos_code_title')}">Place of Service</li>
+				<li (click)="sortTable('npi',order['npi'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='npi') , 'asc': (order[path[0]] == 1 && path[0]=='npi')}">NPI</li>
+				<li (click)="sortTable('contact_person',order['contact_person'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='contact_person') , 'asc': (order[path[0]] == 1 && path[0]=='contact_person')}">Contact Person</li>
+				<li (click)="sortTable('phone',order['phone'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='phone') , 'asc': (order[path[0]] == 1 && path[0]=='phone')}">Phone</li>
+				<li (click)="sortTable('city',order['city'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='city') , 'asc': (order[path[0]] == 1 && path[0]=='city')}">City</li>
+				<li (click)="sortTable('state',order['state'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='state') , 'asc': (order[path[0]] == 1 && path[0]=='state')}">State</li>
+				<li (click)="sortTable('zip',order['zip'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='zip') , 'asc': (order[path[0]] == 1 && path[0]=='zip')}">Zip Code</li>
+                <li (click)="sortTable('invoice_code',order['invoice_code'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='invoice_code') , 'asc': (order[path[0]] == 1 && path[0]=='invoice_code')}">Invoice Code</li>
+				<li (click)="sortTable('active',order['active'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='active') , 'asc': (order[path[0]] == 1 && path[0]=='active')}">Status</li>
+			</ul>
+		</div>
+		<div [ngClass]="{'fee-schedule-location-list': isOpenFromFeeSchedule}">
+		<div class="list-body location-list-body active" [ngClass]="{'is-open-from-fee-schedule': isOpenFromFeeSchedule}"  *ngFor="let location of locationList | Sorting:path:order[path[0]]" >
+			<a (dblclick)="selectLocation(location)" (click)="activeID=location.id" [ngClass]="{'active':activeID==location.id}">
+				<div class="checkbox-col" *ngIf="isOpenFromFeeSchedule">
+				<div class="form-check">
+					<input class="form-check-input" [checked]="location.selected" type="checkbox" (click)="selectLocationCheckbox(location)" >
+					<span class="checkmark"></span>
+					<label class="form-check-label" for=""> </label>
+				</div>
+				</div>
+				<div>{{location.name}}</div>
+				<div>{{location.pos_code_title}}</div>
+				<div>{{location.npi}}</div>
+				<div>{{location.contact_person}}</div>
+				<div>{{location.phone | mask:'(000) 000-0000'}}</div>
+				<div>{{location.city}}</div>
+				<div>{{location.state}}</div>
+				<div>{{location.zip}}</div>
+				<div>{{location.invoice_code?location.invoice_code:''}}</div>
+				<div *ngIf="location.active==1"><span class="status-icon active"></span> Active</div>
+				<div *ngIf="location.active==0"><span class="status-icon"></span> Inactive</div>
+			
+			</a>
+			<ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks" *ngIf="!isOpenFromFeeSchedule">
+					<li class="nav-item dropdown">
+						<a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+						<ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+								<li *ngIf="view == 'popup'"><a class="dropdown-item" (click)="selectLocation(location)"><i class="action-select"></i> Select</a></li>
+
+								<li *ngIf="allowedPracticeAndUser()"><a class="dropdown-item" (click)="addLocation('edit',addLocationPopup,location)" ><i class="action-edit"></i> Edit</a></li>
+								<li *ngIf="!allowedPracticeAndUser()"><a class="dropdown-item" (click)="addLocation('edit',addLocationPopup,location)" ><i class="action-view-loc action-view"></i> View</a></li>
+								<li *ngIf="location.active==1"><a  class="dropdown-item action-deactivate" (click)="changeLocationStatus(location)"><i class="action-deactivate"></i> Deactivate</a></li>
+								<li *ngIf="location.active==0"><a  class="dropdown-item action-active" (click)="changeLocationStatus(location)"><i class="action-active"></i> Activate</a></li> 
+						</ul>
+					</li>
+				</ul>
+		
+		</div>
+		</div>
+	</div>
+</div>
+
+
+<div class="pagination-listing" *ngIf="this.locationList.length!=0 && !this.isOpenFromFeeSchedule">
+		<ngb-pagination class="d-flex justify-content-center" (pageChange)=loadLocationListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+		<div class="pagination-counter">
+				Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+		</div>
+</div>
+ 
+
+<ng-template #addLocationPopup let-c="close">
+	<div class="modal-header">
+		<h4 class="modal-title" id="modal-basic-title">{{popupSettings.location?'Edit':'Add'}} Location</h4>
+		<button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+		<span aria-hidden="true"></span>
+		</button>
+	</div>
+	<div class="modal-body">
+		<!-- <app-add-referring-provider [popupSettings]="popupSettings" (userAdded)="popupUserAdded($event)"></app-add-referring-provider> -->
+		<app-add-location [popupSettings]="popupSettings" (locationAdded)="locationAdded($event);"></app-add-location>
+	</div>
+</ng-template>
+
+
+

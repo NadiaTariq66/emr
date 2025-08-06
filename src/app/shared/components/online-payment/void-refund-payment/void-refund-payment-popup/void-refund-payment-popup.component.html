@@ -1,0 +1,51 @@
+<a *ngIf="(this.payment && payment.success && (this.isVoidable || this.isRefundable)) || is_manual_void"  [class]="class" (click)="openVoidRefundPopup(voidRefundPopup,alertPopup)">
+  <i *ngIf="showDropdownIc" class="action-void"></i> {{this.title}}
+</a>
+
+<ng-template #voidRefundPopup let-c="close">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">{{this.title}} Payment</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form [formGroup]="voidRefundForm" (submit)="voidRefundPayment()">
+        <div class="form-row">
+          <div class="form-group col-md-6">
+            <label>Amount</label>
+            <span class="fieldRequired">*</span>
+            <input placeholder="Type Here.." class="form-control" formControlName="total" mask="0*.00" [specialCharacters]="['.']" [dropSpecialCharacters]="false"  prefix="$" type="text" [ngClass]="{'is-invalid':this.formSubmitted && this.voidRefundForm.get('total').status=='INVALID'}">
+            <div class="invalid-feedback">
+              <span *ngIf="this.voidRefundForm.get('total').hasError('required')">Amount is required</span>
+              <span *ngIf="!this.voidRefundForm.get('total').hasError('required') && this.voidRefundForm.get('total').hasError('min')">Amount must be greater than zero.</span>
+              <span *ngIf="!this.voidRefundForm.get('total').hasError('required') && this.voidRefundForm.get('total').hasError('max')">Amount must be less than or equal to the total paid amount {{this.voidRefundForm.get('total').errors['max']['max']}}.</span>
+            </div>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="col-md-12">
+            <label for="notes">Comments</label>
+            <textarea id="notes" formControlName="comments" class="form-control" rows="4" placeholder="Type here"></textarea>
+          </div>
+        </div>
+        <div class="text-right mt-15"><button class="btn-normal btn-primary" type="submit">{{this.title}} Payment</button></div>
+      </form>
+    </div>
+</ng-template>
+
+<ng-template #alertPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+      <h4 class="modal-title" id="specialty-modal-basic-title">Confirmation Alert</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+          <span aria-hidden="true"></span>
+      </button>
+  </div>
+  <div class="sm-modal-body">
+      <span>Are you sure you want to {{ title }} Payment?</span>
+  </div>
+  <div class="modal-footer">
+      <button type="button" class="btn btn-primary" (click)="c('yes')">Yes</button>
+      <button type="button" class="btn btn-default" (click)="c('')">No</button>
+  </div>
+</ng-template>

@@ -1,0 +1,16 @@
+<div *ngIf="hcfa_errors_list.length>0">
+    <div class="mb-2 alert alert-info">Following charge(s) have some missing data elements.</div>
+    <div style="position: relative;" [ngStyle]="{'height': hcfa_errors_list.length <=1 ? '140px' : hcfa_errors_list.length == 2 ? '240px' : ' 340px' }" [perfectScrollbar]="scrollConfig" >
+        <div class="mt-1 status-alert" *ngFor="let item of hcfa_errors_list; let i = index;" >
+            <div class="row">
+                <div class="col-6"><label>Patient: </label> {{ item.patient_name }} </div>
+                <div class="col-6"><label>DOS:</label> {{item.dos | _Date:'MM/dd/yyyy' }} </div>
+             </div>
+             <div>
+                 <ul>
+                    <li *ngFor="let message of item.messages; let j = index;"> {{ message }} </li>
+                 </ul>
+             </div>
+        </div>
+    </div>
+</div>

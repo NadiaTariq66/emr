@@ -1,0 +1,28 @@
+
+.task-list > ul li:nth-child(1), .task-list-body a div:nth-child(1){width: 14%;}
+.task-list > ul li:nth-child(2), .task-list-body a div:nth-child(2){width: 11%;}
+.task-list > ul li:nth-child(3), .task-list-body a div:nth-child(3){width: 14%;}
+.task-list > ul li:nth-child(4), .task-list-body a div:nth-child(4){width: 12%;}
+.task-list > ul li:nth-child(5), .task-list-body a div:nth-child(5){width: 8%;}
+.task-list > ul li:nth-child(6), .task-list-body a div:nth-child(6){width: 14%;}
+.task-list > ul li:nth-child(7), .task-list-body a div:nth-child(7){width: 8%;}
+.task-list > ul li:nth-child(8), .task-list-body a div:nth-child(8){width: 8%;}
+.task-list > ul li:nth-child(9), .task-list-body a div:nth-child(9){width: 11%;}
+
+.eye_{
+    padding-left: 2px;
+}
+.view-modal-body{
+    height: 550px;
+    padding: 20px;
+}
+.task-list .badge {
+    padding: 4px 6px;
+    font-weight: normal;
+    color: #fff;
+    font-size: 11px;
+}
+.attachmentIcon{
+    font-size: 16px;
+    margin-top: 8px;
+}

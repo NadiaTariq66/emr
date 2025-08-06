@@ -1,0 +1,22 @@
+
+.contact-list > ul li:nth-child(1), .contact-list-body a div:nth-child(1){width:15%;}
+.contact-list > ul li:nth-child(2), .contact-list-body a div:nth-child(2){width: 15%;}
+.contact-list > ul li:nth-child(3), .contact-list-body a div:nth-child(3){width: 20%;}
+.contact-list > ul li:nth-child(4), .contact-list-body a div:nth-child(4){width: 15%;}
+.contact-list > ul li:nth-child(5), .contact-list-body a div:nth-child(5){width: 15%;}
+.contact-list > ul li:nth-child(6), .contact-list-body a div:nth-child(6){width: 20%;}
+
+
+
+.contacts-col span {
+    display: inline-block;
+}
+.phone-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.phone-number {
+    min-width: 125px;
+    display: inline-block;
+}

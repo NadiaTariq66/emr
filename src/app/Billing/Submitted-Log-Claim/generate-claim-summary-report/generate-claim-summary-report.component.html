@@ -1,0 +1,19 @@
+<div class="card-widget mb-15">
+  <div class="card-widget-header"> <i class="ic_grain"></i> Claim Summary Report
+    <app-search-options [selectAll]="selectAllOptions" [defaultOptions]="defaultOptions" [searchOptions]="searchOptions" (dynamicForm)="getFormObject($event)"></app-search-options>
+    <div class="pull-right">
+      <div class="quick-nav-slider pull-right mt7">
+        <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected"
+          (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+        <div class="quick-nav-slider-content bulk-action-menu">
+          <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+            <li><a class="filter-icon exportas-csv" (click)="exportReport(true)" placement="top" ngbTooltip="Export As CSV"></a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card-widget-body">
+    <app-search-form [isSearchApplicable]="false" [additionalButtons]="additionalButtons" [submitButtonLabel]="'Preview'" [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" [reportName]="'claim_summary_report'" (results)="getAdvancedSearchResults($event)"></app-search-form>
+  </div>
+</div>

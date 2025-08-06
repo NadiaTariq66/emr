@@ -1,0 +1,45 @@
+.electronicClaims-list > ul li:nth-child(1), .electronicClaims-list-body a div:nth-child(1){width: 25px;}
+.electronicClaims-list > ul li:nth-child(2), .electronicClaims-list-body a div:nth-child(2){width: 17%;}
+.electronicClaims-list > ul li:nth-child(3), .electronicClaims-list-body a div:nth-child(3){width: 14%;}
+.electronicClaims-list > ul li:nth-child(4), .electronicClaims-list-body a div:nth-child(4){width: 12%;}
+.electronicClaims-list > ul li:nth-child(5), .electronicClaims-list-body a div:nth-child(5){width: 11%;}
+.electronicClaims-list > ul li:nth-child(6), .electronicClaims-list-body a div:nth-child(6){width: 13%}
+.electronicClaims-list > ul li:nth-child(7), .electronicClaims-list-body a div:nth-child(7){width: 12%}
+.electronicClaims-list > ul li:nth-child(8), .electronicClaims-list-body a div:nth-child(8){width: 10%;}
+.electronicClaims-list > ul li:nth-child(9), .electronicClaims-list-body a div:nth-child(9){width: 11%;}
+
+.electronicClaims-list.IS_ABODE_PRACTICE > ul li:nth-child(2), .electronicClaims-list-body.IS_ABODE_PRACTICE a div:nth-child(2){width: 15%;}
+.electronicClaims-list.IS_ABODE_PRACTICE > ul li:nth-child(5), .electronicClaims-list-body.IS_ABODE_PRACTICE a div:nth-child(5){width: 8%;}
+.electronicClaims-list.IS_ABODE_PRACTICE > ul li:nth-child(6), .electronicClaims-list-body.IS_ABODE_PRACTICE a div:nth-child(6){width: 10%;}
+.electronicClaims-list.IS_ABODE_PRACTICE > ul li:nth-child(7), .electronicClaims-list-body.IS_ABODE_PRACTICE a div:nth-child(7){width: 10%;}
+.electronicClaims-list.IS_ABODE_PRACTICE > ul li:nth-child(8), .electronicClaims-list-body.IS_ABODE_PRACTICE a div:nth-child(8){width: 10%;}
+.electronicClaims-list.IS_ABODE_PRACTICE > ul li:nth-child(9), .electronicClaims-list-body.IS_ABODE_PRACTICE a div:nth-child(9){width: 10%;}
+.electronicClaims-list.IS_ABODE_PRACTICE > ul li:nth-child(10), .electronicClaims-list-body.IS_ABODE_PRACTICE a div:nth-child(10){width: 11%;}
+
+.checkbox-col {
+    width: 42px !important;
+}
+.eye_{
+    padding-left: 5px;
+}
+.pagination-clean-listing{
+    position: relative;
+    display: flex;
+    justify-content: center;
+}
+.pagination-clean-listing .pagination{
+    margin-right: 44px;
+}
+.pagination-clean-listing .pagination-number{
+    position: absolute;
+    right: 0;
+    top: 40px;
+    font-size: 12px;
+    color: #434343;
+  }
+.pagination-clean-listing .pagination-limit{
+    margin-top: 10px;
+    font-size: 12px;
+    width: 100px;
+    color: #434343;
+}

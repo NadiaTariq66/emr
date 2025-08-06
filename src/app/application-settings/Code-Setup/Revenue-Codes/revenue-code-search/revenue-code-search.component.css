@@ -1,0 +1,9 @@
+.label-link{
+    cursor: default;
+}
+.customLink{
+    cursor: pointer !important;
+}
+.custom-select {
+    width: 86% !important;
+}

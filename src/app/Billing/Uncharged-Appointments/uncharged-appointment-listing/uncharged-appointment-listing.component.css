@@ -1,0 +1,15 @@
+.charges-list > ul li:nth-child(1), .charges-list-body a div:nth-child(1){width: 18%;}
+.charges-list > ul li:nth-child(2), .charges-list-body a div:nth-child(2){width: 17%;}
+.charges-list > ul li:nth-child(3), .charges-list-body a div:nth-child(3){width: 7%;}
+.charges-list > ul li:nth-child(4), .charges-list-body a div:nth-child(4){width: 10%;}
+.charges-list > ul li:nth-child(5), .charges-list-body a div:nth-child(5){width: 10%;}
+.charges-list > ul li:nth-child(6), .charges-list-body a div:nth-child(6){width: 7%;}
+.charges-list > ul li:nth-child(7), .charges-list-body a div:nth-child(7){width: 7%;}
+.charges-list > ul li:nth-child(8), .charges-list-body a div:nth-child(8){width: 9%;}
+.charges-list > ul li:nth-child(9), .charges-list-body a div:nth-child(9){width: 15%;}
+
+
+/* 
+.charges-list.isDental > ul li:nth-child(4), .charges-list-body.isDental a div:nth-child(4){width: 18%;}
+.charges-list.isDental > ul li:nth-child(6), .charges-list-body.isDental a div:nth-child(6){width: 10%;}
+.charges-list.isDental > ul li:nth-child(7), .charges-list-body.isDental a div:nth-child(7){width: 22%;} */

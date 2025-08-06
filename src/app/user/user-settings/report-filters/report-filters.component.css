@@ -1,0 +1,60 @@
+
+  .pre-content{
+    font-size: 12px;
+    font-weight: 300;
+    color: #84848D;
+  }
+  .plus_icon{
+    margin-right: 5px !important;
+    margin-top: 5px !important;
+  }
+  
+  .accordian_list{
+    list-style: none;
+    position: absolute;
+    top: 10px;
+    left: 40px;
+  }
+  .plus_sign{
+    margin-top: 5px;
+    margin-right: 8px;
+  }
+  .content{
+    padding: 5px 25px;
+  }
+  .SettingReport{
+    padding-top: 15px;
+    padding-bottom: 20px;
+    padding-left: 25px;
+    padding-right: 25px;
+  }
+  .collapse{
+    position: absolute;
+    top: -50px;
+    right: 5px;
+    color: white;
+    font-size: 19px;
+  }
+  .collapsible{
+    display: flex;
+    justify-content: end;
+  }
+  .closeAll{
+    margin-right: 10px;
+    margin-top: 20px;
+    font-size: 15px;
+    font-weight: 500;
+    padding: 7px 14px;
+  }
+  .expand_ic{
+    font-size: 18px;
+    margin-right: 4px;
+    cursor: pointer;
+  }
+  .collapse_ic{
+    font-size: 18px;
+    cursor: pointer;
+  }
+  .report_builder{
+    padding: 20px;
+  }

@@ -1,0 +1,73 @@
+
+  <div class="card-widget mb-15">
+        <div class="card-widget-header">
+            <span><i class="ic_grain" ></i> Add Organization</span>
+        </div>
+        <div class="card-widget-body">
+          <form class="needs-validation" novalidate="" [formGroup]="organizationForm" (submit)="saveOrganization()">
+                  <div class="form-row">
+                    <div class="form-group col-md-6">
+                      <label for="organization">Organization</label>
+                      <span class="fieldRequired">*</span>
+    
+                      <input formControlName="name" type="text" class="form-control" id="organization"  [ngClass]="{ 'is-invalid': formSubmitted && organizationForm.controls['name'].status=='INVALID' }">
+                      <div class="invalid-feedback">
+                        Organization name is required.
+                      </div>
+                    </div>
+                    <div class="form-group col-md-6">
+                      <label for="type">Type</label>
+                      <span class="fieldRequired">*</span>
+                      <div class="ng-select-wrap">
+                        <ng-select [searchable]="false" [clearable]="false" formControlName="type" class="custom mr-2" appendTo="body" id="type" [ngClass]="{ 'is-invalid': formSubmitted && organizationForm.controls['type'].status=='INVALID'}">
+                          <ng-option *ngFor="let organization_type of organization_types" [value]="organization_type.id">{{organization_type.title}}</ng-option>
+                        </ng-select>
+                      </div>
+                      <div class="invalid-feedback">
+                        Type is required.
+                    </div>
+                    </div>
+                  </div>
+                 <div class="form-row">
+                  <div class="form-group col-md-6">
+                    <label for="address1">Address</label>
+                    <input  formControlName="address1" type="text" class="form-control" id="address1">
+                  </div>
+                  <div class="form-group col-md-6 mt-27">
+                      <input  formControlName="address2" type="text" class="form-control" id="address2">
+                  </div>
+                 </div>
+                  <app-zip [zipRequired]="false" [form]="organizationForm" [zip]="'zip'" [state]="'state'" class="col-md-6" [cssClass]="'col-md-3'" [city]="'city'" [formSubmitted]="formSubmitted" ></app-zip>
+                  <div class="form-row">
+                    <div class="form-group col-md-5">
+                        <label for="phone">Phone</label>
+                        <input formControlName="phone" mask="(000) 000-0000" placeholder="(___) ___-____" [clearIfNotMatch]="true" type="text" class="form-control" id="phone">
+                    </div>
+                    <div class="form-group col-md-5">
+                        <label for="fax">Fax</label>
+                        <!-- <span class="fieldRequired">*</span> -->
+
+                        <input formControlName="fax" mask="(000) 000-0000" placeholder="(___) ___-____" [clearIfNotMatch]="true" type="text" class="form-control" id="fax">
+                    </div>
+                    <!-- <div class="form-group col-md-3 mb-3 ">
+                      <div class="form-check mt-35">
+                        <input id="is_organization" class="form-check-input" formControlName="active"  type="checkbox" name="active" aria-label="...">
+                        <span class="checkmark"></span>
+                        <label class="form-check-label" for="is_organization">Active</label>
+                      </div>
+                    </div> -->
+                    </div>
+                    <div class="form-row">
+                      <div class="form-group col-md-6">
+                        <label for="comments">Comments</label>
+                        <textarea formControlName="remarks" class="form-control"></textarea>
+
+                      </div> 
+                     
+                        <!-- <input formControlName="fax" type="text" class="form-control" id="fax" placeholder="Type Here.."  [ngClass]="{ 'is-invalid': formSubmitted && organizationForm.controls['fax'].status=='INVALID' }"> -->
+                    </div>
+                  <div class="text-right mt-15">
+                    <button class="btn-normal btn-primary" type="submit">Save</button>
+                  </div>
+                </form>
+        </div>

@@ -1,0 +1,621 @@
+<!-- <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center main-heading">
+  <h1 class="h2"><app-breadcrumb></app-breadcrumb></h1>
+  <div class="btn-toolbar mb-2 mb-md-0">
+    <practice-location-search (loadCcmDataEvent)="loadingCCMData()"></practice-location-search>
+    <app-add-patient-btn></app-add-patient-btn>
+  </div>
+</div> -->
+<div class="user-desktop-view">
+  
+ <div class="row">
+<div class="col-9">
+  <div class="user-desktop-heading">
+    <div class="kpi">
+      <div class="pull-left kpi-text"><i class="ic_grain"></i>KPIs</div>
+      <div class="pull-left filter-tags-container" *ngIf="ProvidersAndLocations.length>0"> 
+        <div class="filter-tag" *ngFor="let object of ProvidersAndLocations">
+          <i *ngIf="object.type=='provider'" class="fa fa-user"></i><i *ngIf="object.type=='location'" class="fa fa-map-marker"></i> {{ object.title }} <span class="close-gray" (click)="remove(object)"></span></div>
+      </div>
+      
+    </div>
+    <div style="width:208px;">
+      <button class="btn btn-primary refresh_btn" [ngbTooltip]="'Refresh KPIs'" type="button" placement="top" (click)="refreshDashboard()">
+        <i class="fa fa-refresh refresh_ic"></i> 
+      </button>
+      <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+        <li class="nav-item dropdown">
+          <div>
+            <i class="filter nav-link dropdown-toggle pull-right" ngbDropdownToggle></i>
+            <span class="pull-right title-kpi">{{ Filter_Title }} Report</span>
+          </div>
+          <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown" x-placement="bottom-right">
+            <li><a (click)="openProviderLocationFilter(ProvideLocationFilter);" class="dropdown-item">Provider/Location Filter</a></li>
+            <li ngbDropdown display="dynamic" placement="bottom-right"><a class="dropdown-item">Report Filter</a>
+               <ul ngbDropdownMenu class="dropdown-menu mt-2">
+                  <li><a (click)="Filter_Title = 'Daily';onReportFilterChange(); " class="dropdown-item"><i class="action-daily"></i> Daily Report</a></li>
+                  <li><a (click)="Filter_Title = 'Weekly';onReportFilterChange();" class="dropdown-item"><i class="action-weekly"></i> Weekly Report</a></li>
+                  <li><a (click)="Filter_Title = 'Monthly';onReportFilterChange();" class="dropdown-item"><i class="action-monthly"></i> Monthly Report</a></li>
+                  <li><a (click)="Filter_Title = 'Yearly';onReportFilterChange();" class="dropdown-item"><i class="action-yearly"></i> Yearly Report</a></li>
+               </ul>
+            </li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+  </div>
+  <div class="row kpi-row">
+    <!-- <app-appointments class="col-6"></app-appointments> --> 
+
+    <div class="col-6">
+     <div class="card-widget mt-15">
+     <div class="card-widget-header">
+       <div class="header_ pull-left"><i class="ic_grain"></i> Charges vs Payments</div>
+       <!-- <div class="col-3 year_ddl pull-right">
+         <ng-select [clearable]="false" [(ngModel)]="PaymentAndChangesYear" (change)="OnYearChange('payment_and_changes')"  class="custom" 
+             [searchable]="false">
+           <ng-option [value]="item" *ngFor="let item of Years">
+             {{item}}
+           </ng-option>
+         </ng-select> 
+       </div> -->
+     
+     </div>
+     <div class="card-widget-body min-hight">
+       <div>
+         <canvas baseChart 
+           [datasets]="paymentVsChargeGraphData"
+           [labels]="barChartLabels"
+           [options]="barChartOptions"
+           [plugins]="barChartPlugins"
+           [legend]="barChartLegend"
+           [chartType]="barChartType">
+         </canvas>
+       </div>
+       <!-- <p *ngIf="!isAnyDataForPaymentsAndCharges" class="no-record-found">No Record Found.</p> -->
+     </div>
+   </div>
+    </div>
+ 
+   <div class="col-6">
+     <div class="card-widget mt-15">
+     <div class="card-widget-header">
+     <div class="header_ pull-left"><i class="ic_grain"></i> Collected Revenue</div>
+     <div *ngIf="is_show_current_month && isAnyDataForCollected" class="col-4 pull-left current-month">
+       {{ MonthFullName }}: {{ Current_Month_Revenue }}
+     </div>
+     <div class="col-3 year_ddl pull-right">
+         <ng-select [clearable]="false" [(ngModel)]="CollectedYear" (change)="OnYearChange('colected_revenue')"  class="custom" 
+             [searchable]="false">
+           <ng-option [value]="item" *ngFor="let item of Years">
+             {{item}}
+           </ng-option>
+         </ng-select> 
+     </div>
+     </div>
+     <div class="card-widget-body min-hight">
+       <div *ngIf="isAnyDataForCollected" style="display: block">
+         <canvas baseChart
+           [data]="collectedRevenueChartData"
+           [labels]="doughnutChartLabels"
+           [legend]="doughnutChartLegend"
+           [options]="doughnutChartOptions"
+           [chartType]="doughnutChartType">
+         </canvas>
+       </div>
+       <p *ngIf="!isAnyDataForCollected" class="no-record-found">No Record Found.</p>
+     </div>
+   </div>
+   </div>
+   
+
+ </div>
+  <div class="tiles-loader" *ngIf="showKpiModuleLoader">
+    <img src="../assets/images/ethizo-loader.gif" />
+  </div>
+  <div [ngClass]="{'backgroundBlur':showKpiModuleLoader}">
+    <div class="user-desktop-widget">
+      <div>
+        <div class="widget-header">
+          <span>{{ Filter_Title }} Charges</span>
+          <img class="pull-right" src="../assets/images/db_daily_charges.svg" alt="">
+        </div>
+        <div class="user-count-widget">
+          <div>{{ KPI_Daily_Charges_Amount | currency  }}</div>
+        </div>
+      </div>
+      <div>
+        <div class="widget-header">
+          <span>{{ Filter_Title }} Payments</span>
+          <img class="pull-right" src="../assets/images/db_daily_payments1.svg" alt="">
+        </div>
+        <div class="user-count-widget">
+          <div>{{ KPI_Daily_Payments_Amount | currency  }}</div>
+        </div>
+      </div>
+      <div *ngIf="current_practice!='320'">
+        <div class="widget-header">
+          <span>Collected Co-pay <span class="sm-amt" >{{ KPI_Total_Collected_Copay_Amount | currency  }}</span></span>
+          <img class="pull-right collected_copay_ic" src="../assets/images/db_colected_copay.svg" alt="">
+        </div>
+        <div>
+          <div class="row">
+            <div class="col-12">
+              <span class="f10 copay_advancepay_labels">Applied:</span><span class="bl sm-amt">{{ KPI_Applied_Collected_Copay_Amount | currency  }}</span>
+            </div>
+            
+          </div>
+          <div class="row">
+            <div class="col-12">
+              <span class="f10 copay_advancepay_labels">UnApplied:</span><span class="bl sm-amt">{{ KPI_Unapplied_Collected_Copay_Amount | currency  }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div *ngIf="current_practice!='320'">
+        <div class="widget-header">
+          <span>{{this.current_practice=='165'?'Patient Payments':'Advance Payments'}} <span class="sm-amt" >{{ KPI_Total_Advance_Payments_Amount | currency  }}</span></span>
+          <img class="pull-right advance_pay_ic" src="../assets/images/db_advance_payment.svg" alt="">
+        </div>
+        <!-- class="user-count-widget" -->
+        <div>
+          <div class="row">
+            <div class="col-12">
+              <span class="f10 copay_advancepay_labels">Applied:</span><span class="bl sm-amt">{{ KPI_Applied_Advance_Payments_Amount | currency  }}</span> 
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-12">
+              <span class="f10 copay_advancepay_labels">UnApplied:</span><span class="bl sm-amt">{{ KPI_Unapplied_Advance_Payments_Amount | currency  }}</span> 
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <div class="user-desktop-widget">
+      <div>
+        <div class="widget-header">
+          <span>Total Appointments</span>
+          <img class="pull-right" src="../assets/images/db_number_of_appointments.svg" alt="">
+        </div>
+        <div class="user-count-widget">
+          <div>{{ KPI_Appointments_Number | number:'1.0':'en-US' }}</div>
+        </div>
+      </div>
+    
+      <div>
+        <div class="widget-header">
+          <span>Submitted Claims</span>
+          <img class="pull-right" src="../assets/images/db_claims_submitted.svg" alt="">
+        </div>
+        <div class="user-count-widget">
+          <div>{{ KPI_Total_Submitted_Claims_Number  | number:'1.0':'en-US' }}</div>
+        </div>
+      </div>
+      <div>
+        <div class="widget-header">
+          <span>Received ERAs</span>
+          <img class="pull-right" src="../assets/images/db_total_era_recieved.svg" alt="">
+        </div>
+        <div class="user-count-widget">
+          <div>{{ KPI_ERA_Received_Number  | number:'1.0':'en-US'  }}</div>
+        </div>
+      </div>
+      <div>
+        <div class="widget-header">
+          <span>Rejected Claims</span>
+          <img class="pull-right" src="../assets/images/db_rejected_claims.svg" alt="">
+        </div>
+        <div class="user-count-widget">
+          <div>
+            <a *ngIf="KPI_Rejected_Claims_Number!='0'" class="customLink" (click)="openRejectedClaimsPopup(rejectedClaimsTemplate)">
+              {{ KPI_Rejected_Claims_Number | number:'1.0':'en-US'   }}
+            </a>
+            <span *ngIf="KPI_Rejected_Claims_Number=='0'">{{ KPI_Rejected_Claims_Number | number:'1.0':'en-US'   }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="user-desktop-widget">
+      <div>
+        <div class="widget-header">
+          <span>Draft eSuperbills</span>
+          <img class="pull-right" src="../assets/images/db_draft_esuperbill.svg" alt="">
+        </div>
+        <div class="user-count-widget">
+          <div>{{ KPI_Draft_eSuperbill_Number | number:'1.0':'en-US'   }}</div>
+        </div>
+      </div>
+      <div>
+        <div class="widget-header">
+          <span>Signed eSuperbills</span>
+          <img class="pull-right" src="../assets/images/db_signed_esuperbill.svg" alt="">
+        </div>
+        <div class="user-count-widget">
+          <div>{{ KPI_Signed_eSuperbill_Number | number:'1.0':'en-US'   }}</div>
+        </div>
+      </div>
+      <!-- <div>
+        <div class="widget-header">
+          <span>Uncharged Appointments</span>
+          <img class="pull-right" src="../assets/images/db_uncharged_appointments.svg" alt="">
+        </div>
+        <div class="user-count-widget">
+          <div>
+            <a *ngIf="KPI_Uncharges_Appointments_Number!='0'" class="customLink" (click)="openUnchargedAppointmentPopup(unchargedAppointmentTemplate)">
+              {{ KPI_Uncharges_Appointments_Number | number:'1.0':'en-US'   }}
+            </a>
+            <span *ngIf="KPI_Uncharges_Appointments_Number=='0'">{{ KPI_Uncharges_Appointments_Number | number:'1.0':'en-US'   }}</span>
+          </div>
+        </div>
+      </div> -->
+      <div>
+        <div class="widget-header">
+          <span>Payment Overdue Claims</span>
+          <img class="pull-right" src="../assets/images/db_overdue_claims.svg" alt="">
+        </div>
+        <div class="user-count-widget">
+          <div>{{ KPI_Overdue_Claims_Number | number:'1.0':'en-US'   }}</div>
+        </div>
+      </div>
+      <div>
+        <div class="widget-header">
+          <span>FPCR</span>
+          <img class="pull-right" src="../assets/images/db_overdue_claims.svg" alt="">
+        </div>
+        <div class="user-count-widget">
+          <div>{{ KPI_FCPR_NUMBER | number:'1.0':'en-US'   }}%</div>
+        </div>
+      </div>
+      
+    </div>
+    <div class="user-desktop-widget">
+      <div class="ar-box">
+        <div class="radioButtons widget-header">
+          <span>AR Days</span>
+          <div>
+            <label class="form-radio">DOS 
+              <input [(ngModel)]="is_dos_days" type="radio" (change)="changePaymentDueRadio($event)" id="payment_due"
+                value="dos" name="is_dos_days">
+              <span class="checkmark"></span> </label>
+          </div>
+          <div>
+            <label class="form-radio">Submitted Date
+              <input [(ngModel)]="is_dos_days" type="radio" (change)="changePaymentDueRadio($event)" id="payment_due"
+                value="submitted" name="is_dos_days">
+              <span class="checkmark"></span> </label>
+          </div>
+          <img class="pull-right ar-icon" src="../assets/images/db_signed_esuperbill.svg" alt="">
+        </div>
+        <div class="user-count-widget">
+          <div>{{ KPI_AR_DAYS | number:'1.0':'en-US'   }}</div>
+        </div>
+      </div>
+      <div class="ar-siblings pointer" (click)="openAddendedEncounters()">
+        <div class="widget-header">
+          <span>Addended Encounters</span>
+          <img class="pull-right addended_ic" src="../assets/images/addendum_ic.svg" alt="">
+        </div>
+        <div class="user-count-widget">
+          <div>{{ addended_encounters_count | number:'1.0':'en-US'   }}</div>
+        </div>
+      </div>
+      <div  class="ar-siblings pointer" (click)="openProviderNotes()">
+        <div class="widget-header">
+          <span>Review Notes</span>
+          <img class="pull-right" src="../assets/images/db_number_of_appointments.svg" alt="">
+        </div>
+        <div class="user-count-widget">
+          <div>{{ review_notes_count | number:'1.0':'en-US'   }}</div>
+        </div>
+      </div>
+    </div>
+    <div class="user-desktop-widget">
+      <div  class="pointer" *ngIf="current_practice=='720' || current_practice=='1218' || current_practice=='1104' || current_practice=='1230' || current_practice=='1232' || current_practice=='1236' || current_practice=='1036'">
+        <div class="widget-header">
+          <span>Facesheet Alerts</span>
+          <img class="pull-right" src="../assets/images/db_number_of_appointments.svg" alt="">
+        </div>
+        <div class="user-count-widget">
+          <div>
+          <a *ngIf="KPI_FACESHEET_Number != 0" class="customLink" (click)="openFacesheetAlertsPopup(facesheetAlertsTemplate)">
+            {{ KPI_FACESHEET_Number | number:'1.0':'en-US'   }}
+          </a>
+          <span *ngIf="KPI_FACESHEET_Number == 0">{{ KPI_FACESHEET_Number | number:'1.0':'en-US' }}</span>
+        </div>
+        </div>
+      </div>
+      <div style="visibility: hidden;"></div>
+      <div style="visibility: hidden;"></div>
+      <div style="visibility: hidden;"></div>
+    </div>
+  </div>
+
+<!-- <div class="sub-heading">
+  <i class="ic_grain"></i> CCM Patients
+</div>
+
+<ul class="counter-wedget">
+  <li *ngFor="let ccmObj of ccmListingSettings" >
+    <div class="counter" (click)="loadPatients(ccmObj)">
+      <a>{{ccmObj.count}}</a></div>
+    <div class="counter-time">{{ccmObj.display_title}}</div>
+  </li>
+  <div class="clearfix"></div>
+</ul> -->
+<div class="row mb-3">
+<div class="col-6">
+    <div class="card-widget mt-15">
+    <div class="card-widget-header">
+    <div class="header_ pull-left"><i class="ic_grain"></i>Charges Status Overview</div>
+    </div>
+    <div class="card-widget-body min-hight">
+      <div *ngIf="chargeChartData[0].data.length>0" style="display: block">
+        <canvas baseChart
+          [datasets]="chargeChartData"
+          [labels]="chargeChartLabels"
+          [legend]="chargeChartLegend"
+          [options]="chargeChartOptions"
+          [chartType]="doughnutChartType">
+        </canvas>
+      </div>
+      <p *ngIf="chargeChartData[0].data.length==0" class="no-record-found">No Record Found.</p>
+    </div>
+  </div>
+  </div>
+  <div class="col-6">
+    <div class="card-widget mt-15">
+    <div class="card-widget-header">
+        <div class="header_ pull-left"><i class="ic_grain"></i>GCR vs NCR</div>   
+    </div>
+    <div class="card-widget-body min-hight">
+      <div style="display: block">
+        <canvas baseChart
+        [datasets]="FCPRChargesData"
+        [labels]="FPCRChartLabels"
+        [options]="GCRChartOptions"
+        [plugins]="GCRChartPlugins"
+        [legend]="GCRChartLegend"
+        [chartType]="barChartType">
+      </canvas>
+      </div>
+      <!-- <p  class="no-record-found">No Record Found.</p> -->
+    </div>
+  </div>
+  </div>
+</div>
+</div>
+<div class="col-3 pl-0">
+<!-- [routerLink]="['/patients/list']" -->
+<div class="patient-card" (click)="loadPatients({count : totalPatientCount,key : 'ccm_practice_patient'})">
+  <div class="patient-card-counter"><span>{{totalPatientCount}}</span></div>
+  <div class="patient-card-body">
+  <h5 class="patient-card-title">Total Patients</h5>
+  <a [hidden]="totalPatientCount==0">View Patients</a>
+  </div>
+  <div class="clearfix"></div>
+</div>
+
+<div class="card-widget mt-15 mb-15">
+  <div class="card-widget-header">
+    <div class="row">
+      <div class="col-md-9">
+        <i class="ic_grain"></i> Tasks
+      </div>
+      <div class="col-md-3 add-patient-dropdown text-right">
+          <a (click)="openAddTaskPopup(addUserTaskFormPopup)" placement="top" ngbTooltip="Add Task" class="ic_add_large pull-right"></a>
+      </div>
+    </div>
+  </div>
+  <div class="card-widget-body">
+    <div class="task-loader" *ngIf="showTaskModuleLoader">
+      <img src="../assets/images/ethizo-loader.gif" />
+    </div>
+    <!-- (psYReachEnd)="onScrollEnd($event)" -->
+   <div  style="position: relative; height: 400px;" [perfectScrollbar]="scrollConfig">
+    <ul class="chat-panel task-list">
+      <li *ngIf="taskList.length==0 && !showTaskModuleLoader">No task exist.</li>
+      <li *ngFor="let task of taskList">
+        <div class="row">
+          <div class="col-8"><a (click)="openAddTaskPopup(addUserTaskFormPopup,task.id)"><h3>{{task.title}}</h3></a></div>
+          <div class="col-4 text-right"><span [ngClass]="{'badge-danger' : task.priority=='high','badge-warning' : task.priority=='medium','badge-success' : task.priority=='low'}" class="badge">{{task.priority_title}}</span></div>
+        </div>
+        <div class="row text-muted task-bottom">
+          <div class="col-4">{{task.start_on | _Date:'MM/dd/yyyy'}}</div>
+          <div class="col-4">{{task.type_title}}</div>
+          <div class="col-4 text-right">{{task.status}}</div>
+        </div>
+      </li>
+      <li *ngIf="taskList.length!=0 && !showTaskModuleLoader" class="text-center"><a (click)="loadMoreTasks()" class="customLink">Show more...</a></li>
+    </ul>
+
+   </div>
+
+
+
+  </div>
+</div>
+</div>
+</div>
+</div>
+<ng-template #addUserTaskFormPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Add Task</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+      <app-add-task [view]="'popup'" [taskID]="selectedTaskID" (taskAdded)="taskAdded($event)"></app-add-task>
+  </div>  
+</ng-template>
+ 
+ 
+ <!-- <footer class="footer">
+  <ul>
+<li>
+  <h2>200 <i class="fas fa-arrow-up"></i></h2>
+  <p>Patient treated monthly</p>
+</li>
+<li>
+  <h2>200 <i class="fas fa-arrow-down"></i></h2>
+  <p>Patient treated monthly</p>
+</li>
+<li>
+  <h2>200 <i class="fas fa-arrow-up"></i></h2>
+  <p>Patient treated monthly</p>
+</li>
+<li>
+  <h2>200 <i class="fas fa-arrow-down"></i></h2>
+  <p>Patient treated monthly</p>
+</li>
+<div class="clearfix"></div>
+</ul>
+<button type="button" class="btn footer-btn">View Detail</button>
+<div class="clearfix"></div>
+</footer> -->
+
+<ng-template #ProvideLocationFilter let-c="close" let-d="dismiss">
+  <div class="modal-header">
+      <h4 class="modal-title" id="specialty-modal-basic-title">Filter by Provider/Location</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+           <span aria-hidden="true"></span>
+      </button>
+  </div>
+  <form class="needs-validation" novalidate="" [formGroup]="filterForm">
+      <div class="sm-modal-body">
+        <div class="row">
+          <div class="col-md-12">
+            <div class="form-row">
+              
+              <app-provider-group-search 
+                    [form]="filterForm" 
+                    [name]="'billing_provider_group_name'" 
+                    [id]="'billing_provider_group_ids'" 
+                    [providerGroupType]="'billing'"
+                    [validationLabel]="'Billing Provider Group'"
+                    [helpingVerb]="'is'"
+                    [isMultiple]="false"
+                    class="col-md-4"
+                    (selectedProviderGroup)="selectedItem($event)"
+                    >
+                </app-provider-group-search>
+                <div class="col-md-4">
+                  <label>Billing NPI</label>
+                  <input type="text" class="form-control" formControlName="npi" placeholder="Type Here..">
+                </div>
+                <div class="col-md-4">
+                  <label>Billing Tax ID</label>
+                  <input type="text" class="form-control" formControlName="billing_tax_id" placeholder="Type Here..">
+                </div>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-12">
+            <div class="form-row">
+              <div class="col-md-4 form-group mb-3 autocomplate-scroller checkbox-label-wrap">
+                <label for="rendering_provider">Provider</label>
+                <app-provider-search [form]="filterForm" [isMultiple]="true" [providerType]="'rendering'" [name]="'provider_name'" [formSubmitted]="false"  ></app-provider-search>
+              </div>
+              <div class="form-group mb-3 col-md-4">
+                  <label for="location">Location</label>
+                  <div class="ng-select-wrap">
+                    <ng-select
+                      bindLabel="name" 
+                      id="location_id"
+                      [items]="locationList"
+                      [multiple]="true"  
+                      [clearable]="false"  class="custom" placeholder="Choose.." 
+                      [searchable]="false" formControlName="location_id">
+                    </ng-select> 
+                  </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="row">
+          <div class="col-md-7"></div>
+          <div class="col-md-5" style="margin-top: 4px;">
+            <div class="mt-15 text-right">
+              <button class="btn-normal btn-default" type="button" (click)="resetFilterForm()" >Reset</button>
+              <button class="btn-normal btn-primary" type="button" (click)="SelectedProvidersAndLocations(null)">Search</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+          <!-- <button type="submit"  class="btn btn-primary">Filter</button> -->
+      </div>
+  </form>
+</ng-template>
+<ng-template #unchargedAppointmentTemplate let-c="close" let-d="dismiss">
+  <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title">Uncharged Appointments</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+   </div>
+   <div class="modal-body">
+     <app-uncharged-appointment-listing [popupSettings]="popupSettings"></app-uncharged-appointment-listing>
+   </div>
+</ng-template>
+<ng-template #rejectedClaimsTemplate let-c="close" let-d="dismiss">
+  <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title">Rejected Claims</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+   </div>
+   <div class="modal-body">
+     <app-rejected-claims-listing [popupSettings]="popupSettings"></app-rejected-claims-listing>
+   </div>
+</ng-template>
+<ng-template #facesheetAlertsTemplate let-c="close" let-d="dismiss">
+  <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title">Facesheet Alerts</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+   </div>
+   <div class="modal-body">
+    <div class="card-widget-body">
+      <div class="list patient-list mt-20">
+        <ul>
+          <li>MRN #</li>
+          <li>Patient</li>
+          <li>Alert Name</li>
+          <li>Alert Type</li>
+          <li>comments</li>
+          <li>Created By/Created Date</li>
+          <li>Action</li>
+        </ul>
+      </div>
+      <div class="list-body patient-list-body list-body active" *ngFor="let fsPatient of facesheetPatients; let i = index;">
+        <a>
+        <div>{{fsPatient.mrn}}</div>
+        <div>{{fsPatient.fullname}}
+          <br><span>{{fsPatient.dob | _Date:'MM/dd/yyyy'}}</span>
+        </div>
+        <div>{{fsPatient.alert_name}}</div>
+        <div> {{fsPatient.type_name}}</div>
+        <div> {{fsPatient.comments}}</div>
+        <div> {{fsPatient.created_name}}
+          <span>- {{fsPatient.created_on | _Date:'MM/dd/yyyy'}}</span>
+        </div>
+        <div>
+          <label for="lblfilterwhitch" class="lbl_marked_as_inactive pull-left">OFF</label>
+          <div class="btn-radio pull-left">
+            <label class="switch" [ngClass]="{ 'right' : FilterSwitch[i], 'left' : !FilterSwitch[i] }" >
+              <input id="lblfilterwhitch" #checkbox [checked]="this.FilterSwitch[i]" [(ngModel)]="FilterSwitch[i]" (change)="onToggleChange(fsPatient,checkbox)" name="lblfilterwhitch" type="checkbox">
+              <span class="slider round"></span>
+            </label>
+          </div>
+          <label for="lblfilterwhitch" class="lbl_marked_as_active pull-left">ON</label>
+        </div>
+        </a>
+      </div>
+      
+    </div>
+   </div>
+</ng-template>

@@ -1,0 +1,63 @@
+
+    <ng-template #planSearch>
+        <form class="needs-validation" [formGroup]="form">
+            <label>Plan</label>
+            <app-plan-search [formSubmitted]="'false'"  
+                [parentForm]="form" 
+                [planControlName]="'plan_name'" 
+                (selectedPlan)="getSelectedPlan($event)">
+          </app-plan-search>
+        </form>
+    </ng-template>
+    <ng-template #providerSearch>
+        <form class="needs-validation" [formGroup]="form">
+            <label>Provider</label>
+            <app-provider-search [form]="form" [providerType]="'rendering'" 
+            [name]="'provider_name'" 
+            [id]="'provider'">
+            </app-provider-search>
+        </form>
+    </ng-template>
+    <ng-template #billingProviderSearch>
+        <form class="needs-validation" [formGroup]="form">
+            <label>Billing Provider</label>
+            <app-provider-search [form]="form" [providerType]="'billing'" 
+                [name]="'billing_provider_name'"
+                [id]="'billing_provider_id'">
+            </app-provider-search>
+        </form>
+    </ng-template>
+    <ng-template #locationSearch>
+        <form class="needs-validation" [formGroup]="form">
+            <label>Location</label>
+            <app-location-search  
+                [parentForm]="form" 
+                [controlName]="'location'" 
+                [controlID]="'location_id'">
+            </app-location-search>
+        </form>
+    </ng-template>
+    <ng-template #patientSearch>
+        <form class="needs-validation" [formGroup]="form">
+            <label>Patient</label>
+            <app-patient-search    
+                [parentForm]="form" 
+                [controlName]="'patient_name'" [controlID]="'pid'"> 
+            </app-patient-search>
+        </form>
+    </ng-template>
+
+    <!-- ****************** provider templates ******************** -->
+
+    <ng-template #providerTemplate>
+        <ng-container *ngTemplateOutlet="inner; context:providerDetails"></ng-container>
+    </ng-template>
+    <ng-template #inner let-name="name" let-id="id" let-providerType="provider_type" let-label="label">
+        <form class="needs-validation" [formGroup]="form">
+            <label>{{label}}</label>
+            <app-provider-search [form]="form" [providerType]="providerType" 
+                [name]="name"
+                [id]="id">
+            </app-provider-search>
+        </form>
+    </ng-template>

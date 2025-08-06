@@ -1,0 +1,31 @@
+<app-online-payment-popup *ngIf="pid && amount>0 && !payment_status"
+        [view]="view" 
+        [paymentMethod]="selectedPayment"
+        [amount]="amount"
+        [pid]="pid"
+        [payment_type]="payment_type"
+        [parentComponentName]="componentName"
+        [isPaymentFromPublicURL]="true"
+        [patient_statement_id]="patient_statement_id"
+        [paymentGatewayConfigurations]="config"
+        [states]="states"
+        [advance_payment_obj]="advance_payment_obj"
+        [current_patient]="current_patient"
+        [is_already_paid]="is_already_paid"
+        (onlinePaidPaymentObject)="onlinePaidPaymentObject($event)"></app-online-payment-popup>
+
+<div *ngIf="payment_status">
+   <div class="msg-container" *ngIf="payment_status == 'success'">
+      <div class="success">{{ payment_message }}</div>
+      <img  src="../assets/images/transaction-complete.gif" >
+   </div>
+   <div class="msg-container" *ngIf="payment_status == 'failed'">
+      <img  src="../assets/images/transaction-error.gif" >
+      <div class="failed">We are unable to process your payments at this moment. Please contact your clinic.</div>
+      
+      <span style="display: none;">{{ payment_message }}</span>
+   </div>
+   <div class="msg-container" *ngIf="payment_status == 'already-paid'">
+      <div class="already-paid">{{ payment_message }}</div>
+   </div>
+</div>

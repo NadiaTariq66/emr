@@ -1,0 +1,19 @@
+.paperClaims-list > ul li:nth-child(1), .paperClaims-list-body a div:nth-child(1){width: 25px;}
+.paperClaims-list > ul li:nth-child(2), .paperClaims-list-body a div:nth-child(2){width: 12%;}
+.paperClaims-list > ul li:nth-child(3), .paperClaims-list-body a div:nth-child(3){width: 15%;}
+.paperClaims-list > ul li:nth-child(4), .paperClaims-list-body a div:nth-child(4){width: 16%;}
+.paperClaims-list > ul li:nth-child(5), .paperClaims-list-body a div:nth-child(5){width: 12%;}
+.paperClaims-list > ul li:nth-child(6), .paperClaims-list-body a div:nth-child(6){width: 17%}
+.paperClaims-list > ul li:nth-child(7), .paperClaims-list-body a div:nth-child(7){width: 15%}
+.paperClaims-list > ul li:nth-child(8), .paperClaims-list-body a div:nth-child(8){width: 13%;}
+.paperClaims-list > ul li:nth-child(9), .paperClaims-list-body a div:nth-child(9){width: 12%;}
+
+.checkbox-col,.header-checkbox-col {
+    width: 42px !important;
+}
+.checkbox-col {
+    display: inline-block !important;
+}
+.eye_{
+    padding-left: 5px;
+}

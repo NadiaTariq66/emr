@@ -1,0 +1,17 @@
+<ng-template #content let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <!-- <h4 *ngIf="!patientStatus" class="modal-title" id="modal-basic-title">Active Patient</h4> -->
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+        <span>Are you sure, You want to discard the changes?</span>
+     
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-default" (click)="c('Cross click')">Cancel</button>
+        <button type="submit" class="btn btn-primary" >Ok</button>
+    </div>
+
+  </ng-template>

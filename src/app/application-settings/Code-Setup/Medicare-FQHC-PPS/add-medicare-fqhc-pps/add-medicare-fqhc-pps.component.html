@@ -1,0 +1,62 @@
+<div class="card-widget mt-15 mb-15">
+  <div class="card-widget-header">
+    <span *ngIf="medicareCodeID && medicareCodeID!=''"><i class="ic_grain"></i> Edit FQHC Codes</span>
+    <span *ngIf="!medicareCodeID"><i class="ic_grain"></i>Add FQHC Codes</span>
+    <div class="pull-right" *ngIf="this.popupSettings && this.popupSettings.view !='popup'">
+      <button type="button" class="close-gray" aria-label="Close" (click)="closeMedicareCode()">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+  <div class="card-widget-body">
+    <form class="needs-validation" novalidate="" [formGroup]="MedicareCodeForm" (submit)="saveMedicareCode()">
+      <div class="form-row">
+        <div class="form-group col-md-3 mb-3">
+          <label for="firstName">Name</label>
+         <span class="fieldRequired">*</span>
+          <input formControlName="name" type="text" class="form-control" placeholder="Enter Name"
+           [ngClass]="{ 'is-invalid': formSubmitted && MedicareCodeForm.controls['name'].status=='INVALID' }">
+         <div class="invalid-feedback">
+          Name is required.       
+        </div>      
+       </div>
+      <div class="col-md-1">
+        <div class="form-check mt33">
+          <input formControlName="is_enable_for_esuperbill" class="form-check-input" id="" type="checkbox">
+          <span class="checkmark"></span>
+          <label class="form-check-label" for=""> eSuperbill </label>
+        </div>
+      </div>
+      <div class="col-md-1">
+        <div class="form-check mt33">
+          <input formControlName="is_enable_for_charge" (change)="onChangeIsEnableForCharge($event.target.checked)" class="form-check-input" id="" type="checkbox">
+          <span class="checkmark"></span>
+          <label class="form-check-label" for=""> Charge </label>
+        </div>
+      </div>
+      <div class="form-group col-md-3">
+        <label for="appointment_type_id">Charge Type</label>
+        <span *ngIf="this.form.is_enable_for_charge.value" class="fieldRequired">*</span>
+        <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && MedicareCodeForm.controls['appointment_type_id'].status=='INVALID' }">
+        <ng-select [clearable]="false" [searchable]="false" id="appointment_type_id" formControlName="appointment_type_id" [ngClass]="{ 'is-invalid': formSubmitted && MedicareCodeForm.controls['appointment_type_id'].status=='INVALID' }">
+          <ng-option value="">Choose.. </ng-option>
+          <ng-option value="0">All </ng-option>
+          <ng-option value="1">Professional</ng-option>
+          <ng-option value="4">Institutional</ng-option>
+        </ng-select>
+        <div class="invalid-feedback">
+          Charge Type is required
+        </div>
+        </div>
+      </div>
+      </div>
+      <app-medicare-fqhc-row [MedicareForm]="MedicareCodeForm" [formSubmitted]="formSubmitted" [associativeLocations]="associativeLocations" [associativeENMs]="associativeENMs" [saveBtnClickEvt]="saveBtnClickEvt"
+        [MedicareCodeID]="medicareCodeID" [allMedicareFqhcList]="allMedicareFqhcList" [locationListData]="locationList" [EnmListData]="EnmCodeList" [modifierList]="modifierList" (onItemSelected)="onItemSelected($event)">
+      </app-medicare-fqhc-row>
+      <div class="text-right mt-15">
+        <button class="btn-normal btn-primary" type="submit">Save</button>
+      </div>
+    </form>
+
+  </div>
+</div>

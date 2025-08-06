@@ -1,0 +1,34 @@
+<div  [formGroup]="parentForm" class="typeAhead-Scroll ic_search_autocomplete">
+    <input type="text" (selectItem)="selectedItem($event)" (focusout)="clearLookup($event.target.value,locationLookupInstance)"  #locationLookupInstance="ngbTypeahead"   [formControlName]="controlName" class="form-control" placeholder="Type min. 3 characters" [ngbTypeahead]="searchLocation" [resultTemplate]="searchLocationList" [inputFormatter]="locationFormatter" [ngClass]="{ 'is-invalid': formSubmitted && this.parentForm.controls[controlName]?.status=='INVALID'}">
+    <button (click)="clearLookupSearch()" *ngIf="((this.parentForm.get(controlName)?.value!=''||this.parentForm.get(controlName)?.value)&&(this.parentForm.get(controlName)?.value?.name!='All')) && this.parentForm.get(controlName)?.status!='DISABLED' && this.showInputLoader==false " type="button" class="close-gray clear-input-group clear-input-popup-search" aria-label="Close">
+        <span aria-hidden="true"></span>
+    </button>
+    <div class="lookup-loader lookup-loader-search" *ngIf="showInputLoader">
+        <img src="../assets/images/input_loader.gif" />
+    </div>
+    <div class="invalid-feedback">
+        Location is required
+     </div>
+    <a (click)="openLocationSearchPopup(locationContent)"><i></i></a>
+    
+</div>
+
+<!-- Template for plan search lookup -->
+<ng-template #searchLocationList let-location="result" let-t="term" >
+	{{ location.name}}
+</ng-template>
+<ng-template #locationContent let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Select Location</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <!--  -->
+        <app-location-listing [view]="'popup'" (selectedLocation)="selectLocationFromList($event)" (updatedLocation)="updateLocationName($event)" [activeID]="this.parentForm.controls[this.controlID].value"></app-location-listing>
+    </div>
+  </ng-template>
+
+
+

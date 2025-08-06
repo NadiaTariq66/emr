@@ -1,0 +1,44 @@
+<div class="ng-select-lookup ng-select-loader" [formGroup]="parentForm">
+  <div class="input-group">
+    <ng-select
+    class="custom-select" 
+    #providerSearchLookup
+    bindLabel="User.name"
+    [items]="providers$ | async"
+    [typeahead]="providerLookup$"
+    placeholder="Type min. 3 characters" 
+    [formControlName]="inputControl" 
+    [loading]="providerLoading"
+    [ngClass]="{'is-invalid':(formSubmitted && parentForm.get(this.inputControl).status=='INVALID')||(searchFailed)}"
+    (blur)="onFocusOutInput(providerSearchLookup)"
+    (change)="onChangeProvider($event)"
+    (clear)="onClear()"
+    [multiple]="isMultiple"
+    >
+    <ng-template ng-option-tmp let-provider="item" let-item$="item$" let-index="index">
+        {{ provider.User.name}}
+    </ng-template>
+    </ng-select>
+   
+    <div class="input-group-append">
+      <a (click)="displayProviders(providerListing)" class="lookup-btn" ><i class="search_icon"></i></a>
+    </div>
+    <div class="invalid-feedback">
+      <span *ngIf="searchFailed">Sorry, suggestions could not be loaded.</span>
+      <span *ngIf="parentForm.get(this.inputControl).hasError('required')">{{validationLabel}} {{helpingVerb}} required</span>
+      <span *ngIf="parentForm.get(this.inputControl).hasError('minArrayLength')">Select atleast two users</span>
+      <span *ngIf="parentForm.get(this.inputControl).hasError('pattern')">{{ parentForm.controls[this.inputControl]?.custom_message }}</span>
+    </div>
+  </div>
+</div>
+<ng-template #providerListing let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Select {{isUser?'User':'Provider'}}</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-provider-listing [view]="'popup'" [isUser]="isUser" (selectedProvider)="selectProviderFromList($event)" [providerType] ="providerType" [activeID]="activeID"></app-provider-listing>
+  </div>
+</ng-template>

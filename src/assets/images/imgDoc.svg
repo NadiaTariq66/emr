@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg width="12px" height="12px" viewbox="0 0 12 12" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg">
+  <g id="image">
+    <path d="M0 0L12 0L12 12L0 12L0 0Z" id="Background" fill="#59ADFF" fill-rule="evenodd" stroke="none" />
+    <g id="ic_photo_size_select_actual" transform="translate(2.5 2.1564941)">
+      <path d="M7 7L0 7L0 0L7 0L7 7L7 7Z" id="Bounds" fill="none" fill-rule="evenodd" stroke="none" />
+      <path d="M5.83333 0L0.583333 0C0.291667 0 0 0.347222 0 0.694444L0 5.55556C0 5.9375 0.2625 6.25 0.583333 6.25L5.83333 6.25C6.125 6.25 6.41667 5.90278 6.41667 5.55556L6.41667 0.694444C6.41667 0.347222 6.125 0 5.83333 0L5.83333 0ZM1.16669 4.08325L2.18752 2.77075L2.91669 3.64867L3.93752 2.33325L5.25002 4.08325L1.16669 4.08325L1.16669 4.08325Z" transform="translate(0.29174805 0.875)" id="Icon" fill="#FFFFFF" fill-rule="evenodd" stroke="none" />
+    </g>
+  </g>
+</svg>

@@ -1,0 +1,66 @@
+<li *ngIf="Inputs['IsListOption'] == false && enableGenerateClaimMenuBtn" placement="top"  ngbTooltip="Generate Claim"
+ (click)="generateClaimAction('E');" >
+  <a class="filter-icon generate" [ngClass]="{'generate-bg': Inputs.IsGrayIcon==true}"></a>
+<!-- <ul>
+     <li><a (click)="generateClaimAction('EP');" class="filter-icon paper"> <span>Paper</span> </a></li>
+     <li><a (click)="generateClaimAction('E');" class="filter-icon electronic"> <span>Electronic</span> </a></li>
+  </ul> -->
+</li>
+
+<li *ngIf="Inputs['IsListOption'] ==  true && enableGenerateDropdownClaimBtn" (click)="generateClaimAction('E');" >
+  <a class="dropdown-item" >
+    <i class="action-generate"></i> Generate Claim 
+    <!-- <i class="arrow-down" ></i> -->
+  </a>
+  <!-- <ul>
+    <li><a (click)="generateClaimAction('EP');" class="filter-icon paper"> <span>Paper</span> </a></li>
+    <li><a (click)="generateClaimAction('E');" class="filter-icon electronic"> <span>Electronic</span> </a></li>
+ </ul> -->
+</li>
+
+<ng-template #statusAlertPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+      <h4 class="modal-title" id="specialty-modal-basic-title">Status Alert</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+          <span aria-hidden="true"></span>
+      </button>
+  </div>
+  <div class="sm-modal-body">
+    <div *ngIf="incompleteClaims.length>0">
+        <div class="mb-2 alert alert-info">Following claim(s) moved to incomplete tab, because some data elements are missing.</div>
+        <div class="alert">
+            <div class="status-alert"  *ngFor="let item of incompleteClaims; let i = index;">
+                    <div ><label>Patient:</label>{{item.patient_name.length > 23 ? item.patient_name.substr(0,23) + '...' : item.patient_name}}</div>
+                    <div ><label>DOS:</label> {{item.dos | _Date:'MM/dd/yyyy' }} </div>
+                    <div  class="text-align:justify"><label class="mb-0">Error Info:</label> {{item.error_info }} </div>
+                    <div > <label>Amount:</label> {{item.amount ? '$' + item.amount : '$0.00' }}</div>
+              </div>
+        </div>
+    </div>
+    <hr>
+    <div *ngIf="allreadyCreatedClaims.length>0">
+        <div class="mb-2 alert alert-info">Following claim(s) are already generated. Please check in claim files.</div>
+        <div class="alert">
+          <div class="status-alert"  *ngFor="let item of allreadyCreatedClaims; let i = index;">
+                <div ><label>Patient:</label> {{ item.patient_name }} </div>
+                <div ><label>DOS:</label> {{item.dos | _Date:'MM/dd/yyyy' }} </div>
+                <div  class="text-align:justify"><label class="mb-0">Error Info:</label> {{item.error_info }} </div>
+                <div > <label>Amount:</label> {{item.amount ? '$' + item.amount : '$0.00' }}</div>
+          </div>
+         </div>
+    </div>
+    <hr>
+    <div *ngIf="invalidAmountClaims.length>0">
+        <div class="mb-2 alert alert-info">For following claim(s) responsible claim amount must be greater then zero.</div>
+        <div class="alert">
+          <div class="status-alert"  *ngFor="let item of invalidAmountClaims; let i = index;">
+                <div ><label>Patient: </label> {{ item.patient_name }} </div>
+                <div ><label>DOS:</label> {{item.dos | _Date:'MM/dd/yyyy' }} </div>
+                <div  class="text-align:justify"><label class="mb-0">Error Info:</label> {{item.error_info }} </div>
+                <div > <label>Amount:</label> {{item.amount ? '$' + item.amount : '$0.00' }}</div>
+          </div>
+         </div>
+    </div>
+
+  </div>
+</ng-template>

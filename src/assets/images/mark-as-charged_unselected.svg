@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="20px" height="22px" viewBox="0 0 20 22" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 52.2 (67145) - http://www.bohemiancoding.com/sketch -->
+    <title>ic_assignment_turned_in</title>
+    <desc>Created with Sketch.</desc>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="patient_profile-scroll-demographics-actions-opend-copy-3" transform="translate(-701.000000, -188.000000)">
+            <g id="ic_assignment_turned_in" transform="translate(698.000000, 187.000000)">
+                <polygon id="Bounds" points="0 0 26 0 26 26 0 26"></polygon>
+                <path d="M20.5833333,3.25 L16.055,3.25 C15.6,1.99333333 14.4083333,1.08333333 13,1.08333333 C11.5916667,1.08333333 10.4,1.99333333 9.945,3.25 L5.41666667,3.25 C4.225,3.25 3.25,4.225 3.25,5.41666667 L3.25,20.5833333 C3.25,21.775 4.225,22.75 5.41666667,22.75 L20.5833333,22.75 C21.775,22.75 22.75,21.775 22.75,20.5833333 L22.75,5.41666667 C22.75,4.225 21.775,3.25 20.5833333,3.25 L20.5833333,3.25 Z M13,3.25 C13.5958333,3.25 14.0833333,3.7375 14.0833333,4.33333333 C14.0833333,4.92916667 13.5958333,5.41666667 13,5.41666667 C12.4041667,5.41666667 11.9166667,4.92916667 11.9166667,4.33333333 C11.9166667,3.7375 12.4041667,3.25 13,3.25 L13,3.25 Z M10.8333333,18.4166667 L6.5,14.0833333 L8.0275,12.5558333 L10.8333333,15.3508333 L17.9725,8.21166667 L19.5,9.75 L10.8333333,18.4166667 L10.8333333,18.4166667 Z" id="Icon" fill="#767676"></path>
+            </g>
+        </g>
+    </g>
+</svg>

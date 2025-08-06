@@ -1,0 +1,243 @@
+<div [ngClass]="{'profile-holder':this.IS_TABS_ENABLED()}">
+  <div [ngClass]="{'sub-tabs-content':this.IS_TABS_ENABLED()}">
+    <ul class="sub-tabs" *ngIf="this.IS_TABS_ENABLED()">
+      <li>
+        <a (click)="openTab('other_errors')" [ngClass]="{ 'active': current_tab == 'other_errors'}">Other Errors</a>
+      </li>
+      <li>
+        <a (click)="openTab('coding_errors')" [ngClass]="{ 'active': current_tab == 'coding_errors'}">Coding Errors</a>
+      </li>
+      <div class="clearfix"></div>
+    </ul>
+<div class="card-widget-header tabs-view-grid">
+  <app-search-options [defaultOptions]="defaultOptions" [searchOptions]="searchOptions" (dynamicForm)="getFormObject($event)"></app-search-options>
+  <div class="pull-right">
+      <div class="patient-search pull-right">
+                <form (ngSubmit)="searchkeywordElectronicClaim(true)">
+              <input (keyup)="checkKeywordSearch($event)" autocomplete="off" type="text" class="form-control" name="electronicClaimSearchField" id="electronicClaimSearchField" aria-describedby="electronicClaimsSearch" placeholder="Search by Patient, Services Date, Billing Provider, Location..." [(ngModel)]="electronicClaimSearchField" />
+              <button (click)="clearKeywordSearch()" *ngIf="electronicClaimSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+                      <span aria-hidden="true"></span>
+              </button>
+              <button  class="btn patient-search-btn" type="submit"><i></i></button>
+              <div class="clearfix"></div>
+        </form>
+      </div>
+       <div class="quick-nav-slider pull-right mt7">
+        <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+        <div class="quick-nav-slider-content bulk-action-menu">
+          <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+              <li><a class="filter-icon exportas-excel" (click)="exportAsCSV()" placement="top" ngbTooltip="Export As Excel"></a></li>
+              <li *ngIf="isHoldClaimEnabled"><a placement="top"  [ngbTooltip]="'Mark as Hold in Bulk'" (click)="openBulkChargeStatusPopup(bulkStatusUpdatePopup)" class="filter-icon bulk-creation"></a></li>
+          </ul>
+        </div>
+      </div>
+  </div>
+<div class="clearfix"></div>
+</div>
+<div class="card-widget-body">
+  <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch"  [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" (getAdvanceSearchFormValue)="getAdvanceSearchFormValue($event)"></app-search-form>
+    <div class="list electronicClaims-list mt-20">
+      <ul>
+          <li class="checkbox-col">
+            <div class="form-check">
+              <input class="form-check-input" [checked]="isSelectAll" (click)="selectAll()" type="checkbox" >
+              <span class="checkmark"></span>
+              <label class="form-check-label" for=""> </label>
+            </div>
+          </li> 
+          <li (click)="sortTable('patient_name',order['patient_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='patient_name') , 'asc': (order[path[0]] == 1 && path[0]=='patient_name')}">Patient/DOB</li>
+          <li (click)="sortTable('dos_date',order['dos_date'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='dos_date') , 'asc': (order[path[0]] == 1 && path[0]=='dos_date')}">DOS - Encounter ID</li>
+          <li (click)="sortTable('rendering_provider',order['rendering_provider'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='rendering_provider') , 'asc': (order[path[0]] == 1 && path[0]=='rendering_provider')}">Rendering Provider</li>
+          <li (click)="sortTable('billing_provider',order['billing_provider'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='billing_provider') , 'asc': (order[path[0]] == 1 && path[0]=='billing_provider')}">Billing Provider</li>
+          <li (click)="sortTable('location_name',order['location_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='location_name') , 'asc': (order[path[0]] == 1 && path[0]=='location_name')}">Location</li>
+          <li (click)="sortTable('plan',order['plan'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='plan') , 'asc': (order[path[0]] == 1 && path[0]=='plan')}">Responsible</li>
+          <li (click)="sortTable('claim_amount',order['claim_amount'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='claim_amount') , 'asc': (order[path[0]] == 1 && path[0]=='claim_amount')}">Claim Amount</li>
+          <li (click)="sortTable('no_of_invalid_elements',order['no_of_invalid_elements'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='no_of_invalid_elements') , 'asc': (order[path[0]] == 1 && path[0]=='no_of_invalid_elements')}">Missing Elements</li>
+      </ul>
+    </div>
+    <div class="list-body electronicClaims-list-body list-body" *ngFor="let electronicClaim of electronicClaimList | Sorting:path:order[path[0]]">
+
+      <ng-template *ngIf="electronicClaim.error_messages && electronicClaim.error_messages.length > 0; then withTooltip else noTooltip"></ng-template>
+
+      <ng-template #withTooltip>
+        <a placement="top" container="body" popoverClass="error-popup" triggers="mouseenter:mouseleave"
+          [ngbPopover]="popContent" [popoverTitle]="popTitle" (click)="selectedIndex=electronicClaim.id"
+          [ngClass]="{'active':selectedIndex==electronicClaim.id}">
+          <ng-template #popContent>
+            <div *ngFor="let error of electronicClaim.error_messages">
+              <div>
+                <span style="font-weight: bold">{{ error["component"] }} : </span>
+                {{ error["message"] }}
+              </div>
+            </div>
+          </ng-template>
+          <ng-template #popTitle>
+            <ng-container *ngIf="electronicClaim.error_messages && electronicClaim.error_messages.length > 0">
+              <i class="error-icon"></i> <span>Error Message</span>
+            </ng-container>
+          </ng-template>
+          <ng-container *ngTemplateOutlet="claim_content"></ng-container>
+        </a>
+      </ng-template>
+      <ng-template #noTooltip>
+        <a (click)="selectedIndex=electronicClaim.id" [ngClass]="{'active':selectedIndex==electronicClaim.id}">
+          <ng-container *ngTemplateOutlet="claim_content"></ng-container>
+        </a>
+      </ng-template>
+     
+      <ng-template #claim_content>
+          <div class="checkbox-col">
+            <div class="form-check">
+              <input class="form-check-input" [checked]="electronicClaim.selected" type="checkbox" (click)="selectClaim(electronicClaim,$event)">
+              <span  class="checkmark"></span>
+              <label class="form-check-label" for=""> </label>
+            </div>
+          </div>
+          <div> 
+              <div class="dot">
+              <span *ngIf="electronicClaim.patient_is_active==false" class="red-dot"></span>
+              <span *ngIf="electronicClaim.patient_is_active==true">&nbsp;</span>
+            </div>
+            <div class="patient-name" fullNameDirective [fullName]="electronicClaim.full_name">
+                {{electronicClaim.patient_name}}
+            </div>
+            <div class="patient-dob">
+                {{electronicClaim.patient_dob| _Date:'MM/dd/yyyy' }}
+            </div>
+          </div>
+          <div>
+            <a class="customLink min-80 pull-left" (click)="editCharge(electronicClaim.id,electronicClaim.appointment_type_id)">
+              {{electronicClaim.dos_date | _Date:'MM/dd/yyyy'}}
+            </a>
+            <span class="pull-left" *ngIf="electronicClaim.FormEncounter && electronicClaim.FormEncounter.serial_number" placement="top" [ngbTooltip]="electronicClaim.FormEncounter.serial_number.length > 5 ? electronicClaim.FormEncounter.serial_number : ''"> - {{electronicClaim.FormEncounter.serial_number.length > 5 ? electronicClaim.FormEncounter.serial_number.substr(0,5) + '...' : electronicClaim.FormEncounter.serial_number}} </span>
+            <a class="pull-left eye_" placement="top"  ngbTooltip="View Charge Detail" (click)="openChargeDetail(electronicClaim,chargeDetailTemplate)">
+              <i class="fa fa-eye"></i>
+            </a>
+          </div>
+          <div>{{electronicClaim.rendering_provider}}</div>
+          <div>{{electronicClaim.billing_provider}}</div>
+          <div>{{electronicClaim.location_name}}</div>
+          <div>{{electronicClaim.plan}}  &nbsp;&nbsp;&nbsp; ({{electronicClaim.responsible_party}})</div>
+          <div>${{electronicClaim.claim_amount}}</div>
+          <div *ngIf="electronicClaim.no_of_invalid_elements > 0" > 
+              <a class="customLink" (click)="viewClaimDetail(electronicClaim.id,claimDetail)">
+                 {{electronicClaim.no_of_invalid_elements}} Elements 
+              </a>
+          </div>
+          <div  *ngIf="electronicClaim.no_of_invalid_elements <= 0" >
+                 {{electronicClaim.no_of_invalid_elements}} Elements 
+          </div>
+
+         
+      </ng-template>
+        
+        <!-- <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+                  <li class="nav-item dropdown">
+                      <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                      <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                   
+    
+                      </ul>
+                  </li>
+              </ul>
+   -->
+   
+    </div>
+    <!-- Begin Pagination -->
+    <div class="clearfix"></div>
+        <div class="pagination-incomplete-listing" *ngIf="this.electronicClaimList.length != 0">
+        <ngb-pagination class="d-flex justify-content-center mt-35 pagination" (pageChange)=loadElectronicClaimListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+        <div  *ngIf="this.isPaginationCounterEnabled"  class="pagination-limit">
+          <label for="appointment_type_id">Rows Per Page</label>
+          <div class="ng-select-wrap">
+          <ng-select [clearable]="false" [searchable]="false" [ngModel]="this.pagination.limit" (change)="manualPageLimit($event)" id="appointment_type_id">
+            <ng-option value="10">10</ng-option>
+            <ng-option value="30">30</ng-option>
+            <ng-option value="50">50</ng-option>
+            <ng-option value="100">100</ng-option>
+          </ng-select>
+          </div>
+        </div>  
+        <div class="pagination-number">Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}</div>
+    </div>
+    <!-- End Pagination -->
+</div>
+ </div>
+ </div>
+
+<ng-template #claimDetail let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Incomplete Claim Detail</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+        <app-incomplete-claim-detail [component]="'incomplete-claims'" [isDentalCharge]="isDentalCharge" [id] = "charge_id" [appointment_type_id]="this.advancedSearchParams['appointment_type_id']" [modelRef] = "model" (reload)="reloadList($event)" >
+        </app-incomplete-claim-detail>
+    </div>
+  </ng-template>
+  <ng-template #chargeDetailTemplate let-c="close" let-d="dismiss">
+    <div class="modal-header">
+            <h4 class="modal-title" id="modal-basic-title">Charge Detail</h4>
+            <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+              <span aria-hidden="true"></span>
+            </button>
+     </div>
+     <div class="modal-body">
+       <app-charge-cpt-detail [chargeProcedures]="chargeProcedures"></app-charge-cpt-detail>
+     </div>
+  </ng-template>
+  <ng-template #bulkStatusUpdatePopup let-c="close">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Mark As Hold </h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form [formGroup]="updateBillingChargeStatusesForm">
+      <div class="form-row">
+        <div class="form-group col-md-6 mb-3"> 
+          <div class="autocomplate-scroller">
+            <label for="service_type">Claim Status</label>
+            <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': chargeStatusFormSubmitted && updateBillingChargeStatusesForm.controls['billing_claim_status'].status=='INVALID' }">
+              <ng-select placeholder="Choose.." class="custom" [searchable]="true" formControlName="billing_claim_status" [ngClass]="{ 'is-invalid': chargeStatusFormSubmitted && updateBillingChargeStatusesForm.controls['billing_claim_status'].status=='INVALID' }">
+                  <ng-option [value]="claimStatus.option_id" *ngFor="let claimStatus of claimStatusList">{{claimStatus.title}}</ng-option>
+              </ng-select>
+              <div class="invalid-feedback">
+                Claim Status is required
+              </div>
+            </div>
+        </div>
+      </div>
+      <div class="form-group col-md-6 mb-3"> 
+        <div class="autocomplate-scroller">
+          <label for="service_type">Assign To</label>
+          <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': chargeStatusFormSubmitted && updateBillingChargeStatusesForm.controls['assigned_user_id'].status=='INVALID' }">
+            <ng-select placeholder="Choose.." class="custom" [searchable]="true" formControlName="assigned_user_id" [ngClass]="{ 'is-invalid': chargeStatusFormSubmitted && updateBillingChargeStatusesForm.controls['assigned_user_id'].status=='INVALID' }">
+                <ng-option [value]="claimStatus['User'].id" *ngFor="let claimStatus of providerListing">{{claimStatus['User'].name}}</ng-option>
+            </ng-select>
+            <div class="invalid-feedback">
+              Assign To is required
+            </div>
+          </div>
+      </div>
+    </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group col-md-12 mb-3"> 
+        <label for="reason">Reason</label>
+        <span class="fieldRequired">*</span>
+        <textarea class="form-control" rows="5" formControlName="reason"  id="reason" placeholder="Type Here.." [ngClass]="{ 'is-invalid': chargeStatusFormSubmitted && updateBillingChargeStatusesForm.controls['reason'].status=='INVALID' }"></textarea>
+        <div class="invalid-feedback">
+          Reason is required
+        </div>
+      </div>
+    </div>
+      <div class="text-right mt-20">
+        <button class="btn btn-sm btn-primary"type="button" (click)="updateChargeStatus()">Save</button>
+      </div>
+    </form>
+    </div>
+  </ng-template>

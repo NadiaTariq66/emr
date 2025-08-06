@@ -1,0 +1,497 @@
+<div class="card-widget" (window:resize)="onResize($event)" [ngClass]="{ 'listing-view': this.pid}" >
+		<div class="card-widget-header">
+			<span>	<i class="ic_grain"></i> {{referralId && referralId != ''?'Edit':'Add'}} {{ referral_type | titlecase }} Referral </span>
+			<div class="pull-right" *ngIf="!popupSettings || popupSettings?.view != 'popup'">
+				<button type="button" class="close-gray" aria-label="Close" (click)="closeReferral()">
+					<span aria-hidden="true"></span>
+				</button>
+			</div>
+			<div *ngIf="this.referralForm.contains('id') && this.form.id?.value!=''" class="quick-nav-slider pull-right">
+				<a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected bulk-action-btn" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+				<div class="quick-nav-slider-content" >
+					<ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+						<li><a ngbTooltip="Print Referral" placement="top" class="filter-icon print" (click)="printReferral(viewDocumentPopup)"></a></li>
+					</ul>
+			</div>
+		</div>
+		
+		</div>
+	<div class="card-widget-body">
+		<form scrollToFirstInvalid [formGroup]="referralForm" class="needs-validation" (submit)="saveReferral()" enctype="multipart/form-data">
+		  <div class="form-row">
+				<div class="col-md-3" [ngClass]="{'disable' : referralForm.controls['patient_name'].status=='DISABLED'}">
+					<label *ngIf="!referralForm.controls['pid'].value || referralForm.controls['pid'].value == ''" for="">Patient</label>
+					<a class="customLink label-link" *ngIf="referralForm.controls['pid'].value && referralForm.controls['pid']?.value != ''" (click)="openPatientPopup(editPatientContent)">Patient</a>
+					
+					<span class="fieldRequired">*</span>
+		      <div class="ng-select-wrap">
+						<app-patient-search [formSubmitted]="formSubmitted" id="patient_name"  [parentForm]="referralForm" [patientValueChanges]="patientValueChanges" [controlName]="'patient_name'" [controlID]="'pid'" [updatedPatient] = "updatedPatient" (selectedPatient)="selectedPatient($event)"></app-patient-search>
+						<!-- <div class="invalid-feedback"> Fee Schedule amount is required </div> -->
+					</div>
+				</div>
+				<div class="col-md-3">
+		      <label for="referral_type">Referral Type</label><span class="fieldRequired">*</span>
+		      <div class="ng-select-wrap">
+						<ng-select (change)="referralTypeChange()" id="referral_type"  formControlName="referral_type" class="custom" appendTo="body" [searchable]="false" [clearable]="false" >
+							<ng-option value="incoming">Incoming</ng-option>
+							<ng-option value="outgoing">Outgoing</ng-option>
+						</ng-select>
+						<div class="invalid-feedback"> Fee Schedule amount is required </div>
+					</div>
+				</div>
+				<div class="col-md-3">
+		      <label for="reason">Reason</label><span class="fieldRequired">*</span>
+					<input 
+					id="reason" 
+					formControlName="reason" 
+					maxlength="200" 
+					type="text" 
+					class="form-control" 
+					autocomplete="off" 
+					placeholder="Type here" 
+					[ngClass]="{ 'is-invalid': formSubmitted && referralForm.controls['reason'].status=='INVALID' }"
+					>
+					<div class="invalid-feedback"> 
+						<span *ngIf="this.form.reason?.hasError('required')" > Reason is required. </span>
+						<span *ngIf="this.form.reason?.hasError('maxlength')" > Reason max length is 200 characters. </span>
+					</div>
+					
+				</div>
+				<div class="col-md-3 typeAhead-Scroll">
+		      <!-- <label for="">Plan</label> -->
+						<app-insurance-search [selectedInsuranceID]="this.form.patient_insurance_id?.value" [include_self_pay]="false" [settings]="insuranceCtrlSettings" (result)="getInsuranceResult($event)" ></app-insurance-search>
+		    </div>
+		  </div>
+
+		  <div class="form-row">
+				<div class="col-md-3 mb-3">
+					<label for="provider_auth_no">PAN / Auth. No.</label>
+					<input 
+					maxlength="50" 
+					id="provider_auth_no" 
+					formControlName="provider_auth_no" 
+					type="text" 
+					class="form-control" 
+					placeholder="Type here" 
+					autocomplete="off" 
+					[ngClass]="{ 'is-invalid': formSubmitted && referralForm.controls['provider_auth_no'].status=='INVALID' }"
+					>
+					<div class="invalid-feedback">
+						<span *ngIf="this.form.provider_auth_no?.hasError('required')||this.form.provider_auth_no?.hasError('whitespace')">Referral/Provider Auth No is required</span>
+						<span *ngIf="this.form.provider_auth_no?.hasError('pattern')">Please enter valid number</span>
+					</div>
+				</div>
+				<div class="col-md-3 mb-3">
+					<label for="referral_no">Referral Number</label>
+					<input 
+					maxlength="50" 
+					(change)="referralNumberChange()" 
+					id="referral_no" 
+					formControlName="referral_no" 
+					type="text" 
+					class="form-control" 
+					placeholder="Type here" 
+					[ngClass]="{ 'is-invalid': formSubmitted && referralForm.controls['referral_no'].status=='INVALID' }"
+					>
+					<div class="invalid-feedback">
+							<span *ngIf="this.form.referral_no?.hasError('required')||this.form.referral_no?.hasError('whitespace')">Referral/Provider Auth No is required</span>
+							<span *ngIf="this.form.referral_no?.hasError('pattern')">Please enter valid number</span>
+					</div>
+				</div>
+		    <div class="col-md-3 mb-3" id="referring_by_name">
+					<label for="referring_by_id">Referred by</label>
+					<span class="fieldRequired" *ngIf="referralForm.controls['referring_by_name'].validator">*</span>
+		      <div class="ng-select-wrap typeAhead-Scroll">
+							<app-referring-provider-search *ngIf="referralForm.controls['referral_type'].value == 'incoming'" [form]="referralForm" [name]="'referring_by_name'" [formSubmitted]="formSubmitted" [validationLabel]="'Referred by'"></app-referring-provider-search>
+							<app-provider-search *ngIf="testCheck && referralForm.controls['referral_type'].value != 'incoming'" [form]="referralForm" [providerType]="'rendering'" [name]="'referring_by_name'" [formSubmitted]="formSubmitted" [validationLabel]="'Referred by'"></app-provider-search>
+              <div class="invalid-feedback">Referred by id is required</div>
+					</div>
+				</div>
+				<div class="col-md-3 mb-3" id="referring_to_name"> 
+					<label for="referring_to_id">Referred To</label>
+					<span class="fieldRequired" *ngIf="referralForm.controls['referring_to_name'].validator">*</span>
+		      <div class="ng-select-wrap typeAhead-Scroll">
+							<app-referring-provider-search *ngIf="referralForm.controls['referral_type'].value != 'incoming'" [form]="referralForm" [name]="'referring_to_name'" [formSubmitted]="formSubmitted" [validationLabel]="'Referred to'" (selectedProvider)="ReferredToProviderSelcted($event)" ></app-referring-provider-search>
+							<app-provider-search *ngIf="testCheck && referralForm.controls['referral_type'].value == 'incoming'" [form]="referralForm" [providerType]="'rendering'" [name]="'referring_to_name'" [formSubmitted]="formSubmitted" (selectedProvider)="ReferredToProviderSelcted($event)" [validationLabel]="'Referred to'"></app-provider-search>
+							<div class="invalid-feedback">Referred to id is required</div>
+					</div>
+		    </div>
+		  </div>
+		  <div class="form-row">
+
+					<div class="form-row col-md-3 mb-3 mr-1">
+						<div class="form-group col-md-6 pull-left">
+								<label>Phone</label>
+								<!-- [disabled]="disabled" -->
+								<input formControlName="referring_to_phone"  mask="(000) 000-0000" type="text" class="form-control"/>
+						</div>
+						<div class="form-group col-md-6 pull-left">
+								<label>Fax</label>
+								<!--  disabled="disabled" -->
+								<input type="text" class="form-control" mask="(000) 000-0000" formControlName="referring_to_fax" />
+						</div>
+					</div>
+
+		    <div class="col-md-3 mb-3">
+		      <label for="location_id">Location</label>
+					<input *ngIf="this.form.is_internal.value == false && (this.referral_type!='incoming')" id="location" formControlName="location_name" type="text" class="form-control" placeholder="Type Here..">
+					<app-location-search *ngIf="(this.form.is_internal.value == true && referral_type=='outgoing') || (this.referral_type=='incoming')" [formSubmitted]="formSubmitted" [parentForm]="referralForm" [controlName]="'location'" [controlID]="'location_id'" [updatedLocation] = "updatedLocation"></app-location-search>
+				</div>
+		    <div class="col-md-3 mb-3">
+		      <label for="assigned_to">Assigned To</label><span *ngIf="this.form.referral_type.value=='incoming'" class="fieldRequired">*</span>
+		      <div class="ng-select-wrap typeAhead-Scroll">
+						<app-provider-search *ngIf="testCheck" [isMultiple]="multipleAssignedTo" [formSubmitted]="formSubmitted" [form]="referralForm" [isUser]="true" [validationLabel]="'Assigned to'" [providerType]="'rendering'" (selectedProvider)="selectedProvider($event)" [name]="'assigned_to_name'"></app-provider-search>
+					</div>
+				</div>
+				<div *ngIf="this.referral_type =='outgoing' && this.form.outgoing_referral_type.value == 'speciality'" class="col-md-3 mb-3 ic_search_autocomplete autocomplate-scroller">
+						<label for="lastName">Speciality</label>
+						<div class="ng-select-wrap">
+								<app-speciality-lookup [form]="referralForm" [submitted]="formSubmitted" [inputFormControl]="referralForm.controls['referral_provider_speciality']" [speciality]="'Speciality'" ></app-speciality-lookup>
+						</div>
+				</div>
+				<div *ngIf="this.referral_type =='outgoing' && this.form.outgoing_referral_type.value == 'dme'" class="col-md-3 mb-3 ic_search_autocomplete autocomplate-scroller">
+						<label for="lastName">Device Type</label>
+						<ng-select id="device_type" formControlName="device_type" class="custom" appendTo="body" [searchable]="false" placeholder="Choose.." [clearable]="true" >
+								<ng-option *ngFor="let s of utilities.referral_device_type" value="{{s.option_id}}">{{s.title}}</ng-option>
+							</ng-select>
+				</div>
+
+		    
+		  <!-- </div>
+		  <div class="form-row"> -->
+					<div class="col-md-3 mb-3">
+							<label for="status">Status</label>
+							<div class="ng-select-wrap">
+								<ng-select id="status" formControlName="status" class="custom" appendTo="body" [searchable]="false" [clearable]="false" >
+									<ng-option *ngFor="let s of utilities.status" value="{{s.option_id}}">{{s.title}}</ng-option>
+								</ng-select>
+								<div class="invalid-feedback"> Fee Schedule amount is required </div>
+							</div>
+						</div>
+					<div class="col-md-3 mb-3">
+							<label for="urgency">Urgency</label>
+							<div class="ng-select-wrap">
+		
+									<ng-select id="urgency"  formControlName="urgency" class="custom" appendTo="body" [searchable]="false" [clearable]="false" >
+										<ng-option  value="">Choose..</ng-option>
+										<ng-option *ngFor="let u of utilities.urgency" value="{{u.option_id}}">{{u.title}}</ng-option>
+											<!-- <ng-option value="normal">Normal</ng-option>
+											<ng-option value="high">High</ng-option> -->
+									</ng-select>
+		
+									<div class="invalid-feedback"> Fee Schedule amount is required </div>
+								</div>
+						</div>
+		    <div class="col-md-3 mb-3">
+		      <label for="from_date">Date From</label>
+					<!-- <input id="from_date" formControlName="from_date" type="text" class="form-control" placeholder=""> -->
+					<!-- [minDate]="getToday()" -->
+					<input  formControlName="from_date" autocomplete="off"  (click)="fromD.toggle();" ngbDatepicker #fromD="ngbDatepicker" type="text" class="form-control" id="from_date" placeholder="MM/DD/YYYY" [ngClass]="{'is-invalid':formSubmitted && this.form.from_date.status=='INVALID'}">
+					<div class="invalid-feedback">
+						<span *ngIf="this.form.from_date.hasError('ngbDate')">From date is invalid</span>
+						<span *ngIf="this.form.from_date.hasError('required')">From date is required</span>
+					</div>
+				</div>
+		    <div class="col-md-3 mb-3">
+		      <label for="to_date">Date To</label>
+					<!-- <input id="to_date" formControlName="to_date" type="text" class="form-control" placeholder=""> -->
+					<!-- [minDate]="getToday()" -->
+					<input  formControlName="to_date" autocomplete="off"  [minDate]="this.form.from_date.value" (click)="toD.toggle();" ngbDatepicker #toD="ngbDatepicker" type="text" class="form-control" id="to_date" placeholder="MM/DD/YYYY" [ngClass]="{'is-invalid':formSubmitted && this.form.to_date.status=='INVALID'}">
+					<div class="invalid-feedback">
+						<span *ngIf="this.form.to_date.hasError('ngbDate')">To date is invalid</span>
+					</div>
+		    </div>
+			<!-- </div>
+			<div class="form-row"> -->
+					<div class="col-md-3 mb-3">
+							<label for="">Allowed Visits</label>
+							<!-- <span *ngIf="this.form.visits_allowed?.hasError('required')" class="fieldRequired">*</span> -->
+							<span *ngIf="this.form.referral_type.value=='incoming'" class="fieldRequired">*</span>
+
+							
+							<input id="visits_allowed" 
+							(change)="checkVisits($event)" 
+							maxlength="3" 
+							formControlName="visits_allowed" 
+							type="text" 
+							class="form-control" 
+							placeholder="Type here" 
+							autocomplete="off" 
+							[ngClass]="{'is-invalid':formSubmitted && (referralForm.controls['visits_allowed'].status == 'INVALID' || miscErrors.visits) }"
+							>
+							<div class="invalid-feedback" *ngIf="referralForm.controls['visits_allowed'].status != 'INVALID' && miscErrors.visits == true"> Allowed visits should not be less than used visits. </div>
+							<div class="invalid-feedback" *ngIf="referralForm.controls['visits_allowed'].status == 'INVALID'"> Valid number of visits is required. </div>
+						</div>
+					<div class="col-md-3 mb-3" *ngIf="this.referral_type!='outgoing'">
+							<label for="visits_used">Used Visits</label>
+							<input id="visits_used" formControlName="visits_used" type="text" class="form-control" placeholder="Used Visits" readonly>
+						</div>
+
+					<div class="col-md-4 mb-3 pt-35" *ngIf="this.referral_type =='outgoing'">
+							<div class="custom-control custom-radio pull-left mr-10">
+									<input formControlName="outgoing_referral_type" name="outgoing_referral_type" id="speciality" value="speciality" type="radio" class="custom-control-input">
+									<label class="custom-control-label pt-3" for="speciality">Speciality</label>
+							</div>
+							<div class="custom-control custom-radio pull-left mr-10">
+									<input formControlName="outgoing_referral_type" name="outgoing_referral_type" value="dme" id="dme" type="radio" class="custom-control-input">
+									<label class="custom-control-label pt-3" for="dme">DME</label>
+							</div>
+							<div class="form-check pull-left mr-10">
+									<input formControlName="is_internal" id="is_internal" (change)="IsInternalReferral($event)" class="form-check-input" type="checkbox" />
+									<span class="checkmark"></span>
+									<label class="form-check-label" for="is_internal">Internal Referral</label>
+							</div>
+					</div>
+			</div>
+
+			<!-- ******************************* procedures ******************************* -->
+
+		 <div class="sub-heading">
+			<i class="ic_grain"></i> Services Requested
+			<div class="add-patient-dropdown">
+				<!-- <a class="ic_add_large"></a> -->
+				<a *ngIf="associated.procedures.setLimit > associated.procedures.setCount" class="ic_add_large" (click)="addRemoveAssociatedItemRow('procedures','add')"></a>
+			</div>
+			<input type="hidden" 
+			formControlName="associated_cpt_codes" 
+			class="form-control" 
+			[ngClass]="{ 'is-invalid': formSubmitted && referralForm.controls['associated_cpt_codes'].status=='INVALID' }"
+			 />
+			 <div class="invalid-feedback">Please select at least on Associated Procedure.</div>
+			
+		</div>
+		<div class="diagnosis-wraper" *ngIf="this.referral_type=='outgoing'">
+				<div class="form-row p-15">
+								<div class="custom-control custom-radio pull-left mr-10">
+										<input formControlName="service_request_group1" name="service_request_group1" id="consult" value="consult" type="radio" class="custom-control-input">
+										<label class="custom-control-label pt-3" for="consult">Consult</label>
+								</div>
+								<div class="custom-control custom-radio pull-left mr-10">
+										<input formControlName="service_request_group1" name="service_request_group1" value="evaluate_treat" id="eveluate" type="radio" class="custom-control-input">
+										<label class="custom-control-label pt-3" for="eveluate">Eveluate and treat</label>
+								</div>
+
+									<div class="custom-control custom-radio pull-left mr-10">
+											<input formControlName="service_request_group1" name="service_request_group1" id="follow_up" value="follow_up_treat" type="radio" class="custom-control-input">
+											<label class="custom-control-label pt-3" for="follow_up">Follow-up and treat</label>
+									</div>
+
+									<div class="custom-control custom-radio pull-left mr-10">
+											<input formControlName="service_request_group1" name="service_request_group1" value="assume_care" id="assumeCare" type="radio" class="custom-control-input">
+											<label class="custom-control-label pt-3" for="assumeCare">Assume Care</label>
+									</div>
+
+									<div class="form-check pull-left mr-10">
+											<input formControlName="service_request_surgery" id="surgery" class="form-check-input" type="checkbox" />
+											<span class="checkmark"></span>
+											<label class="form-check-label" for="surgery">Surgery</label>
+									</div>
+									<div class="form-check pull-left">
+											<input formControlName="service_request_diagnostic" id="diagnostic" class="form-check-input" type="checkbox" />
+											<span class="checkmark"></span>
+											<label class="form-check-label" for="diagnostic">Diagnostic Testing</label>
+									</div>
+			    </div>
+		</div>
+		
+		<div class="diagnosis-wraper" *ngFor="let set of referralForm.controls['procedures']['controls']; let setIndex = index">
+				<div class="diagnosis-icd-code-row">
+					<div class="form-row">
+						
+							<!-- [fieldLabel]="((itemIndex+1)+(setIndex+1)*associated.procedures.itemPerSet-associated.procedures.itemPerSet)+'.'" -->
+						<app-procedure-search 
+							class="col-md-6 mb-3" 
+							*ngFor="let item of set.controls; let itemIndex = index" 
+							[controlID]="'associated_cpt_codes'"
+							[formType]=""
+							[countLabel]="((itemIndex+1)+(setIndex+1)*associated.procedures.itemPerSet-associated.procedures.itemPerSet)+'.'"
+							[isPopup]="true" 
+							[formSubmitted]="formSubmitted"   
+							[parentForm]="referralForm" 
+							[controlName]="item"  
+							[showDescription]="true" 
+							[fieldLabel]="'CPT'"
+							>
+						</app-procedure-search>
+					</div>
+					</div>
+					<div class="diagnosis-row-remove">
+					<a *ngIf="setIndex > 0" class="row-delete-btn" (click)="addRemoveAssociatedItemRow('procedures','remove',setIndex)"><i class="action-remove"></i></a>
+				</div>
+			</div>
+
+	<!-- ******************************* diagnosis ********************************** -->
+
+		<div class="sub-heading">
+			<i class="ic_grain"></i> Associated Diagnosis
+			<div class="add-patient-dropdown">
+				<a *ngIf="associated.diagnosis.setLimit > associated.diagnosis.setCount" class="ic_add_large" (click)="addRemoveAssociatedItemRow('diagnosis','add')"></a>
+			</div>
+			<input type="hidden" 
+			class="form-control" 
+			formControlName="associated_icd_codes" 
+			 />
+			 <div class="invalid-feedback">Please select at least on Associated Diagnosis.</div>
+		</div>
+		<div class="diagnosis-wraper" *ngFor="let set of referralForm.controls['diagnosis']['controls']; let setIndex = index;">
+			<div class="diagnosis-icd-code-row">
+				<div class="form-row">
+						<!-- [label]="'DX. -'+((itemIndex+1)+(setIndex+1)*associated.diagnosis.itemPerSet-associated.diagnosis.itemPerSet)"  -->
+					<app-diagnosis-search 
+					*ngFor="let item of set.controls; let itemIndex = index;" 
+					class="col-md-6 mb-3" 
+					[label]="'ICD-10'"
+					[countLabel]="((itemIndex+1)+(setIndex+1)*associated.diagnosis.itemPerSet-associated.diagnosis.itemPerSet)" 
+					[form]="referralForm.controls['diagnosis']" 
+					[input]="item" 
+					[showDescription]="true" >
+				</app-diagnosis-search>
+				</div>
+				</div>
+				<div class="diagnosis-row-remove">
+				<a *ngIf="associated.diagnosis.setCount > 1" class="row-delete-btn" (click)="addRemoveAssociatedItemRow('diagnosis','remove',setIndex)"><i class="action-remove"></i></a>
+			</div>
+		</div>
+		<!-- ******************************* end associated items ******************************* -->
+		<div class="form-row" >
+		    <div class="col-md-6 mb-3" *ngIf="referralForm.controls['referral_type'].value == 'outgoing'">
+		      <label for="clinical_notes">Clinical Notes</label>
+		      <textarea id="clinical_notes" formControlName="clinical_notes" class="form-control" rows="4" placeholder="Type here"></textarea>
+		    </div>
+		    <!-- <div class="col-md-6 mb-3">
+		      <label for="">Clinical Notes</label>
+		      <textarea class="form-control" rows="4" placeholder="Type here"></textarea>
+				</div> -->
+				<div class="col-md-6 mb-3">
+		      <label for="comments">Comments</label>
+		      <textarea id="comments" formControlName="comments" class="form-control" rows="4" placeholder="Type here"></textarea>
+		    </div>
+			</div>
+			<div class="form-row" *ngIf="referralForm.controls['referral_type'].value == 'incoming'">
+		    
+			</div>	
+			<!-- <input type="file" formControlName="files" /> -->
+			<div class="sub-heading">
+				<i class="ic_grain"></i> Attach Document
+				<div class="add-patient-dropdown">
+					<a class="ic_add_large" (click)="openAttachDocumentModal(attachDocumentPopup);"></a>
+				</div>
+			
+			</div>
+
+
+
+		  <div class="list referral-list mt-20">
+        <ul>
+          <li>Document</li>
+          <li>Added On</li>
+          <li>Added By</li>
+          <!-- <li>Location</li> -->
+        </ul>
+      </div>
+      <!-- [routerLink]="['']"  [queryParams]="{'id':provider['User'].id}" -->
+      <div class="list-body referral-list-body active" *ngFor="let f of filesCollection.all; let fileIndex = index;" >
+        <a>
+            <div>
+							
+							{{f.title || f.name}}
+						
+
+
+						</div>
+            <div>{{(f.date | date:'MM/dd/yyyy') || (filesCollection.currentDate | date:'MM/dd/yyyy')}}</div>
+            <div>{{f.created_by_name || currentUser.name}}</div>
+            <!-- <div>mecosHealth Center</div> -->
+        </a>
+        <!-- <a></a> -->
+		
+				
+				
+				
+				<ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+              <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+								<li><a class="dropdown-item" (click)="viewFile(f,viewDocumentPopup)"><i class="fa fa-eye" aria-hidden="true"></i> View</a></li>
+								<li><a class="dropdown-item" (click)="removeFile(f)"><i class="action-remove"></i>  Remove</a></li>
+              </ul>
+            </li>
+					</ul>
+			</div>
+			<div class="mt-20 text-center">
+					<span *ngIf="filesCollection.all.length == 0">No Document Attached </span>
+
+			</div>
+
+
+			<!-- <div class="sub-heading mt-20">
+					<i class="ic_grain"></i> Actions
+			</div> -->
+			<!-- <app-followup-referral [currentReferral]="currentReferral" [referralForm]="referralForm" (followupAdded)="saveFollowup()"></app-followup-referral> -->
+			<div class="text-right mt-20">
+				<button class="btn-normal btn-primary" type="submit">Save</button>
+			</div>
+		</form>
+	</div>
+</div>
+<!-- EDIT PATIENT MODAL-->
+
+
+<ng-template #editPatientContent let-c="close">
+	<div class="modal-header">
+		<h4 class="modal-title" id="modal-basic-title">Edit Patient</h4>
+		<button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+			<span aria-hidden="true"></span>
+		</button>
+	</div>
+	<div class="modal-body">
+		<app-demographics [popupSettings]="popupSettings" (patientAdded)="patientAdded($event);"></app-demographics>
+	</div>
+</ng-template>
+
+
+<!-- ATTACH DOCUMENT MODAL -->
+<ng-template #attachDocumentPopup  let-c="close" let-d="dismiss">
+	<div class="modal-header">
+		<h4 class="modal-title" id="specialty-modal-basic-title">Attach Document</h4>
+		<button type="button" class="close-gray"  aria-label="Close" (click)="c('Cross click')">
+			<span aria-hidden="true"></span>
+		</button>
+	</div>
+	<div class="lg-modal-body">
+		<div class="input-group custom-upload-wrap">
+			<input class="form-control" [(ngModel)]="filesCollection.selected" type="text">
+			<div class="custom-file">
+					<input type="file" class="custom-file-input" id="file" (change)="collectNewFiles($event)" multiple="multiple">
+				<label class="custom-file-label" for="file">Choose file</label>
+			</div>
+		</div>		
+	</div>
+	<div class="modal-footer">
+			<button type="button" (click)="closeUploadModal()" class="btn btn-primary">Attach</button>
+			<button type="button" class="btn btn-default" (click)="closeUploadModal(true)">Cancel</button>
+		</div>
+</ng-template>
+<ng-template #viewDocumentPopup  let-c="close" let-d="dismiss">
+	<div class="modal-header">
+		<h4 class="modal-title" id="specialty-modal-basic-title">View Document</h4>
+		<button type="button" class="close-gray"  aria-label="Close" (click)="c('Cross click')">
+			<span aria-hidden="true"></span>
+		</button>
+	</div>
+	
+	<div class="lg-modal-body viewAttachmentModal">
+		<!-- {{this.innerHeight}} -->
+		<embed [ngStyle]="{'height.px': this.innerHeight}" height="700" *ngIf="!viewFileSettings.isImage" [src]='sanitizer.bypassSecurityTrustResourceUrl(viewFileSettings.url)'>
+
+	
+
+		
+		<iframe  [ngStyle]="{'height.px': this.innerHeight}" *ngIf="!viewFileSettings.isImage" [src]='sanitizer.bypassSecurityTrustResourceUrl(viewFileSettings.url)'></iframe>
+		<img *ngIf="viewFileSettings.isImage" [src]="viewFileSettings.url" />
+	</div>
+	<div class="modal-footer">
+		<button type="button" class="btn btn-default" (click)="c('Cross click')">Close</button>
+	</div>
+</ng-template>
+<!---->

@@ -1,0 +1,72 @@
+<div class="card-widget mt-15 mb-15">
+  <div class="card-widget-header" *ngIf="this.popupSettings && this.popupSettings.view !='popup'">
+    <span *ngIf="paymentCodeID && paymentCodeID!=''"><i class="ic_grain" ></i> Edit Payment Code</span>
+    <span *ngIf="!paymentCodeID"><i class="ic_grain" ></i> Add Payment Code</span>
+    <div class="pull-right">
+      <button type="button" class="close-gray" aria-label="Close" (click)="closePaymentCode()">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+  <div class="card-widget-body">
+		<form class="needs-validation" novalidate="" [formGroup]="paymentCodeForm" (submit)="savePaymentCode()">
+            <div class="form-row">
+              <div class="form-group col-md-2 mb-3">
+                <label>Code</label>
+                <span class="fieldRequired">*</span>
+                <input formControlName="code" autocomplete="off" maxlength="30" [patterns]="alphaNumericPatterns" mask="L*" type="text" class="form-control" id="code" placeholder="Enter Code" [ngClass]="{ 'is-invalid': formSubmitted && paymentCodeForm.controls['code'].status=='INVALID' }">
+               
+                <div class="invalid-feedback">
+                  <span *ngIf="paymentCodeForm.controls['code']?.errors?.required">Payment code is required.</span>
+                </div>
+              </div>
+              <div class="form-group col-md-3 mb-3">
+                <label>Description</label>
+                <span class="fieldRequired">*</span>
+                <input formControlName="description" autocomplete="off" maxlength="70" type="text" class="form-control" id="description" placeholder="Enter Description"  [ngClass]="{ 'is-invalid': formSubmitted && paymentCodeForm.controls['description'].status=='INVALID' }">
+                <div class="invalid-feedback">
+                  Description is required.
+                </div>
+              </div>
+              <div class="form-group col-md-3 mb-3"> 
+                <label for="payment_by">Payment By</label>
+                <span class="fieldRequired">*</span>
+                <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && paymentCodeForm.controls['is_patient'].status=='INVALID' }">
+                  <ng-select placeholder="Choose.." class="custom" [searchable]="false" [clearable]="false" formControlName="is_patient" [ngClass]="{ 'is-invalid': formSubmitted && paymentCodeForm.controls['is_patient'].status=='INVALID' }">
+                    <ng-option value="">Choose..</ng-option>
+                    <ng-option value="1">Patient</ng-option>
+                    <ng-option value="0">Insurance</ng-option>
+                  </ng-select>
+                  <div class="invalid-feedback">
+                    Payment By is required
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group col-md-3 mb-3"> 
+                <label for="is_positive">Impact</label>
+                <span class="fieldRequired">*</span>
+                <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && paymentCodeForm.controls['is_positive'].status=='INVALID' }">
+                  <ng-select placeholder="Choose.." class="custom" [searchable]="false" [clearable]="false" formControlName="is_positive" [ngClass]="{ 'is-invalid': formSubmitted && paymentCodeForm.controls['is_patient'].status=='INVALID' }">
+                    <ng-option value="">Choose..</ng-option>
+                    <ng-option value="1">Positive</ng-option>
+                    <ng-option value="0">Negative</ng-option>
+                  </ng-select>
+                  <div class="invalid-feedback">
+                    Impact is required
+                  </div>
+                </div>
+              </div>
+              
+              <div class="col-md-1">
+	              <div class="form-check mt33">
+	              	<input formControlName="is_active" class="form-check-input" id="" type="checkbox" >
+                  <span class="checkmark"></span>
+	              	<label class="form-check-label" for=""> Active </label>
+	              </div>
+          	  </div>
+            </div>
+            <div class="text-right mt-15"><button class="btn-normal btn-primary" type="submit">Save</button></div>
+          </form>
+	  </div>
+  </div>

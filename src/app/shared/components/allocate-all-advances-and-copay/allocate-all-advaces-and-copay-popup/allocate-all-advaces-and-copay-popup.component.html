@@ -1,0 +1,149 @@
+<a (click)="openAllocateAllAdvancesAndCopayPopup(allocateAllAdvAndCopPopupRef)">
+  <i ngbTooltip="Allocate {{this.current_practice_id=='165'?'Patient Payments':'Advances'}} & Copay" placement="top" class="filter-icon allocate-copay-advances"></i>
+</a>
+<ng-template #allocateAllAdvAndCopPopupRef let-c="close">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Allocate {{this.current_practice_id=='165'?'Patient Payments':'Advances'}} and Copay</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+    <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+   
+    <div class="card-widget mb-15" [ngClass]="{ 'listing-view': this.pid}">
+      <!-- <div class="card-widget-header">
+          <div class="card-widget-heading">
+              <span><i class="ic_grain"></i> Payments</span>
+              <app-search-options [searchOptions]="searchOptions" [defaultOptions]="defaultOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+          </div>
+          <div class="pull-right">
+            <div class="patient-search pull-right">
+                <form (ngSubmit)="searchkeywordPatientPayments(true)">
+                      <input (keyup)="checkKeywordSearch($event)" type="text" class="form-control" name="patientpaymentSearch" id="patientpaymentSearch" aria-describedby="patientpaymentSearch" placeholder="Search by Patient, Appointment Date, Provider, Plan, Status..." [(ngModel)]="patientPaymentSearchField" />
+                      <button (click)="clearKeywordSearch()" *ngIf="patientPaymentSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+                              <span aria-hidden="true"></span>
+                      </button>
+                      <button  class="btn patient-search-btn" type="submit"><i></i></button>
+                      <div class="clearfix"></div>
+                </form>
+              </div>
+          </div>
+        <div class="clearfix"></div>
+      </div> -->
+      <div class="card-widget-body">
+          <!-- <app-search-form [formData]="searchForm"  [defaultSearch]="defaultSearch"  [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" ></app-search-form> -->
+          <!-- <div class="clearfix"></div> -->
+        
+          <form [formGroup]="paymentForm">
+            <div class="form-row">
+              <div class="form-group mb-3 col-md-3">
+                <label>Method</label>
+                <span class="fieldRequired">*</span>
+                <div class="ng-select-wrap" [ngClass]="{'is-invalid':formSubmitted && paymentForm.controls['payment_type_id'].status == 'INVALID'}">
+                  <ng-select  [clearable]="true" placeholder ="Choose.." 
+                              (change)="selectedPaymentMethod($event)" 
+                              class="custom mr-2" 
+                              [ngClass]="{ 'is-invalid': formSubmitted && paymentForm.controls['payment_type_id'].status=='INVALID' }" 
+                              [searchable]="false" 
+                              formControlName="payment_type_id">
+                    <ng-option [value]="paymentMethod.option_id"  *ngFor="let paymentMethod of paymentMethodArray">{{paymentMethod.title}}</ng-option>
+                  </ng-select>
+                  <div class="invalid-feedback">
+                      <span *ngIf="paymentForm.controls['payment_type_id']?.errors?.required">Method is required.</span>
+                    </div>
+                </div>
+              </div>
+              <div *ngIf="selectedPayment == '7' || selectedPayment == '8'" class="form-group col-md-5 mb-0 pt-4">
+                <a class="customLink label-link mb-0"><span>Unapplied: <span amountFormat [amount]=paymentForm.controls.unapplied_amount.value></span></span></a>
+                <br>
+                <label class="mb-0">Allocated: <span amountFormat [amount]=paymentForm.controls.allocated_amount.value></span></label>
+              </div>
+            </div>
+          </form> 
+          
+          <div class="list patient-payments-list mt-20">
+            <ul>
+                <li [style.display]="isAnyPaymentToSelect ? '' : 'none'" class="checkbox-col">
+                  <div class="form-check">
+                    <input class="form-check-input" [checked]="isSelectAll" (click)="selectAll($event)" type="checkbox" >
+                    <span class="checkmark"></span>
+                    <label class="form-check-label" for=""> </label>
+                  </div>
+                </li>
+                <li (click)="sortTable('patient_name',order['patient_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='patient_name') , 'asc': (order[path[0]] == 1 && path[0]=='patient_name')}" >Patient</li>
+                <li (click)="sortTable('dos_date',order['dos_date'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='dos_date') , 'asc': (order[path[0]] == 1 && path[0]=='dos_date')}" >DOS - Encounter ID</li>
+                <li (click)="sortTable('rendering_provider',order['rendering_provider'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='rendering_provider') , 'asc': (order[path[0]] == 1 && path[0]=='rendering_provider')}" >Rendering Provider</li>
+                <li (click)="sortTable('plan',order['plan'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='plan') , 'asc': (order[path[0]] == 1 && path[0]=='plan')}" >Responsible</li>
+                <li (click)="sortTable('status',order['status'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='status') , 'asc': (order[path[0]] == 1 && path[0]=='status')}" >Status</li>
+                <li (click)="sortTable('patient_balance',order['patient_balance'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='patient_balance') , 'asc': (order[path[0]] == 1 && path[0]=='patient_balance')}" >Patient Balance</li>
+                <li (click)="sortTable('plan_balance',order['plan_balance'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='plan_balance') , 'asc': (order[path[0]] == 1 && path[0]=='plan_balance')}" >Plan Balance</li>
+                
+            </ul>
+          </div>
+          <div *ngFor="let payment of patientPaymentsList | Sorting:path:order[path[0]] ; let i = index; "  class="list-body patient-payments-list-body list-body active">
+            <a (click)="selectedIndex=payment.id" [ngClass]="{'active':selectedIndex==payment.id}">
+              <div [style.display]="isAnyPaymentToSelect ? '' : 'none'" class="checkbox-col">
+                <div class="form-check">
+                  <input [checked]="this.selectedAllocatedPayment.get(payment.id)" class="form-check-input"  type="checkbox" (click)="selectPayment(payment,$event)" >
+                  <span [style.display]="(payment.id) ? 'block' : 'none'" class="checkmark"></span>
+                  <label class="form-check-label" for=""> </label>
+                </div>
+              </div>
+                  <div>
+                    <div class="row">
+                        <div *ngIf="payment.BillingChargePayments && payment.BillingChargePayments.length > 0" class="col-sm-1">
+                            <a  class="collapse-link" [ngClass]="{'ic-sm-plus':(paymentCollapsible[i]==false||!paymentCollapsible[i]),'ic-sm-minus':paymentCollapsible[i]==true}"  (click)="paymentCollapsible[i] = !paymentCollapsible[i]"></a>
+                        </div>
+                      <div class="col" fullNameDirective [fullName]="payment.full_name">{{ payment.patient_name }}</div>
+                  </div>
+                  </div>
+                  <div>
+                        <a class="pull-left min-80">
+                            {{ payment.dos_date | _Date:'MM/dd/yyyy' }}
+                        </a>
+                        <span class="pull-left" *ngIf="payment.FormEncounter && payment.FormEncounter.serial_number" placement="top" [ngbTooltip]="payment.FormEncounter.serial_number.length > 5 ? payment.FormEncounter.serial_number : ''"> - {{payment.FormEncounter.serial_number.length > 5 ? payment.FormEncounter.serial_number.substr(0,5) + '...' : payment.FormEncounter.serial_number}} </span>
+                  </div>
+                  <div>{{ payment.rendering_provider }}</div>
+                  <div *ngIf="payment.plan == 'Self Pay' || payment.plan == 'Patient'">{{payment.plan}}</div>
+                  <div *ngIf="payment.plan != 'Self Pay' && payment.plan != 'Patient'">{{payment.plan}} &nbsp; ({{payment.responsible_party}})</div>
+                  <div>{{ payment.payment_status ? payment.payment_status : '' }} </div>
+                  <div>${{ payment.patient_balance }}</div>
+                  <div>${{ payment.plan_balance }}
+                  </div>
+              </a>
+              <ng-container  *ngIf="(paymentCollapsible[i]==true)">
+                    <div *ngFor="let item of payment.PaymentHeaders; let i = index;" class="collapse-panel mb-2 mt-2">
+                            <div class="collapse-grid-row">
+                                    <div class="collapse-grid-cell"> 
+    
+                                    <ng-container *ngIf="item.IsCopay || item.is_refund || item.is_sliding_discount; then span_; else a_"></ng-container>
+                                    <ng-template #span_>
+                                        <span class="pull-left">Entry Date: {{ item.created | _Date:'MM/dd/yyyy' }} &nbsp; <span class="pull-right"  placement="top" ngbTooltip="Payment Date">{{ item.payment_date | _Date:'MM/dd/yyyy' }}</span></span>   
+                                    </ng-template>
+                                    <ng-template #a_>
+                                        <span class="pull-left ">Entry Date: {{ item.created | _Date:'MM/dd/yyyy' }}&nbsp;
+                                          <a class="pull-right" placement="top" ngbTooltip="Payment Date">{{ item.payment_date | _Date:'MM/dd/yyyy' }}</a></span>
+                                    </ng-template>
+                                    <div> &nbsp; - {{ item.payment_by }} {{  item.IsAdvance ? '-AD' : ''   }} {{ item.IsFinancialCharge ? '-FC' : ''   }} </div></div>
+                                    <div class="collapse-grid-cell">{{item.payment_type_label?item.payment_type_label : 'Paid'}}: <span amountFormat [amount]=item.paid></span></div>
+                                    <div class="collapse-grid-cell">Transfer: <span amountFormat [amount]=item.transfers></span></div>
+                                    <div class="collapse-grid-cell">PR Write-off: <span amountFormat [amount]=item.prWriteOffs></span></div>
+                                    <div class="collapse-grid-cell">Write-off: <span amountFormat [amount]=item.writeOffs></span></div>
+                                    <div class="collapse-grid-cell">User: {{ item.user_name }}</div>
+                                </div>
+                            </div>
+              </ng-container>
+          </div>
+    
+      </div>
+    </div>
+    <div class="pagination-listing" *ngIf="this.patientPaymentsList.length!=0">
+        <ngb-pagination class="d-flex justify-content-center" (pageChange)=loadChargeListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks"   aria-label="Default pagination"></ngb-pagination>
+        <div class="pagination-counter">
+            Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+        </div>
+    </div>
+    <div class="text-right mt-15"><button class="btn-normal btn-primary" type="button" (click)="allocateCopayAndAdvancesData()">Save</button></div>
+  </div>
+  </ng-template>
+

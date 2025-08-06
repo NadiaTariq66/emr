@@ -1,0 +1,127 @@
+.era-list > ul li:nth-child(1), .era-list-body a div:nth-child(1){width: 25px;}
+.era-list > ul li:nth-child(2), .era-list-body a div:nth-child(2){width: 15%;}
+.era-list > ul li:nth-child(3), .era-list-body a div:nth-child(3){width: 10%;}
+.era-list > ul li:nth-child(4), .era-list-body a div:nth-child(4){width: 13%;}
+.era-list > ul li:nth-child(5), .era-list-body a div:nth-child(5){width: 12%;}
+.era-list > ul li:nth-child(6), .era-list-body a div:nth-child(6){width: 16%}
+.era-list > ul li:nth-child(7), .era-list-body a div:nth-child(7){width: 15%}
+.era-list > ul li:nth-child(8), .era-list-body a div:nth-child(8){width: 17%;}
+
+
+.era-list.isPosted > ul li:nth-child(4), .era-list-body.isPosted a div:nth-child(4){width: 11%;}
+.era-list.isPosted > ul li:nth-child(5), .era-list-body.isPosted a div:nth-child(5){width: 10%;}
+.era-list.isPosted > ul li:nth-child(6), .era-list-body.isPosted a div:nth-child(6){width: 12%;}
+.era-list.isPosted > ul li:nth-child(7), .era-list-body.isPosted a div:nth-child(7){width: 12%;}
+.era-list.isPosted > ul li:nth-child(8), .era-list-body.isPosted a div:nth-child(8){width: 11%;}
+.era-list > ul li:nth-child(9), .era-list-body a div:nth-child(9){width: 17%;}
+
+/* .tooltip-inner {
+    background-color: rgba(255, 0, 0, 0.82) !important;
+}
+.bs-tooltip-auto[x-placement^=top] .arrow::before, .bs-tooltip-top .arrow::before {
+    border-top-color: rgba(255, 0, 0, 0.82) !important;
+} */
+.collapse-panel {
+    background-color: #f1f1f1;
+    font-size: 13px;
+    font-weight: 300;
+    padding:8px 7px 7px;
+    color: #666;
+    display: table;
+    width: 100%;
+    padding-right: 30px;
+}
+.collapse-panel > div {
+    display: table-cell;
+    vertical-align: middle;
+}
+.collapse-panel > div a {
+    display: inline-block;
+}
+
+
+.collapse-panel>div:nth-child(1) {width: 20%}
+.collapse-panel>div:nth-child(2) {width: 20%}
+.collapse-panel>div:nth-child(3) {width: 20%}
+.collapse-panel>div:nth-child(4) {width: 10%}
+.collapse-panel>div:nth-child(5) {width: 14%}
+.collapse-panel>div:nth-child(6) {width: 16%}
+.collapse-panel span {
+    font-weight: 600;
+}
+.quick-nav-slider-content ul li ul li a span {
+    position: absolute;
+    top: 10px;
+    left: 41px;
+    min-width: 80px;
+}
+.era-status{
+    width: 100%;
+}
+.era-status label
+{
+    width: 50%;
+    float: left;
+}
+.collapse-panel-wrapper {
+    position: relative;
+}
+.pd4{
+    padding-left: 4px;
+}
+.chk_child{
+    padding-left: 25px;
+}
+.collapse-panel.isPending > div:nth-child(1) {width: 19%}
+.collapse-panel.isPending > div:nth-child(2) {width: 18%}
+.collapse-panel.isPending > div:nth-child(3) {width: 14%}
+.collapse-panel.isPending > div:nth-child(4) {width: 10%}
+.collapse-panel.isPending > div:nth-child(5) {width: 13%}
+.collapse-panel.isPending > div:nth-child(6) {width: 13%}
+.collapse-panel.isPending > div:nth-child(7) {width: 13%}
+.info-icon {
+    color: orange;
+    padding-left: 10px;
+    font-size: 16px;
+}
+.attachment-close {
+    position: relative;
+    bottom: 4px;
+    left: 4px;
+}
+.customEdit{
+    position: absolute;
+    top: 3;
+    margin-left: 3px;
+}
+.sm-modal-body{
+    overflow-x: hidden;
+    overflow-y: auto;
+    max-height: 500px;
+  }
+  .status-alert>div {
+    display: inline-block;
+    padding: 9px 12px;
+    vertical-align: middle;
+}
+.status-alert>div:nth-child(1) {width: 40%}
+.status-alert>div:nth-child(2) {width: 25%}
+.status-alert>div:nth-child(3) {width: 35%}
+
+.status-alert.is-hold-claim-enabled>div:nth-child(1) {width: 28%}
+.status-alert.is-hold-claim-enabled>div:nth-child(2) {width: 17%}
+.status-alert.is-hold-claim-enabled>div:nth-child(3) {width: 25%}
+.status-alert.is-hold-claim-enabled>div:nth-child(4) {width: 30%}
+
+::ng-deep .md-modal-window.is-hold-claim-disable.post-confirm-popup .modal-lg {
+    max-width: 745px !important; 
+    height: auto;
+}
+::ng-deep .md-modal-window.is-hold-claim-enable.post-confirm-popup .modal-lg {
+    max-width: 900px !important; 
+    height: auto;
+}
+.marked_as_posted_title{
+    font-size: 12px;
+    font-style: italic;
+}

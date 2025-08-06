@@ -1,0 +1,117 @@
+<div class="card-widget mb-15">
+    <div class="card-widget-header">
+        <i class="ic_grain"></i>Payment Overdue Claims
+        <div class="add-patient-dropdown">
+        </div>
+        <app-search-options [searchOptions]="searchOptions"  [defaultOptions]="defaultOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+        <div class="pull-right">
+          <div class="patient-search pull-right">
+              <form (ngSubmit)="searchByKeyWord(true)">
+                    <input (keyup)="checkKeywordSearch($event)" autocomplete="off" type="text" class="form-control" name="overdueClaimsSearch" id="overdueClaimsSearch" aria-describedby="overdueClaimsSearch" placeholder="Search by Patient, Appointment, Rendering Provider, Plan..." [(ngModel)]="KeywordSearchField" />
+                    <button (click)="clearKeywordSearch()" *ngIf="KeywordSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+                            <span aria-hidden="true"></span>
+                    </button>
+                    <button  class="btn patient-search-btn" type="submit"><i></i></button>
+                    <div class="clearfix"></div>
+              </form>
+            </div>
+        </div>
+      <div class="quick-nav-slider eSuperBill-qLinks pull-right mt7">
+        <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+        <div class="quick-nav-slider-content">
+          <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+            <li><a class="filter-icon exportas-excel" (click)="exportAsCSV()" placement="top" ngbTooltip="Export As Excel"></a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="clearfix"></div>
+    </div>
+      <div class="card-widget-body">
+        <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch"  [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" (getAdvanceSearchFormValue)="getAdvanceSearchFormValue($event)"></app-search-form>
+          <div [ngClass]="{'isDentalEnabled' : isDentalEnabled || isInstitutionalEnabled}" class="list payment-overdue-list mt-20">
+            <ul>
+              <li (click)="sortTable('patient_name',order['patient_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='patient_name') , 'asc': (order[path[0]] == 1 && path[0]=='patient_name')}">Patient</li>
+              <li (click)="sortTable('dos_date',order['dos_date'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='dos_date') , 'asc': (order[path[0]] == 1 && path[0]=='dos_date')}">DOS - Encounter ID</li>
+              <li (click)="sortTable('rendering_provider',order['rendering_provider'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='rendering_provider') , 'asc': (order[path[0]] == 1 && path[0]=='rendering_provider')}">Rendering Provider</li>
+              <li (click)="sortTable('plan',order['plan'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='plan') , 'asc': (order[path[0]] == 1 && path[0]=='plan')}">Responsible</li>
+              <li (click)="sortTable('claim_amount',order['claim_amount'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='claim_amount') , 'asc': (order[path[0]] == 1 && path[0]=='claim_amount')}">Claim Amount</li>
+              <li (click)="sortTable('submitted_date',order['submitted_date'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='submitted_date') , 'asc': (order[path[0]] == 1 && path[0]=='submitted_date')}">Last Billed Date</li>
+              <li (click)="sortTable('last_response_date',order['last_response_date'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='last_response_date') , 'asc': (order[path[0]] == 1 && path[0]=='last_response_date')}">Last Response Date</li>
+              <li (click)="sortTable('appointment_type_name',order['appointment_type_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='appointment_type_name') , 'asc': (order[path[0]] == 1 && path[0]=='appointment_type_name')}" *ngIf="isDentalEnabled || isInstitutionalEnabled">Type</li>
+            </ul>
+          </div>
+          <div class="list-body payment-overdue-list-body list-body" [ngClass]="{'isDentalEnabled' : isDentalEnabled || isInstitutionalEnabled}" *ngFor="let claim of overdueClaimsList | Sorting:path:order[path[0]]" >
+              <a (click)="selectedIndex=claim.id" [ngClass]="{'active':selectedIndex==claim.id}">
+                <div fullNameDirective [fullName]="claim.full_name">{{ claim.patient_name }}</div>
+                <div> 
+                    <a class="customLink min-70 pull-left" (click)="editCharge(claim.id,claim.billing_charge_id,claim.appointment_type_id)">
+                      {{claim.dos_date | _Date:'MM/dd/yyyy'}}
+                    </a>
+                 <span class="pull-left" *ngIf="claim.serial_number && claim.serial_number" placement="top" [ngbTooltip]="claim.serial_number.length > 5 ? claim.serial_number : ''"> - {{claim.serial_number.length > 5 ? claim.serial_number.substr(0,5) + '...' : claim.serial_number}} </span>
+                 <span class="pull-right" (click)="openChargeDetail(claim,viewChargeDetailPopup)"><i
+                  class="fa fa-info-circle info-icon" aria-hidden="true" placement="top"
+                  ngbTooltip="Charge Additional Info"></i></span>
+                  <a class="pull-left" (click)="openFollowUpNotes(followUpPopup,claim.billing_charge_id,claim.pid)" >
+                    <ng-template [ngIf]="claim.is_follow_up_notes == 1" [ngIfElse]="addNotes">
+                            <i placement="top"  ngbTooltip="View Follow-up Notes" class="notes-icon has-notes" [ngClass]="{'IS_DESTINY_PRACTICE': IS_DESTINY_PRACTICE}" aria-hidden="true"></i>
+                    </ng-template>
+                    <ng-template #addNotes>
+                            <i placement="top"  ngbTooltip="Add Follow-up Notes" class="notes-icon" aria-hidden="true"></i>
+                    </ng-template>
+                  </a>
+                </div>
+                <div>{{ claim.rendering_provider_name }}</div>
+                <div *ngIf="claim.insurance_name == 'Self Pay' || claim.insurance_name == 'Patient'">{{claim.insurance_name}}</div>
+                <div *ngIf="claim.insurance_name != 'Self Pay' && claim.insurance_name != 'Patient'">{{claim.insurance_name}} &nbsp; ({{claim.responsible_party}})</div>
+                <div>${{ claim.claim_amount }}</div>
+                <div>{{ claim.last_billed_date | _Date:'MM/dd/yyyy' }}</div>
+                <div>{{ claim.last_response_date | _Date:'MM/dd/yyyy' }}</div>
+                <div *ngIf="isDentalEnabled || isInstitutionalEnabled">
+                  <span class="badge badge-primary custom-tag"   [ngClass]="{'professional' : claim.appointment_type_name == 'Professional', 'dental' : claim.appointment_type_name == 'Dental'}" >{{ claim.appointment_type_name }}</span>
+                </div>
+            </a>
+          </div>
+          <!-- Begin Pagination -->
+          <div class="clearfix"></div>
+              <div class="pagination-overdue-listing" *ngIf="overdueClaimsList.length > 0">
+              <ngb-pagination class="d-flex justify-content-center  mt-35 pagination" (pageChange)=overdueClaimsListingPage($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+              <div  *ngIf="this.isPaginationCounterEnabled" class="pagination-limit">
+                <label for="appointment_type_id">Rows Per Page</label>
+                <div class="ng-select-wrap">
+                <ng-select [clearable]="false" [searchable]="false" [ngModel]="this.pagination.limit" (change)="manualPageLimit($event)" id="appointment_type_id">
+                  <ng-option value="10">10</ng-option>
+                  <ng-option value="30">30</ng-option>
+                  <ng-option value="50">50</ng-option>
+                  <ng-option value="100">100</ng-option>
+                </ng-select>
+                </div>
+              </div>
+              <div class="pagination-number">Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}</div>
+           </div>
+          <!-- End Pagination -->
+      </div>
+  </div>
+  <ng-template #viewChargeDetailPopup let-c="close">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Charge Detail</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <app-patient-detail-popup [chargeID]="chargeID"></app-patient-detail-popup>
+    </div>
+  </ng-template>
+  
+  
+  <ng-template #followUpPopup let-c="close" let-d="dismiss">
+    <div class="modal-header">
+            <h4 class="modal-title" id="modal-basic-title"> Follow up Notes</h4>
+            <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+              <span aria-hidden="true"></span>
+            </button>
+    </div>
+    <div class="modal-body">
+         <app-follow-up-notes  [popupSettings]="popupSettings" (onUpdate)="onFollowUpUpdate($event)"  [chargeId]="chargeID" [pid]="pid" ></app-follow-up-notes>
+    </div>
+</ng-template>

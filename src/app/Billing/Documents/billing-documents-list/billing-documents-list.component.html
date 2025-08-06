@@ -1,0 +1,125 @@
+
+<div [ngClass]="{'mt-42 mb-15' : component == 'plan', 'card-widget mb-15' : component!='plan'}">
+  <div class="card-widget-header">
+    <i class="ic_grain"></i> Documents
+    <div *ngIf="component != 'plan' || (component == 'plan' && allowedPracticeAndUser())" class="add-patient-dropdown">
+      <a (click)="addDocument(addDocumentRef);" placement="top" ngbTooltip="Add Document" class="ic_add_large"></a>
+    </div>
+   <app-search-options [searchOptions]="searchOptions" [defaultOptions]="defaultOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+
+      <div class="pull-right">
+      <div class="patient-search pull-left">
+          <form (ngSubmit)="searchByKeyword()">
+                  <input (keyup)="checkKeywordSearch($event)" type="text" class="form-control" name="documentSearch" id="drugSearch" aria-describedby="documentSearch"  [(ngModel)]="documentSearchField"  placeholder="Search your Document, Description..." />
+                  <button (click)="clearKeywordSearch()" *ngIf="documentSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+                          <span aria-hidden="true"></span>
+                  </button>
+                  <button  class="btn patient-search-btn" type="submit"><i></i></button>
+                  <div class="clearfix"></div>
+          </form>
+      </div>
+      </div>
+      <div class="clearfix"></div>
+      </div>
+<div class="card-widget-body">
+
+  <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" ></app-search-form>
+
+<div class="list document-list mt-20">
+    <ul>
+      <li (click)="sortTable('title',order['title'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='title') , 'asc': (order[path[0]] == 1 && path[0]=='title')}">Title</li>
+      <li (click)="sortTable('category',order['category'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='category') , 'asc': (order[path[0]] == 1 && path[0]=='category')}">Type</li>
+      <li (click)="sortTable('description',order['description'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='description') , 'asc': (order[path[0]] == 1 && path[0]=='description')}">Description</li>
+      <li (click)="sortTable('created',order['created'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='created') , 'asc': (order[path[0]] == 1 && path[0]=='created')}">Date</li>
+    </ul>
+</div>
+<div class="list-body document-list-body list-body active" *ngFor="let document of documentList | Sorting:path:order[path[0]]">
+    <a (click)="selectedIndex=document.id" [ngClass]="{'active':selectedIndex==document.id}">
+      <div>
+        <a (click)="viewDocument(document,viewDocumentRef)" class="customLink">
+          <img width="24" [src]="getImageIc(document)">
+          <span class="ml-8">{{document.title}}</span>
+        </a>
+      </div>
+      <div>{{document.category}}</div>
+      <div>{{document.description}}</div>
+      <div>{{document.created | _Date:'MM/dd/yyyy'}}</div>
+    </a>
+    <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+              <li class="nav-item dropdown">
+                  <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                  <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                          <li><a class="dropdown-item" (click)="editDocument(document,addDocumentRef);" ><i class="action-edit"></i> Edit</a></li>
+                          <li><a class="dropdown-item"  (click)="deleteDocument(document.id,deleteDocumentPopup)"><i class="action-remove"></i> Remove</a></li>
+                  </ul>
+              </li>
+          </ul>
+</div>
+
+</div>
+</div>
+<div class="pagination-listing" *ngIf="this.documentList.length!=0">
+  <ngb-pagination *ngIf="!isPatientDocumentModule" class="d-flex justify-content-center" (pageChange)=loadDocumentListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+	<div class="pagination-counter">
+			<span *ngIf="!isPatientDocumentModule">Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}</span>
+      <span *ngIf="isPatientDocumentModule">Displaying 1 - {{this.documentList.length}} of {{this.documentList.length}}</span>
+  </div>
+</div>
+  <ng-template #deleteDocumentPopup let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="specialty-modal-basic-title">Remove Document</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="sm-modal-body">
+      <span>Are you sure you want to remove the selected document?</span>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+      <button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+    </div>
+  </ng-template>
+
+
+
+  <ng-template #addDocumentRef let-c="close" let-d="dismiss">
+    <div class="modal-header">
+        <h4 class="modal-title" id="modal-basic-title">{{component_title? component_title : component == 'plan'? 'Insurance Documents' : 'EOB Attachments'}}</h4>
+        <button type="button"class="close-gray" aria-label="Close" (click)="d('Cross click')">
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <app-add-billing-document 
+        [component]="component"
+        [claim_id]="claim_id" 
+        [billing_charge_id]="this.billing_charge_id" 
+        [plan_id]="this.plan_id" 
+        [batch_id]="this.batch_id" 
+        [view]="'popup'" 
+        [addDocumentPopupRef]="addDocumentPopupRef"
+        [document_id]="document_id"
+        [pid]="this.pid"
+        [isPatientDocumentModule]="isPatientDocumentModule"
+        [selectedDocument]="selectedDocument"
+        (documentAdded)="documentAdded()"
+        >
+      </app-add-billing-document>
+    </div>
+  </ng-template>
+
+  <ng-template #viewDocumentRef let-c="close" let-d="dismiss">
+    <div class="modal-header">
+        <h4 class="modal-title" id="modal-basic-title">{{documentTitle}}</h4>
+        <button type="button"class="close-gray" aria-label="Close" (click)="d('Cross click')">
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="view-modal-body">
+        <iframe 
+        width="100%"
+        height="100%"
+        [src]='this.viewDocURL | SafeUrl'></iframe>
+    </div>
+  </ng-template>

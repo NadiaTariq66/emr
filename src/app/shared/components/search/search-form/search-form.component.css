@@ -1,0 +1,12 @@
+ .searchFormFooter{padding-top: 10px;}
+ .searchFormFooter .clearSearchForm{padding-top: 14px;}
+ .searchFormFooter .clearSearchForm > a{cursor: pointer;}
+ .searchFormFooter .clearSearchForm > a:hover{color: #15C17F !important;}
+ .searchFormFooter .btn{padding: 8px;margin: 0;}
+ .searchFormFooter .btn + .btn{margin-left: 10px;}
+ .searchFilter{margin-top: 10px;}
+
+ /* .searchFormFooter .btn{margin-bottom: 30px; padding: 8px;}
+ .form-inline-custom .my-1{margin-bottom: 0 !important;}
+ .space-sm-panel .col-sm-6{padding-right: 10px;  padding-left: 10px;}
+ .space-sm-panel {margin-left: -10px;    margin-right: -10px;} */

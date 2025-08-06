@@ -1,0 +1,19 @@
+.loaderOverlay{
+    background: #ffffff;
+    opacity: .8;
+    position: fixed;
+    width: 100%;
+    height: 100%;
+    top: 0;
+    left: 0;
+    z-index: 10;
+}
+.loaderImg{
+    position: fixed;
+    left: calc(50% - 75px);
+    top: calc(50% - 75px);
+    height: 150px;
+    width: 150px;
+    z-index: 11;
+}
+.loaderImg img{height: 100%;width: 100%;}

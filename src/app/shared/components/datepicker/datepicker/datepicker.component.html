@@ -1,0 +1,16 @@
+<div class="form-group clearable-cross">
+  <label [for]="label">{{label}}</label>
+  <span *ngIf="isRequired" class="fieldRequired">*</span>
+  <!-- (dateSelect)="selectedDate($event)" -->
+  <!-- [ngClass]="{ 'is-invalid': formSubmitted && datepickerCtrl?.status=='INVALID' }" -->
+  <input #dpRef (focusout)="onFocusOut()" autocomplete="off"  name="datepicker" [formControl]="datepickerCtrl" [minDate]="minDate" [maxDate]="maxDate"  type="text" (click)="date.toggle();" ngbDatepicker #date="ngbDatepicker" class="form-control" [id]="label" placeholder="MM/DD/YYYY" >
+  <button *ngIf="datepickerCtrl?.value && (datepickerCtrl?.value!=null||datepickerCtrl?.value!='')" (click)="clearDatePicker()"  type="button" class="close-gray clear-input-popup-search" aria-label="Close">
+    <span aria-hidden="true"></span>
+  </button>
+  <div class="invalid-feedback">
+    <span *ngIf="datepickerCtrl?.errors?.required">{{label}} Date is required.</span>
+    <span *ngIf="datepickerCtrl?.errors?.ngbDate">{{label}} Date is invalid.</span>
+  </div>
+</div>
+<!-- <span>{{datepickerCtrl?.value }}</span> -->
+<!-- *ngIf="(parentForm.get(this.inputControl).value||parentForm.get(this.inputControl).value!='')&& parentForm.get(this.inputControl)?.status!='DISABLED' &&  showInputLoader==false" -->

@@ -1,0 +1,230 @@
+
+<div class="card-widget mt-15 mb-15">
+  <div *ngIf="view == 'template'" class="card-widget-header"> <span *ngIf="batchID"><i class="ic_grain" ></i> Edit Payment Batch</span> <span *ngIf="!batchID"><i class="ic_grain" ></i> Add Payment Batch</span>
+    <div class="pull-right">
+      <button type="button" class="close-gray closeBtn" aria-label="Close" (click)="close()"> <span aria-hidden="true"></span> </button>
+    </div>
+    <div class="quick-nav-slider pull-right mt7">
+      <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected"></a>
+      <div class="quick-nav-slider-content bulk-action-menu">
+        <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+          <li><a placement="top" ngbTooltip="View EOB" class="filter-icon view-eob" (click)="viewEOBDetailByTrasactionID(viewEOBModal)"></a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="card-widget-body">
+    <form scrollToFirstInvalid class="needs-validation" novalidate [formGroup]="batchForm" (submit)="savePaymentBatch()">
+      <div class="form-row">
+
+        <div class="form-group col-md-3">
+          <label>Batch Number</label>
+          <input formControlName="payment_batch_number" disabled type="text" class="form-control" id="batch_number" placeholder="Type Here..">
+        </div>
+
+        <div class="form-group col-md-3">
+          <div class="autocomplate-scroller">
+            <label for="service_type">Insurance Plan</label>
+            <span class="fieldRequired">*</span>
+            <app-plan-search [formSubmitted]="formSubmitted" [self_pay_required]="true" [parentForm]="batchForm" [planControlName]="'plan'" [includeSelfPayLabelCheckbox]="true" [isDentalEnabled]="isDentalEnabled" [selfPayCheckBox]="selfPayCheckBox" (selectedPlan)="getSelectedPlan($event)"></app-plan-search>
+          </div>
+        </div>
+        <div class="form-group col-md-3">
+          <label>Check Number</label>
+          <span class="fieldRequired">*</span>
+          <input formControlName="check_number" autocomplete="off" maxlength="30" type="text" class="form-control" id="check_number" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && batchForm.controls['check_number'].status=='INVALID' }">
+          <div class="invalid-feedback">
+            <span *ngIf="batchForm.controls['check_number']?.errors?.required">Check Number required.</span>
+          </div>
+        </div>
+        <div class="form-group col-md-3">
+          <label>Check Date</label>
+          <span class="fieldRequired">*</span>
+          <input class="form-control" (click)="checkDate.toggle()" autocomplete="off" formControlName="check_date" [ngClass]="{ 'is-invalid': formSubmitted && batchForm.controls['check_date'].status=='INVALID' }" placeholder="MM/DD/YYYY" name="paymentDate" ngbDatepicker #checkDate="ngbDatepicker">
+          <div class="invalid-feedback">
+            <span *ngIf="batchForm.controls['check_date']?.errors?.required">Check Date is required.</span>
+            <span *ngIf="batchForm.controls['check_date']?.errors?.ngbDate">Check Date is invalid.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group col-md-2" [ngClass]="{'col-md-3': (this.IS_ARIZONA_PRACTICE || IS_D_N_G_PRACTICE)}">
+          <label>Check Amount</label>
+          <span class="fieldRequired">*</span>
+          <input  [dropSpecialCharacters]="false" formControlName="check_amount" 
+                  [ngClass]="{ 'is-invalid': formSubmitted && batchForm.controls['check_amount'].status=='INVALID' }"
+                  specialCharacters="['.','-']" [patterns]="allowNegativeNumbersPatterns" mask="0*.00" class="form-control" placeholder="0" size="6" [maxlength]="field_max_length['check_amount']" (keyup)="setFieldMaxLength('check_amount',$event)">
+          <div class="invalid-feedback">
+            <span *ngIf="batchForm.controls['check_amount']?.errors?.required">Check Amount is required.</span>
+          </div>
+        </div>
+        <div class="form-group col-md-2" [ngClass]="{'col-md-3': (this.IS_ARIZONA_PRACTICE || IS_D_N_G_PRACTICE)}">
+          <label>Batch Paid Amount</label>
+          <span class="fieldRequired">*</span>
+          <input  [dropSpecialCharacters]="false" formControlName="batch_paid_amount" 
+                  [ngClass]="{ 'is-invalid': formSubmitted && batchForm.controls['batch_paid_amount'].status=='INVALID' }"
+                  specialCharacters="['.','-']" [patterns]="allowNegativeNumbersPatterns" mask="0*.00" class="form-control" placeholder="0" size="6" [maxlength]="field_max_length['batch_paid_amount']" (keyup)="setFieldMaxLength('batch_paid_amount',$event)">
+          <div class="invalid-feedback">
+            <span *ngIf="batchForm.controls['batch_paid_amount']?.errors?.required">Batch Paid Amount is required.</span>
+          </div>
+        </div>
+        
+        <div class="form-group col-md-2" *ngIf="!this.IS_ARIZONA_PRACTICE && !IS_D_N_G_PRACTICE">
+          <label *ngIf="this.form.provider_payment_id.value"><a class="customLink" (click)="openProviderPayment(providerPaymentModal)">Provider payment</a></label>
+          <label *ngIf="!this.form.provider_payment_id.value">Provider payment</label>
+          <span class="paid-label" *ngIf="this.form.provider_payment_paid.value!=''">Paid: <span [ngClass]="{'paid-pro-payment' : this.form.provider_payment_paid.value,'not-paid-pro-payment' : !this.form.provider_payment_paid.value}">{{this.form.provider_payment_paid.value?'Yes' : 'No'}}</span></span>
+          <input  type="number" formControlName="provider_payment_amount" 
+                  [ngClass]="{ 'is-invalid': formSubmitted && batchForm.controls['provider_payment_amount'].status=='INVALID' }"
+                   class="form-control" placeholder="0">
+          <div class="invalid-feedback">
+            <span *ngIf="batchForm.controls['provider_payment_amount']?.errors?.required">Provider payment amount is required.</span>
+          </div>
+        </div>
+        <div class="form-group col-md-6 mb-3">
+          <label for="lastName">Description</label>
+          <input formControlName="description" maxlength="150" type="text" class="form-control" id="description" placeholder="Enter Description" autocomplete="off">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group col-md-2">
+          <label>Posted Amount</label>
+          <input  formControlName="posted_amount" type="text" class="form-control">
+        </div>
+        <div class="form-group col-md-2">
+          <label>UnPosted Amount</label>
+          <input  formControlName="unposted_amount" type="text" class="form-control">
+        </div>
+        <div class="form-group col-md-2">
+          <label>Deposit Date</label>
+          <!-- <span class="fieldRequired">*</span> -->
+          <input class="form-control" (click)="depositDate.toggle()" autocomplete="off" formControlName="deposit_date" [ngClass]="{ 'is-invalid': formSubmitted && batchForm.controls['deposit_date'].status=='INVALID' }" placeholder="MM/DD/YYYY" name="deposit_date" ngbDatepicker #depositDate="ngbDatepicker">
+          <div class="invalid-feedback">
+            <span *ngIf="batchForm.controls['deposit_date']?.errors?.required">Deposit Date is required.</span>
+            <span *ngIf="batchForm.controls['deposit_date']?.errors?.ngbDate">Deposit Date is invalid.</span>
+          </div>
+        </div>
+        <div class="form-group col-md-2 mb-3"> 
+          <label for="batch_deposit_method">Deposit Method</label>
+          <!-- <span class="fieldRequired">*</span> -->
+          <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && batchForm.controls['deposit_method'].status=='INVALID' }">
+            <ng-select placeholder="Choose.." class="custom" [searchable]="true" formControlName="deposit_method" [ngClass]="{ 'is-invalid': formSubmitted && batchForm.controls['deposit_method'].status=='INVALID' }">
+            <ng-option [value]="depositMethod.option_id" *ngFor="let depositMethod of batchDepositMethodList">{{depositMethod.title}}</ng-option>
+            </ng-select>
+            <div class="invalid-feedback">
+              Deposit Method is required
+            </div>
+          </div>
+        </div>
+      </div>
+     
+      <div class="text-right mt-15">
+        <button class="btn-normal btn-primary" type="submit">Save</button>
+      </div>
+
+      <div *ngIf="ChargesList.length > 0 " class="sub-heading"><i class="ic_grain"></i> Batch Charges Information</div>
+      <div *ngIf="ChargesList.length > 0 " class="claim-information-grid">
+          <div class="grid-wrap">
+       
+            <div class="grid-row grid-head">
+                <div class="grid-column">Patient Name</div>
+                <div class="grid-column">DOS </div>
+                <div class="grid-column">Plan Balance </div>
+                <div class="grid-column">Charge Amount</div>
+                <div class="grid-column">Paid Amount</div>
+                <div class="grid-column">Payment By User</div>
+            </div>
+          
+            
+            <div *ngFor="let charge of ChargesList " class="grid-row body-row">
+                
+                <div class="grid-column" fullNameDirective [fullName]="charge.full_name">{{ charge.patient_name }} </div>
+                <div class="grid-column">
+                  <a class="customLink pull-left min-70" (click)="OpenPatientPayment(charge)">
+                    {{charge.dos_date | _Date:'MM/dd/yyyy'}}
+                  </a>
+                </div>
+                <div class="grid-column">${{ charge.plan_balance }} </div>
+                <div class="grid-column">${{ charge.charge_amount }} </div>
+                <div class="grid-column">${{ charge.paid_amount }}</div>
+                <div class="grid-column">{{ charge.payment_user_name }}
+                  <div ngbDropdown class="action-dropdown pull-right">
+                    <button type="button" class="btn btn-action" ngbDropdownToggle><i class="action-dots"></i></button>
+                    <div ngbDropdownMenu  class="dropdown-menu dropdown-menu-right"> 
+                      <li><a class="dropdown-item" (click)="viewEOBDetail(viewEOBModal,charge.era_claim_id)"><i class="fa fa-eye"></i>View EOB</a></li>
+                           <li><a class="dropdown-item" (click)="viewFile(charge.era_file_id,viewFilePopup)" ><i class="action-view-file"></i>View 835</a></li>
+                           <li><a class="dropdown-item" (click)="OpenPatientPayment(charge)" ><i class=" action-edit"></i> Edit</a></li>
+                           <li><a class="dropdown-item" (click)="openCharge(charge.billing_charge_id)"><i
+                            class="fa fa-eye"></i>View Charge</a></li>
+                     </div>
+                  </div>
+                </div>
+              </div>
+          </div>
+      </div>
+
+    </form>
+  </div>
+</div>
+<div class="documentList">
+  <app-billing-documents-list *ngIf="batchID" [component]="'payment_batch'" [batch_id]="batchID"
+    [view]="'popup'"></app-billing-documents-list>
+</div>
+<ng-template #viewEOBModal let-c="close">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Explanation of Benefits</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('close')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div id="batch-eob" class="modal-body">
+    <!-- Here We Will Dynamically Append EOB Detail Component In
+         Modal's Body In Order To Avoid Circular Dependancy -->
+  </div>
+</ng-template>
+<ng-template #viewFilePopup let-c="close" let-d="dismiss">
+  <app-view-edi-file [popupSettings]="popupSettings"></app-view-edi-file>
+</ng-template>
+<!-- <ng-template #viewChargePopup let-c="close" let-d="dismiss" >
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title"> Edit Charge</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-add-charge [componentName]="'charge'" [popupSettings]="popupSettings" [view]="'popup'" [chargeId]="charge_id"   ></app-add-charge>
+  </div>
+</ng-template> -->
+
+
+<ng-template #providerPaymentModal let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Add Provider Payment</h4>
+    <div *ngIf="this.form.provider_payment_paid.value"   style="margin-left: auto;">
+      <a class="filter-icon remove" (click)="deleteStatements()" placement="top" ngbTooltip="Delete Provider Payment"></a>
+    </div>
+        
+    <button type="button" class="close-gray closeButton" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div id="add-provider-payment" class="modal-body">
+
+  </div>
+</ng-template>
+<ng-template #deleteProviderPaymentPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">Remove Provider Payment</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="sm-modal-body">
+    <span>Are you sure you want to remove the selected provider payment?</span>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+    <button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+  </div>
+</ng-template>

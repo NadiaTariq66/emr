@@ -1,0 +1,23 @@
+<div class="billing-era">
+  <div class="profile-holder">
+    <div class="sub-tabs-content">
+        <ul class="sub-tabs">
+          <li>
+            <a [ngClass]="{'active': this.router.url == '/billing/rebill-required-claims/professional' || this.router.url == '/billing/rebill-required-claims'}"  [routerLink]="['/billing','rebill-required-claims']">Professional</a>
+          </li>
+          <li *ngIf="isInstitutional">
+            <a [ngClass]="{'active': router.url == '/billing/rebill-required-claims/institutional'}" [routerLink]="['/billing', 'rebill-required-claims', 'institutional']">Institutional</a>
+          </li>
+          <li *ngIf="isDentalEnabled == true">
+            <a [ngClass]="{'active': router.url == '/billing/rebill-required-claims/dental'}" [routerLink]="['/billing', 'rebill-required-claims', 'dental']">Dental</a>
+          </li>
+          <div class="clearfix"></div>
+      </ul>
+        <router-outlet></router-outlet>
+      </div>
+  </div>
+</div>
+<!-- <div *ngIf="isDentalEnabled == false">
+  <app-rebill-claims [type]="professional" ></app-rebill-claims>
+</div> -->
+ 

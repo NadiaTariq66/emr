@@ -1,0 +1,10 @@
+<div class="sub-tabs-content mb-20">
+
+    <ul class="sub-tabs">
+    <li>
+      <a [ngClass]="{'active': (this.router.url.indexOf('/patient/')>-1 && this.router.url.indexOf('claims') >-1) || this.router.url == '/patient/'+pid+'/batch'}" [routerLink]="['/patient',pid,'batch','claims']">Claims</a>
+    </li>
+    <div class="clearfix"></div>
+  </ul>
+    <router-outlet></router-outlet>
+  </div>

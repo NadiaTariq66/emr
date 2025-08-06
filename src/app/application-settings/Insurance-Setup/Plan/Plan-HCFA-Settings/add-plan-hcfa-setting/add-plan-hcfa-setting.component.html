@@ -1,0 +1,94 @@
+
+<div class="card-widget mt-15 mb-15">
+  <div class="card-widget-header">
+      <span *ngIf="planHcfaSettingID && planHcfaSettingID!=''"><i class="ic_grain" ></i> Edit Plan HCFA Settings</span>
+      <span *ngIf="!planHcfaSettingID"><i class="ic_grain" ></i> Add Plan HCFA Settings</span>
+  <div class="pull-right" *ngIf="!popupSettings || popupSettings?.view != 'popup'">
+      <button type="button" class="close-gray" aria-label="Close" (click)="closePlanHcfaSettings()">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+  <div class="card-widget-body">
+		<form class="needs-validation" novalidate="" [formGroup]="planHcfaSettingForm" (submit)="savePlanHcfaSetting()">
+            <div class="form-row">
+              <div class="form-group col-md-3">
+                <div class="autocomplate-scroller">
+                  <label for="service_type">Plan</label>
+                  <span class="fieldRequired">*</span>
+                  <app-plan-search [formSubmitted]="formSubmitted"  [parentForm]="planHcfaSettingForm" [planControlName]="'plan'" [isDentalEnabled]="isDentalEnabled" (selectedPlan)="getSelectedPlan($event)"></app-plan-search>
+                </div>
+              </div>
+              <div class="form-group col-md-3">
+                <label for="type">Location</label>
+                <span class="fieldRequired">*</span>
+                <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && planHcfaSettingForm.controls['location_id'].status=='INVALID' }">
+                  <ng-select [clearable]="true" [searchable]="true" formControlName="location_id" placeholder="Choose.." [ngClass]="{ 'is-invalid': formSubmitted && planHcfaSettingForm.controls['location_id'].status=='INVALID' }">
+                    <ng-option [value]="location.id" *ngFor="let location of locationList">{{location.name}}</ng-option>
+                  </ng-select>
+                  <div class="invalid-feedback">
+                    Location is required
+                  </div>    
+                 </div>
+              </div>
+
+              <app-list-options-dropdown class="col-md-3" [isRequired]="true" [form]="planHcfaSettingForm" [formSubmitted]="formSubmitted" [label]="'Place of Service'" [controlName]="'pos'" [list_option_id]="'pos_code'"></app-list-options-dropdown>
+              <div class="col-md-1">
+	              <div class="form-check mt33">
+	              	<input formControlName="is_active" class="form-check-input" id="" type="checkbox" >
+                  <span class="checkmark"></span>
+	              	<label class="form-check-label" for=""> Active </label>
+	              </div>
+          	  </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group col-md-4 mb-3 autocomplate-scroller">
+                <label for="rendering_provider">Rendering Provider ID - 24J:</label>
+                <div class="label-checkbox"> 
+                  <div class="form-check readonly-checkbox">
+                    <input formControlName="is_24J_qualifier" class="form-check-input" [attr.disabled]="!this.form.rendering_provider_id.value ? true : null" id="is_24J_qualifier" type="checkbox">
+                    <span class="checkmark"></span>
+                    <label class="form-check-label" for="is_24J_qualifier"> Qualifier</label>
+                  </div>
+                </div>
+                <div class="ng-select-wrap">
+                  <ng-select (change)="changeRenderingProvider($event)" placeholder="Choose.." formControlName="rendering_provider_id" bindLabel="title" bindValue="id" [items]="renderingProviderList">
+                  </ng-select>
+                </div>
+              </div>
+              <div class="form-group col-md-4 mb-3 autocomplate-scroller">
+                  <label for="service_location">Service Location ID - 32B:</label>
+                  <div class="label-checkbox"> 
+                    <div class="form-check readonly-checkbox">
+                      <input formControlName="is_32B_qualifier" class="form-check-input" [attr.disabled]="!this.form.service_location_id.value ? true : null" id="is_32B_qualifier" type="checkbox">
+                      <span class="checkmark"></span>
+                      <label class="form-check-label" for="is_32B_qualifier"> Qualifier</label>
+                    </div>
+                  </div>
+                  <div class="ng-select-wrap">
+                    <ng-select (change)="changeServiceLocation($event)" placeholder="Choose.." formControlName="service_location_id" bindLabel="title" bindValue="id" [items]="serviceLocationList">
+                    </ng-select> 
+                  </div>
+              </div>
+              <div class="form-group col-md-4 mb-0 autocomplate-scroller">
+                    <label for="billing_provider">Billing Provider ID - 33B:</label>
+                    <div class="label-checkbox"> 
+                      <div class="form-check readonly-checkbox">
+                        <input formControlName="is_33B_qualifier" class="form-check-input" [attr.disabled]="!this.form.billing_provider_id.value ? true : null" id="is_33B_qualifier" type="checkbox">
+                        <span class="checkmark"></span>
+                        <label class="form-check-label" for="is_33B_qualifier"> Qualifier</label>
+                      </div>
+                    </div>
+                    <div class="ng-select-wrap">
+                      <ng-select (change)="changeBillingProvider($event)" placeholder="Choose.." formControlName="billing_provider_id" bindLabel="title" bindValue="id" [items]="billingProviderList">
+                      </ng-select>  
+                    </div>
+              </div>
+            </div>
+            
+            <div class="text-right mt-15"><button class="btn-normal btn-primary" type="submit">Save</button></div>
+
+          </form>
+	  </div>
+	</div>

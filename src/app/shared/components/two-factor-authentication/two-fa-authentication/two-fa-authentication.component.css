@@ -1,0 +1,13 @@
+.two-fa-verification{
+    padding-top: 17px;
+    padding-bottom: 7px;
+    padding-left: 12px;
+    border-radius: 4px;
+    background: linear-gradient(124deg, #4bd29e 0%, #96dce7 100%);
+    text-align: center;
+    padding-right: 12px;
+  }
+  .auth_type_msg{
+    font-size: 11px;
+    display: block;
+  }

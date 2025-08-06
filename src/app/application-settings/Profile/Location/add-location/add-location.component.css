@@ -1,0 +1,9 @@
+.checkbox_label-wraper .form-check {
+    float: left;
+}
+.checkbox_label-wraper .checkbox-label {
+    float: left;
+}
+.inline{
+    display: inline-block;
+}

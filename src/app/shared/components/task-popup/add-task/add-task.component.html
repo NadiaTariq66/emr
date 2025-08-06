@@ -1,0 +1,212 @@
+<div class="card-widget mt-15 mb-15">
+  <div class="card-widget-header" *ngIf="view=='component'">
+    <span><i class="ic_grain" ></i> Add Task</span>
+    <div class="pull-right">
+      <button type="button" class="close-gray" aria-label="Close" (click)="closeComponent()">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+  <div class="card-widget-body">
+		<form class="needs-validation" novalidate="" [formGroup]="taskForm" (submit)="saveTask()">
+      <div class="form-row">
+        <div class="form-group col-md-6">
+          <label>Title</label>
+          <span class="fieldRequired">*</span>
+          <input formControlName="title" type="text" class="form-control" id="title" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && taskForm.controls['title'].status=='INVALID' }">
+          <div class="invalid-feedback">
+            <span *ngIf="taskForm.controls['title']?.errors?.required">Title is required.</span>
+          </div>
+        </div>
+        <div class="col-md-6 mb-3 ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && taskForm.controls['assigned_to_name'].status=='INVALID' }">
+          <label for="assigned_to">Assigned To</label>
+          <span class="fieldRequired">*</span> &nbsp;
+          <app-manage-user-group (popupCloseEvt)="refreshOptionList($event)"></app-manage-user-group>
+          <ng-select (change)="onChangeAssignee()" class="user-group-select" [items]="userGroupList" [searchable]="true" bindLabel="name" placeholder="Choose.." 
+          [multiple]="true" [closeOnSelect]="false" [clearable]="true" formControlName="assigned_to_name" [ngClass]="{ 'is-invalid': formSubmitted && taskForm.controls['assigned_to_name'].status=='INVALID' }">
+            <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+              <span *ngIf="!item.type">{{item.name}}</span> 
+              <span *ngIf="item.type=='group'"><span class="user-group-ic"></span>({{item.user_array.length}}) {{item.name}}</span> 
+            </ng-template>
+          </ng-select>
+          <div class="invalid-feedback">Assigned To is required </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group col-md-3 mb-3">
+          <label for="start_on">Start Date</label>
+          <span class="fieldRequired">*</span>
+          <input name="start_on" formControlName="start_on" autocomplete="off" (click)="startD.toggle();" ngbDatepicker #startD="ngbDatepicker" type="text" class="form-control" id="start_on" placeholder="MM/DD/YYYY"  [ngClass]="{ 'is-invalid': formSubmitted && taskForm.controls['start_on'].status=='INVALID' }">
+          <div class="invalid-feedback"> 
+            <span *ngIf="taskForm.controls['start_on']?.errors?.required">Start Date is required.</span> 
+            <span *ngIf="!taskForm.controls['start_on']?.errors?.required && taskForm.controls['start_on']?.errors?.ngbDate">Start Date is invalid.</span> 
+          </div>
+        </div>
+        <div class="form-group col-md-3 mb-3">
+          <label for="due_time">Due Date</label>
+          <input formControlName="due_time" autocomplete="off" [minDate]="taskForm.controls['start_on'].value" type="text" (click)="endD.toggle();" ngbDatepicker #endD="ngbDatepicker" class="form-control" id="due_time" placeholder="MM/DD/YYYY" [ngClass]="{ 'is-invalid': formSubmitted && taskForm.controls['due_time'].status=='INVALID' }">
+          <div class="invalid-feedback"> 
+            <span *ngIf="taskForm.controls['due_time']?.errors?.required">Due on Date is required.</span>
+            <span *ngIf="!taskForm.controls['due_time']?.errors?.required && taskForm.controls['due_time']?.errors?.ngbDate">Due on Date is invalid.</span>
+          </div>
+        </div>
+        <div class="form-group col-md-3 mb-3 ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && taskForm.controls['type'].status=='INVALID' }">
+          <label for="type">Type</label>
+          <span class="fieldRequired">*</span>
+          <ng-select (change)="onTypeChange($event)" [searchable]="false" [clearable]="false" formControlName="type" [ngClass]="{ 'is-invalid': formSubmitted && taskForm.controls['type'].status=='INVALID' }">
+            <ng-option value="">Choose..</ng-option>
+            <ng-option [value]="type.slug" *ngFor="let type of taskTypeList">{{type.title}}</ng-option>
+          </ng-select>
+          <div class="invalid-feedback">Type is required </div>
+        </div>
+        <div class="form-group col-md-3 mb-3" *ngIf="this.form.type.value=='follow_up'">
+          <label for="follow_up_date">Follow Up Date</label>
+          <span class="fieldRequired">*</span>
+          <input formControlName="follow_up_date" autocomplete="off" (click)="startD.toggle();" ngbDatepicker #startD="ngbDatepicker" type="text" class="form-control" id="follow_up_date" placeholder="MM/DD/YYYY"  [ngClass]="{ 'is-invalid': formSubmitted && taskForm.controls['follow_up_date'].status=='INVALID' }">
+          <div class="invalid-feedback">
+            <span *ngIf="taskForm.controls['follow_up_date']?.errors?.required">Followup Date is required.</span>
+            <span *ngIf="taskForm.controls['follow_up_date']?.errors?.ngbDate">Followup Date Date is invalid.</span>
+          </div>
+        </div>
+        
+      </div>
+      <div class="form-row">
+        <div class="col-md-6" [ngClass]="{'disable' : taskForm.controls['patient_name'].status=='DISABLED'}">
+          <label>Patient</label>
+          <div class="ng-select-wrap">
+						<app-patient-search  [formSubmitted]="formSubmitted" id="patient_name" [isMultiple]="true"  [parentForm]="taskForm" [controlName]="'patient_name'" [controlID]="'pid'" [patientValueChanges]="patientValueChanges" [updatedPatient] = "updatedPatient" (selectedPatient)="selectedPatient($event)"></app-patient-search>
+					</div>
+        </div>
+        <div class="mb-3 col-md-3">
+           <label for="">Location</label>
+           <ng-select [clearable]="true" [searchable]="true" formControlName="location_id" class="custom">
+               <ng-option value="">Choose...</ng-option>
+               <ng-option [value]="location.id" *ngFor="let location of locationList">{{location.name}}</ng-option>
+           </ng-select>
+        </div>
+        <div class="form-group col-md-3 mb-3 ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && taskForm.controls['priority'].status=='INVALID' }">
+          <label for="type">Priority</label>
+          <span class="fieldRequired">*</span>
+          <ng-select [searchable]="false" [clearable]="false" formControlName="priority" [ngClass]="{ 'is-invalid': formSubmitted && taskForm.controls['priority'].status=='INVALID' }">
+            <ng-option value="">Choose..</ng-option>
+            <ng-option [value]="priority.slug" *ngFor="let priority of priorityList">{{priority.title}}</ng-option>
+          </ng-select>
+          <div class="invalid-feedback">Priority is required </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="col-md-12 mb-3">
+          <label for="notes">
+            Notes 
+          </label>
+          <app-smart-phrases-popup></app-smart-phrases-popup>
+          <textarea rows="3" class="form-control" formControlName="description" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && taskForm.controls['description'].status=='INVALID' }" autocomplete="off"></textarea>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="col-md-12 mb-3" *ngIf="this.form.id.value">
+          <label for="notes">Review Remarks</label>
+          <textarea rows="3" class="form-control" formControlName="comments" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && taskForm.controls['comments'].status=='INVALID' }" autocomplete="off"></textarea>
+        </div>
+      </div>
+      <div class="form-row">
+        <div *ngIf="this.taskID" class="form-group col-md-3 mb-3 ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && taskForm.controls['status'].status=='INVALID' }">
+          <label for="type">Status</label>
+          <span class="fieldRequired">*</span>
+          <ng-select [searchable]="false" [clearable]="false" formControlName="status" [ngClass]="{ 'is-invalid': formSubmitted && taskForm.controls['status'].status=='INVALID' }">
+            <ng-option value="">Choose..</ng-option>
+            <ng-option [value]="status.slug" *ngFor="let status of statusList">{{status.title}}</ng-option>
+          </ng-select>
+          <div class="invalid-feedback">Status is required </div>
+        </div>
+        <div class="form-check form-inline-custom mt-35" *ngIf="isMultipleAssignee">
+          <input id="auto_complete_all" class="form-check-input" type="checkbox" formControlName="auto_complete_all" />
+          <span class="checkmark"></span>
+          <label for="auto_complete_all" class="form-check-label">Auto Complete for everyone when one assignee complete</label>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="col-md-6 mb-3">
+          <label for="attachments">Attachments (Limit 50 MB)</label>
+          <div class="upload-panel ng-binding">
+            <label for="task_attachment">
+              <span class="upload-image"></span>
+              <input (change)="onChangeAttachment($event)" id="task_attachment" type="file" style="display:none;" class="form-control">
+            </label>
+          </div>
+          <div>
+            <a (click)="viewDocument(this.attachedFile,viewDocumentRef)" class="customLink">
+              <img *ngIf="this.attachedFile?.name" width="24" [src]="getImageIc(this.attachedFile)">
+              <span *ngIf="this.attachedFile?.name" class="ml-8">{{this.attachedFile?.name}}</span>
+            </a>
+            <!-- <span (click)="viewDocument(this.attachedFile)" >{{this.attachedFile?.name}} </span> -->
+            <button *ngIf="this.attachedFile?.name" type="button" class="close-gray attachment-close" aria-label="Close" (click)="this.form.attachment_uuid.reset();this.attachedFile=null">
+              <span aria-hidden="true"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="text-right mt-15"><button class="btn-normal btn-primary" type="submit">Save</button></div>
+    </form>
+
+    <div *ngIf="showTransactionList">
+      <div class="list transaction-list mt-20">
+        <ul>
+            <li>Date & Time</li>
+            <li>Modified By</li>
+            <li>Assigned To</li>
+            <li>Title</li>
+            <li>Priority</li>
+            <li>Status</li>
+            <li>Notes</li>
+            <li>Remarks</li>
+        </ul>
+      </div>
+      <div class="list-body transaction-list-body list-body active" *ngFor="let transaction of taskTransactionList">
+          <a>
+            <div>{{transaction.created | _Date:'MM/dd/yyyy h:mm a'}}</div>
+            <div>{{transaction.updated_by_name}}</div>
+            <div>
+              <span *ngIf="transaction.assigned_to.length>0">{{transaction.assigned_to_name}}</span>
+            </div>
+            <div>{{transaction.title}}</div>
+            <div>{{transaction.priority_title}}</div>
+            <div>{{transaction.status_title}}</div>
+            <div>
+              <i *ngIf="transaction.description" class="notes-icon" [ngbTooltip]="transaction.description" placement="top"></i>
+            </div>
+            <div>
+              <i *ngIf="transaction.comments" class="notes-icon" [ngbTooltip]="transaction.comments" placement="top"></i>
+            </div>
+          </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+
+<ng-template #editPatientContent let-c="close">
+	<div class="modal-header">
+		<h4 class="modal-title" id="modal-basic-title">Edit Patient</h4>
+		<button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+			<span aria-hidden="true"></span>
+		</button>
+	</div>
+	<div class="modal-body">
+		<app-demographics [popupSettings]="patientPopupSettings" (patientAdded)="patientAdded($event);"></app-demographics>
+	</div>
+</ng-template>
+<ng-template #viewDocumentRef let-c="close" let-d="dismiss">
+  <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">{{this.attachedFile?.name}}</h4>
+      <button type="button"class="close-gray" aria-label="Close" (click)="d('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="view-modal-body viewAttachmentModal ">
+      <iframe 
+      height="500px"
+      [src]='this.viewDocURL | SafeUrl'></iframe>
+  </div>
+</ng-template>

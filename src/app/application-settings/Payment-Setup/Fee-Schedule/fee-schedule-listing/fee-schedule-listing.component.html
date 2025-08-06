@@ -1,0 +1,136 @@
+<div class="card-widget mb-15">
+    <div class="card-widget-header">
+      <i class="ic_grain"></i> Fee Schedules
+      <div class="add-patient-dropdown" *ngIf="!IsViewOnly && !isOpenFromPlanSettings">
+        <div ngbDropdown class="dropdown">
+          <a placement="top" ngbTooltip="Add" class="ic_add_large" ngbDropdownToggle></a>
+          <div ngbDropdownMenu aria-labelledby="dropdownBasic1" class="arrow-dropdown">
+              <a class="dropdown-item" ngbDropdownItem (click)="addFeeSchedule(false);">Fee Schedule</a>
+              <a class="dropdown-item" ngbDropdownItem (click)="addFeeSchedule(true);">Tier Fee Schedule</a>
+          </div>
+        </div>
+      </div>
+      <app-search-options [searchOptions]="searchOptions" [defaultOptions]="defaultOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+      
+      
+    <div class="pull-right">
+    <div class="patient-search pull-left">
+      <form (ngSubmit)="searchkeywordFeeSchedule()">
+          <input (keyup)="checkKeywordSearch($event)" autocomplete="off"  type="text" class="form-control" name="feeScheduleSearchField" id="feeScheduleSearchField" aria-describedby="feeScheduleSearchField" placeholder="Search your Fee Schedule by Name, Location, Plan..." [(ngModel)]="feeScheduleSearchField" />
+          <button (click)="clearKeywordSearch()" *ngIf="feeScheduleSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+            <span aria-hidden="true"></span>
+          </button>
+          <button  class="btn patient-search-btn" type="submit"><i></i></button>
+          <div class="clearfix"></div>
+      </form>
+    </div>
+    </div>
+    <div class="quick-nav-slider pull-right mt7" *ngIf="isOpenFromPlanSettings">
+      <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+      <div class="quick-nav-slider-content bulk-action-menu">
+        <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+            <li><a class="fa fa-check-circle text-success apply-feeSchedule-icon" (click)="submitFeeScheduleGroup()" placement="top" ngbTooltip="Apply Selected Fee Schedule"></a></li>
+        </ul>
+      </div>
+  </div>
+    <div class="clearfix"></div>
+    </div>
+    <div class="card-widget-body">
+      <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" ></app-search-form>
+      <div class="list fee-schedule-list mt-20">
+        <ul>
+          <li *ngIf="isOpenFromPlanSettings" class="checkbox-col">
+            <div class="form-check">
+              <input class="form-check-input" [checked]="isSelectAll" (click)="selectAll()" type="checkbox" >
+              <span class="checkmark"></span>
+              <label class="form-check-label" for=""> </label>
+            </div>
+          </li> 
+          <li (click)="sortTable('name',order['name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='name') , 'asc': (order[path[0]] == 1 && path[0]=='name')}">Name</li>
+          <li (click)="sortTable('effective_start_date',order['effective_start_date'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='effective_start_date') , 'asc': (order[path[0]] == 1 && path[0]=='effective_start_date')}">Effective Dates</li>
+          <li (click)="sortTable('is_tier',order['is_tier'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='is_tier') , 'asc': (order[path[0]] == 1 && path[0]=='is_tier')}">Type</li>
+          <li (click)="sortTable('is_active',order['is_active'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='is_active') , 'asc': (order[path[0]] == 1 && path[0]=='is_active')}">Status</li>
+        </ul>
+      </div>
+      <div [ngClass]="{'fee-schedule-group-list': (isOpenFromPlanSettings && feeScheduleList.length > 9)}">
+      <div class="list-body fee-schedule-list-body active"  *ngFor="let feeSchedule of feeScheduleList | Sorting:path:order[path[0]]"  >
+        <a (dblclick)="selectActiveFeeSchedule(feeSchedule)"  [ngClass]="{'active':selectedIndex==feeSchedule.id}">
+          <div *ngIf="isOpenFromPlanSettings" class="checkbox-col">
+            <div class="form-check">
+              <input class="form-check-input" [(ngModel)]="feeSchedule.selected" type="checkbox" (click)="selectFeeSchedule(feeSchedule,$event)" [ngModelOptions]="{ standalone : true }">
+              <span class="checkmark"></span>
+              <label class="form-check-label" for=""></label>
+            </div>
+          </div>
+          <div>{{feeSchedule.name}}</div>
+          <div>
+            {{feeSchedule.effective_start_date | date:'MM/dd/yyyy' }}
+            <span *ngIf="feeSchedule.effective_end_date && feeSchedule.effective_end_date!='0000-00-00'"> - {{feeSchedule.effective_end_date | date:'MM/dd/yyyy' }}</span>
+
+          </div>
+          <div *ngIf="feeSchedule.is_tier==1"> Tier</div>
+          <div *ngIf="feeSchedule.is_tier==0"> Standard</div>
+          <div *ngIf="feeSchedule.is_active==1"><span class="status-icon active"></span> Active</div>
+          <div *ngIf="feeSchedule.is_active==0"><span class="status-icon"></span> Inactive</div>
+        
+        </a>
+        <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks" *ngIf="!isOpenFromPlanSettings">
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+              <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                  <li *ngIf="feeSchedule.is_active==true && this.view == 'popup'"><a class="dropdown-item" (click)="selectActiveFeeSchedule(feeSchedule)"><i class="action-select"></i> Select</a></li>
+                <li *ngIf="IsViewOnly"><a class="dropdown-item" (click)="viewFeeSchedule(feeSchedule);" ><i class="fa fa-eye"></i> View</a></li>
+                <li><a class="dropdown-item" (click)="viewFeeScheduleDetail(feeScheduleDetailPopup,feeSchedule);" ><i class="fa fa-eye"></i> View FS Detail</a></li>
+                  <li *ngIf="!IsViewOnly"><a class="dropdown-item" (click)="editFeeSchedule(feeSchedule);" ><i class=" action-edit"></i> Edit</a></li>
+                  <li *ngIf="!IsViewOnly"><a class="dropdown-item"  (click)="deleteFeeSchedule(feeSchedule.id,deleteFeeSchedulePopup)"><i class=" action-remove"></i> Remove</a></li>
+                  <li *ngIf="feeSchedule.is_active==1 && !IsViewOnly"><a  class="dropdown-item action-deactivate" (click)="changeFeeScheduleStatus(feeSchedule)"><i class="action-deactivate"></i> Deactivate</a></li>
+                  <li *ngIf="feeSchedule.is_active==0 && !IsViewOnly"><a  class="dropdown-item action-active" (click)="changeFeeScheduleStatus(feeSchedule)"><i class="action-active"></i> Activate</a></li> 
+              </ul>
+            </li>
+          </ul>
+      
+      </div>
+    </div>
+    </div>
+  </div>
+  
+  
+  <div class="pagination-listing" *ngIf="this.feeScheduleList.length!=0 && !isOpenFromPlanSettings">
+      <ngb-pagination class="d-flex justify-content-center" (pageChange)=loadFeeScheduleListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks"   aria-label="Default pagination"></ngb-pagination>
+      <div class="pagination-counter">
+          Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+      </div>
+  </div>
+   
+
+  <ng-template #deleteFeeSchedulePopup let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="specialty-modal-basic-title">Remove Fee Schedule</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="sm-modal-body">
+      <span>Are you sure you want to remove the selected fee schedule?</span>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+      <button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+    </div>
+    </ng-template>
+    
+    <ng-template #feeScheduleDetailPopup let-c="close" let-d="dismiss">
+      <div class="modal-header">
+        <h4 class="modal-title" id="specialty-modal-basic-title">Fee Schedule Detail</h4>
+        <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="sm-modal-body">
+        <app-fee-schedule-detail [feeScheduleID]="feeScheduleID"></app-fee-schedule-detail>
+      </div>
+      </ng-template>
+    
+  
+  
+  

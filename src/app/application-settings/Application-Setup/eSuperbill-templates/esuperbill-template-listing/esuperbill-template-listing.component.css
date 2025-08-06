@@ -1,0 +1,7 @@
+
+.template-list > ul li:nth-child(1),.template-list-body a div:nth-child(1){ width: 17.5%; }
+.template-list > ul li:nth-child(2),.template-list-body a div:nth-child(2){ width: 17.5%; }
+.template-list > ul li:nth-child(3),.template-list-body a div:nth-child(3){ width: 17.5%; }
+.template-list > ul li:nth-child(4),.template-list-body a div:nth-child(4){ width: 17.5%; }
+.template-list > ul li:nth-child(5),.template-list-body a div:nth-child(5){ width: 16%; }
+.template-list > ul li:nth-child(6),.template-list-body a div:nth-child(6){ width: 14%; }

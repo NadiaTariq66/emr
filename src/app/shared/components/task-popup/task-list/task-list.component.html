@@ -1,0 +1,166 @@
+
+<div class="card-widget mb-15">
+  <div class="card-widget-header">
+    <i class="ic_grain"></i> Tasks & Alerts
+    <div class="add-patient-dropdown">
+        <a  placement="top" ngbTooltip="Add Task" class="ic_add_large" (click)="openAddTaskPopup(addUserTaskFormPopup)"></a>
+    </div>
+    <app-search-options [searchOptions]="searchOptions" [defaultOptions]="defaultOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+    <div class="clearfix"></div>
+  </div>
+  <div class="card-widget-body">
+    <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)"  (getAdvanceSearchFormValue)="getAdvanceSearchFormValue($event)"></app-search-form>
+    <div class="list task-list mt-20">
+        <ul>
+            <li (click)="sortTable('title',order['title'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='title') , 'asc': (order[path[0]] == 1 && path[0]=='title')}">Task</li>
+            <li (click)="sortTable('type_title',order['type_title'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='type_title') , 'asc': (order[path[0]] == 1 && path[0]=='type_title')}">Type</li>
+            <li (click)="sortTable('created',order['created'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='created') , 'asc': (order[path[0]] == 1 && path[0]=='created')}">Created</li>
+            <li>Assigned To</li>
+            <li (click)="sortTable('priority_title',order['priority_title'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='priority_title') , 'asc': (order[path[0]] == 1 && path[0]=='priority_title')}">Priority</li>
+            <li (click)="sortTable('status_title',order['status_title'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='status_title') , 'asc': (order[path[0]] == 1 && path[0]=='status_title')}">Status / Location</li>
+            <li (click)="sortTable('start_on',order['start_on'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='start_on') , 'asc': (order[path[0]] == 1 && path[0]=='start_on')}">Start Date</li>
+            <li (click)="sortTable('due_time',order['due_time'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='due_time') , 'asc': (order[path[0]] == 1 && path[0]=='due_time')}">Due Date</li>
+            <li>Notes</li>
+
+        </ul>
+    </div>
+    <div class="list-body task-list-body list-body active" *ngFor="let task of taskList | Sorting:path:order[path[0]]">
+        <a (click)="selectedIndex=task.id" [ngClass]="{'active':selectedIndex==task.id}">
+          <div>
+            <a class="customLink" (click)="openAddTaskPopup(addUserTaskFormPopup,task.id)">{{task.title}}</a>
+          </div>
+          <div>{{task.type_title}}
+            <a *ngIf="task.type == 'view_document' && task.entity_id != '' && task.entity_id > 0 && task.entity_data != null" class="pull-right eye_" placement="top"  ngbTooltip="View Document" (click)="viewDocument(task,viewDocumentRef)">
+              <i class="fa fa-eye"></i>
+            </a>
+          </div>
+          <div>{{task.created_by_name}} {{task.created | _Date:'MM/dd/yyyy h:mm a'}}</div>
+          <div>
+            <span *ngIf="task.assigned_to_name">{{task.assigned_to_name}}</span>
+            <ng-container *ngIf="!task.assigned_to_name && task.groups.length>0">
+              <span *ngFor="let group of task.groups" style="display: block;">
+                <span class="user-group-ic"></span>
+                <span [ngbTooltip]="group.user_names_in_group">({{group.user_array.length}}) {{group.name}} </span>
+              </span>
+            </ng-container>
+          </div>
+          <div class="task-list">
+            <span [ngClass]="{'badge-danger' : task.priority=='high','badge-warning' : task.priority=='medium','badge-success' : task.priority=='low'}" class="badge">{{task.priority_title}}</span>
+          </div>
+          <div>{{task.status_title}} / {{task.location_name}}</div>
+          <div>{{task.start_on | _Date:'MM/dd/yyyy'}}</div>
+          <div class="red-color">{{task.due_time | _Date:'MM/dd/yyyy'}}</div>
+          <div>
+            <div class="d-flex align-items-center">
+              <a  class="mr-2 pt-6" (click)="openTaskNotesPopup(task,taskNotesPopup)">
+                <i placement="top" [ngClass]="{'has-notes':task.description.length>0}"  [ngbTooltip]="task.description" class="notes-icon mt-3" aria-hidden="true"></i>
+              </a>
+              <a [ngClass]="{'mr-24':!(task.status!='cancelled' && task.document_uuid != '' && task.status=='completed')}" (click)="openTaskReviewHistoryPopup(task,taskReviewHistoryPopup)" class="ml-2 pt-6">
+                <i placement="top"  class="fa fa-comment" aria-hidden="true"></i>
+              </a>
+              <a *ngIf="task.status!='cancelled' && task.document_uuid != '' && task.status=='completed'" class="ml-2 eye_" placement="top"  ngbTooltip="Quick Preview Document Review" (click)="viewDocument(task,viewDocumentRef,task.document_uuid,'Preview')">
+                <i class="fa fa-eye mt-8"></i>
+              </a>
+              <a *ngIf="task.attachment_uuid.length > 0" class="" placement="top"  (click)="viewDocument(task,viewDocumentRef,task.attachment_data.attachment_uuid,task.attachment_data.title)" [ngbTooltip]="task.attachment_data.title">
+                <i class="fa fa-paperclip attachmentIcon"></i>
+              </a>
+            </div>
+          </div>
+        </a>
+    </div>
+  </div>
+</div>
+<div class="pagination-listing" *ngIf="this.taskList.length!=0">
+  <ngb-pagination class="d-flex justify-content-center" (pageChange)=loadTaskListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+  <div class="pagination-counter">
+          Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+  </div>
+</div>
+
+
+
+<ng-template #viewDocumentRef let-c="close" let-d="dismiss">
+    <div class="modal-header">
+        <h4 class="modal-title" id="modal-basic-title">{{documentTitle}}</h4>
+        <button type="button"class="close-gray" aria-label="Close" (click)="d('Cross click')">
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="view-modal-body">
+        <iframe 
+        width="100%"
+        height="100%"
+        [src]='this.viewDocURL | SafeUrl'></iframe>
+    </div>
+  </ng-template>
+
+  <ng-template #taskNotesPopup let-c="close" let-d="dismiss">
+    <div class="modal-header">
+        <h4 class="modal-title" id="modal-basic-title" style="font-size: 15px;">{{taskNotesPopupTitle}}</h4>
+        <button type="button"class="close-gray" aria-label="Close" (click)="d('Cross click')">
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form [formGroup]="taskNotesForm">
+           <div class="form-row">
+              <div class="form-group col-md-12 mb-3">
+                <label>Notes</label>
+                <textarea rows="7" formControlName="description" class="form-control" id="notes" placeholder="Enter Notes" ></textarea>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group col-md-12 mb-3">
+                <label>Review Remarks</label>
+                <textarea rows="7" formControlName="comments" class="form-control" id="comments" placeholder="Enter Comments" ></textarea>
+              </div>
+            </div>
+        </form>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-normal btn-primary" type="button" (click)="saveTaskNotes()">Save</button>
+        <button class="btn-normal btn-default" type="button" (click)="c('Save click')">Cancel</button>
+      </div>
+  </ng-template>
+
+  <ng-template #taskReviewHistoryPopup let-c="close" let-d="dismiss">
+    <div class="modal-header">
+        <h4 class="modal-title" id="modal-basic-title" style="font-size: 15px;">{{taskNotesPopupTitle}}</h4>
+        <button type="button"class="close-gray" aria-label="Close" (click)="d('Cross click')">
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="form-row" *ngIf="taskHistoryRemarks">
+          <div class="form-group col-md-12 mb-3">
+            <b>Remarks: {{taskHistoryRemarks.review_remarks}}</b>
+          </div>
+        </div>
+        <div class="form-row" *ngIf="taskHistoryRemarks">
+          <div class="form-group col-md-12 mb-3">
+            Added by <b>{{taskHistoryRemarks.added_by}}</b> on <b>{{taskHistoryRemarks.added_on | _Date:'MM/dd/yyyy h:mm a'}}</b>
+          </div>
+        </div>
+        <div class="form-row" *ngIf="!taskHistoryRemarks">
+          <div class="form-group col-md-12 mb-3 text-center">
+            No review history found.
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-normal btn-default" type="button" (click)="c('Save click')">Cancel</button>
+      </div>
+  </ng-template>
+
+  <ng-template #addUserTaskFormPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Add Task</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+      <app-add-task [view]="'popup'" [taskID]="selectedTaskID" [patientObj]="selectedPatientObj" (taskAdded)="taskAdded($event)"></app-add-task>
+  </div>  
+</ng-template>
+ 

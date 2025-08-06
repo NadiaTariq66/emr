@@ -1,0 +1,61 @@
+<div class="card-widget mt-15 mb-15">
+  <div class="card-widget-header">
+    <i class="ic_grain"></i> Billing Settings
+  </div>
+  <div class="card-widget-body">
+		<form class="needs-validation" novalidate="" [formGroup]="billingSettingForm" (submit)="saveBillingSettingsForm()">
+      <div class="sub-heading mt33"><i class="ic_grain"></i> CCM/RPM Setting</div>
+      <div class="form-row">
+        <div class="col-md-2 mb-3" >
+          <div class="form-check">
+              <input formControlName="auto_generate_ccm_bill" class="form-check-input" id="auto_generate_ccm_bill" type="checkbox" >
+              <span class="checkmark"></span>
+              <label class="form-check-label" for="auto_generate_ccm_bill"> Auto Generate CCM/RPM Bill</label>
+            </div>
+        </div>
+      </div>
+      <div class="sub-heading mt33"><i class="ic_grain"></i> Hold Claims Setting</div>
+      <div class="form-row">
+        <div class="col-md-2 mb-3" >
+          <div class="form-check">
+            <input formControlName="is_hold_claim_assignment" class="form-check-input" id="is_hold_claim_assignment" type="checkbox" (change)="onHoldClaimsChange($event)">
+            <span class="checkmark"></span>
+            <label class="form-check-label" for="is_hold_claim_assignment">Hold/Assign Claims</label>
+          </div>
+        </div>
+        <div class="col-md-2 mb-3" *ngIf="this.form.is_hold_claim_assignment.value">
+          <div class="form-check">
+            <input formControlName="is_required_hold_reason" class="form-check-input" id="is_required_hold_reason" type="checkbox" >
+            <span class="checkmark"></span>
+            <label class="form-check-label" for="is_required_hold_reason">Hold Claims with Reason</label>
+          </div>
+        </div>
+      </div> 
+      <div class="sub-heading mt33"><i class="ic_grain"></i> Charge with Followup Note Setting</div>
+      <div class="form-row">
+        <div class="col-md-4 mb-3" >
+          <div class="form-check mt-21">
+            <input formControlName="charge_with_followup_note" class="form-check-input" id="charge_with_followup_note" type="checkbox" >
+            <span class="checkmark"></span>
+            <label class="form-check-label" for="charge_with_followup_note"> Save Charge With Followup Note</label>
+          </div>
+        </div>
+      </div>
+      <div class="sub-heading mt33"><i class="ic_grain"></i> Default Practice Provider Setting</div>
+      <div class="form-row">
+        <div class="form-group col-md-3">
+          <label for="type">Provider</label>
+          <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && billingSettingForm.controls['practice_provider_id'].status=='INVALID' }">
+            <ng-select [clearable]="true" [searchable]="true" formControlName="practice_provider_id" placeholder="Choose.." [ngClass]="{ 'is-invalid': formSubmitted && billingSettingForm.controls['practice_provider_id'].status=='INVALID' }">
+              <ng-option [value]="provider.User.id" *ngFor="let provider of providersList">{{provider.User.name}}</ng-option>
+            </ng-select>
+            <div class="invalid-feedback">
+              Provider is required
+            </div>    
+           </div>
+        </div>
+      </div>
+      <div class="text-right mt-15"><button class="btn-normal btn-primary" type="submit">Save</button></div>
+    </form>
+	</div>
+</div>

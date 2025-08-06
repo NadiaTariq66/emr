@@ -1,0 +1,90 @@
+
+<div class="card-widget mb-15">
+  <div class="card-widget-header">
+          <i class="ic_grain"></i> Ledger Accounts
+          <div class="add-patient-dropdown">
+              <a (click)="addLedgerAccount();" placement="top" ngbTooltip="Add Ledger Account"  class="ic_add_large"></a>
+   </div>
+          
+   <app-search-options [searchOptions]="searchOptions"  [defaultOptions]="defaultOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+
+      <div class="pull-right">
+      <div class="patient-search pull-left">
+          <form (ngSubmit)="searchkeywordLedgerAccount()">
+                  <input (keyup)="checkKeywordSearch($event)" autocomplete="off"  type="text" class="form-control" name="LedgerAccountSearch" id="LedgerAccountSearch" aria-describedby="LedgerAccountSearch"  [(ngModel)]="LedgerAccountSearchField"  placeholder="Search your Ledger Account, Description..." />
+                  <button (click)="clearKeywordSearch()" *ngIf="LedgerAccountSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+                          <span aria-hidden="true"></span>
+                  </button>
+                  <button  class="btn patient-search-btn" type="submit"><i></i></button>
+                  <div class="clearfix"></div>
+          </form>
+      </div>
+      </div>
+      <div class="clearfix"></div>
+      </div>
+<div class="card-widget-body">
+
+  <app-search-form [formData]="searchForm"  [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" ></app-search-form>
+
+<div class="list ledgerAccount-list mt-20">
+    <ul>
+        <li (click)="sortTable('short_name',order['short_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='short_name') , 'asc': (order[path[0]] == 1 && path[0]=='short_name')}">Short Name</li>
+        <li (click)="sortTable('description',order['description'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='description') , 'asc': (order[path[0]] == 1 && path[0]=='description')}">Description</li>
+        <li (click)="sortTable('type_name',order['type_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='type_name') , 'asc': (order[path[0]] == 1 && path[0]=='type_name')}">Type</li>
+        <li (click)="sortTable('apply_to_name',order['apply_to_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='apply_to_name') , 'asc': (order[path[0]] == 1 && path[0]=='apply_to_name')}">Apply To</li>
+        <li (click)="sortTable('system_category_name',order['system_category_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='system_category_name') , 'asc': (order[path[0]] == 1 && path[0]=='system_category_name')}">System Category</li>
+        <li (click)="sortTable('is_active',order['is_active'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='is_active') , 'asc': (order[path[0]] == 1 && path[0]=='is_active')}">Status</li>
+    </ul>
+</div>
+<div class="list-body ledgerAccount-list-body list-body active" *ngFor="let ledgerAccount of LedgerAccountList  | Sorting:path:order[path[0]]">
+    <a  (click)="selectedIndex=ledgerAccount.id" [ngClass]="{'active':selectedIndex==ledgerAccount.id}">
+      <div>{{ledgerAccount.short_name}}</div>
+      <div>{{ledgerAccount.description}}</div>
+      <div>{{ledgerAccount.type_name}}</div>
+      <div>{{ledgerAccount.apply_to_name}}</div>
+      <div>{{ledgerAccount.system_category_name}}</div>
+  
+      <div *ngIf="ledgerAccount.is_active==true"><span class="status-icon active"></span> Active</div>
+      <div *ngIf="ledgerAccount.is_active==false"><span class="status-icon"></span> Inactive</div>
+
+    </a>
+    <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+              <li class="nav-item dropdown">
+                  <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                  <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                          <li><a class="dropdown-item" (click)="editLedgerAccount(ledgerAccount)"><i class="action-edit"></i> Edit</a></li>
+                          <li><a class="dropdown-item"  (click)="deleteLedgerAccount(ledgerAccount.id,deleteLedgerAccountPopup)"><i class="action-remove"></i> Remove</a></li>
+                          <li *ngIf="ledgerAccount.is_active==true"><a  class="dropdown-item action-deactivate" (click)="changeLedgerAccountStatus(ledgerAccount)"><i class="action-deactivate"></i> Deactivate</a></li>
+                          <li *ngIf="ledgerAccount.is_active==false"><a  class="dropdown-item action-active" (click)="changeLedgerAccountStatus(ledgerAccount)"><i class="action-active"></i> Activate</a></li> 
+
+                  </ul>
+              </li>
+          </ul>
+</div>
+
+</div>
+</div>
+<!-- Begin Pagination -->
+<div class="pagination-listing" *ngIf="this.LedgerAccountList.length!=0">
+    <ngb-pagination class="d-flex justify-content-center" (pageChange)=loadLedgerAccountListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks"  aria-label="Default pagination"></ngb-pagination>
+    <div class="pagination-counter">
+            Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+    </div>
+    </div>
+<!-- End Pagination -->
+
+<ng-template #deleteLedgerAccountPopup let-c="close" let-d="dismiss">
+<div class="modal-header">
+<h4 class="modal-title" id="specialty-modal-basic-title">Remove Ledger Account</h4>
+<button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+  <span aria-hidden="true"></span>
+</button>
+</div>
+<div class="sm-modal-body">
+<span>Are you sure you want to remove the selected Ledger Account?</span>
+</div>
+<div class="modal-footer">
+<button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+<button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+</div>
+</ng-template>

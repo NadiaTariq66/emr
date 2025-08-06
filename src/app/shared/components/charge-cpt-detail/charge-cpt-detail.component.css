@@ -1,0 +1,14 @@
+.charge-detail-list > ul li:nth-child(1), .charge-detail-body a div:nth-child(1){width: 33.33%;}
+.charge-detail-list > ul li:nth-child(2), .charge-detail-body a div:nth-child(2){width: 33.33%;}
+.charge-detail-list > ul li:nth-child(3), .charge-detail-body a div:nth-child(3){width: 33.33%;}
+.total_row a div{
+    font-weight: bold;
+}
+.total_row a div:nth-child(2){text-align: right;}
+.empty_row{
+    text-align: center;
+    padding: 10px;
+}
+.charge-detail-body a > div:last-child{
+    padding-right: 0 !important;
+}

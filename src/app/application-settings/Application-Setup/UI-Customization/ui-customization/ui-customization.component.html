@@ -1,0 +1,142 @@
+<div class="card-widget mt-15 mb-15">
+  <div class="card-widget-header">
+    <i class="ic_grain"></i> Theme Settings
+  </div>
+  <div>
+  <div class="d-flex mt-12">
+    <label for="lblfilterwhitch" class="lbl-all pull-left">Customize Theme</label>
+    <div class="btn-radio pull-left">
+      <label class="switch" [ngClass]="{ 'right' : default_theme_settings, 'left' : !default_theme_settings }" >
+        <input id="lblfilterwhitch" [(ngModel)]="default_theme_settings" (change)="changeDefaultSetting()" name="lblfilterwhitch" type="checkbox">
+        <span class="slider round"></span>
+      </label>
+    </div>
+    <label for="lblfilterwhitch" class="lbl-assigne pull-left">Default Theme</label>
+  </div>
+</div>
+  <div class="card-widget-body">
+    <ng-container *ngIf="!default_theme_settings">
+		<form class="needs-validation" novalidate="" [formGroup]="uiSettingForm" (submit)="saveUiCustomizationForm()">
+      <div class="sub-heading mt33"><i class="ic_grain"></i> Form Fields Input</div>
+      <div class="form-row">
+        <div class="form-group" style="width: 100px;">
+          <label class="form-radio mt10"> Font Color:</label>
+        </div>
+        <div class="form-group ml-20">
+          <input [(colorPicker)]="input_font_color" [style.background]="input_font_color"/>
+        </div>
+        <div class="form-group" style="width: 110px;">
+          <label class="form-radio mt10"> Font Weight:</label>
+        </div>
+        <div class="form-group ml-20" style="width: 100px;">
+          <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && uiSettingForm.controls['input_font_weight'].status=='INVALID' }">
+            <ng-select [clearable]="false"  class="custom" placeholder="Choose.." [searchable]="false" formControlName="input_font_weight" [ngClass]="{ 'is-invalid': formSubmitted && uiSettingForm.controls['input_font_weight'].status=='INVALID' }">
+                <ng-option value="100">100</ng-option>
+                <ng-option value="200">200</ng-option>
+                <ng-option value="300">300</ng-option>
+                <ng-option value="400">400</ng-option>
+                <ng-option value="500">500</ng-option>
+                <ng-option value="600">600</ng-option>
+
+              </ng-select> 
+              <div class="invalid-feedback">
+                Table is required
+              </div>
+          </div>
+        </div>
+      </div>
+      <div class="sub-heading mt33"><i class="ic_grain"></i> Form Field Placeholder</div>
+      <div class="form-row">
+        <div class="form-group" style="width: 100px;">
+          <label class="form-radio mt10"> Font Color:</label>
+        </div>
+        <div class="form-group ml-20">
+          <input [(colorPicker)]="placeholder_font_color" [style.background]="placeholder_font_color"/>
+        </div>
+        <div class="form-group" style="width: 110px;">
+          <label class="form-radio mt10"> Font Weight:</label>
+        </div>
+        <div class="form-group ml-20" style="width: 100px;">
+          <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && uiSettingForm.controls['placeholder_font_weight'].status=='INVALID' }">
+            <ng-select [clearable]="false"  class="custom" placeholder="Choose.." [searchable]="false" formControlName="placeholder_font_weight" [ngClass]="{ 'is-invalid': formSubmitted && uiSettingForm.controls['placeholder_font_weight'].status=='INVALID' }">
+                <ng-option value="100">100</ng-option>
+                <ng-option value="200">200</ng-option>
+                <ng-option value="300">300</ng-option>
+                <ng-option value="400">400</ng-option>
+                <ng-option value="500">500</ng-option>
+                <ng-option value="600">600</ng-option>
+              </ng-select> 
+              <div class="invalid-feedback">
+                Table is required
+              </div>
+          </div>
+        </div>
+      </div>
+      <div class="sub-heading mt33"><i class="ic_grain"></i> Form Fields Label</div>
+      <div class="form-row">
+        <div class="form-group" style="width: 100px;">
+          <label class="form-radio mt10"> Font Color:</label>
+        </div>
+        <div class="form-group ml-20">
+          <input [(colorPicker)]="form_label_font_color" [style.background]="form_label_font_color"/>
+        </div>
+        <div class="form-group" style="width: 110px;">
+          <label class="form-radio mt10"> Font Weight:</label>
+        </div>
+        <div class="form-group ml-20" style="width: 100px;">
+          <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && uiSettingForm.controls['form_label_font_weight'].status=='INVALID' }">
+            <ng-select [clearable]="false"  class="custom" placeholder="Choose.." [searchable]="false" formControlName="form_label_font_weight" [ngClass]="{ 'is-invalid': formSubmitted && uiSettingForm.controls['form_label_font_weight'].status=='INVALID' }">
+                <ng-option value="100">100</ng-option>
+                <ng-option value="200">200</ng-option>
+                <ng-option value="300">300</ng-option>
+                <ng-option value="400">400</ng-option>
+                <ng-option value="500">500</ng-option>
+                <ng-option value="600">600</ng-option>
+              </ng-select> 
+              <div class="invalid-feedback">
+                Table is required
+              </div>
+          </div>
+        </div>
+      </div>
+      <div class="sub-heading mt33"><i class="ic_grain"></i> Table</div>
+      <div class="form-row">
+        <div class="form-group" style="width: 100px;">
+          <label class="form-radio mt10"> Font Color:</label>
+        </div>
+        <div class="form-group ml-20">
+          <input [(colorPicker)]="table_font_color" [style.background]="table_font_color"/>
+        </div>
+        <div class="form-group" style="width: 110px;">
+          <label class="form-radio mt10"> Font Weight:</label>
+        </div>
+        <div class="form-group ml-20" style="width: 100px;">
+          <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && uiSettingForm.controls['table_font_weight'].status=='INVALID' }">
+            <ng-select [clearable]="false"  class="custom" placeholder="Choose.." [searchable]="false" formControlName="table_font_weight" [ngClass]="{ 'is-invalid': formSubmitted && uiSettingForm.controls['table_font_weight'].status=='INVALID' }">
+                <ng-option value="100">100</ng-option>
+                <ng-option value="200">200</ng-option>
+                <ng-option value="300">300</ng-option>
+                <ng-option value="400">400</ng-option>
+                <ng-option value="500">500</ng-option>
+                <ng-option value="600">600</ng-option>
+              </ng-select> 
+              <div class="invalid-feedback">
+                Table is required
+              </div>
+          </div>
+        </div>
+      </div>
+      <div class="sub-heading mt33"><i class="ic_grain"></i> Sidebar</div>
+      <div class="form-row">
+        <div class="form-group" style="width: 100px;">
+          <label class="form-radio mt10"> Font Color:</label>
+        </div>
+        <div class="form-group ml-20">
+          <input [(colorPicker)]="sidebar_font_color" [style.background]="sidebar_font_color"/>
+        </div>
+      </div>
+      <div class="text-right mt-15"><button class="btn-normal btn-primary" type="submit">Save</button></div>
+    </form>
+  </ng-container>
+	</div>
+</div>

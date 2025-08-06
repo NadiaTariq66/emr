@@ -1,0 +1,39 @@
+.admission-discharge-list > ul li:nth-child(1){width: 20%;}
+.admission-discharge-list > ul li:nth-child(2){width: 15%;}
+.admission-discharge-list > ul li:nth-child(3){width: 20%;}
+.admission-discharge-list > ul li:nth-child(4){width: 15%;}
+.admission-discharge-list > ul li:nth-child(5){width: 15%;}
+.admission-discharge-list > ul li:nth-child(6){width: 15%;}
+
+.admission-discharge-list-body a > div:nth-child(1){width: 20%;}
+.admission-discharge-list-body a > div:nth-child(2){width: 15%;}
+.admission-discharge-list-body a > div:nth-child(3){width: 20%;}
+.admission-discharge-list-body a > div:nth-child(4){width: 15%;}
+.admission-discharge-list-body a > div:nth-child(5){width: 15%;}
+.admission-discharge-list-body a > div:nth-child(6){width: 15%;padding-right: 44px;}
+
+/* .admission-collapse-list-body a {
+    background: #fbfaae !important;
+    font-weight: 450;
+    padding-left: 32px !important;
+   
+} */
+.admission-collapse-list-body {
+    font-family: Roboto-bold;
+    padding-left: 32px !important;
+}
+.admission-collapse-detailed a  {
+    padding-left: 32px;
+}
+.admission-collapse-list-body a > div:nth-child(1), .admission-collapse-detailed a > div:nth-child(1) {width: 20%;}
+.admission-collapse-list-body a > div:nth-child(2), .admission-collapse-detailed a > div:nth-child(2){width: 15%;}
+.admission-collapse-list-body a > div:nth-child(3), .admission-collapse-detailed a > div:nth-child(3){width: 20%;}
+.admission-collapse-list-body a > div:nth-child(4), .admission-collapse-detailed a > div:nth-child(4){width: 15%;}
+.admission-collapse-list-body a > div:nth-child(5), .admission-collapse-detailed a > div:nth-child(5){width: 15%;}
+.admission-collapse-list-body a > div:nth-child(6), .admission-collapse-detailed a > div:nth-child(6){width: 15%;}
+
+.admission-child {
+    border: 1px solid whitesmoke;
+    margin: 10px;
+}
+

@@ -1,0 +1,249 @@
+.sm-patient-box{
+	margin: 124px 0px 0 82px;
+    background-color: #f4f8fb;
+    padding: 15px 15px 15px 0;
+    z-index: 1000;
+}
+.m-l266{margin-left: 266px;}
+.sm-patient-box .main-tabs {
+    margin: 46px 0;
+}
+.sm-patient-box .quick-links{
+	margin-top: 46px;
+}
+.sm-box{
+	float:left; 
+	margin-right:20px; 
+	width: 490px;	
+	border-radius: 3px;	
+	background-color: #FFFFFF;	
+	box-shadow: 0 0 14px 0 rgba(0,0,0,0.07);
+	padding: 20px;
+}
+.sm-box .col-md-9, .sm-box .col-md-3{padding-left: 5px;padding-right: 5px;}
+
+.sm-box img{
+	width:66px;
+	height: 66px;
+	border-radius: 50%;
+	margin-left: 5px;
+}
+.sm-box h2{
+    margin-bottom: 5px;
+    font-size: 18px;
+    color: #434343;
+    font-weight: 500;
+    float: left;
+}
+.sm-box a{
+	background: url(../../../assets/images/call-icon.svg) no-repeat scroll 0 0 transparent;
+    float: left;
+    width: 24px;
+    height: 24px;
+    background-size: 100%;
+    margin-left: 11px;
+    margin-top: -5px;
+}
+.sm-box p{
+	margin-bottom: 5px;
+    font-size: 12px;
+    color: #434343;
+    font-weight: 300;
+}
+.sm-box p strong{font-weight: 500;}
+
+.close-patient{
+    cursor: pointer;
+        
+}
+.ic-close-patient{
+  cursor: pointer;
+    position: absolute;
+    top: 16px;
+    right: 15px;
+    left: initial ;
+}
+.ic-close-patient i{
+    background: url(../../../assets/images/close-gray.svg) no-repeat scroll 0 0 transparent; 
+    width: 14px;
+    height: 14px;
+    background-size: 100%;
+    margin-top: 0px;
+    border: none;
+    float: left;
+    cursor: pointer;
+    margin-left: 15px;
+    margin-right: 12px;
+}
+.close-gray {
+    width: 14px;
+    height: 14px;
+    background-size: 100%;
+    margin-top: 0px;
+    border: none;
+    cursor: pointer;
+    margin-left: 15px;
+    margin-right: 12px;
+}
+.patient-profile-pic {
+    text-align: center;
+    width: 141px;
+    position: relative;
+    margin: 20px;
+}
+.patient-details .patient-large-image {
+    position: relative;
+    margin: 0;
+}
+.upload-profile-btn {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    right: 0;
+    text-align: center;
+    vertical-align: middle;
+    opacity: 0;
+    transition: opacity 0.3s linear;
+}
+.upload-profile-btn:hover {
+    opacity: 1;
+}
+.upload-profile-btn input[type="file"]{
+    font-size: 0;
+    display: none;
+}
+.upload-profile-btn label {
+    background: #fff;
+    border: 1px solid #ddd;
+    height: 40px;
+    margin-top: 38px;
+    width: 40px;
+    font-size: 16px;
+    padding: 7px 0;
+    border-radius: 50%;
+    text-align: center;
+    cursor: pointer;
+}
+.sm-patient-box .upload-profile-btn label  {
+    margin-top: 16px;
+    height: 35px;
+    width: 35px;
+    font-size: 13px;
+    margin-left: 6px;
+}
+.sm-patient-box .patient-profile-pic {
+    width: auto;
+    margin: 0;
+}
+.sub-tabs-content{
+    position: relative;
+    z-index: 999; 
+    border: 2px solid red;
+  }
+
+.patient-list-icons {
+    float: left;
+    margin-top: 4px;
+    margin-right: 10px;
+}
+.patient-banner-scroll-icons {
+    float: right;
+}
+.sm-slider-left {
+    margin-right: -390px !important;
+}
+.patient-alert{
+    width: auto;
+    padding: 5px 10px;
+    border-radius: 5px;
+    color: white;
+    display: inline-block;
+}
+.patient-alert-sm{
+    width: auto;
+    padding: 4px;
+    border-radius: 5px;
+    color: white;
+    display: inline-block;
+}
+.pregnant-alert-tag {
+    background-color: #ff9800a6; /* Orange */
+}
+
+.family-planning-alert-tag {
+    background-color: #2196F3; /* Blue */
+}
+
+.aco-alert-tag {
+    background-color: #4CAF50; /* Green */
+}
+
+.qmb-alert-tag {
+    background-color: #7eb027; /* Purple */
+}
+.adm-loc-alert-tag{background-color: #04b650;}
+.switch-left-label{
+color: rgb(139, 0, 0);
+}
+.tp-alert-tag{
+    background-color: #c413ed;
+}
+.alert-title{
+font-size: 15px;
+font-weight: bold;
+}
+.deceasedDateBanner{
+    font-weight: 600;
+    padding: 4px;
+    border-radius: 3px;   
+}
+.deceasedDateStickyScroll{
+    font-size: 12px !important;
+}
+.deceasedDate{
+    margin-left: 10px;
+}
+.btn-aside{
+    background-color: #04b650;
+    border-radius: 4px;
+    color: #fff;
+    padding: 1px 9px;
+    cursor: pointer;
+}
+.ml-75 {
+    margin-left: 75px;
+}
+.ml-36 {
+    margin-left: 36px;
+}
+.ml-38 {
+    margin-left: 38px;
+}
+.ml-57 {
+    margin-left: 57px;
+}
+.horizontal-container {
+    display: flex; 
+    flex-wrap: wrap;
+}
+.patient_access{
+    box-shadow: 0 0 14px 0 rgba(0, 0, 0, 0.07);
+    background-color: #fff;
+    margin-top: 4px;
+    padding: 15px;
+    font-size: 14px;
+    font-weight: 300;
+ }
+ .empty_data{
+    padding: 5px;
+    color: red;
+    text-align: center;
+ }
+.patient-alert-text{
+    background-color: #ff9800a6;
+    width: auto;
+    padding: 5px;
+    border-radius: 5px;
+}
+.matrix-alert-tag{background-color: #15bddd;}

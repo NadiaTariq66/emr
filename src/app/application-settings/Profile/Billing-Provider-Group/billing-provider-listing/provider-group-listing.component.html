@@ -1,0 +1,101 @@
+<div class="card-widget mb-15">
+    <div class="card-widget-header clearfix">
+      <div class="card-widget-heading">
+        <i class="ic_grain"></i> {{provider_type == 'billing'?'Billing':'Pay to'}} Providers Group
+        <!-- <a [routerLink]="['/setting/profile/add-billing-provider']" class="ic_add_large"></a> -->
+        <div class="add-patient-dropdown">
+          <a (click)="addProviderGroupRoute()" placement="top" ngbTooltip="Add {{provider_type == 'billing'?'Billing':'Pay to'}} Providers Group"  class="ic_add_large"></a>
+        </div>
+        <app-search-options [searchOptions]="searchOptions"  [defaultOptions]="defaultOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+      </div>
+      <div class="pull-right">
+        <div class="patient-search" [ngClass]="{'pull-right' : isOpenFromPlanSettings,'pull-left': !isOpenFromPlanSettings}">
+          <form (ngSubmit)="searchBillingProviderByKeyword()">
+            <input (keyup)="checkKeywordSearch($event)" autocomplete="off"  type="text" class="form-control" name="billingProviderSearch" id="patientSearch" aria-describedby="patientSearchPanel" placeholder="Search by Name, Speciality, NPI, Tax Number...." [(ngModel)]="billingProviderSearchKeyword" />
+            <button (click)="clearKeywordSearch()" *ngIf="billingProviderSearchKeyword!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+              <span aria-hidden="true"></span>
+            </button>
+            <button  class="btn patient-search-btn" type="submit"><i></i></button>
+            <div class="clearfix"></div>
+          </form>
+        </div>
+      </div>
+      <div class="quick-nav-slider pull-right mt7" *ngIf="isOpenFromPlanSettings">
+        <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+        <div class="quick-nav-slider-content bulk-action-menu">
+          <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+              <li><a class="fa fa-check-circle text-success apply-provider-icon" (click)="submitBillingProviderGroup()" placement="top" ngbTooltip="Apply Selected Groups"></a></li>
+          </ul>
+        </div>
+    </div>
+    </div>
+    <div class="card-widget-body">
+      <app-search-form [formData]="advancedSearchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" ></app-search-form>
+      <div class="list billing-provider-list mt-20">
+        <ul>
+          <li *ngIf="isOpenFromPlanSettings" class="checkbox-col">
+            <div class="form-check">
+              <input class="form-check-input" [checked]="isSelectAll" (click)="selectAll()" type="checkbox" >
+              <span class="checkmark"></span>
+              <label class="form-check-label" for=""> </label>
+            </div>
+          </li> 
+          <li (click)="sortTable('name',order['name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='name') , 'asc': (order[path[0]] == 1 && path[0]=='name')}">Group</li>
+          <li (click)="sortTable('npi',order['npi'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='npi') , 'asc': (order[path[0]] == 1 && path[0]=='npi')}">NPI</li>
+          <li (click)="sortTable('tax_id',order['tax_id'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='tax_id') , 'asc': (order[path[0]] == 1 && path[0]=='tax_id')}">Tax ID</li>
+          <li (click)="sortTable('is_active',order['is_active'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='is_active') , 'asc': (order[path[0]] == 1 && path[0]=='is_active')}">Status</li>
+          <!-- <li>Status</li> -->
+        </ul>
+      </div>
+      <div [ngClass]="{'plan-billing-group-list': (isOpenFromPlanSettings && providerGroupList.length > 9)}">
+      <div class="list-body billing-provider-list-body" *ngFor="let g of providerGroupList | Sorting:path:order[path[0]]">
+        <a (dblclick)="selectProvider(g)" [ngClass]="{'active':selectedIndex==g.id}">
+        <div *ngIf="isOpenFromPlanSettings" class="checkbox-col">
+          <div class="form-check">
+            <input class="form-check-input" [(ngModel)]="g.selected" type="checkbox" (click)="selectBillingProvider(g,$event)" [ngModelOptions]="{ standalone : true }">
+            <span class="checkmark"></span>
+            <label class="form-check-label" for=""></label>
+          </div>
+        </div>
+        <div>{{g.name}}</div>
+        <div>{{g.npi || "-"}}</div>
+        <div>{{(g.tax_id) || '-'}}</div>
+        <div *ngIf="g.is_active==true"><span class="status-icon active"></span> Active</div>
+			<div *ngIf="g.is_active==false"><span class="status-icon "></span>Inactive</div>
+
+      </a>
+          <ul ngbDropdown class="navbar-nav actionLinks">
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+            <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+              <li *ngIf="g.is_active==true && this.view == 'popup'"><a class="dropdown-item" (click)="selectProvider(g)"><i class="action-select"></i> Select</a></li>
+              <li><a class="dropdown-item" (click)="addEditProvidersGroup(g.id)"><i class="action-edit"></i> Edit</a></li>
+              <!-- <li><a class="dropdown-item" (click)="removeProviderGroup(g,deleteProviderPopup)"><i class="action-remove"></i> Remove</a></li> -->
+              <li><a class="dropdown-item" (click)="toggleActivateProvidersGroup(g)"><i [ngClass]="{'action-active':g.is_active == false,'action-deactivate':g.is_active != false}"></i> {{g.is_active == false?'Activate':'Deactivate'}}</a></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+      </div>
+    </div>
+  </div>
+  <div class="clearfix"></div>
+  <div class="pagination-listing" *ngIf="billingProviderPagination.total != 0 && !isOpenFromPlanSettings">
+    <ngb-pagination class="d-flex justify-content-center" (pageChange)=changeProviderGroupListingPage($event) [rotate]="billingProviderPagination.rotate" [ellipses]="billingProviderPagination.ellipses"  [maxSize]="billingProviderPagination.maxSize" [collectionSize]="this.billingProviderPagination.collectionSize" [pageSize]="this.billingProviderPagination.limit"  [(page)]="this.billingProviderPagination.page" [boundaryLinks]="billingProviderPagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+    <div class="pagination-counter">Displaying {{((billingProviderPagination.page * billingProviderPagination.limit)-billingProviderPagination.limit)+1}} - {{(billingProviderPagination.limit*billingProviderPagination.page) > billingProviderPagination.collectionSize?billingProviderPagination.collectionSize:billingProviderPagination.limit*billingProviderPagination.page}} of {{ billingProviderPagination.collectionSize}}</div>
+  </div>
+  <ng-template #deleteProviderPopup let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="speciality-modal-basic-title">Remove {{provider_type == 'billing'?'Billing':'Pay to'}} Providers Group</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="sm-modal-body">
+      <span>Are you sure you want to remove the selected provider group?</span>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+      <button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+    </div>
+  </ng-template>

@@ -1,0 +1,30 @@
+<div [formGroup]="settings.form" class="itemSearchInput ic_search_autocomplete" >
+  <input *ngIf="isLookup==true" id="typeahead-http" (focusout)="onFocusOutInput($event,referralLookup)" #referralLookup="ngbTypeahead" type="text" class="form-control" (selectItem)="selectedItem($event)" [formControl]="settings.inputControl" [inputFormatter]="formatterWrapper()" [ngbTypeahead]="itemSearch" [resultTemplate]="rt" placeholder="Type min. 3 characters" [ngClass]="{'is-invalid' : formSubmitted && settings.inputControl.status=='INVALID'}" />
+  <input *ngIf="isLookup==false" id="typeahead-http" type="text" class="form-control"  [formControl]="settings.inputControl" placeholder="Type Here.." [ngClass]="{'is-invalid' : formSubmitted}"/>
+  <button [ngClass]="{'cross-with-no-popup' : isPopup==false}"  (click)="clearKeywordSearch()" *ngIf="(settings.inputControl.value||settings.inputControl.value!='') && showInputLoader==false"  type="button" class="close-gray clear-input-popup-search" aria-label="Close">
+    <span aria-hidden="true"></span>
+  </button>
+  <div class="lookup-loader-search" *ngIf="showInputLoader && isLookup==true" >
+    <img src="../assets/images/input_loader.gif" />
+  </div>
+  <div class="invalid-feedback">
+    <span *ngIf="searchFailed">Sorry, suggestions could not be loaded.</span>
+    <span *ngIf="settings.inputControl.hasError('pattern')">{{label}} is expired.</span>
+    <span *ngIf="settings.inputControl.custom_message">{{settings.inputControl.custom_message}}</span>
+  </div>
+  <a *ngIf="isPopup==true" (click)="displayItemsListPopup(referralListPopup)" class=""><i></i></a>
+</div>
+<ng-template #rt let-r="result" let-t="term">
+  {{ r.name}}
+</ng-template>
+<ng-template #referralListPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Select {{modalTitle}}</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-referral-listing [pid]="this.pid" [popupSettings]="popupSettings" (popupResults)="selectItemFromList($event)" (updatedReferral)="referralAfterUpdate($event)" ></app-referral-listing>
+  </div>
+</ng-template>

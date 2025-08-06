@@ -1,0 +1,47 @@
+.comments {
+    height: 100px;
+}
+.hospice-list .row {
+    margin-bottom: 10px;
+}
+.hospice-list .row strong {
+    margin-right: 3px;
+}
+
+
+.history-list > ul li:nth-child(1), .history-list-body a div:nth-child(1){width: 15%;}
+.history-list > ul li:nth-child(2), .history-list-body a div:nth-child(2){width: 20%;}
+.history-list > ul li:nth-child(3), .history-list-body a div:nth-child(3){width: 15%;}
+.history-list > ul li:nth-child(4), .history-list-body a div:nth-child(4){width: 20%;}
+.history-list > ul li:nth-child(5), .history-list-body a div:nth-child(5){width: 20%;}
+.history-list > ul li:nth-child(6), .history-list-body a div:nth-child(6){width: 10%;}
+
+.history-list.isHomeHealth > ul li:nth-child(1), .history-list-body.isHomeHealth a div:nth-child(1){width: 20%;}
+.history-list.isHomeHealth > ul li:nth-child(3), .history-list-body.isHomeHealth a div:nth-child(3){width: 20%;}
+
+.hospiceCommentsHistoryListCls {
+    max-height: 150px;
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+.table {
+    width: 100%;
+    max-width: 100%;
+    margin-bottom: 20px;
+}
+.hospiceCommentsHistoryListCls .bx-content-custom {
+    border-bottom: 1px solid #ccc;
+    padding: 3px 0;
+}
+.mt5 {
+    margin-top: 5px !important;
+}
+.text-right {
+    text-align: right;
+}
+.popup-scroller {
+    height: 455px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border: none !important;
+}

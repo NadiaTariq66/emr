@@ -1,0 +1,44 @@
+
+.payment-overdue-list > ul li:nth-child(1), .payment-overdue-list-body a > div:nth-child(1){ width: 15%;}
+.payment-overdue-list > ul li:nth-child(2), .payment-overdue-list-body a > div:nth-child(2){ width: 13%;}
+.payment-overdue-list > ul li:nth-child(3), .payment-overdue-list-body a > div:nth-child(3){ width: 12%;}
+.payment-overdue-list > ul li:nth-child(4), .payment-overdue-list-body a > div:nth-child(4){ width: 14%;}
+.payment-overdue-list > ul li:nth-child(5), .payment-overdue-list-body a > div:nth-child(5){ width: 12%;}
+.payment-overdue-list > ul li:nth-child(6), .payment-overdue-list-body a > div:nth-child(6){ width: 14%;}
+.payment-overdue-list > ul li:nth-child(7), .payment-overdue-list-body a > div:nth-child(7){ width: 20%;}
+
+/* IF isDental Enabled */
+.payment-overdue-list.isDentalEnabled > ul li:nth-child(1), .payment-overdue-list-body.isDentalEnabled a > div:nth-child(1){ width: 13%;}
+.payment-overdue-list.isDentalEnabled > ul li:nth-child(2), .payment-overdue-list-body.isDentalEnabled a > div:nth-child(2){ width: 13%;}
+.payment-overdue-list.isDentalEnabled > ul li:nth-child(3), .payment-overdue-list-body.isDentalEnabled a > div:nth-child(3){ width: 14%;}
+.payment-overdue-list.isDentalEnabled > ul li:nth-child(4), .payment-overdue-list-body.isDentalEnabled a > div:nth-child(4){ width: 13%;}
+.payment-overdue-list.isDentalEnabled > ul li:nth-child(5), .payment-overdue-list-body.isDentalEnabled a > div:nth-child(5){ width: 11%;}
+.payment-overdue-list.isDentalEnabled > ul li:nth-child(6), .payment-overdue-list-body.isDentalEnabled a > div:nth-child(6){ width: 10%;}
+.payment-overdue-list.isDentalEnabled > ul li:nth-child(7), .payment-overdue-list-body.isDentalEnabled a > div:nth-child(7){ width: 13%;}
+.payment-overdue-list.isDentalEnabled > ul li:nth-child(8), .payment-overdue-list-body.isDentalEnabled a > div:nth-child(8){ width: 13%;}
+.info-icon {
+    color: orange;
+    padding-left: 10px;
+    font-size: 16px;
+}
+.pagination-overdue-listing{
+    position: relative;
+    display: flex;
+    justify-content: center;
+}
+.pagination-overdue-listing .pagination{
+    margin-right: 44px;
+}
+.pagination-overdue-listing .pagination-number{
+    position: absolute;
+    right: 0;
+    top: 40px;
+    font-size: 12px;
+    color: #434343;
+  }
+.pagination-overdue-listing .pagination-limit{
+    margin-top: 10px;
+    font-size: 12px;
+    width: 100px;
+    color: #434343;
+}

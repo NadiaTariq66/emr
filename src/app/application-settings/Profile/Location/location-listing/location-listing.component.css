@@ -1,0 +1,37 @@
+
+.location-list > ul li:nth-child(1), .location-list-body a div:nth-child(1){width: 12%;}
+.location-list > ul li:nth-child(2), .location-list-body a div:nth-child(2){width: 17%;}
+.location-list > ul li:nth-child(3), .location-list-body a div:nth-child(3){width: 8%;}
+.location-list > ul li:nth-child(4), .location-list-body a div:nth-child(4){width: 12%;}
+.location-list > ul li:nth-child(5), .location-list-body a div:nth-child(5){width: 9%;}
+.location-list > ul li:nth-child(6), .location-list-body a div:nth-child(6){width: 10%;}
+.location-list > ul li:nth-child(7), .location-list-body a div:nth-child(7){width: 6%;}
+.location-list > ul li:nth-child(8), .location-list-body a div:nth-child(8){width: 8%;}
+.location-list > ul li:nth-child(9), .location-list-body a div:nth-child(9){width: 9%;}
+.location-list > ul li:nth-child(10), .location-list-body a div:nth-child(10){width: 14%;}
+
+.location-list.is-open-from-fee-schedule > ul li:nth-child(1), .location-list-body.is-open-from-fee-schedule a div:nth-child(1){width: 2%;}
+.location-list.is-open-from-fee-schedule > ul li:nth-child(2), .location-list-body.is-open-from-fee-schedule a div:nth-child(2){width: 12%;}
+.location-list.is-open-from-fee-schedule > ul li:nth-child(3), .location-list-body.is-open-from-fee-schedule a div:nth-child(3){width: 15%;}
+.location-list.is-open-from-fee-schedule > ul li:nth-child(7), .location-list-body.is-open-from-fee-schedule a div:nth-child(7){width: 10%;}
+.location-list.is-open-from-fee-schedule > ul li:nth-child(8), .location-list-body.is-open-from-fee-schedule a div:nth-child(8){width: 6%;}
+.location-list.is-open-from-fee-schedule > ul li:nth-child(10), .location-list-body.is-open-from-fee-schedule a div:nth-child(10){width: 9%;}
+.location-list.is-open-from-fee-schedule > ul li:nth-child(11), .location-list-body.is-open-from-fee-schedule a div:nth-child(11){width: 13%;}
+
+.action-view-loc{
+    width: 15px;
+    position: relative;
+    top: 5px;
+}
+.apply-location-icon{
+    margin-top: 6px;
+    font-size: 26px;
+}
+.checkbox-col {
+    width: 42px !important;
+}
+.fee-schedule-location-list{
+    overflow-x: hidden;
+    overflow-y: auto;
+    max-height: 660px;
+  }

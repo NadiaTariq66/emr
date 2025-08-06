@@ -1,0 +1,188 @@
+<a ngbTooltip="View ACO Details" placement="top" (click)="open(content)"><button class="btn btn-primary aco" type="button">ACO</button></a>
+
+<ng-template #content let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">ACO</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('close')">
+      <span aria-hidden="true"></span>
+    </button>
+
+  </div>
+  <div class="modal-body">
+      <div>
+        <div class="row">
+            <div class="col-10">
+                <strong>ACO:</strong> <span [ngClass]="{ 'red-color': currentPatient.aco_status == 'revoked'}"> {{currentPatient.aco_status_title ? currentPatient.aco_status_title : 'InActive'}}</span> 
+            </div>
+            <div class="col-2 text-right" *ngIf="currentPatient.is_aco_patient == '1' && currentPatient.aco_status == 'active'">
+                <button class="btn btn-primary btn-sm" (click)="openAcoEnrollmentPopup(acoEnrollmentPopupContent,true)">Edit</button>
+            </div>
+        </div>
+        <ng-container *ngIf="currentPatient.aco_status == 'active' || currentPatient.aco_status == 'reactivate'">
+          <div class="row">
+            <div class="col-12">
+              <strong>ACO Name:</strong> {{currentPatient.aco_details.type || 'N/A'}} 
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-12">
+              <strong>Status:</strong> {{currentPatient.aco_details.type_status || 'N/A'}} 
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-12">
+              <strong>ACO Program:</strong> {{currentPatient.aco_details.program_name || 'N/A'}} 
+            </div>
+          </div>
+          <div class="row" *ngIf="currentPatient.aco_details.reactivated_on">
+            <div class="col-12">
+              <strong>Reactivated On:</strong> {{currentPatient.aco_details.reactivated_on | _Date:'MM/dd/yyyy'}} 
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-12">
+              <strong>Enrolled On:</strong> {{currentPatient.aco_details.created | _Date:'MM/dd/yyyy'}} 
+            </div>
+          </div>
+        <div class="row">
+          <div class="col-12">
+            <strong>Enrolled By:</strong> {{currentPatient.aco_details.created_by_name}}
+          </div>
+        </div>
+        </ng-container>
+        <ng-container *ngIf="currentPatient.aco_status == 'excluded'">
+          <div class="row">
+            <div class="col-12">
+              <strong>Excluded Reason:</strong> {{currentPatient.aco_details.excluded_reason || 'N/A'}} 
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-12">
+              <strong>Excluded On:</strong> {{currentPatient.aco_details.created | _Date:'MM/dd/yyyy'}} 
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-12">
+              <strong>Excluded By:</strong> {{currentPatient.aco_details.created_by_name}} 
+            </div>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="currentPatient.aco_status == 'revoked'">
+          <div class="row">
+            <div class="col-12">
+              <strong>Revoked Reason:</strong> {{currentPatient.aco_details.excluded_reason || 'N/A'}} 
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-12">
+              <strong>Revoked On:</strong> {{currentPatient.aco_details.created | _Date:'MM/dd/yyyy'}} 
+            </div>
+          </div>
+          <div class="row">
+            <div class="col-12">
+              <strong>Revoked By:</strong> {{currentPatient.aco_details.created_by_name}} 
+            </div>
+          </div>
+        </ng-container>
+        </div>     
+  </div>
+  <div class="modal-footer">
+    <button *ngIf="currentPatient.aco_status!='active' && currentPatient.aco_status!='enrolled' && currentPatient.aco_status!='paused' && currentPatient.aco_status!='revoked'" type="button" class="btn btn-primary btn-sm m5" (click)="openAcoEnrollmentPopup(acoEnrollmentPopupContent)">ACO: Enroll Patient</button> 
+    <button *ngIf="currentPatient.aco_status!='active' && currentPatient.aco_status!='enrolled' && currentPatient.aco_status!='paused' && currentPatient.aco_status!='revoked' && currentPatient.aco_status!='excluded'" class="btn btn-primary btn-sm m5" (click)="openAcoStatusUpdatePopup(acoStatusUpdatePopupContent,'exclude')">Mark Excluded for ACO</button>
+    <button *ngIf="(currentPatient.aco_status=='active' || currentPatient.aco_status=='paused' || currentPatient.aco_status=='excluded')" class="btn btn-danger btn-sm m5" (click)="openAcoStatusUpdatePopup(acoStatusUpdatePopupContent,'revoke')">Revoke ACO</button>
+    <button *ngIf="currentPatient.aco_status=='revoked'" class="btn btn-primary btn-sm m5" (click)="openAcoStatusUpdatePopup(acoStatusUpdatePopupContent,'reactivate')">Reactivate</button>
+  </div>
+</ng-template>
+
+<ng-template #acoStatusUpdatePopupContent let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">{{updatePopupStatusTitle}} ACO Reason</h4>
+      <!-- <h4 *ngIf="!patientStatus" class="modal-title" id="modal-basic-title">Active Patient</h4> -->
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('close')">
+        <span aria-hidden="true"></span>
+      </button>
+
+    </div>
+    <div class="sm-modal-body">
+        <form class="needs-validation" [formGroup]="acoEnrollmentForm" >
+       <div class="normal-font mb-15">
+            <span>Are you sure you want to {{updatePopupStatus}} this patient for ACO?</span>
+        </div>
+        <div class="form-row">
+        <div class="form-group col-md-12 mb-12">
+            <label for="comments">Reason</label>
+            <span class="fieldRequired">*</span>
+            <textarea formControlName="excluded_reason" [ngClass]="{'is-invalid' : acoFormSubmitted && acoEnrollmentForm.controls['excluded_reason'].status=='INVALID'}" class="form-control" id="comments" rows="5"></textarea>
+            <div class="invalid-feedback"> 
+              Reason is required
+            </div>
+        </div>
+      </div>
+        </form>
+    </div>
+    
+    <div class="modal-footer">
+        <button type="button" class="btn btn-primary" (click)="updateAcoStatus()">Save</button>
+    </div>
+</ng-template>
+
+<ng-template #acoEnrollmentPopupContent let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">ACO Enrollment</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('close')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="sm-modal-body">
+        <form class="needs-validation" novalidate=""  [formGroup]="acoEnrollmentForm" *ngIf="aco_types.length > 0">
+        <div class="form-row">
+          <div class="form-group col-md-12 mb-12">
+              <label for="aco_name">ACO Name</label>
+              <span class="fieldRequired">*</span>
+              <div class="ng-select-wrap" [ngClass]="{'is-invalid' : acoFormSubmitted && acoEnrollmentForm.controls['state_configuration_id'].status=='INVALID'}">
+              <ng-select placeholder="Choose.." formControlName="state_configuration_id" [ngClass]="{'is-invalid' : acoFormSubmitted && acoEnrollmentForm.controls['state_configuration_id'].status=='INVALID'}" class="custom" id="aco_name">
+                  <ng-option *ngFor="let aco of aco_types" [value]="aco.key">{{aco.value}}-{{aco.state_code}}</ng-option>
+              </ng-select>
+              <div class="invalid-feedback"> 
+                ACO Name is required
+              </div>
+              </div>
+          </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group col-md-12 mb-12">
+            <label for="aco_status">Status</label>
+            <div class="ng-select-wrap">
+            <ng-select placeholder="Choose.." formControlName="type_status" [ngClass]="{'is-invalid' : acoFormSubmitted && acoEnrollmentForm.controls['type_status'].status=='INVALID'}" class="custom" id="aco_status">
+                <ng-option *ngFor="let status of aco_statuses" [value]="status.key">{{status.value}}</ng-option>
+            </ng-select>
+            <div class="invalid-feedback"> 
+              ACO Status is required
+            </div>
+            </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group col-md-12 mb-12">
+            <label for="aco_program">ACO Program</label>
+            <div class="ng-select-wrap">
+            <ng-select formControlName="program_configuration_id" [ngClass]="{'is-invalid' : acoFormSubmitted && acoEnrollmentForm.controls['program_configuration_id'].status=='INVALID'}" class="custom" id="aco_program">
+                <ng-option *ngFor="let program of aco_programs" [value]="program.key">{{program.value}}</ng-option>
+            </ng-select>
+            <div class="invalid-feedback"> 
+              ACO Program is required
+            </div>
+            </div>
+        </div>
+      </div>
+        </form>
+        <div class="row" *ngIf="aco_types.length == 0">
+            <div class="col-12">
+              <p class="red-color">No ACO types found please add <strong>ACO State Configuration</strong> from <strong>Settings</strong></p> 
+            </div>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button *ngIf="aco_types.length > 0" type="button" class="btn btn-primary" (click)="saveAcoEnrollment()">Save</button>
+    </div>
+</ng-template>

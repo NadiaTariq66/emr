@@ -1,0 +1,18 @@
+.claims-search-list > ul li:nth-child(1), .claims-search-list-body a > div:nth-child(1){width: 5%;}
+.claims-search-list > ul li:nth-child(2), .claims-search-list-body a > div:nth-child(2){ width: 7%;}
+.claims-search-list > ul li:nth-child(3), .claims-search-list-body a > div:nth-child(3){width: 8%;}
+.claims-search-list > ul li:nth-child(4), .claims-search-list-body a > div:nth-child(4){width: 7%;}
+.claims-search-list > ul li:nth-child(5), .claims-search-list-body a > div:nth-child(5){width: 9%;}
+.claims-search-list > ul li:nth-child(6), .claims-search-list-body a > div:nth-child(6){width: 11%;}
+.claims-search-list > ul li:nth-child(7), .claims-search-list-body a > div:nth-child(7){width: 8%;}
+.claims-search-list > ul li:nth-child(8), .claims-search-list-body a > div:nth-child(8){width: 8%;}
+.claims-search-list > ul li:nth-child(9), .claims-search-list-body a > div:nth-child(9){width: 7%;}
+.claims-search-list > ul li:nth-child(10), .claims-search-list-body a > div:nth-child(10){width: 7%;}
+.claims-search-list > ul li:nth-child(11), .claims-search-list-body a > div:nth-child(11){ width: 7%;}
+.claims-search-list > ul li:nth-child(12), .claims-search-list-body a > div:nth-child(12){ width: 9%;}
+.claims-search-list > ul li:nth-child(13), .claims-search-list-body a > div:nth-child(13){ width: 10%;}
+
+.attachmentIcon {
+    font-size: 20px;
+    margin-top: 15px;
+}

@@ -1,0 +1,418 @@
+@import url('https://fonts.googleapis.com/css?family=Poppins:300,400,500,500i,600,700&display=swap');
+@import "~bootstrap/dist/css/bootstrap.css";
+@import "../../../../assets/css/custom.css";
+@import "../../../../assets/css/responsive.css";
+.patient-statement-invoice-wrap {
+    font-family: 'Poppins', sans-serif;
+}
+.ipms-table {
+	width: 100%;
+	max-width: 100%;
+	border-collapse: collapse;
+    border-spacing: 0;
+    font-size: 13px;
+    border: 1px solid #000;
+}
+.ipms-table.summit-practice-table {
+    border:1px solid #000;
+}
+.ipms-table thead > tr td, .ipms-table thead > tr th {
+	padding: 15px 10px;
+    color: #fff;
+    font-size: 13px;
+    font-weight: normal;
+}
+.ipms-table tbody>tr>td, .ipms-table tbody>tr>th {
+	padding: 10px 5px;
+	vertical-align: top;
+  /* border-top: 1px solid #ddd; */
+  border-top: 1px solid #000;
+  font-size: 13px;
+  font-weight: 500;
+  color: #000;
+
+}
+.ipms-table.summit-practice-table tbody>tr>td, .ipms-table.summit-practice-table tbody>tr>th {
+  border-top: 1px solid #000;
+}
+.ipms-table tbody tr.entry-row .form-group {
+    margin-bottom: 0;
+}
+.ipms-table tbody tr.entry-row:hover{
+    background-color: #f2fef6;
+}
+.patient-statement-invoice-wrap {
+    background: #fff;
+    padding: 10px;
+    display: inline-block;
+    width: 100%;
+
+}
+.patient-statement-invoice-head {
+    background: #14bd7d;
+    color: #fff;
+    padding: 12px 32px;
+}
+.summit-patient-statement-invoice-head{
+    padding: 10px 32px;
+}
+.summit-patient-statement-invoice-head .invoice-head-left {
+    text-transform: uppercase;
+    font-size: 13px;
+}
+.invoice-head-left {
+    text-transform: uppercase;
+    font-size: 16px;
+    margin-top: 14px;
+}
+.invoice-head-right {
+    font-size: 16px;
+    text-transform: uppercase;
+    margin-left: 175px;
+}
+.summit-patient-statement-invoice-head .invoice-head-right {
+    font-size: 13px;
+}
+
+.invoice-head-right h3 {
+    font-size: 22px;
+}
+.summit-practice-table.invoice-head-right h3 {
+    font-size: 19px;
+}
+.total-amount-label, .total-due-amount-value {
+    font-size: 16px;
+    font-weight: 600;
+    padding: 11px 0;
+}
+.total-amount-label {
+    background-color: #ccc;
+    min-width: 105px;
+}
+.total-due-amount-value {
+    background-color: #feff85;
+    min-width: 85px;
+}
+.p-statement-invoice-after-head {
+    padding: 0 ;
+    position: relative;
+}
+.bill-date-box {
+    border: 2px solid #14bd7d;
+    border-radius: 4px;
+    padding: 10px 10px;
+    width: 310px;
+    font-size: 16px;
+    font-weight: 600;
+    color: #14bd7d;
+    margin: 11px 0 25px;
+    margin-left: 32px;
+}
+.question-about-bill {
+    width: 350px;
+    float: right;
+    margin-top: 10px;
+}
+.statement-date {
+    font-size: 16px;
+    margin-top: 20px;
+    margin-bottom: 17px;
+    margin-left: 32px;
+}
+.question-about-bill h4 {
+    font-size: 18px;
+    margin-top: 20px;  
+}
+.despatch-divider {
+    position: relative;
+    text-align: center;
+}
+.despatch-divider h4 {
+    border-top: 2px dashed #bfbfbf;
+    font-size: 14px;
+    color: #929091;
+    padding-top: 10px;
+    margin: 40px 0;
+}
+.despatch-divider::after {
+    background: url('../../../../assets/images/icon_cut.png') no-repeat #fff;
+    content: '';
+    position: absolute;
+    right: 0;
+    top: -10px;
+    height: 25px;
+    width: 25px;
+    background-color: #fff;
+    padding-left: 36px;
+    background-position: right;
+}
+.pay-to-detail {
+    text-transform: uppercase;
+}
+.pay-to-detail h4 {
+    font-size: 18px;
+}
+.paper-checkbox {
+    display: inline-block;
+    width: 20px;
+    height: 20px;
+    border: 1px solid #ddd;
+    margin-right: 7px;
+    position: relative;
+    top: 5px;
+}
+.payment-detail-table {
+    text-transform: uppercase;
+    float: right;
+    width: 570px;
+}
+.payment-detail-table .ipms-table {
+    border: 1px solid #000;
+    /* border: 1px solid #ddd; */
+}
+.summit-practice-table .payment-detail-table .ipms-table {
+    border: 1px solid #000;
+}
+.payment-detail-table > table tr td, .payment-detail-table > table tr td {
+    padding: 5px 15px;
+}
+
+.ipms-table.detailed-summary-table:not(.summit-practice-table) > thead>tr>th:nth-child(1) { width: 85px }
+.ipms-table.detailed-summary-table:not(.summit-practice-table) > thead>tr>th:nth-child(2) { width: 90px }
+.ipms-table.detailed-summary-table:not(.summit-practice-table) > thead>tr>th:nth-child(4) { width: 85px }
+.ipms-table.detailed-summary-table:not(.summit-practice-table) > thead>tr>th:nth-child(5) { width: 130px }
+.ipms-table.detailed-summary-table:not(.summit-practice-table) > thead>tr>th:nth-child(6) { width: 120px }
+.ipms-table.detailed-summary-table:not(.summit-practice-table) > thead>tr>th:nth-child(7) { width: 105px }
+.ipms-table.detailed-summary-table:not(.summit-practice-table) > thead>tr>th:nth-child(8) { width: 85px }
+
+.ipms-table.detailed-summary-table.summit-practice-table>thead>tr>th:nth-child(1) { width: 9%  }
+.ipms-table.detailed-summary-table.summit-practice-table>thead>tr>th:nth-child(2) { width: 7%  }
+.ipms-table.detailed-summary-table.summit-practice-table>thead>tr>th:nth-child(3) { width: 18% }
+.ipms-table.detailed-summary-table.summit-practice-table>thead>tr>th:nth-child(4) { width: 16% }
+.ipms-table.detailed-summary-table.summit-practice-table>thead>tr>th:nth-child(5) { width: 10%  }
+.ipms-table.detailed-summary-table.summit-practice-table>thead>tr>th:nth-child(6) { width: 7% }
+.ipms-table.detailed-summary-table.summit-practice-table>thead>tr>th:nth-child(7) { width: 10%  }
+.ipms-table.detailed-summary-table.summit-practice-table>thead>tr>th:nth-child(8) { width: 9%  }
+.ipms-table.detailed-summary-table.summit-practice-table>thead>tr>th:nth-child(9) { width: 7%  }
+.ipms-table.detailed-summary-table.summit-practice-table>thead>tr>th:nth-child(10) { width: 7%  }
+
+/* .ipms-table.detailed-summary-table.summit-practice-table>thead>tr>th:nth-child(3) { } */
+
+.ipms-table.detailed-summary-table.DNG-practice-table>thead>tr>th:nth-child(1) { width: 8%  }
+.ipms-table.detailed-summary-table.DNG-practice-table>thead>tr>th:nth-child(2) { width: 8%  }
+.ipms-table.detailed-summary-table.DNG-practice-table>thead>tr>th:nth-child(3) { width: 10% !important }
+.ipms-table.detailed-summary-table.DNG-practice-table>thead>tr>th:nth-child(4) { width: 9% }
+.ipms-table.detailed-summary-table.DNG-practice-table>thead>tr>th:nth-child(5) { width: 8% }
+.ipms-table.detailed-summary-table.DNG-practice-table>thead>tr>th:nth-child(6) { width: 8% }
+.ipms-table.detailed-summary-table.DNG-practice-table>thead>tr>th:nth-child(7) { width: 7% }
+.ipms-table.detailed-summary-table.DNG-practice-table>thead>tr>th:nth-child(8) { width: 6% }
+.ipms-table.detailed-summary-table.DNG-practice-table>thead>tr>th:nth-child(9) { width: 8% }
+.ipms-table.detailed-summary-table.DNG-practice-table>thead>tr>th:nth-child(10) { width: 8%  }
+.ipms-table.detailed-summary-table.DNG-practice-table>thead>tr>th:nth-child(11) { width: 8% }
+.ipms-table.detailed-summary-table.DNG-practice-table>thead>tr>th:nth-child(12) { width: 8%  }
+.ipms-table.detailed-summary-table.DNG-practice-table>thead>tr>th:nth-child(13) { width: 4%  }
+
+.border-row td {
+    border: 1px solid #000;   
+    /* border: 1px solid #ddd;    */
+}
+.payment-detail-head-cell {
+    background-color: #c9c9c9;
+    width: 100px;
+}
+.payment-detail-table .total-cell {
+    background-color: #0fb47a;
+    color: #fff;
+}
+.payment-detail-table label {
+    margin-bottom: 20px;
+}
+.invoice-bottom-address {
+    text-transform: uppercase;
+    margin-top: 50px;
+    display: inline-block;
+    color: black;
+    font-weight: 600;
+    font-size: 18px;
+}
+
+.patient-statement-invoice-wrap.print {
+	padding:20px;
+}
+.detailed-summary-section.print {
+    min-height:510px;
+}
+.statement-entry-bottom {
+    width: 100%;
+    border-top: 1px solid #000;
+    /* border-top: 1px solid #ddd; */
+}
+.statement-entry-bottom td {
+    vertical-align: top;
+}
+.entry-bottom-col-2 table {
+    width: 275px;
+}
+.amount-due-section {
+    margin-top: 15px;
+}
+.amount-due-section table th, .amount-due-section table td{
+    border: 1px solid #000;
+    /* border: 1px solid #ddd; */
+    padding: 7px 8px !important;
+}
+.summit-practice-table table th,.summit-practice-table table td{  
+    border: 1px solid #000;
+}
+.payment-method-table {
+    width: 100%;
+}
+.print-view {
+    display: none;
+}
+@media print {
+    .view-only {
+        display: none;
+    }
+    .print-view {
+        display: block;
+    }
+    .top-42{
+        margin-top: 280px;
+    }
+    .invoice-head-right {
+        width: 380px;
+    }
+}
+.table-end-25{
+    margin-bottom: 150px;
+}
+.table-end-32{
+    margin-bottom: 150px;
+}
+.above-13{
+    margin-bottom: 300px;
+}
+.above-50{
+    margin-bottom: 0px;
+}
+.between11-25-first-table{
+    margin-bottom: 620px;
+    /* margin-bottom: 300px; */
+}
+.between16-32-remaining-tables{
+    margin-bottom: 700px;
+}
+.one-table{
+    margin-bottom: 0px;
+}
+.remaining-table-last-row{
+    margin-top: 150px;
+}
+.equal-25{
+    margin-top: 200px;
+}
+.exactly-end-32{
+    margin-bottom: 200px !important;
+}
+.qr_code{
+    position: absolute;
+    left: 46%;
+    top: 19%;
+}
+.due-string{
+    font-size: 12px;
+    text-align: left;
+    padding: 0px;
+}
+.top-border{
+    border-top: 2px solid #ebe1e1;
+}
+.statement-date-with-ref-no{
+    margin-left: 33px;
+    padding-top: 4px;
+    font-weight: bold;
+}
+.summit-between9-17-first-table{
+    margin-bottom: 620px;
+    /* margin-bottom: 300px; */
+}
+.summit-between14-31-remaining-tables {
+    margin-bottom: 700px;
+}
+.summit-exactly-end-22 {
+    margin-bottom: 200px !important;
+}
+.summit-one-table {
+    margin-bottom: 0px;
+}
+.summit-table-end-17 {
+    margin-bottom: 150px;
+}
+.summit-table-end-22 {
+    margin-bottom: 150px;
+}
+.two-lines-row{
+    height: 60px;
+}
+.qr_code_text{
+    position: absolute;
+    left: 40%;
+    top: 83%;
+    font-size: 13px;
+    font-weight: 600;
+    
+}
+.first-table-two-lines-height{
+    height:710px !important;
+}
+.first-table-one-line-height{
+    height: 770px !important;
+}
+.first-table-one-line-height-with-dunning{
+    height:730px !important;
+}
+.page-break{
+    page-break-after: always;
+}
+
+.second-page-table{
+    margin-top: 100px !important;
+    width: 100%;
+}
+.DNG-second-page-table{
+    margin-top: 200px !important;
+}
+.DNG-transparent-envelope-format{
+    font-size: 15px;
+    margin-top: 108px;
+}
+.pay-to-practice-name{
+    font-size: 20px;
+    color: black;
+    font-weight: 600;
+}
+.pay-to-address{
+    font-size: 18px;
+    color: black;
+    font-weight: 600;
+}
+.pay-to-title{
+    font-size: 16px;
+    font-weight: 550;
+    line-height: 1cm;
+}
+.ins-first-table{
+    float: left;
+    margin-right: 10px;
+}
+.plans-container{
+    display: flex;
+    justify-content: space-between;
+}
+.plan-table{
+    border-collapse: collapse;
+    width: 45%;
+}
+
+

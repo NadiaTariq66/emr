@@ -1,0 +1,557 @@
+<div class="card-widget mt-15 mb-15">
+  <div class="card-widget-header" *ngIf="this.feeSchedulePopupSettings && this.feeSchedulePopupSettings.view!='popup'">
+      <span *ngIf="feeScheduleID && feeScheduleID!=''"><i class="ic_grain" ></i> {{IsViewOnly ? 'View' : 'Edit'}} Fee Schedule</span>
+      <span *ngIf="!feeScheduleID"><i class="ic_grain" ></i> Add Fee Schedule</span>
+  <div class="pull-right">
+      <button type="button" class="close-gray" aria-label="Close" (click)="closeFeeSchedule()">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+  <div class="card-widget-body">
+    <div class="quick-nav-slider" *ngIf="!this.form.is_tier.value">
+      <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+      <div class="quick-nav-slider-content">
+        <ul [ngClass]="{'sm-slider-left':btnQuickLinksStatus==true,'sm-slider-right':btnQuickLinksStatus==false}">
+          <li><a class="filter-icon exportas-excel" (click)="exportFeeScheduleAsCSV()" placement="top" ngbTooltip="Export As Excel"></a></li>
+          <li *ngIf="!IsViewOnly"><a ngbTooltip="Import" placement="top" class="import-fee-schedule-unselected" (click)="importFeeSchedule(importFeeSchedulePopup)" ></a></li>
+          <li *ngIf="!IsViewOnly"><a ngbTooltip="Copy" placement="top" class="copy-fee-schedule-unselected" (click)="openCopyFeeSchedulePopup(copyFeeSchedulePopup)"></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="clearfix"></div>
+		<form scrollToFirstInvalid class="needs-validation" novalidate="" [formGroup]="feeScheduleForm">
+      <div class="form-row">
+              <div class="form-group col-md-3 mb-3">
+                <label for="name">Fee Schedule Name</label>
+                <span class="fieldRequired">*</span>
+                <input formControlName="name" autocomplete="off" type="text" class="form-control" id="name" placeholder="Enter Fee Schedule Name" [ngClass]="{ 'is-invalid': formSubmitted && feeScheduleForm.controls['name'].status=='INVALID' }">
+                <div class="invalid-feedback">
+                  Fee Schedule Name is required
+                </div>
+              </div>
+              <div class="form-group col-md-3 mb-3">
+                  <label for="lastName">Effective Start</label>
+                  <span class="fieldRequired">*</span>
+                  <input formControlName="effective_start_date" autocomplete="off" (click)="startD.toggle();" (dateSelect)="setEffectiveDatesLimit('effective_start_date')" ngbDatepicker #startD="ngbDatepicker" type="text" class="form-control" id="effective_start_date" placeholder="MM/DD/YYYY"  [ngClass]="{ 'is-invalid': formSubmitted && feeScheduleForm.controls['effective_start_date'].status=='INVALID' }">
+                  <div class="invalid-feedback">
+                    <span *ngIf="feeScheduleForm.controls['effective_start_date']?.errors?.required">Effective Start Date is required.</span>
+                    <span *ngIf="feeScheduleForm.controls['effective_start_date']?.errors?.ngbDate">Effective Start Date is invalid.</span>
+                  </div>
+                </div>
+                <div class="form-group col-md-3 mb-3">
+                  <label for="lastName">Effective End</label>
+                  <input formControlName="effective_end_date" autocomplete="off" [minDate]="feeScheduleForm.controls['effective_start_date'].value" (dateSelect)="setEffectiveDatesLimit('effective_end_date')" type="text" (click)="endD.toggle();" ngbDatepicker #endD="ngbDatepicker" class="form-control" id="effective_end_date" placeholder="MM/DD/YYYY" [ngClass]="{ 'is-invalid': formSubmitted && feeScheduleForm.controls['effective_end_date'].status=='INVALID' }">
+                  <div class="invalid-feedback">
+                    <span *ngIf="feeScheduleForm.controls['effective_end_date']?.errors?.required">Effective End Date is required.</span>
+                    <span *ngIf="feeScheduleForm.controls['effective_end_date']?.errors?.ngbDate">Effective End Date is invalid.</span>
+                  </div>
+                </div>
+              <div class="col-md-1">
+	              <div class="form-check mt33">
+	              	<input formControlName="is_active" class="form-check-input" id="" type="checkbox" >
+                  <span class="checkmark"></span>
+	              	<label class="form-check-label" for=""> Active </label>
+	              </div>
+              </div>
+            </div>
+            <div class="form-row">
+                <!-- <div class="form-group col-md-3 mb-3 typeAhead-Scroll">
+                    <label *ngIf="!feeScheduleForm.controls['location_id'].value || feeScheduleForm.controls['location_id'].value == ''||feeScheduleForm.controls['location_id'].value == 'all' || IsViewOnly" for="">Location</label>
+                    <a class="customLink label-link" *ngIf="feeScheduleForm.controls['location_id'].value && feeScheduleForm.controls['location_id'].value != '' && feeScheduleForm.controls['location_id'].value != 'all' && !IsViewOnly" (click)="openLocation(editLocationContent)">Location</a>
+                    <span class="fieldRequired">*</span>
+                    <app-location-search [formSubmitted]="formSubmitted" [parentForm]="feeScheduleForm" [controlName]="'location_name'" [controlID]="'location_id'" [updatedLocation] = "updatedLocation" [componentName]="'feeSchedule'"></app-location-search>
+                  </div> -->
+                  <div class="form-group col-md-3 mb-3 autocomplate-scroller">
+                    <label for="location">Location</label>
+                    <span class="fieldRequired">*</span>
+                  <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && feeScheduleForm.controls['location_id'].status=='INVALID' }">
+                    <div class="input-group listing-group">
+                    <ng-select placeholder="All" formControlName="location_id" bindLabel="name" bindValue="id" [items]="locationList" [ngClass]="{ 'is-invalid': formSubmitted && feeScheduleForm.controls['location_id'].status=='INVALID' }"
+                    (change)="onChangeLocation($event)" [multiple]="true">
+                    <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
+                      <div class="ng-value" *ngFor="let item of items | slice:0:1">
+                          <span class="ng-value-label"> {{item.name}}</span>
+                          <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
+                      </div>
+                      <div class="ng-value" *ngIf="items.length > 1">
+                          <span class="ng-value-label" [ngbTooltip]="lookupTagsTooltip(items)" placement="top">{{items.length - 1}} more...</span>
+                      </div>
+                  </ng-template>
+                    </ng-select>
+                    <div class="input-group-append">
+                      <a (click)="openLocationSearchPopup(locationContent)" class="lookup-btn" ><i class="search_icon"></i></a>
+                    </div>
+                    <div class="invalid-feedback">
+                      Location is required.
+                    </div>
+                  </div>
+                  </div>
+                  </div>
+              <div class="form-group col-md-3 mb-3 typeAhead-Scroll" [ngClass]="{'disable': isSelfPay}">
+                <label for="location">Plan</label>
+                <span class="fieldRequired">*</span>
+                <div class="label-checkbox">
+                  <div class="form-check readonly-checkbox">
+                    <input class="form-check-input" (change)="onChangeSelfPay()" id="isSelfPay" type="checkbox" [attr.disabled]="IsViewOnly ? true : null" [(ngModel)]="isSelfPay" [ngModelOptions]="{standalone: true}">
+                    <span class="checkmark"></span>
+                    <label class="form-check-label" for="isSelfPay">Self pay</label>
+                  </div>
+                </div>
+                <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': (formSubmitted && (feeScheduleForm.controls['plan_id'].status=='INVALID' || this.planErrorMessage)) }">
+                  <div class="input-group listing-group">
+                  <ng-select [placeholder]="(isSelfPay || (selectedPlans.length==0 && feeScheduleID)) ? 'Choose' : 'All'" formControlName="plan_id" bindLabel="name" bindValue="id" [items]="planList" [ngClass]="{ 'is-invalid': (formSubmitted && (feeScheduleForm.controls['plan_id'].status=='INVALID' || this.planErrorMessage)) }"
+                  (change)="onChangePlan($event)" [multiple]="true">
+                  <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
+                    <div class="ng-value" *ngFor="let item of items | slice:0:1">
+                        <span class="ng-value-label"> {{item.name}}</span>
+                        <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
+                    </div>
+                    <div class="ng-value" *ngIf="items.length > 1">
+                        <span class="ng-value-label" [ngbTooltip]="lookupTagsTooltip(items)" placement="top">{{items.length - 1}} more...</span>
+                    </div>
+                </ng-template>
+                  </ng-select>
+                  <div class="input-group-append">
+                    <a (click)="openPlanSearchPopup(planContent)" class="lookup-btn" ><i class="search_icon"></i></a>
+                  </div>
+                  <div class="invalid-feedback">
+                    Plan is required.
+                  </div>
+                </div>
+                </div>
+              </div>
+                <div class="form-group col-md-3 mb-3 autocomplate-scroller">
+                  <label for="provider_id">Rendering</label>
+                  <span class="fieldRequired">*</span>
+                <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && feeScheduleForm.controls['provider_id'].status=='INVALID' }">
+                  <div class="input-group listing-group">
+                  <ng-select placeholder="All" formControlName="provider_id" bindLabel="User.name" bindValue="User.id" [items]="providersList" [ngClass]="{ 'is-invalid': formSubmitted && feeScheduleForm.controls['provider_id'].status=='INVALID' }"
+                  (change)="onChangeProvider($event)" [multiple]="true">
+                  <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
+                    <div class="ng-value" *ngFor="let item of items | slice:0:1">
+                        <span class="ng-value-label"> {{item.User.name}}</span>
+                        <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
+                    </div>
+                    <div class="ng-value" *ngIf="items.length > 1">
+                        <span class="ng-value-label" [ngbTooltip]="providerLookupTagsTooltip(items)" placement="top">{{items.length - 1}} more...</span>
+                    </div>
+                </ng-template>
+                  </ng-select>
+                  <div class="input-group-append">
+                    <a (click)="openProviderSearchPopup(providerListing)" class="lookup-btn" ><i class="search_icon"></i></a>
+                  </div>
+                  <div class="invalid-feedback">
+                    Rendering Provider is required.
+                  </div>
+                </div>
+                </div>
+                </div>
+              <div class="clearfix"></div>
+            </div>
+            <div class="form-row" *ngIf="this.form.is_tier.value">
+              <div class="form-group col-md-3 mb-3">
+                <label for="tier_charge1">Tier 1 Charge</label>
+                <span class="fieldRequired">*</span>
+                <input formControlName="tier_charge1" type="number" class="form-control" id="tier_charge1" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && feeScheduleForm.controls['tier_charge1'].status=='INVALID' }">
+                <div class="invalid-feedback">
+                  Tier 1 Charge is required
+                </div>
+              </div>
+              <div class="form-group col-md-3 mb-3">
+                <label for="tier_charge2">Tier 2 Charge</label>
+                <span class="fieldRequired">*</span>
+                <input formControlName="tier_charge2" type="number" class="form-control" id="tier_charge2" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && feeScheduleForm.controls['tier_charge2'].status=='INVALID' }">
+                <div class="invalid-feedback">
+                  Tier 2 Charge is required
+                </div>
+              </div>
+              <div class="form-group col-md-3 mb-3">
+                <label for="tier_charge3">Tier 3 Charge</label>
+                <span class="fieldRequired">*</span>
+                <input formControlName="tier_charge3" type="number" class="form-control" id="tier_charge3" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && feeScheduleForm.controls['tier_charge3'].status=='INVALID' }">
+                <div class="invalid-feedback">
+                  Tier 3 Charge is required
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group col-md-3 mb-3">
+                <label for="comments">Comments</label>
+                <textarea formControlName="comments" class="form-control" rows="5" cols="10" id="comments" [ngClass]="{ 'is-invalid': formSubmitted && feeScheduleForm.controls['comments'].status=='INVALID' }">
+                </textarea>
+                <div class="invalid-feedback">
+                  Comments are required
+                </div>
+              </div>
+              <div class="form-group col-md-2 mb-2">
+                <label for="type">Type</label>
+                <input formControlName="type" type="text" class="form-control" id="type" readonly>
+              </div>
+              <div class="form-group col-md-2 mb-3" *ngIf="!this.form.is_tier.value && (this.current_practice == '102' || this.current_practice == '111' || this.current_practice == '1237')">
+                <label for="md_expected_fee_percentage">% of MD</label>
+                <input formControlName="md_expected_fee_percentage" type="number" class="form-control" id="md_expected_fee_percentage" placeholder="Type Here..">
+              </div>
+              <div class="form-group col-md-2 mb-3" *ngIf="!this.form.is_tier.value && (this.current_practice == '102' || this.current_practice == '111' || this.current_practice == '1237')">
+                <label for="np_expected_fee_percentage">% of NP</label>
+                <input formControlName="np_expected_fee_percentage" type="number" class="form-control" id="np_expected_fee_percentage" placeholder="Type Here..">
+              </div>
+              <div class="form-group col-md-2 mb-3" *ngIf="!this.form.is_tier.value && (this.current_practice == '102' || this.current_practice == '111' || this.current_practice == '1237')">
+                <label for="lcsw_expected_fee_percentage">% of LCSW</label>
+                <input formControlName="lcsw_expected_fee_percentage" type="number" class="form-control" id="lcsw_expected_fee_percentage" placeholder="Type Here..">
+              </div>
+            </div>
+            <div *ngIf="this.feeScheduleID" class="text-right mt-15 mb-4"><button [disabled]="IsViewOnly" [ngClass]="{'btn-default' : IsViewOnly,'btn-primary' : !IsViewOnly}" class="btn-normal" type="button" (click)="saveFeeScheduleEvt({module:'editForm'})">Save</button></div>
+            <app-shared-cpt-charge-row 
+              *ngIf="this.feeScheduleID && !IsViewOnly"
+              [feeScheduleForm]="feeScheduleForm" 
+              [formArrayName]="'newCptsInfo'" 
+              [formSubmitted]="formSubmitted" 
+              [feeScheduleID]="feeScheduleID"
+              [enablePaginatedData]="false"
+              [enableAddCPT]="true"
+              [enableSaveButton]="true"
+              [displayKeywordSearch]="false"
+              (saveFormEvt)="saveFeeScheduleEvt($event)"
+              [cptEffectiveMinDate]="this.form.effective_start_date.value"
+              [cptEffectiveMaxDate]="this.form.effective_end_date.value"
+            ></app-shared-cpt-charge-row>
+            <app-shared-cpt-charge-row 
+              [feeScheduleForm]="feeScheduleForm" 
+              [formArrayName]="'CptsInfo'" 
+              [formSubmitted]="formSubmitted" 
+              [allFeeScheduleList]="allFeeScheduleList"
+              [feeScheduleID]="feeScheduleID"
+              [enablePaginatedData]="this.feeScheduleID?true:false"
+              [enableAddCPT]="this.feeScheduleID?false:true"
+              [enableSaveButton]="this.feeScheduleID?false:true"
+              [enableSaveCPT]="true"
+              [displayKeywordSearch]="this.feeScheduleID?true:false"
+              [IsViewOnly]="IsViewOnly"
+              (saveFormEvt)="saveFeeScheduleEvt($event)"
+              [cptEffectiveMinDate]="this.form.effective_start_date.value"
+              [cptEffectiveMaxDate]="this.form.effective_end_date.value"
+            ></app-shared-cpt-charge-row>
+    </form>
+  </div>
+</div>
+
+
+
+  <ng-template #editPlanContent let-c="close" let-d="dismiss">
+    <div class="modal-header">
+        <h4 class="modal-title" id="modal-basic-title">Edit Plan</h4>
+        <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+        </button>
+    </div>
+    <div class="modal-body">
+        <app-add-plan [popupSettings]="popupSettings" (planAdded)="planAdded()" [view]="'popup'"></app-add-plan>
+    </div>
+  </ng-template>
+  <ng-template #editLocationContent let-c="close" let-d="dismiss">
+      <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title">Edit Location</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+          <span aria-hidden="true"></span>
+          </button>
+      </div>
+      <div class="modal-body">
+          <app-add-location [popupSettings]="popupSettings" (locationAdded)="locationAdded($event)"></app-add-location>
+      </div>
+    </ng-template>
+    <ng-template #editDemographicsProvider let-c="close" let-d="dismiss">
+      <div class="modal-header">
+        <h4 class="modal-title" id="modal-basic-title">Edit Provider</h4>
+        <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <app-edit-provider [popupSettings]="popupSettings" (userUpdated)="popupUserAdded($event, true)"></app-edit-provider>
+      </div>
+    </ng-template>
+    <ng-template #cptCodeLookupTemp let-cpt="result" let-t="term" >
+      {{ cpt.name}}
+    </ng-template>
+
+      <ng-template #deleteCPTChargePopup let-c="close" let-d="dismiss">
+          <div class="modal-header">
+            <h4 class="modal-title" id="specialty-modal-basic-title">Delete Procedure's Charge</h4>
+            <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+              <span aria-hidden="true"></span>
+            </button>
+          </div>
+          <div class="sm-modal-body">
+            <span>Are you sure you want to remove the selected Procedure's Charge?</span>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+            <button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+          </div>
+      </ng-template>
+      <ng-template #importFeeSchedulePopup let-c="close" let-d="dismiss">
+        <div class="modal-header">
+          <h4 class="modal-title" id="specialty-modal-basic-title">Import Fee Schedule</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('close')">
+            <span aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="sm-modal-body">
+          <form class="needs-validation" novalidate="" [formGroup]="importFeeScheduleForm">
+            <div class="form-row">
+              <div class="form-group mb-3">
+                  <div class="input-group custom-upload-wrap">
+                      <input formControlName="file_name" type="text" class="form-control" id="fileName" [ngClass]="{'is-invalid':importFeeScheduleForm.get('cpt_charge_file').status=='INVALID'}">
+                      <div class="custom-file">
+                        <input accept=".xlsx" (change)="getFeeScheduleFile($event)" type="file" id="feeScheduleImport" class="custom-file-input" id="name">
+                        <label class="custom-file-label" for="feeScheduleImport">Choose file</label>
+                      </div>
+                      <div class="invalid-feedback">
+                          <span>File is required</span>
+                      </div>
+                    </div>  
+                  <div>
+                    <span class="fieldRequired">*</span>
+                    <small>Only excel files in the following format are supported.</small>
+                  </div>
+                  <div class="file-format-wrap">
+                    <h4>File Format</h4>
+                    <div class="row">
+                        <div class="col-md-3">Column 1</div>
+                        <div class="col-md-9">5 Digit Procedure Code</div>
+                      </div>
+                      <div class="row">
+                          <div class="col-md-3">Column 2</div>
+                          <div class="col-md-9">2 Digit CPT Modifier 1</div>
+                        </div>
+                        <div class="row">
+                          <div class="col-md-3">Column 3</div>
+                          <div class="col-md-9">2 Digit CPT Modifier 2</div>
+                        </div>
+                        <div class="row">
+                          <div class="col-md-3">Column 4</div>
+                          <div class="col-md-9">2 Digit CPT Modifier 3</div>
+                        </div>
+                        <div class="row">
+                          <div class="col-md-3">Column 5</div>
+                          <div class="col-md-9">2 Digit CPT Modifier 4</div>
+                        </div>
+                        <div class="row">
+                          <div class="col-md-3">Column 6</div>
+                          <div class="col-md-9">Expected Fee Amount</div>
+                        </div>
+                        <div class="row">
+                          <div class="col-md-3">Column 7</div>
+                          <div class="col-md-9">Fee Charge Amount</div>
+                        </div>
+                        <div class="row">
+                          <div class="col-md-3">Column 8</div>
+                          <div class="col-md-9">Effective Start Date (format: MM/DD/YYYY)</div>
+                      </div>
+                      <div class="row">
+                          <div class="col-md-3">Column 9</div>
+                          <div class="col-md-9">Effective End Date (format: MM/DD/YYYY)</div>
+                      </div>
+                  </div>
+              </div>
+            </div>
+            <div class="form-row">
+                <div class="col-md-8">
+                    <div class="form-check">
+                      <input formControlName="column_head" class="form-check-input" id="colName" type="checkbox" >
+                      <span class="checkmark"></span>
+                      <label class="form-check-label" for="colName"> First row contains column headings </label>
+                    </div>
+                  </div>
+            </div>
+            <!-- <div class="form-row" *ngIf="!this.form.is_tier.value && (this.current_practice == '102' || this.current_practice == '111' || this.current_practice == '1237')">
+            <div class="form-group col-md-5 mt-12">
+              <label for="expected_fee_percentage">Percentage of Charge Amount</label>
+              <input type="number" class="form-control" id="expected_fee_percentage" [value]="feeScheduleForm.get('expected_fee_percentage').value" readonly>
+            </div>
+          </div> -->
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" (click)="uploadNewExcelFile()" class="btn btn-primary">Upload</button>
+          <button type="button" class="btn btn-default" (click)="c('close')">Cancel</button>
+        </div>
+    </ng-template>
+     
+
+    <ng-template #copyFeeSchedulePopup let-c="close" let-d="dismiss">
+        <div class="modal-header">
+          <h4 class="modal-title" id="specialty-modal-basic-title">Copy Fee Schedule</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="sm-modal-body">
+          <form class="needs-validation" [formGroup]="copyFeeScheduleForm" novalidate="" >
+           <div class="form-row">
+              <div class="form-group col-md-12 mb-3">
+                  <div class="autocomplate-scroller">
+                    <label for="service_type">Fee Schedule</label>
+                    <span class="fieldRequired">*</span>
+                    <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': copyFeeScheduleFormSubmitted && copyFeeScheduleForm.controls['fee_schedule_id'].status=='INVALID' }">
+
+                      <ng-select formControlName="fee_schedule_id" class="custom mr-2" appendTo="body" [searchable]="false" [clearable]="false" [ngClass]="{ 'is-invalid': copyFeeScheduleFormSubmitted && copyFeeScheduleForm.controls['fee_schedule_id'].status=='INVALID' }">
+                          <ng-option value="">Choose..</ng-option>
+                          <ng-option [value]="feeSchedule.id" *ngFor="let feeSchedule of feeScheduleList">{{feeSchedule.name}}</ng-option>
+                      </ng-select>
+
+                      <div class="invalid-feedback"> Fee Schedule amount is required </div>
+                    </div>
+                  </div>
+                </div>
+           </div>
+           <div class="form-row">
+              <div class="form-group col-md-4 mb-3">
+                  <div class="autocomplate-scroller">
+                    <label for="service_type">Charge Fee Amount</label>
+                    <span class="fieldRequired">*</span>
+                    <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': copyFeeScheduleFormSubmitted && copyFeeScheduleForm.controls['fee_amount_title'].status=='INVALID' }">
+                    <ng-select formControlName="fee_amount_title" appendTo="body" class="custom mr-2" [searchable]="false" [clearable]="false" [ngClass]="{ 'is-invalid': copyFeeScheduleFormSubmitted && copyFeeScheduleForm.controls['fee_amount_title'].status=='INVALID' }">
+                        <ng-option value="">Choose..</ng-option>
+                        <ng-option value="increase">Increase Fee By</ng-option>
+                        <ng-option value="decrease">Decrease Fee By</ng-option>
+                    </ng-select>
+                    <div class="invalid-feedback">Fee Schedule amount is required </div>
+                  </div>
+                  </div>
+                </div>
+                <div class="form-group col-md-8 mt-28 mb-3">
+                    <div class="input-group">
+                        <input formControlName="percentage" type="text" class="form-control" [ngClass]="{ 'is-invalid': copyFeeScheduleFormSubmitted && copyFeeScheduleForm.controls['percentage'].status=='INVALID' }">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text">%</span>
+                          </div>
+                      <div class="invalid-feedback">Percentage Amount is required </div>
+                      </div>
+                  </div>
+           </div>
+           <div class="form-row">
+              <div class="form-group col-md-4 mb-3">
+                  <div class="autocomplate-scroller">
+                    <label for="expected_fee_amount_title">Expected Fee Amount</label>
+                    <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': copyFeeScheduleFormSubmitted && copyFeeScheduleForm.controls['expected_fee_amount_title'].status=='INVALID' }">
+                    <ng-select formControlName="expected_fee_amount_title" appendTo="body" class="custom mr-2" [searchable]="false" [clearable]="false" [ngClass]="{ 'is-invalid': copyFeeScheduleFormSubmitted && copyFeeScheduleForm.controls['expected_fee_amount_title'].status=='INVALID' }">
+                        <ng-option value="">Choose..</ng-option>
+                        <ng-option value="increase">Increase Fee By</ng-option>
+                        <ng-option value="decrease">Decrease Fee By</ng-option>
+                    </ng-select>
+                    <div class="invalid-feedback">Expected Fee amount is required </div>
+                  </div>
+                  </div>
+                </div>
+                <div class="form-group col-md-8 mt-28 mb-3">
+                    <div class="input-group">
+                        <input formControlName="expected_fee_percentage" type="text" class="form-control" [ngClass]="{ 'is-invalid': copyFeeScheduleFormSubmitted && copyFeeScheduleForm.controls['expected_fee_percentage'].status=='INVALID' }">
+                        <div class="input-group-prepend">
+                            <span class="input-group-text">%</span>
+                          </div>
+                      <div class="invalid-feedback">Percentage Amount is required </div>
+                      </div>
+                  </div>
+           </div>
+          </form>
+        </div>
+        <div class="modal-footer">
+          <button type="button" (click)="copyFeeSchedule()" class="btn btn-primary">Copy</button>
+          <button type="button" class="btn btn-default" (click)="c('close')">Cancel</button>
+        </div>
+    </ng-template>
+
+    <ng-template #feeScheduleErrorPopup let-c="close" let-d="dismiss">
+      <div class="modal-header">
+        <h4 class="modal-title" id="specialty-modal-basic-title">Fee Schedule Error</h4>
+        <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form scrollToFirstInvalid class="needs-validation" novalidate="" [formGroup]="feeScheduleForm">
+          <app-shared-cpt-charge-row 
+                [feeScheduleForm]="feeScheduleForm" 
+                [formArrayName]="'errorCptsInfo'" 
+                [formSubmitted]="formSubmitted" 
+                [allFeeScheduleList]="feeScheduleErrorList"
+                [feeScheduleID]="feeScheduleID"
+                [enablePaginatedData]="true"
+                [enableAddCPT]="false"
+                [enableSaveButton]="true"
+                [module]="'resolveError'"
+                [displayCheckboxColumn]="true"
+                [displayErrorFeeScheduleQuickLinks]="true"
+                (saveFormEvt)="saveFeeScheduleEvt($event)"
+                [cptEffectiveMinDate]="this.form.effective_start_date.value"
+                [cptEffectiveMaxDate]="this.form.effective_end_date.value"
+          ></app-shared-cpt-charge-row>
+        </form>
+      </div>
+  </ng-template>
+
+  <ng-template #importedFeeScheduleListPopup let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title">Import Fee Schedule</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form scrollToFirstInvalid class="needs-validation" novalidate="" [formGroup]="feeScheduleForm">
+        <app-shared-cpt-charge-row 
+              [feeScheduleForm]="feeScheduleForm" 
+              [formArrayName]="'importCptsInfo'" 
+              [formSubmitted]="formSubmitted" 
+              [allFeeScheduleList]="importedFeeScheduleList"
+              [feeScheduleID]="feeScheduleID"
+              [enablePaginatedData]="true"
+              [enableAddCPT]="false"
+              [enableSaveButton]="true"
+              [module]="'import'"
+              [displayKeywordSearch]="true"
+              (saveFormEvt)="saveFeeScheduleEvt($event)"
+              [cptEffectiveMinDate]="this.form.effective_start_date.value"
+              [cptEffectiveMaxDate]="this.form.effective_end_date.value"
+        ></app-shared-cpt-charge-row>
+      </form>
+    </div>
+  </ng-template>
+    
+  <ng-template #locationContent let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Select Location</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+        <app-location-listing [view]="'popup'" [isOpenFromFeeSchedule]="true" (selectedLocation)="selectLocationFromList($event)"></app-location-listing>
+    </div>
+  </ng-template>
+
+  <ng-template #providerListing let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Select Provider</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <app-provider-listing [view]="'popup'" [isOpenFromFeeSchedule]="true" (selectedProvider)="selectProviderFromList($event)" [providerType] ="'rendering'"></app-provider-listing>
+    </div>
+  </ng-template>
+
+  <ng-template #planContent let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Select Plan</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+        <app-plan-listing [view]="'popup'" [isOpenFromFeeSchedule]="true" (selectedPlan)="selectPlanFromList($event)"></app-plan-listing>
+    </div>
+  </ng-template>

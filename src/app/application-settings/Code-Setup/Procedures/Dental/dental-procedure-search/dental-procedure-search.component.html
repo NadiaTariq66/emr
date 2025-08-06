@@ -1,0 +1,99 @@
+
+<div *ngIf="formType==''">
+    <div [formGroup]="parentForm" *ngIf="showDescription" class="form-group">
+        <div class="form-row">
+            <div class="form-group col-md-4">
+                <div class="form-row">
+                    <div class="col-sm-1">
+                        <div class="count-label"> {{countLabel}}</div>
+                    </div>
+                    <div class="col-sm-11">
+                        <label>{{fieldLabel}}</label>
+                        <div class="providerSearchInput typeAhead-Scroll ic_search_autocomplete ng-untouched ng-pristine ng-valid ">
+                            <!-- <input type="text" (selectItem)="selectedItem($event)" (focusout)="clearLookup($event.target.value,procedureLookupInstance)"  #procedureLookupInstance="ngbTypeahead"   [formControl]="controlName" class="form-control" placeholder="Type min. 3 characters" [ngbTypeahead]="searchProcedure" [resultTemplate]="searchProcedureList" [inputFormatter]="procedureFormatter" > -->
+                            <button (click)="clearLookupSearch()" *ngIf="(controlName?.value!=''||controlName?.value) && controlName?.status!='DISABLED' && this.showInputLoader==false " type="button" class="close-gray clear-input-group clear-input-popup-search" aria-label="Close">
+                                <span aria-hidden="true"></span>
+                            </button>
+                            <div class="lookup-loader lookup-loader-search" *ngIf="showInputLoader">
+                                <img src="../assets/images/input_loader.gif" />
+                            </div>
+                            <div class="invalid-feedback">
+                                    <span *ngIf="this.parentForm.controls[this.controlName]?.hasError('required')">Procedure is required</span>
+                                    <span *ngIf="this.parentForm.controls[this.controlName]?.hasError('maxlength')">Procedure maximum length must be 5 characters</span>
+                            </div>
+                            <a *ngIf="isPopup==true" (click)="openProcedureSearchPopup2(procedureContent)"><i></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="form-group col-md-8">
+            <label>Description</label>
+            <input type="text" class="form-control" value="{{procedureDescription}}" placeholder="Description here..." readonly>
+            </div>
+        </div>
+    </div>
+    <div [formGroup]="parentForm" *ngIf="!showDescription" class="form-group">
+        <label>{{fieldLabel}}</label>
+        <div class="providerSearchInput ic_search_autocomplete ng-untouched ng-pristine ng-valid custom-typeAhead-Scroll">
+            <input type="text" (selectItem)="selectedItem($event)" (keydown)="typeaheadKeydown($event,procedureLookupInstance)" (focusout)="clearLookup($event.target.value,procedureLookupInstance)"  #procedureLookupInstance="ngbTypeahead"   [formControl]="controlName" class="form-control" placeholder="Type min. 3 characters" [ngbTypeahead]="searchProcedure" [resultTemplate]="searchProcedureList" [inputFormatter]="procedureFormatter" >
+            <button  (click)="clearLookupSearch()" *ngIf="(controlName?.value!=''||controlName?.value) && controlName?.status!='DISABLED' && this.showInputLoader==false " type="button" class="close-gray clear-input-group clear-input-popup-search" aria-label="Close">
+                <span aria-hidden="true"></span>
+            </button>
+            <div class="lookup-loader lookup-loader-search" *ngIf="showInputLoader">
+                <img src="../assets/images/input_loader.gif" />
+            </div>
+            <div class="invalid-feedback">
+                <span *ngIf="this.parentForm.controls[this.controlName]?.hasError('required')">Procedure is required</span>
+                <span *ngIf="this.parentForm.controls[this.controlName]?.hasError('maxlength')">Procedure maximum length must be 5 characters</span>
+            </div>
+            <a *ngIf="isPopup==true" (click)="openProcedureSearchPopup2(procedureContent)"><i></i></a>
+        </div>
+    </div>
+</div>
+<div *ngIf="formType=='array'">
+    <div  [formGroup]="parentForm">
+        <div [formArrayName]="arrayName" [ngClass]="{'disable' : this.parentForm.controls[this.arrayName].controls[this.groupName].controls[this.controlName].status=='DISABLED'}" >
+            <div  [formGroupName]="groupName" class=" ic_search_autocomplete">
+                <input [ngbTooltip]="procedureTooltip()" type="text" (keydown)="typeaheadKeydown($event,procedureLookupInstance)" (focusout)="clearLookup($event.target.value,procedureLookupInstance,formType)"  
+                #procedureLookupInstance="ngbTypeahead"   
+                [formControlName]="controlName" class="form-control" placeholder="Type min. 3 characters" [ngbTypeahead]="searchProcedure" [resultTemplate]="searchProcedureList" [inputFormatter]="proFormatter" 
+                [ngClass]="{ 'is-invalid': (formSubmitted && this.parentForm.controls[this.arrayName].controls[this.groupName].controls[this.controlName]?.status=='INVALID')|| (rowSubmitted[groupName] && this.parentForm.controls[this.arrayName].controls[this.groupName].controls[this.controlName]?.status=='INVALID')
+                              || (this.parentForm.controls[this.arrayName].controls[this.groupName].controls[this.controlName]?.hasError('invalidEffectiveDates'))  || (this.parentForm.controls[this.arrayName].controls[this.groupName].controls[this.controlName]?.hasError('invalidCptValidator'))}" >
+
+                <button  (click)="clearLookupSearch()" *ngIf="(this.parentForm.controls[this.arrayName].controls[this.groupName].controls[this.controlName]?.value!=''||this.parentForm.controls[this.arrayName].controls[this.groupName].controls[this.controlName]?.value) && this.parentForm.controls[this.arrayName].controls[this.groupName].controls[this.controlName]?.status!='DISABLED' && this.showInputLoader==false " type="button" class="close-gray clear-input-group clear-input-popup-search" aria-label="Close">
+                        <span aria-hidden="true"></span>
+                    </button>
+                <div class="lookup-loader lookup-loader-search" *ngIf="showInputLoader">
+                    <img src="../assets/images/input_loader.gif" />
+                </div>
+                <div class="invalid-feedback">
+                    <span *ngIf="this.parentForm.controls[this.arrayName].controls[this.groupName].controls[this.controlName]?.hasError('required')">Procedure is required</span>
+                    <span *ngIf="this.parentForm.controls[this.arrayName].controls[this.groupName].controls[this.controlName]?.hasError('maxlength')">Procedure maximum length must be 5 characters</span>
+                    <span *ngIf="this.parentForm.controls[this.arrayName].controls[this.groupName].controls[this.controlName]?.hasError('invalidEffectiveDates')">The CPT code is not active on the DOS</span>
+                    <span *ngIf="this.parentForm.controls[this.arrayName].controls[this.groupName].controls[this.controlName]?.hasError('invalidCptValidator')">The CPT Code is not valid it's Fee Schedule does not exist</span>
+                </div>
+                <a *ngIf="isPopup==true" (click)="openProcedureSearchPopup(procedureContent)"><i></i></a>
+                        
+             </div>
+        </div>
+</div>
+
+</div>
+<!-- Template for plan search lookup -->
+<ng-template #searchProcedureList let-procedure="result" let-t="term" >
+	{{ procedure.name}}
+</ng-template>
+<ng-template #procedureContent let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Select Procedure</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+        <app-dental-procedure-listing [view]="'popup'" [categoryId]="categoryId" (selectedProcedure)="selectProcedureFromList($event)" (updatedProcedure)="updateProcedureName($event)"></app-dental-procedure-listing>
+    </div>
+  </ng-template>
+
+
+

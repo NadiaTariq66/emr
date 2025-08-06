@@ -1,0 +1,11 @@
+.specialityFilterList{
+    max-height: 100px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    position: absolute;
+    z-index: 3;
+    background-color: #fff;
+    list-style: none;
+    border: 1px solid #ccc;
+    padding: 10px;
+}

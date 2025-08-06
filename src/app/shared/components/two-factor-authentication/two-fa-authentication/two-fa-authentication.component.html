@@ -1,0 +1,144 @@
+<div  [ngClass]="{'card-widget mt-15 mb-15' : this.view == 'template'}">
+  <div class="card-widget-header" *ngIf="this.view == 'template'">
+	  <i class="ic_grain"></i> Two Factor Authentication
+  </div>
+
+  <div [ngClass]="{'card-widget-body' : this.view == 'template'}">
+    <h6 *ngIf="(twoFAFormStep == 1 || (this.view == 'template' && twoFAFormStep == 2)) && !twoFAStatus">Two factor authentication is not enabled yet.</h6>
+    <div class="mt-20" *ngIf="twoFAFormStep == 1">
+      <span class="fs-12">
+        Two factor authentication adds an additional layer of security to your account by requiring 
+        more than just a password to log in.
+      </span>
+    </div>
+    <div class="row" *ngIf="twoFAFormStep == 2">
+      <div [ngClass]="{'col-md-5' : this.view == 'template','col-md-7' : this.view != 'template'}" class="pt-5">Two Factor Authentication status</div>
+      <div class="col-md-5">
+        <div>
+          <span *ngIf="!twoFAStatus" class="switch-left-label">Disabled</span>
+          <label class="form-switch">
+            <input type="checkbox" (change)="onTwoFAStatusChange()" [(ngModel)]="twoFAStatus">
+            <span class="form-switch-slider round"></span>
+          </label> 
+          <span *ngIf="twoFAStatus" class="switch-right-label">Enabled</span>
+          <span class="auth_type_msg" *ngIf="two_factor_auth_type">(Via {{two_factor_auth_type == 'app'? 'Authentication App' : 'SMS'}})</span>
+        </div>
+      </div>
+      <div [ngClass]="{'col-md-5 mt-12' : this.view == 'template','col-md-6' : this.view != 'template'}"  class="pt-5" *ngIf="twoFAStatus">Backup codes</div>
+      <div [ngClass]="{'col-md-5 mt-12' : this.view == 'template','col-md-6' : this.view != 'template'}" *ngIf="twoFAStatus">
+        <button class="btn btn-primary" (click)="regenerateBackupCodes(regenerateBackupCodesAlert)">Regenerate Backup Codes</button>
+      </div>
+
+    </div>
+    <div class="row" *ngIf="twoFAFormStep == 3">
+      <div class="col-md-12 fs-15 mb-28 text-center">
+        Choose verification method
+      </div>
+      <div [ngClass]="{'col-md-4' : this.view == 'template','col-md-2' : this.view != 'template'}"></div>
+      <div [ngClass]="{'col-md-4' : this.view == 'template','col-md-8' : this.view != 'template'}">
+        <div class="form-group two-fa-verification">
+          <label class="form-radio fs-14 ">Google Authenticator
+            <input type="radio"  name="verification_method" (change)="onChangeVerificationMethod()" [(ngModel)]="verification_method" id="google_aith" value="google_auth">
+            <span for="practice" class="checkmark"></span> 
+          </label>
+        </div>
+        <div class="form-group two-fa-verification">
+          <label class="form-radio fs-14 ">SMS
+            <input type="radio" name="verification_method" (change)="onChangeVerificationMethod()" [(ngModel)]="verification_method"id="sms_auth" value="sms_auth">
+            <span class="checkmark"></span> </label>
+        </div>
+      </div>
+      <div [ngClass]="{'col-md-4' : this.view == 'template','col-md-2' : this.view != 'template'}"></div>
+      <div class="col-md-12 text-center">
+        <button type="button" class="btn btn-secondary" (click)="back2FA()">Back</button>
+      </div>
+    </div>
+    <div class="row" *ngIf="twoFAFormStep == 4">
+      <div class="col-md-12 fs-15 text-center">
+        Authentication verification
+      </div>
+      <div class="col-md-12 mt-8 text-center">
+        <span class="fs-12">
+          Scan the image below with the two-factor authentication app
+          on your mobile phone.
+        </span>
+      </div>
+      <div class="col-md-12 mt-10 text-center">
+         <ngx-qrcode-styling [config]="qrConfig" [width]="200" [height]="200"></ngx-qrcode-styling>
+      </div>
+      <div class="col-md-12 text-center">
+        <button type="button" class="btn btn-default mr-8" (click)="back2FA()">Back</button>
+        <button type="button" class="btn btn-primary" (click)="twoFAFormStep=5">Validate Code</button>
+      </div>
+    </div>
+    <div class="row text-center" *ngIf="twoFAFormStep == 5">
+      <div class="col-md-12 fs-15">
+        Verification Code
+      </div>
+      <div class="col-md-12 mt-8">
+        <span class="fs-12">
+          Enter the six-digit code {{two_fa_type == 'app'? 'from the Google Authenticator' : 'sent to your phone'}}.
+        </span>
+      </div>
+      <div [ngClass]="{'col-md-3' : this.view == 'template','col-md-8' : this.view != 'template'}" class="mt-10 text-center mb-10" style="margin: auto;">
+          <input mask="000000" type="text" class="form-control" name="" id="" maxlength="6" [(ngModel)]="otpCode" placeholder="Type Here..">
+      </div>
+      <div class="col-md-12 text-center">
+        <button type="button" class="btn btn-default mr-8" (click)="back2FA(3)">Back</button>
+        <button [disabled]="!otpCode || otpCode.length<6" type="button" class="btn btn-primary" (click)="validateTwoFACode()">Validate</button>
+      </div>
+    </div>
+    <div class="row text-center" *ngIf="(twoFAFormStep == 6 || backupCodesRegenerated) && twoFAStatus">
+      <div [ngClass]="{'fs-26' : this.view == 'template','fs-15' : this.view != 'template'}" class="col-md-12" *ngIf="twoFAFormStep == 6 ">
+        Verified
+      </div>
+      <div class="col-md-12 mt-8" *ngIf="twoFAFormStep == 6 ">
+        <span class="fs-12">
+          For now, you have provide mobile OTP to login in ethizo.
+        </span>
+      </div>
+      <div class="col-md-8 mt-10 text-center mb-10" style="margin: auto;" *ngIf="twoFAFormStep == 6 ">
+        <img style="width: 150px;" src="../../../../../assets/images/transaction-complete.gif" >
+      </div>
+      <div [ngClass]="{'mt-52' : this.view == 'template','mt-10' : this.view != 'template'}" class="col-md-12">
+        <h6>Save your recovery codes</h6>
+      </div>
+      <div class="col-md-9 mb-10" style="margin: auto;">
+        <span>
+          Under "Save your recovery codes", click <b>Download</b> to download your recovery codes to your device.
+          Save them to a secure location because your recovery codes can help you get back into your account if 
+          you lose access.
+        </span>
+      </div>
+      <div class="row" style="margin: auto;">
+        <div class="col-md-6" *ngFor="let code of recoveryCodeList">{{code.code}}</div>
+      </div>
+      <div class="col-md-12 mt-8">
+        After you have saved your recovery codes and enabled 2FA, we recommend you sign out and back 
+        in to your account.
+      </div>
+      <div class="col-md-12 text-center mt-10">
+        <button type="button" class="btn btn-primary mr-8" (click)="downloadRecoveryCodes()">Download</button>
+      </div>
+    </div>
+  </div>
+
+
+  <ng-template #regenerateBackupCodesAlert let-c="close" let-d="dismiss">
+    <div class="modal-header">
+        <h4 class="modal-title" id="specialty-modal-basic-title">Alert</h4>
+        <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+        </button>
+    </div>
+    <div class="sm-modal-body">
+        <span>
+          You are going to Regenerate Backup Codes, the previous codes will be expired. Are you sure, 
+          you want to Regenerate Backup Codes ?
+        </span>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-primary" (click)="c('yes')">Yes</button>
+        <button type="button" class="btn btn-default" (click)="c('no')">No</button>
+    </div>
+  </ng-template>

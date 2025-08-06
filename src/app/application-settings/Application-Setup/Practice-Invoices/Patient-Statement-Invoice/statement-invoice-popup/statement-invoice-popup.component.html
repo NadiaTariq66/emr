@@ -1,0 +1,18 @@
+
+
+<button placement="top" [ngbTooltip]="'Print Invoice'" [class]="class"  (click)="openStatementInvoicePopup()"></button>
+<ng-template #statementInvoicePopup  let-c="close" let-d="dismiss">
+	<div class="modal-header">
+		<h4 class="modal-title" id="modal-basic-title">Statement Invoice</h4>
+		<button type="button" class="close-gray"  aria-label="Close" (click)="c('Cross click')">
+			<span aria-hidden="true"></span>
+		</button>
+	</div>
+	
+	<div class="sm-modal-body viewAttachmentModal">
+		<iframe  height="400px" [src]='this.invoiceURL | SafeUrl'></iframe>
+	</div>
+	<div class="modal-footer">
+		<button type="button" class="btn btn-default" (click)="c('Cross click')">Close</button>
+	</div>
+</ng-template>

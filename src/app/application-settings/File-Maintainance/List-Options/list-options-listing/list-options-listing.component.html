@@ -1,0 +1,59 @@
+
+<div class="card-widget mb-15">
+  <div class="card-widget-header">
+          <i class="ic_grain"></i> List Options
+          <div class="add-patient-dropdown" [ngClass]="{'disable_a': !this.list_id}">
+              <a (click)="addListOption();" placement="top" ngbTooltip="Add List Option" class="ic_add_large"></a>
+          </div>
+          
+      <div class="clearfix"></div>
+      </div>
+<div class="card-widget-body non-sorting-table">
+
+  <div class="flex-container">
+    <div>Select Lookup Value: </div>
+    <div>
+    <ng-select placeholder="Choose.." [clearable]="false" [(ngModel)]="list_id" (change)="onListOptionCategoriesChange($event)">
+      <ng-option [value]="obj.list_id" *ngFor="let obj of allListOptions">
+        {{(current_practice_id == '165' && obj.list_id == 'financial_class') ? 'insurance plan categories' : (current_practice_id == '165' && obj.list_id == 'insurance_plan_categories') ? 'financial class' : obj.list_id_title}}
+      </ng-option>
+    </ng-select> 
+    </div>
+  </div>
+<div class="list listoption-list mt-20">
+    <ul>
+        <li>Description</li>
+        <li>Effective Start</li>
+        <li>Effective End</li>
+        <li>Status</li>
+        <li></li>
+    </ul>
+</div>
+<div class="list-body listoption-list-body list-body active" *ngFor="let listOption of listOptionList; let i = index;">
+    <a  (click)="selectedIndex=listOption.id" [ngClass]="{'active':selectedIndex==listOption.id}">
+      <div>{{listOption.title}}</div>
+      <div>
+        <input (click)="startD.toggle();" ngbDatepicker #startD="ngbDatepicker" [(ngModel)]="listOption.effective_start_date" type="text" class="form-control" id="effective_start_date" placeholder="MM/DD/YYYY">
+      </div>
+      <div>
+        <input (click)="endD.toggle();" ngbDatepicker #endD="ngbDatepicker" [minDate]="listOption.effective_start_date" [(ngModel)]="listOption.effective_end_date" type="text" class="form-control endDate" id="effective_end_date" placeholder="MM/DD/YYYY">
+        <button type="button" class="btn-primary pull-right saveBtn" (click)="updateEffectiveDates(listOption)">Save</button>
+      </div>
+      <div *ngIf="listOption.active=='1'"><span class="status-icon active"></span> Active</div>
+      <div *ngIf="listOption.active=='0'"><span class="status-icon"></span> Inactive</div>
+      <div>
+        <label for="lblfilterwhitch" class="lbl_marked_as_inactive pull-left">Deactivate</label>
+        <div class="btn-radio pull-left">
+          <label class="switch" [ngClass]="{ 'right' : FilterSwitch[i], 'left' : !FilterSwitch[i] }" >
+            <input id="lblfilterwhitch" #checkbox [checked]="this.FilterSwitch[i]" [(ngModel)]="FilterSwitch[i]" (change)="changeListOptionStatus(listOption,checkbox,i)" name="lblfilterwhitch" type="checkbox">
+            <span class="slider round"></span>
+          </label>
+        </div>
+        <label for="lblfilterwhitch" class="lbl_marked_as_active pull-left">Activate</label>
+      </div>
+    </a>
+</div>
+
+</div>
+</div>
+

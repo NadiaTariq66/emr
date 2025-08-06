@@ -1,0 +1,85 @@
+<div class="card-widget mb-15">
+	<div class="card-widget-header">
+		<i class="ic_grain"></i> X12 Setup
+		<div class="add-patient-dropdown">
+			<a (click)="addX12Setup('add',null)" placement="top" ngbTooltip="Add X12 Setup"  class="ic_add_large"></a>
+		</div>
+		<app-search-options [searchOptions]="searchOptions" [defaultOptions]="defaultOptions" (dynamicForm)="getFormObject($event)"></app-search-options>
+		
+		
+	<div class="pull-right">
+	<div class="patient-search pull-left">
+		<form (ngSubmit)="searchBykeyword()">
+				<input (keyup)="checkKeywordSearch($event)" type="text" class="form-control" name="SearchField" id="SearchField" aria-describedby="locationSearch" placeholder="Search your X12 Setup by..." [(ngModel)]="SearchField" />
+				<button (click)="clearKeywordSearch()" *ngIf="SearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+					<span aria-hidden="true"></span>
+				</button>
+				<button  class="btn patient-search-btn" type="submit"><i></i></button>
+				<div class="clearfix"></div>
+		</form>
+	</div>
+	</div>
+	<div class="clearfix"></div>
+	</div>
+	<div class="card-widget-body">
+			<app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch"  [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" ></app-search-form>
+		<div class="list x12-list mt-20">
+			<ul>
+				<li (click)="sortTable('name',order['name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='name') , 'asc': (order[path[0]] == 1 && path[0]=='name')}">Submitter Name</li>
+				<li (click)="sortTable('email',order['email'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='email') , 'asc': (order[path[0]] == 1 && path[0]=='email')}">Receiver Name</li>
+				<li (click)="sortTable('city',order['city'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='city') , 'asc': (order[path[0]] == 1 && path[0]=='city')}">Clearing House</li>
+				<li (click)="sortTable('contact_person',order['interchange_sender_id'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='interchange_sender_id') , 'asc': (order[path[0]] == 1 && path[0]=='interchange_sender_id')}">Sender ID</li>
+				<li (click)="sortTable('is_active',order['is_active'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='is_active') , 'asc': (order[path[0]] == 1 && path[0]=='is_active')}">Status</li>
+			</ul>
+		</div>
+		<div class="list-body x12-list-body active"  *ngFor="let X12Setup of X12SetupList | Sorting:path:order[path[0]]" >
+			<a>
+				<div>{{X12Setup.SS1000ANM103}}</div>
+				<div>{{X12Setup.receiver_name}}</div>
+				<div>{{X12Setup.clearing_house_name}}</div>
+				<div>{{X12Setup.interchange_sender_id}}</div>
+				<div *ngIf="X12Setup.is_active==true"><span class="status-icon active"></span> Active</div>
+				<div *ngIf="X12Setup.is_active==false"><span class="status-icon"></span> Inactive</div>
+			</a>
+			<ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+					<li class="nav-item dropdown">
+						<a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+						<ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+							<li><a class="dropdown-item" (click)="editX12(X12Setup.id)" ><i class=" action-edit"></i> Edit</a></li>
+							<li><a class="dropdown-item" (click)="removeSetup(X12Setup.id,deletePopup)"><i class=" action-remove"></i> Remove</a></li>
+							<li *ngIf="X12Setup.is_active==true"><a  class="dropdown-item action-deactivate" (click)="changeStatus(X12Setup)"><i class="action-deactivate"></i> Deactivate</a></li>
+							<li *ngIf="X12Setup.is_active==false"><a  class="dropdown-item action-active" (click)="changeStatus(X12Setup)"><i class="action-active"></i> Activate</a></li> 
+						</ul>
+					</li>
+				</ul>
+		
+		</div>
+	</div>
+</div>
+
+
+<div class="pagination-listing" *ngIf="this.X12SetupList.length!=0">
+		<ngb-pagination class="d-flex justify-content-center" (pageChange)=loadX12Listing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+		<div class="pagination-counter">
+				Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+		</div>
+</div>
+
+<ng-template #deletePopup let-c="close" let-d="dismiss">
+	<div class="modal-header">
+	  <h4 class="modal-title" id="specialty-modal-basic-title">Remove X12 Setup</h4>
+	  <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+		<span aria-hidden="true"></span>
+	  </button>
+	</div>
+	<div class="sm-modal-body">
+	  <span>Are you sure you want to remove the selected X12 Setup?</span>
+	</div>
+	<div class="modal-footer">
+	  <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+	  <button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+	</div>
+	</ng-template>
+	
+
+

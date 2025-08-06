@@ -1,0 +1,24 @@
+.wo-list > ul li:nth-child(1), .wo-list-body a div:nth-child(1){width: 20%;}
+.wo-list > ul li:nth-child(2), .wo-list-body a div:nth-child(2){width: 20%;}
+.wo-list > ul li:nth-child(3), .wo-list-body a div:nth-child(3){width: 20%;}
+.wo-list > ul li:nth-child(4), .wo-list-body a div:nth-child(4){width: 20%;}
+.wo-list > ul li:nth-child(5), .wo-list-body a div:nth-child(5){width: 20%;}
+
+.eyeIc{
+    position: relative;
+    left: 10px;
+}
+
+.charge-detail-list > ul li:nth-child(1), .charge-detail-body a div:nth-child(1){width: 18%;}
+.charge-detail-list > ul li:nth-child(2), .charge-detail-body a div:nth-child(2){width: 25%;}
+.charge-detail-list > ul li:nth-child(3), .charge-detail-body a div:nth-child(3){width: 28%;}
+.charge-detail-list > ul li:nth-child(4), .charge-detail-body a div:nth-child(4){width: 29%;}
+
+.total_row a div{
+    font-weight: bold;
+}
+.total_row a div:nth-child(2){text-align: right;}
+.empty_row{
+    text-align: center;
+    padding: 10px;
+}

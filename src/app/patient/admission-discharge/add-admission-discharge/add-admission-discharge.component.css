@@ -1,0 +1,18 @@
+.default-content {
+    background-color: #fff !important;
+    border: none;
+    padding: 0 8px 8px;
+}
+.default-content h3 {
+    margin: 0 -8px 8px;
+    border-bottom: 1px solid #ddd;
+    padding: 8px;
+    color: #fff;
+    background-color:#15c17f;
+    letter-spacing: 0.7px;
+    font-family: Roboto-bold;
+}
+
+.mb0 {
+    margin-bottom: 0 !important;
+}

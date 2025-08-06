@@ -1,0 +1,10 @@
+.list > ul li {
+    width: 50%;
+}
+.list-body a > div {
+    width: 50%;
+}
+.ps{
+    position: relative;
+    height: 300px;
+}

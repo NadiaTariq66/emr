@@ -1,0 +1,143 @@
+<div class="mt-15 mb-15">
+  <div class="card-widget-body">
+      <form  [formGroup]="paymentForm">
+          <div class="form-section-wrap">
+                <div class="form-row">
+                <div class="form-group col-md-6 mb-3">
+                  <label>Payment Date </label>
+                  <span class="fieldRequired">*</span>
+                  <div [ngClass]="{ 'is-invalid': formSubmitted && this.form.payment_date.status=='INVALID' }" >
+                    <input (click)="paymeny_date.toggle();" 
+                        formControlName="payment_date"
+                        [ngClass]="{ 'is-invalid': formSubmitted && this.form.payment_date.status=='INVALID'}"
+                        ngbDatepicker #paymeny_date="ngbDatepicker" 
+                        type="text" class="form-control"
+                        autocomplete="off"
+                        placeholder="MM/DD/YYYY" >
+                        <div class="invalid-feedback">
+                            <span *ngIf="this.form.payment_date.errors?.required">Payment Date is required</span>
+                        </div>
+                  </div>
+                </div>
+                <div class="form-group mb-3 col-md-6">
+                    <label>Method</label>
+                    <span class="fieldRequired">*</span>
+                    <div class="ng-select-wrap" [ngClass]="{'is-invalid':formSubmitted && paymentForm.controls['payment_type_id'].status == 'INVALID'}">
+                      <ng-select  [clearable]="true" placeholder ="Choose.." 
+                                  (change)="selectedPaymentMethod($event)" 
+                                  class="custom mr-2" 
+                                  [ngClass]="{ 'is-invalid': formSubmitted && paymentForm.controls['payment_type_id'].status=='INVALID' }" 
+                                  [searchable]="false" 
+                                  formControlName="payment_type_id">
+                        <ng-option [value]="paymentMethod.option_id" *ngFor="let paymentMethod of paymentMethodArray">{{paymentMethod.title}}</ng-option>
+                      </ng-select>
+                      <div class="invalid-feedback">
+                          <span *ngIf="paymentForm.controls['payment_type_id']?.errors?.required">Method is required.</span>
+                        </div>
+                    </div>
+                  </div>
+              </div>
+
+              <div *ngIf="selectedPayment == '2' || selectedPayment == '3' ">
+                  <div class="form-row">
+                    <div class="form-group mb-3 col-md-6 ic_search_autocomplete">
+                      <label>Check Number</label>
+                      <span *ngIf="paymentForm.controls['check_number']?.errors?.required" class="fieldRequired">*</span>
+                      <input formControlName="check_number" autocomplete="off" (focusout)="getPaymentBatch($event.target.value)" maxlength="20" mask="L*" [patterns]="alphaNumericPatterns" type="text" class="form-control" id="check_number" placeholder="Type Here.." [ngClass]="{ 'is-invalid': (formSubmitted && paymentForm.controls['check_number'].status=='INVALID' || paymentForm.controls['check_number']?.errors?.invalidCheckNumber) }">
+                      <div class="lookup-loader loader" *ngIf="showInputLoader">
+                        <img src="assets/images/input_loader.gif" />
+                      </div>
+                      <div class="invalid-feedback">
+                        <span *ngIf="paymentForm.controls['check_number']?.errors?.required">Check Number required.</span>
+                        <span *ngIf="paymentForm.controls['check_number']?.errors?.invalidCheckNumber">Invalid check number, Please select the correct batch.</span>
+                      </div>
+                    </div>
+                    <div class="form-group mb-3 col-md-6">
+                      <label>Check Date</label>
+                      <span *ngIf="paymentForm.controls['check_date']?.errors?.required" class="fieldRequired">*</span>
+                      <input class="form-control" autocomplete="off" (click)="checkDate.toggle()" formControlName="check_date" [ngClass]="{ 'is-invalid': formSubmitted && paymentForm.controls['check_date'].status=='INVALID' }" placeholder="MM/DD/YYYY" name="paymentDate" ngbDatepicker #checkDate="ngbDatepicker">
+                      <div class="invalid-feedback">
+                        <span *ngIf="paymentForm.controls['check_date']?.errors?.required">Check Date is required.</span>
+                        <span *ngIf="paymentForm.controls['check_date']?.errors?.ngbDate">Check Date is invalid.</span>
+                      </div>
+                    </div>
+                    <div  *ngIf="selectedPayment == '2' || selectedPayment == '3'" class="form-group mb-3 col-md-6">
+                      <label>Batch Number</label>
+                      <div class="add-patient-dropdown">
+                        <a (click)="openAddBatch(addbatch);"  placement="top" ngbTooltip="Add Payment Batch" class="ic_add_large ic_add_small"></a>
+                      </div>
+                      <input formControlName="batch_number" disabled  type="text" class="form-control" id="batch_number" placeholder="Type Here..">
+                    </div>
+                    <div *ngIf="selectedPayment == '2'  || selectedPayment == '3'" class="form-group mb-3 col-md-6">
+                      <label>Check Amount</label>
+                      <input [dropSpecialCharacters]="false" formControlName="check_amount"
+                            specialCharacters="['.']" mask="0*.00" class="form-control" placeholder="0" size="6" [maxlength]="field_max_length['check_amount']" (keyup)="setFieldMaxLength('check_amount',$event)">
+                    </div>
+                    <div *ngIf="selectedPayment == '2'  || selectedPayment == '3'" class="form-group mb-3 col-md-6">
+                      <label>Batch Paid Amount</label>
+                      <input [dropSpecialCharacters]="false" formControlName="batch_paid_amount"
+                            specialCharacters="['.']" mask="0*.00" class="form-control" placeholder="0" size="6" [maxlength]="field_max_length['batch_paid_amount']" (keyup)="setFieldMaxLength('batch_paid_amount',$event)">
+                    </div>
+                    <div class="form-group mb-3 col-md-6">
+                      <label>Bank Name</label>
+                      <input formControlName="bank" maxlength="60" type="text" class="form-control" id="bank" placeholder="Type Here..">
+                    </div>
+                  </div>
+              </div>
+
+              <div *ngIf="selectedPayment == '4'">
+                <div class="form-row">
+                  <div class="form-group mb-3 col-md-6">
+                    <label>Card Number</label>
+                    <span class="fieldRequired">*</span>
+                    <input formControlName="card_number" autocomplete="off" mask="0*" maxlength="4" type="text" class="form-control" id="card_number" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && paymentForm.controls['card_number'].status=='INVALID' }">
+                    <div class="invalid-feedback">
+                      <span>Card Number required.</span>
+                    </div>
+                  </div>
+                  <div class="form-group mb-3 col-md-6">
+                    <label>Card Type</label>
+                    <span class="fieldRequired">*</span>
+                    <div class="ng-select-wrap" [ngClass]="{'is-invalid':formSubmitted && paymentForm.controls['card_type_id'].status == 'INVALID'}">
+                        <ng-select  placeholder ="Choose.." class="custom mr-2"
+                                    [clearable]="true" 
+                                    [searchable]="false" 
+                                    [ngClass]="{'is-invalid':formSubmitted && paymentForm.controls['card_type_id'].status == 'INVALID'}"
+                                    formControlName="card_type_id">
+                          <ng-option [value]="creditCardType.option_id" *ngFor="let creditCardType of getCreditCardTypeList">{{creditCardType.title}}</ng-option>
+                        </ng-select>
+                        <div class="invalid-feedback">
+                          <span>Card Type required.</span>
+                        </div>
+                    </div>
+                  </div>
+                  <div class="form-group mb-3 col-md-6">
+                    <label>Expiry Date</label>
+                    <span class="fieldRequired">*</span>
+                    <input class="form-control" (click)="cardExpiryDate.toggle()" [minDate]="getToday()" formControlName="card_expiry_date" [ngClass]="{ 'is-invalid': formSubmitted && paymentForm.controls['card_expiry_date'].status=='INVALID' }" placeholder="MM/DD/YYYY" name="card_expiry_date" ngbDatepicker #cardExpiryDate="ngbDatepicker">
+                    <div class="invalid-feedback">
+                      <span *ngIf="paymentForm.controls['card_expiry_date']?.errors?.required">Expiry Date is required.</span>
+                      <span *ngIf="paymentForm.controls['card_expiry_date']?.errors?.ngbDate">Expiry Date is invalid.</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+          </div>
+          <div class="text-right mt-20">
+            <button class="btn-normal btn-primary" type="button" (click)="savePaymentDefaults()">Save</button>
+          </div>
+      </form>
+  </div>
+</div>
+
+<ng-template #addbatch let-c="close" let-d="dismiss">
+  <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title"> Add Payment Batch</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+  </div>
+  <div class="modal-body">
+    <app-add-payment-batch [view]="'popup'" [plan]="paymentByPlan" (batchUpdated)="batchUpdated($event)" [check_number]="form.check_number.value" [check_date]="form.check_date.value" ></app-add-payment-batch>
+  </div>
+</ng-template>

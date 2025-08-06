@@ -1,0 +1,505 @@
+.tooth-diagram {
+	width: 321px;
+	margin: auto;
+	font-size: 12px;
+}
+.upar-side {
+	position: relative;
+	display: inline-block;
+	width: 100%;
+}
+.lower-side {
+	position: relative;
+	display: inline-block;
+	width: 100%;
+    margin-top: -30px;
+}
+.tooth {
+	position: relative;
+	height: 30px;
+	width: 30px;
+	color: #2ea68c;
+	z-index: 100;
+}
+.tooth-row a{
+	display: inline-block;
+}
+.tooth-base {
+	background-size: 100% !important;
+	position: absolute;
+	display: block;
+}
+.tooth-top {
+    background: url(../../../../assets/images/tooth-blank-top.png) no-repeat;
+	top: 0;
+	width: 100%;
+	height: 9px;
+}
+.tooth-left {
+	background: url(../../../../assets/images/tooth-blank-left.png) no-repeat;
+	left: 0;
+	top: 0;
+	width: 8px;
+	height: 100%;
+}
+.tooth-right {
+	background: url(../../../../assets/images/tooth-blank-right.png) no-repeat;
+	right: 0;
+	top: 0;
+	width: 8px;
+	height: 100%;
+}
+.tooth-bottom {
+	background: url(../../../../assets/images/tooth-blank-bottom.png) no-repeat;
+	bottom: 1px;
+	width: 100%;
+	height: 9px;
+}
+.tooth-center {
+	background: #fff;
+    height: 12px;
+    width: 14px;
+    left: 8px;
+    top: 8px;
+}
+.top-selected .tooth-top, .all-selected .tooth-top {
+	background: url(../../../../assets/images/tooth-selected-top.png) no-repeat;
+}
+.left-selected .tooth-left, .all-selected .tooth-left {
+	background: url(../../../../assets/images/tooth-selected-left.png) no-repeat;
+}
+.right-selected .tooth-right, .all-selected .tooth-right {
+	background: url(../../../../assets/images/tooth-selected-right.png) no-repeat;
+}
+.bottom-selected .tooth-bottom, .all-selected .tooth-bottom {
+	background: url(../../../../assets/images/tooth-selected-bottom.png) no-repeat;
+}
+.center-selected .tooth-center, .all-selected .tooth-center {
+	background: #2ea68c;
+}
+.missing-tooth .tooth-top {
+	background: url(../../../../assets/images/tooth-danger-top.png) no-repeat;
+}
+.missing-tooth .tooth-left {
+	background: url(../../../../assets/images/tooth-danger-left.png) no-repeat;
+}
+.missing-tooth .tooth-right {
+	background: url(../../../../assets/images/tooth-danger-right.png) no-repeat;
+}
+.missing-tooth .tooth-bottom {
+	background: url(../../../../assets/images/tooth-danger-bottom.png) no-repeat;
+}
+.missing-tooth .tooth-center {
+	background: #e84545;
+}
+.ready-to-remove .tooth-top {
+	background: url(../../../../assets/images/tooth-warning-top.png) no-repeat;
+}
+.ready-to-remove .tooth-left {
+	background: url(../../../../assets/images/tooth-warning-left.png) no-repeat;
+}
+.ready-to-remove .tooth-right {
+	background: url(../../../../assets/images/tooth-warning-right.png) no-repeat;
+}
+.ready-to-remove .tooth-bottom {
+	background: url(../../../../assets/images/tooth-warning-bottom.png) no-repeat;
+}
+.ready-to-remove .tooth-center {
+	background: #ECA328;
+}
+.tooth-row {
+	position: relative;
+	width: 100%;
+	height: 30px;
+}
+.tooth-1 {
+	position: absolute;
+	left: 27px;
+    top: -13px;
+}
+.tooth-16 {
+	position: absolute;
+	right: 27px;
+    top: -13px;
+}
+.tooth-2 {
+	position: absolute;
+	left: 30px;
+    top: -13px;
+}
+.tooth-15 {
+	position: absolute;
+    right: 30px;
+    top: -13px;
+}
+.tooth-3 {
+	position: absolute;
+    left: 37px;
+    top: -13px;
+}
+.tooth-14 {
+	position: absolute;
+    right: 37px;
+    top: -13px;
+}
+.tooth-4 {
+	position: absolute;
+    left: 45px;
+    top: -13px;
+}
+.tooth-13 {
+	position: absolute;
+    right: 45px;
+    top: -13px;
+}
+.tooth-5 {
+	position: absolute;
+    left: 55px;
+    top: -13px;
+}
+.tooth-12 {
+	position: absolute;
+    right: 55px;
+    top: -13px;
+}
+.tooth-6 {
+	position: absolute;
+    left: 68px;
+    top: -13px;
+}
+.tooth-11 {
+	position: absolute;
+    right: 68px;
+    top: -13px;
+}
+.tooth-7 {
+	position: absolute;
+	left: 99px;
+}
+.tooth-10 {
+	position: absolute;
+	right: 99px;
+}
+.tooth-8 {
+	position: absolute;
+    left: 130px;
+    top: 20px;
+}
+.tooth-9 {
+	position: absolute;
+	right: 130px;
+	top: 20px;
+}
+.tooth-32 {
+	position: absolute;
+	left: 26px;
+	top: 0;
+}
+.tooth-17 {
+	position: absolute;
+	right: 26px;
+	top: 0;
+}
+.tooth-31 {
+	position: absolute;
+	left: 30px;
+}
+.tooth-18 {
+	position: absolute;
+	right: 30px;
+}
+.tooth-30 {
+	position: absolute;
+	left: 37px;
+}
+.tooth-19 {
+	position: absolute;
+	right: 37px;
+}
+.tooth-29 {
+	position: absolute;
+	left: 45px;
+}
+.tooth-20 {
+	position: absolute;
+	right: 45px;
+}
+.tooth-28 {
+	position: absolute;
+	left: 55px;
+}
+.tooth-21 {
+	position: absolute;
+	right: 55px;
+}
+.tooth-27 {
+	position: absolute;
+	left: 68px;
+}
+.tooth-22 {
+	position: absolute;
+	right: 68px ;
+}
+.tooth-26 {
+	position: absolute;
+	left: 99px;
+	top: -10px;
+}
+.tooth-23 {
+	position: absolute;
+	right: 99px;
+	top: -10px;
+}
+.tooth-25 {
+	position: absolute;
+	left: 130px;
+	top: -29px;
+}
+.tooth-24 {
+	position: absolute;
+	right: 130px;
+	top: -29px;
+}
+.tooth-number-left {
+	position: absolute;
+	left: -14px;
+	top: 7px;
+}
+.tooth-number-right {
+	position: absolute;
+	right: -22px;
+	top: 10px;
+}
+.tooth-number-bottom {
+	position: absolute;
+    top: 30px;
+    left: 9px;
+}
+.tooth-number-top {
+	position: absolute;
+	left: 14px;
+	top: -22px;
+}
+.sm-tooth .tooth-row {
+	height: 25px;
+}
+.sm-tooth .tooth {
+	height: 25px;
+	width: 25px;
+}
+.sm-tooth .tooth-top, .sm-tooth .tooth-bottom {
+	height: 7px;
+	
+}
+.sm-tooth .tooth-left, .sm-tooth .tooth-right {
+	width: 7px;
+    height: 23px;
+}
+.sm-tooth .tooth-center {
+	height: 10px;
+    width: 10px;
+    top: 7px;
+    left: 8px;
+}
+.under-position {
+	position: absolute;
+    top: 75px;
+    width: 170px;
+    left: 77px;
+}
+.upar-side .sm-tooth {
+    width: 164px;
+    margin: auto;
+    position: relative;
+    text-align: center;
+}
+.upar-side .sm-tooth h4 {
+	font-size: 13px;
+	position: absolute;
+	width: 100%;
+	top: 88px;
+}
+.tooth-a {
+	position: absolute;
+	left: 0;
+}
+.tooth-j {
+	position: absolute;
+	right: 0;
+}
+.tooth-b {
+	position: absolute;
+	left: 3px;
+}
+.tooth-i {
+	position: absolute;
+	right: 3px;
+}
+.tooth-c {
+	position: absolute;
+	left: 15px;
+}
+.tooth-h {
+	position: absolute;
+	right: 15px;
+}
+.tooth-d {
+	position: absolute;
+	left: 30px;
+}
+.tooth-g {
+	position: absolute;
+	right: 30px;
+}
+.tooth-e {
+    position: absolute;
+	left: 56px;
+    top: 15px;
+}
+.tooth-f {
+	position: absolute;
+	right: 56px;
+    top: 15px;
+}
+.tooth-t {
+	position: absolute;
+	left: 0;
+}
+.tooth-k {
+	position: absolute;
+	right: 0;
+}
+.tooth-s {
+	position: absolute;
+	left: 5px;
+}
+.tooth-l {
+	position: absolute;
+	right: 5px;
+}
+.tooth-r {
+	position: absolute;
+	left: 15px;
+}
+.tooth-m {
+	position: absolute;
+	right: 15px;
+}
+.tooth-q {
+	position: absolute;
+	left: 30px;
+}
+.tooth-n {
+	position: absolute;
+	right: 30px;
+}
+.tooth-p {
+	position: absolute;
+	left: 56px;
+    top: -15px;
+}
+.tooth-o {
+	position: absolute;
+	right: 56px;
+    top: -15px;
+}
+.sm-tooth .tooth-number-left {
+    left: -13px;
+    top: 3px;
+}
+.sm-tooth .tooth-number-right {
+	right: -13px;
+	top: 3px;
+}
+.sm-tooth .tooth-number-bottom {
+	left: 8px;
+    top: 24px;
+}
+.sm-tooth .tooth-number-top {
+    left: 10px;
+    top: -17px;
+}
+.tooth-mid-label {
+    position: relative;
+    width: 315px;
+    margin: auto;
+    margin-top:-42px;
+}
+.tooth-mid-label h4 {
+	font-size: 12px;
+}
+.tooth-lables-top {
+	display: inline-block;
+	width: 100%;
+	height: 86px;
+}
+.tooth-lables-bottom {
+	display: inline-block;
+	width: 100%;
+	text-align: right;
+	margin-top: 68px;
+}
+.tooth-lables-middle {
+	display: inline-block;
+	width: 100%;
+}
+.center-label {
+	text-align: center;
+}
+.vertical-top {
+	-ms-transform: rotate(-90deg);
+	-webkit-transform: rotate(-90deg);
+	transform: rotate(-90deg);
+}
+.vertical-bottom {
+	-ms-transform: rotate(-90deg);
+	-webkit-transform: rotate(-90deg);
+	transform: rotate(-90deg);
+}
+.tooth-mid-label h4 {
+	margin: 0;
+}
+.lower-side .tooth-number-left {
+	left: -22px;
+}
+.lower-side .tooth-number-right {
+	right: -22px;
+}
+.lower-side .under-position {
+	top: 28px;
+    width: 170px;
+	left: 77px;
+}
+.under-position.lower-postion .tooth-number-right {
+    right: -13px;
+}
+.under-position.lower-postion .tooth-number-left {
+    left: -13px;
+}
+.under-position.lower-postion .sm-tooth {
+	width:164px
+}
+.under-position.lower-postion .sm-tooth h4 {
+	font-size: 13px;
+    position: absolute;
+    width: 100%;
+    top: 0;
+	text-align:center;
+}
+
+tbody td {
+	color: #14bd7d;
+
+}
+.tootip_wraper{
+	border: 1px solid #ddd;
+    border-radius: 3px;
+    background-color: #FAFAFA;
+    display: table;
+    width: 100%;
+	margin-bottom: 5px;
+	padding: 10px;
+}
+.table-striped tbody tr:nth-of-type(odd) {
+    background-color: #f2fef6 !important;
+}

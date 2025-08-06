@@ -1,0 +1,57 @@
+<div class="form-group {{cssClass}} mb-3">
+  <a (click)="openIcd10ProcedurePopupRef()" [ngClass]="{'customLink':(this.parentForm.get(this.controlID) && this.parentForm.get(this.controlID).value)}" class="label-link">{{validationLabel}}</a>
+  <span *ngIf="fieldRequired" class="fieldRequired">*</span>
+  <div class="ng-select-lookup ng-select-loader" [formGroup]="parentForm">
+    <div class="input-group">
+      <ng-select
+      class="custom-select" 
+      #icd10ProceduresSearchLookup
+      bindLabel="code"
+      [items]="icd10ProceduresList | async"
+      [typeahead]="icd10ProceduresLookup$"
+      placeholder="Type min. 2 characters" 
+      [formControlName]="controlName" 
+      [loading]="icd10ProceduresLoading"
+      [ngClass]="{'is-invalid':(formSubmitted && parentForm.get(this.controlName).status=='INVALID')||(searchFailed)}"
+      (blur)="onFocusOutInput(icd10ProceduresSearchLookup)"
+      (change)="onChangeIcd10Procedures($event)"
+      (clear)="onClear()"
+      >
+      <ng-template ng-option-tmp let-icd10Procedure="item" let-item$="item$" let-index="index">
+          {{ icd10Procedure.code}}
+      </ng-template>
+      </ng-select>
+      <!--   -->
+      <div class="input-group-append">
+        <a (click)="openListPopup(icd10ProceduresListRef)" class="lookup-btn" ><i class="search_icon"></i></a>
+      </div>
+      <div class="invalid-feedback">
+        <span *ngIf="searchFailed">Sorry, suggestions could not be loaded.</span>
+        <span *ngIf="parentForm.get(this.controlName).hasError('required')">{{validationLabel}} {{helpingVerb}} required</span>
+      </div>
+    </div>
+  </div>
+</div>
+<ng-template #icd10ProceduresListRef let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Select ICD-10 Procedure Code</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-icd10-procedures-listing [view]="'popup'" (clickEvent)="clickEventEmit($event)"></app-icd10-procedures-listing>
+  </div>
+</ng-template>
+
+<ng-template #addIcd10ProcedurePopupRef let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">{{isEdit?'Edit':'Add'}} ICD-10 Procedure Code</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-add-icd10-procedures [popupSettings]="this.icd10ProcedurePopupSettings" (popupResults)="codeUpdated($event)"></app-add-icd10-procedures>
+  </div>
+</ng-template>

@@ -1,0 +1,15 @@
+<div class="sub-tabs-content mb-20">
+
+  <ul class="sub-tabs">
+    <li>
+      <a [ngClass]="{'active': router.url == '/patient/'+this.pid+'/profile/admission/admission-discharge'}"
+        [routerLink]="['/patient' , pid ,'profile','admission','admission-discharge']">Admission/Discharge</a>
+    </li>
+    <li>
+      <a [ngClass]="{'active': router.url == '/patient/'+this.pid+'/profile/admission/other-dates'}"
+        [routerLink]="['/patient' , pid ,'profile','admission','other-dates']">Other Dates</a>
+    </li>
+    <div class="clearfix"></div>
+  </ul>
+  <router-outlet></router-outlet>
+</div>

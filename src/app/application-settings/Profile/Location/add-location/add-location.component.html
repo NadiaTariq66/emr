@@ -1,0 +1,461 @@
+
+<div class="card-widget mt-15 mb-15">
+  <div class="card-widget-header">
+      <span *ngIf="locationID && locationID!=''"><i class="ic_grain" ></i> Edit Location</span>
+      <span *ngIf="!locationID"><i class="ic_grain" ></i> Add Location</span>
+  <div class="pull-right" *ngIf="view =='template'">
+      <button type="button" class="close-gray" aria-label="Close" (click)="closeLocation()">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+  <div class="card-widget-body">
+		<form scrollToFirstInvalid class="needs-validation" novalidate="" [formGroup]="locationForm" (submit)="saveForm()">
+            <div class="form-row">
+              <div class="form-group col-md-3 mb-3">
+                <label for="Location_Name">Location Name</label>
+                <span class="fieldRequired">*</span>
+                <input formControlName="name" autocomplete="off" type="text" class="form-control" id="Location_Name" placeholder="Enter Location Name" [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['name'].status=='INVALID' }">
+               
+                <div class="invalid-feedback">
+                  <span>Location Name is required.</span>
+                </div>
+              </div>
+              <div class="form-group col-md-3 mb-3">
+                <label for="Website">Website</label>
+                <input formControlName="website" autocomplete="off" type="text" class="form-control" id="Website" placeholder="Enter Website URL"  [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['website'].status=='INVALID' }">
+                <div class="invalid-feedback">
+                  Website URL is required.
+                </div>
+              </div>
+              <div class="form-group col-md-3 mb-3">
+                  <label for="npi">NPI</label>
+                  <!-- <span class="fieldRequired">*</span> -->
+                  <input maxlength="10" formControlName="npi" autocomplete="off"  mask="0000000000" type="text" class="form-control" id="npi" placeholder="Enter NPI"  [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['npi'].status=='INVALID' }">
+                  <div class="invalid-feedback">
+                    <span *ngIf="form.npi?.hasError('required')">NPI is required</span>
+                    <span *ngIf="form.npi?.hasError('minLength')">Npi must be exactly 10 digits</span>
+                    <span *ngIf="form.npi?.hasError('pattern')">Invalid NPI</span>
+                  </div>
+                </div>
+                <div class="form-group col-md-3 mb-3">
+                  <div class="autocomplate-scroller">
+                  <label for="service_type">Place of service</label>
+                  <span class="fieldRequired">*</span>
+                  <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['pos_code'].status=='INVALID' }">
+                  <ng-select placeholder="Choose.." class="custom mr-2" [searchable]="true" formControlName="pos_code" [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['pos_code'].status=='INVALID' }">
+                      <!-- <ng-option value="" >Choose..</ng-option> -->
+                      <ng-option [value]="serviceType.id" *ngFor="let serviceType of serviceTypeFilteredList">{{serviceType.title}}</ng-option>
+                </ng-select>
+                  <div class="invalid-feedback">
+                    Type of service is required
+                  </div>
+                </div>
+              </div>
+              </div>
+                
+
+                <!-- <div class="form-group col-md-3 mb-3">
+                  <label for="location_number">Location Number (LU):</label>
+                  <input formControlName="location_number" type="text" class="form-control" id="dosage_form" placeholder="Enter Dosage Form"  [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['location_number'].status=='INVALID' }">
+                  <div class="invalid-feedback">
+                    Location is required.
+                  </div>
+                </div> -->
+                
+            </div>
+            <div  class="form-row">
+                <div class="form-group col-md-6 mb-3">
+                    <label for="address1">Address Line 1</label>
+                    <span class="fieldRequired">*</span>
+                    <input formControlName="address1" type="text" autocomplete="line1" name="line1" class="form-control" id="address1" placeholder="Enter Address Line 1"  [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['address1'].status=='INVALID' }">
+                    <div class="invalid-feedback">
+                      <span *ngIf="!this.form.address1['is_scrubber_error_exist'] && this.form.address1.hasError('required')">Address is required</span>
+                      <span *ngIf="this.form.address1['is_scrubber_error_exist'] && this.form.address1.hasError('pattern')">{{this.form.address1['custom_message']}}</span>
+                    </div>
+                  </div>
+                  <div class="form-group col-md-6 mb-3">
+                    <label for="address2">Address Line 2</label>
+                    <input formControlName="address2" type="text" autocomplete="line2" name="line2" class="form-control" id="address2" placeholder="Enter Address Line 2"  [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['address2'].status=='INVALID' }">
+                    <div class="invalid-feedback">
+                      <span *ngIf="!this.form.address2['is_scrubber_error_exist'] && this.form.address2.hasError('required')">Address is required</span>
+                      <span *ngIf="this.form.address2['is_scrubber_error_exist'] && this.form.address2.hasError('pattern')">{{this.form.address2['custom_message']}}</span>
+                    </div>
+                  </div>
+            </div>
+            <div class="form-row">
+              <app-zip [form]="locationForm"  [cssClass]="'col-md-4'" class="col-md-6" [IsZip5to9]="true" [zip]="'zip'" [state]="'state'" [city]="'city'" [formSubmitted]="formSubmitted"></app-zip>
+              <div class="form-group col-md-3 mb-3">
+                <label for="clia">CLIA #:</label>
+                <input [patterns]="addressPatterns" autocomplete="off" mask="L*" maxlength="10" formControlName="clia" type="text" class="form-control" id="clia" placeholder="Enter CLIA"  [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['clia'].status=='INVALID' }">
+                <div class="invalid-feedback">
+                  CLIA is required.
+                </div>
+              </div>
+              <div class="form-group col-md-3 mb-3">
+                <label for="email">Email</label>
+                <input formControlName="email" type="text" autocomplete="location_email22" name="location_email22" class="form-control" id="email" placeholder="Enter Email"  [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['email'].status=='INVALID' }">
+                <div class="invalid-feedback">
+                  Email Address is required.
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="col-md-6">
+                <div class="form-row">
+                  <div class="form-group col-md-4 mb-3">
+                    <label for="location_number">Location Number (LU):</label>
+                    <input [patterns]="alphaNumericWithHyphen" [specialCharacters]="['-']" [dropSpecialCharacters]="false" autocomplete="off" mask="L*" maxlength="15" formControlName="location_number" type="text" class="form-control" id="location_number" placeholder="Enter Location Number">
+                  </div>
+                  <div class="form-group col-md-4 mb-3">
+                    <label for="medicaid_id">Medicaid ID</label>
+                    <input formControlName="medicaid_id" autocomplete="off" [patterns]="addressPatterns" mask="L*" maxlength="15" type="text" class="form-control" id="medicaid_id" placeholder="Type Here..">
+                  </div>
+                  <div class="form-group col-md-4 mb-3">
+                    <label for="medicare_id">Medicare ID (PTAN)</label>
+                    <input formControlName="medicare_id" autocomplete="off" [patterns]="addressPatterns" mask="L*" maxlength="15" type="text" class="form-control" id="medicare_id" placeholder="Type Here..">
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="form-row">
+                  <div class="form-group col-md-6 mb-3">
+                    <label for="phone">Phone Number</label>
+                    <input formControlName="phone" autocomplete="location_phone" name="location_phone" type="text" mask="(000) 000-0000"  [clearIfNotMatch]="true" class="form-control" id="phone" placeholder="(___) ___-____"  [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['phone'].status=='INVALID' }">
+                    <div class="invalid-feedback">
+                    Phone Number is required.
+                    </div>
+                  </div>
+                  <div class="form-group col-md-6 mb-3">
+                    <label for="fax">Fax Number</label>
+                    <input formControlName="fax" autocomplete="off" type="text" mask="(000) 000-0000"  [clearIfNotMatch]="true" class="form-control" id="fax" placeholder="(___) ___-____"  [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['fax'].status=='INVALID' }">
+                    <div class="invalid-feedback">
+                      Fax Number is required.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+              <div class="form-row">
+                <div id="default_billing_provider_name" class="col-md-3 mb-3 checkbox_label-wraper autocomplate-scroller" [ngClass]="{'disable' : locationForm.controls['default_billing_provider_name'].status=='DISABLED'}">
+                  <div class="form-check">
+                    <input formControlName="is_default_billing_provider" (change)="onChangeGroupProvider($event,'default_billing_provider_name')" class="form-check-input" id="" type="checkbox" >
+                    <span class="checkmark"></span>
+                    <label class="form-check-label" for=""></label>
+                  </div>
+                  <div class="checkbox-label">
+                    <label *ngIf="!locationForm.controls['default_billing_provider_id'].value || locationForm.controls['default_billing_provider_id'].value == ''" for="default_billing_provider_name">Billing Provider</label>
+                    <a *ngIf="locationForm.controls['default_billing_provider_id'].value && locationForm.controls['default_billing_provider_id'].value != ''" class="customLink label-link" (click)="openEditProvider(editProviderPopup,'default_billing_provider_id','default_billing_provider_name','billing',locationForm)">Billing Provider</a>
+                    <span class="fieldRequired" *ngIf="this.locationForm.get('is_default_billing_provider').value">*</span>
+                  </div> 
+                  <app-provider-search [form]="locationForm" [validationLabel]="'Billing Provider'" [providerType]="'billing'" [name]="'default_billing_provider_name'" [formSubmitted]="formSubmitted"></app-provider-search>
+                </div>
+                <div id="default_payto_provider_name" class="col-md-3 mb-3 checkbox_label-wraper autocomplate-scroller" [ngClass]="{'disable' : locationForm.controls['default_payto_provider_name'].status=='DISABLED'}">
+                  <div class="form-check">
+                    <input formControlName="is_default_payto_provider" (change)="onChangeGroupProvider($event,'default_payto_provider_name')" class="form-check-input" id="" type="checkbox" >
+                    <span class="checkmark"></span>
+                    <label class="form-check-label" for=""></label>
+                  </div>
+                  <div class="checkbox-label">
+                    <label *ngIf="!locationForm.controls['default_payto_provider_id'].value || locationForm.controls['default_payto_provider_id'].value == ''" for="default_payto_provider_name">Payto Provider</label>
+                    <a *ngIf="locationForm.controls['default_payto_provider_id'].value && locationForm.controls['default_payto_provider_id'].value != ''" class="customLink label-link" (click)="openEditProvider(editProviderPopup,'default_payto_provider_id','default_payto_provider_name','payto',locationForm)">Payto Provider</a>
+                    <span class="fieldRequired" *ngIf="this.locationForm.get('is_default_payto_provider').value">*</span>
+                  </div> 
+                  <app-provider-search [form]="locationForm" [validationLabel]="'Payto Provider'" [providerType]="'payto'" [name]="'default_payto_provider_name'" [formSubmitted]="formSubmitted"></app-provider-search>
+                </div>
+                <div id="default_ordering_provider_name" class="col-md-3 mb-3 autocomplate-scroller" [ngClass]="{'disable' : locationForm.controls['default_ordering_provider_name'].status=='DISABLED'}">
+                  <div class="form-check inline">
+                    <input formControlName="is_default_ordering_provider" (change)="onChangeGroupProvider($event,'default_ordering_provider_name')" class="form-check-input" id="" type="checkbox" >
+                    <span class="checkmark"></span>
+                    <label class="form-check-label" for=""></label>
+                  </div>
+                  <div class="checkbox-label inline">
+                    <label *ngIf="!locationForm.controls['default_ordering_provider_id'].value || locationForm.controls['default_ordering_provider_id'].value == ''" for="default_ordering_provider_name">Ordering Provider</label>
+                    <a *ngIf="locationForm.controls['default_ordering_provider_id'].value && locationForm.controls['default_ordering_provider_id'].value != ''" class="customLink label-link" (click)="openEditOrderingProviderPopupSettings(editOrderingProvider,'default_ordering_provider_id')">Ordering Provider</a>
+                    <span class="fieldRequired" *ngIf="this.locationForm.get('is_default_ordering_provider').value">*</span>
+                  </div> 
+                  <app-ordering-provider-search [form]="locationForm" [validationLabel]="'Ordering Provider'" [idControlValue]="this.form.default_ordering_provider_id.value" [name]="'default_ordering_provider_name'" [formSubmitted]="formSubmitted"></app-ordering-provider-search>
+                </div>
+                <app-list-options-dropdown *ngIf="isInstitutional" class="col-md-3" [isRequired]="true" [form]="locationForm" [formSubmitted]="formSubmitted" [label]="'Type of Bill'" [controlName]="'bill_type'" [list_option_id]="'type_of_bill'"></app-list-options-dropdown>
+              </div>
+              <div class="form-row">
+                <div class="form-group col-md-3 mb-3">
+                  <label for="lastName">Effective Start</label>
+                  <!-- <span class="fieldRequired">*</span> -->
+                  <input name="effective_start_date" autocomplete="off" formControlName="effective_start_date" (click)="startD.toggle();" ngbDatepicker
+                    #startD="ngbDatepicker" type="text" class="form-control" id="effective_start_date" placeholder="MM/DD/YYYY"
+                    [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['effective_start_date'].status=='INVALID' }">
+                  <div class="invalid-feedback">
+                    <span *ngIf="locationForm.controls['effective_start_date']?.errors?.required">Effective Start Date is
+                      required.</span>
+                    <span *ngIf="locationForm.controls['effective_start_date']?.errors?.ngbDate">Effective Start Date is
+                      invalid.</span>
+                  </div>
+                </div>
+                <div class="form-group col-md-3 mb-3">
+                  <label for="lastName">Effective End</label>
+                  <input formControlName="effective_end_date" autocomplete="off" [minDate]="locationForm.controls['effective_start_date'].value"
+                    type="text" (click)="endD.toggle();" ngbDatepicker #endD="ngbDatepicker" class="form-control"
+                    id="effective_end_date" placeholder="MM/DD/YYYY"
+                    [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['effective_end_date'].status=='INVALID' }">
+                  <div class="invalid-feedback"> <span
+                      *ngIf="locationForm.controls['effective_end_date']?.errors?.required">Effective End Date is required.</span>
+                    <span *ngIf="locationForm.controls['effective_end_date']?.errors?.ngbDate">Effective End Date is invalid.</span>
+                  </div>
+                </div>
+                <div *ngIf="this.current_practice_id=='111' || this.current_practice_id=='165' || this.current_practice_id=='102'" class="form-group col-md-2 mb-3">
+                  <label for="invoice_code">Invoice Code</label>
+                  <input formControlName="invoice_code" autocomplete="off" [patterns]="invoice_CodePatterns"  mask="L*" maxlength="9" type="text" class="form-control" id="invoice_code" placeholder="Enter Invoice Code"  [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['invoice_code'].status=='INVALID' }">
+                  <div class="invalid-feedback">
+                    Fax Number is required.
+                  </div>
+                </div>
+                <div class="form-group col-md-3 mb-3">
+                  <label for="contact_person">Contact Person</label>
+                  <input formControlName="contact_person" autocomplete="location_person" name="location_person" type="text" class="form-control" id="contact_person" placeholder="Enter Person Contact"  [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['contact_person'].status=='INVALID' }">
+                  <div class="invalid-feedback">
+                    Contact person is required.
+                  </div>
+                </div>
+                <div class="form-group col-md-1 mb-1">
+                  <div class="form-check mt-35">
+                      <input formControlName="active" class="form-check-input" id="" type="checkbox" >
+                      <span class="checkmark"></span>
+                      <label class="form-check-label" for=""> Active </label>
+                  </div>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group col-md-3 mb-3 autocomplate-scroller">
+                  <label for="lastName">Location Group</label>
+                  <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['location_group_id'].status=='INVALID' }">
+                    <ng-select placeholder="Choose.." formControlName="location_group_id" bindLabel="title" bindValue="option_id" [items]="locationGroupFilteredList" [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['location_group_id'].status=='INVALID' }">
+                    </ng-select>
+                    <div class="invalid-feedback">
+                      Location Group is required.
+                    </div>  
+                  </div>
+                </div>
+                <div class="form-group col-md-3 mb-3 autocomplate-scroller">
+                  <label for="lastName">Location Sub Group</label>
+                  <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['location_sub_group_id'].status=='INVALID' }">
+                    <ng-select placeholder="Choose.." formControlName="location_sub_group_id" bindLabel="title" bindValue="option_id" [items]="locationSubGroupFilteredList" [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['location_sub_group_id'].status=='INVALID' }">
+                    </ng-select>
+                    <div class="invalid-feedback">
+                      Location Sub Group is required.
+                    </div>  
+                  </div>
+                </div>
+                <div class="form-group col-md-3 mb-3 ic_search_autocomplete autocomplate-scroller">
+                  <label for="specialty">Specialty</label>
+                  <!-- <span class="fieldRequired">*</span> -->
+                  <app-speciality-lookup [form]="locationForm" [submitted]="formSubmitted" [inputFormControl]="locationForm.controls['speciality_id']" [speciality]="spTitle" ></app-speciality-lookup>
+                </div>
+                <div class="form-group col-md-3 mb-3">
+                  <label>Location Sub Department</label>
+                  <div class="ng-select-wrap" [ngClass]="{'is-invalid': formSubmitted && locationForm.controls['location_sub_departments'].status == 'INVALID'}">
+                    <ng-select
+                      [ngClass]="{'is-invalid': formSubmitted && locationForm.controls['location_sub_departments'].status == 'INVALID'}"
+                      [addTag]="addValidateTag"
+                      placeholder="Type and press Enter..."
+                      [items]="cptNdcList[0]"
+                      bindLabel="ndc_code"
+                      bindValue="ndc_code"
+                      formControlName="location_sub_departments"
+                      [multiple]="true"
+                      [clearable]="true"
+                      (change)="onNdcChange($event)"
+                      (add)="onTagAdded($event)"
+                    >
+                    </ng-select>
+                    <div class="invalid-feedback">
+                      Location Sub Department is required
+                    </div>
+                  </div>
+                </div>
+                
+              </div>
+              <div class="form-row">
+                <div class="form-group col-md-2 mb-1">
+                  <div class="form-check mt-35">
+                      <input formControlName="send_appointment_reminder" class="form-check-input" id="" type="checkbox" >
+                      <span class="checkmark"></span>
+                      <label class="form-check-label" for="send_appointment_reminder">Send Appointment Reminders</label>
+                  </div>
+                </div>
+                <div class="form-group col-md-2 mb-1">
+                  <div class="form-check mt-35">
+                      <input formControlName="show_in_patient_portal" class="form-check-input" id="" type="checkbox" >
+                      <span class="checkmark"></span>
+                      <label class="form-check-label" for="show_in_patient_portal">Show In Patient Portal</label>
+                  </div>
+                </div>
+                <div class="form-group col-md-2 mb-1">
+                  <div class="form-check mt-35">
+                      <input (change)="onChangeAutoSendNotes()" formControlName="auto_send_notes_flag" class="form-check-input" id="" type="checkbox" >
+                      <span class="checkmark"></span>
+                      <label class="form-check-label" for=""> Auto Send Notes on This Location </label>
+                  </div>
+                </div>
+                <div *ngIf="locationForm.controls['auto_send_notes_flag'].value" class="form-group col-md-3 mb-3 autocomplate-scroller">
+                  <label for="lastName">Send Method</label>
+                  <span *ngIf="locationForm.controls['auto_send_notes_flag'].value" class="fieldRequired">*</span>
+                  <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['auto_send_notes_method'].status=='INVALID' }">
+                    <ng-select (change)="checkSendMethodValidation()" placeholder="Choose.." formControlName="auto_send_notes_method" [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['auto_send_notes_method'].status=='INVALID' }">
+                      <ng-option value="">Choose</ng-option>
+                      <ng-option value="Email">Email</ng-option>
+                      <ng-option value="eFax">eFax</ng-option>
+                      <ng-option value="Both">Both</ng-option>
+                    </ng-select>
+                    <div class="invalid-feedback">
+                      Send method is required.
+                    </div>  
+                  </div>
+                </div>
+                <div class="form-group col-md-3 mb-3">
+                  <label for="org_name">Organization Name</label>
+                  <input formControlName="org_name" autocomplete="off" type="text" class="form-control" id="org_name" placeholder="Enter Organization Name" [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['org_name'].status=='INVALID' }">
+                  <div class="invalid-feedback">
+                    <span>Organization Name is required.</span>
+                  </div>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group col-md-3 mb-1">
+                  <div class="form-check mt-35">
+                      <input (change)="onChangeAutoSendMeds()" formControlName="auto_send_meds_flag" class="form-check-input" id="" type="checkbox" >
+                      <span class="checkmark"></span>
+                      <label class="form-check-label" for="auto_send_meds_flag">Auto Send Medications on This Location</label>
+                  </div>
+                </div>
+                <div *ngIf="locationForm.controls['auto_send_meds_flag'].value" class="form-group col-md-3 mb-3 autocomplate-scroller">
+                  <label for="lastName">Send Method</label>
+                  <span *ngIf="locationForm.controls['auto_send_meds_flag'].value" class="fieldRequired">*</span>
+                  <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['auto_send_meds_method'].status=='INVALID' }">
+                    <ng-select [clearable]="false"  placeholder="Choose.." formControlName="auto_send_meds_method" [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['auto_send_meds_method'].status=='INVALID' }">
+                      <ng-option value="eFax">eFax</ng-option>
+                    </ng-select>
+                    <div class="invalid-feedback">
+                      Send method is required.
+                    </div>  
+                  </div>
+                </div>
+                <div class="form-group col-md-3 mb-3">
+                  <app-pharmacy-attachment-popup [parentForm]="locationForm" [controlName]="'pharmacy_name'" [controlID]="'pharmacy_id'" [formSubmitted]="formSubmitted" (selectedPharmacy)="selectedPharmacy($event)"></app-pharmacy-attachment-popup>
+                </div>
+                <div *ngIf="this.form.pharmacy_id.value && this.form.pharmacy_id.value!='0'" class="form-group col-md-3 mb-3">
+                  <div class="form-check mt-35">
+                      <input formControlName="set_all_patients_pharmacy" class="form-check-input" id="" type="checkbox" >
+                      <span class="checkmark"></span>
+                      <label class="form-check-label" for="">Set All Patient Pharmacy </label>
+                  </div>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group col-md-3 mb-3">
+                  <div class="autocomplate-scroller">
+                    <label for="service_type">Region</label>
+                    <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['region_id'].status=='INVALID' }">
+                      <ng-select placeholder="Choose.." class="custom mr-2" [searchable]="true" formControlName="region_id" [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['region_id'].status=='INVALID' }">
+                      <ng-option [value]="region.id" *ngFor="let region of regionsList">{{region.name}}</ng-option>
+                      </ng-select>
+                      <div class="invalid-feedback">
+                        Region is required
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-group mb-3 col-md-3">
+                  <label>Comments</label>
+                  <textarea class="form-control" rows="3" formControlName="comments" name="Comments" id="comments" placeholder="Type Here.."></textarea>
+                </div>
+              </div>
+            <div class="sub-heading"><i class="ic_grain"></i>Online Payment Settings</div>
+            <!-- <div class="form-row">
+              <div class="form-group col-md-3 mb-3" *ngIf="!this.form.omni_payment_mode.value">
+                <label for="omni_web_token_sandbox">Web Token</label>
+                <input type="text" class="form-control" id="omni_web_token_sandbox" placeholder="Type Here.." formControlName="omni_web_token_sandbox" [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['omni_web_token_sandbox'].status=='INVALID' }">
+                <div class="invalid-feedback">
+                  Web Token is required.
+                </div>
+              </div>
+              <div class="form-group col-md-3 mb-3" *ngIf="!this.form.omni_payment_mode.value">
+                <label for="omni_api_key_sandbox">Api Key</label>
+                <input type="text" class="form-control" id="omni_api_key_sandbox" placeholder="Type Here.." formControlName="omni_api_key_sandbox" [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['omni_api_key_sandbox'].status=='INVALID' }">
+                <div class="invalid-feedback">
+                  Api Key is required.
+                </div>
+              </div>
+              <div class="form-group col-md-3 mb-3" *ngIf="this.form.omni_payment_mode.value">
+                <label for="omni_web_token_live">Web Token</label>
+                <input type="text" class="form-control" id="omni_web_token_live" placeholder="Type Here.." formControlName="omni_web_token_live" [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['omni_web_token_live'].status=='INVALID' }">
+                <div class="invalid-feedback">
+                  Web Token is required.
+                </div>
+              </div>
+              <div class="form-group col-md-3 mb-3" *ngIf="this.form.omni_payment_mode.value">
+                <label for="omni_api_key_live">Api Key</label>
+                <input type="text" class="form-control" id="omni_api_key_live" placeholder="Type Here.." formControlName="omni_api_key_live" [ngClass]="{ 'is-invalid': formSubmitted && locationForm.controls['omni_api_key_live'].status=='INVALID' }">
+                <div class="invalid-feedback">
+                  Api Key is required.
+                </div>
+              </div>
+            </div> -->
+            <div class="form-row">
+              <div class="form-group col-md-3 mb-3">
+              <label>Payment Mode</label>
+              <div>
+                <span class="switch-left-label">Sandbox</span>
+               <label class="form-switch">
+                  <input type="checkbox" formControlName="omni_payment_mode" id="omni_payment_mode">
+                  <span class="form-switch-slider round"></span>
+                </label> 
+                <span class="switch-right-label">Live</span>
+              </div>
+              </div>
+            </div>
+            <div *ngIf="allowedPracticeAndUser()" class="text-right mt-15"><button class="btn-normal btn-primary" type="submit">Save</button></div>
+          </form>
+	  </div>
+  </div>
+  
+
+  <ng-template #editProviderPopup let-c="close" let-d="dismiss">
+    <div class="modal-header">
+        <h4 class="modal-title" id="modal-basic-title">Edit Provider</h4>
+        <button type="button"class="close-gray" aria-label="Close" (click)="d('Cross click')">
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <app-edit-provider [popupSettings]="providerPopupSettings" (userUpdated)="popupUserAdded($event, true)"></app-edit-provider>
+    </div>
+  </ng-template>
+
+  
+<ng-template #pharmacyConfirmationPopup let-c="close" let-d="dismiss">
+	<div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">Confirmation</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('no')">
+      <span aria-hidden="true"></span>
+    </button>
+	</div>
+	<div class="sm-modal-body">
+		<span>This will replace all patient's pharmacy that are linked with this location. Do you want to replace all patients pharmacy?</span>
+	</div>
+	<div class="modal-footer">
+		<button type="button" class="btn btn-primary" (click)="c('yes')">Yes</button>
+		<button type="button" class="btn btn-default" (click)="c('no')">No</button>
+	</div>
+	</ng-template>
+  <ng-template #editOrderingProvider let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Edit Ordering Provider</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <app-add-ordering-provider [popupSettings]="orderProviderPopupSettings" (userAdded)="popupOrderingAdded($event)"></app-add-ordering-provider>
+    </div>
+  </ng-template>

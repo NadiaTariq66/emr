@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="17px" height="17px" viewBox="0 0 17 17" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 52.2 (67145) - http://www.bohemiancoding.com/sketch -->
+    <title>Copy selected</title>
+    <desc>Created with Sketch.</desc>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="patient_profile-scroll-demographics-actions-opend" transform="translate(-1006.000000, -279.000000)" fill="#14BD7D">
+            <g id="referral" transform="translate(1006.000000, 249.000000)">
+                <path d="M11.9,35.525 C11.9,35.0558 11.5192,35.1 11.05,35.1 L2.55,35.1 C2.0808,35.1 1.7,35.0558 1.7,35.525 L1.7,43.6 L11.9,43.6 L11.9,35.525 Z M13.6,35.1 L13.6,45.3 C13.6,46.2384 12.83925,47 11.9,47 L1.7,47 C0.7616,47 0,46.2384 0,45.3 L0,35.1 C0,34.16075 0.7616,33.4 1.7,33.4 L11.9,33.4 C12.83925,33.4 13.6,34.16075 13.6,35.1 L13.6,35.1 Z M17,31.75355 L17,42.325 C17,42.7942 16.6192,43.175 16.15,43.175 C15.6808,43.175 15.3,42.7942 15.3,42.325 L15.3,32.125 C15.3,31.6558 14.9192,31.7 14.45,31.7 L4.25,31.7 C3.7808,31.7 3.4,31.2529 3.4,30.7837 C3.4,30.3145 3.7808,30 4.25,30 L15.3,30 C16.33615,30 17,30.69105 17,31.75355 L17,31.75355 Z" id="Copy-selected"></path>
+            </g>
+        </g>
+    </g>
+</svg>

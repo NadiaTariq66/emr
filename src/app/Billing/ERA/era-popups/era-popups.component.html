@@ -1,0 +1,207 @@
+<ng-container *ngIf="setting.whichPopup == 'LinkSingleClaimInsurances' ">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Link Insurances</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="close('close')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+        <form class="needs-validation" novalidate="" [formGroup]="linkInsurancesForm">
+            <div class="sm-modal-body">
+                <ngb-alert type="danger" *ngIf="invalidLinkedInsurance" [dismissible]="false">{{ invalidLinkedInsurance }}</ngb-alert>
+                <div class="form-row">
+                    <div class="form-group mb-4 col-md-6">
+                        <label *ngIf="!patient_id">Payment By</label>   
+                        <a *ngIf="patient_id" class="customLink label-link"  (click)="openInsurancePopup(insuranceContent,'edit')">Payment By</a>
+
+                        <span class="fieldRequired">*</span>
+                        <div class="ng-select-wrap"  [ngClass]="{'is-invalid':IsformSubmitted && form['payment_by'].status == 'INVALID'}">
+                          <ng-select 
+                              *ngIf="this.current_practice_id != PRACTICEIDs.SHSS"
+                              [clearable]="true"
+                              placeholder="Choose.."
+                              class="custom wd-100" 
+                              id="insurance_id"
+                              (change)="onPaymentByChange($event)"
+                              [ngClass]="{ 'is-invalid': IsformSubmitted && form['payment_by'].status=='INVALID' }" 
+                              [formControl]="form['payment_by']">
+                              <ng-option [value]="item.insurance_id" *ngFor="let item of ChargesInsuranceList">{{item.plan_name_ex}}</ng-option>
+                          </ng-select>
+                          <ng-select 
+                            *ngIf="this.current_practice_id == PRACTICEIDs.SHSS"
+                              [clearable]="true"
+                              placeholder="Choose.."
+                              class="custom wd-100" 
+                              id="insurance_id"
+                              (change)="onPaymentByChange($event)"
+                              [ngClass]="{ 'is-invalid': IsformSubmitted && form['payment_by'].status=='INVALID' }" 
+                              [formControl]="form['payment_by']">
+                              <ng-option [value]="item.insurance_id" *ngFor="let item of PatientInsuranceList">{{item.plan_name_ex}}</ng-option>
+                          </ng-select>
+                          <div class="invalid-feedback">
+                              <span *ngIf="form['payment_by']?.errors?.required">Payment By is required.</span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="form-group mb-4 col-md-6">
+                        <label>Next Responsibility</label>
+                        <span *ngIf="form['next_responsibility_id']?.validator" class="fieldRequired">*</span>
+                        <div class="ng-select-wrap" [ngClass]="{'is-invalid':IsformSubmitted && (form['next_responsibility_id'].status == 'INVALID' || form['next_responsibility_error'].status == 'INVALID' )}">
+                          <ng-select
+                                    [clearable]="true"
+                                    placeholder="Choose.."
+                                    class="custom wd-100" 
+                                    id="insurance_id"
+                                    bindLabel="plan_name_ex" 
+                                    [items]="nextResponsibilityArray"
+                                    (change)="setNextResponsibleError()"
+                                    [ngClass]="{ 'is-invalid': IsformSubmitted && (form['next_responsibility_id'].status=='INVALID' || form['next_responsibility_error'].status == 'INVALID') }" 
+                                    [formControl]="form['next_responsibility_id']">
+                          </ng-select>
+                          <div class="invalid-feedback">
+                              <span *ngIf="!form['next_responsibility_error']?.errors?.customError && form['next_responsibility_id']?.errors?.required">Next Responsibility is required.</span>
+                              <span *ngIf="form['next_responsibility_error']?.errors?.customError">{{form['next_responsibility_error']?.errors?.customError}}.</span>
+                            </div>
+                        </div>
+                  </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" (click)="linkInsurance()" class="btn btn-primary">Link</button>
+                <button type="button" class="btn btn-default" (click)="close('close')">Cancel</button>
+            </div>
+        </form>
+    </div>
+</ng-container>
+<ng-container *ngIf="setting.whichPopup == 'LinkMultipleClaimInsurances' ">
+    <div class="modal-header">
+        <h4 class="modal-title" id="modal-basic-title">Link Insurances</h4>
+        <button type="button" class="close-gray" aria-label="Close" (click)="close('close')">
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <form class="needs-validation" novalidate="" [formGroup]="chargeInsurancesForm">
+            <div class="sm-modal-body" formArrayName="charges">
+                <div class="list era-popup-list mt-20">
+                    <ul>
+                        <li>Patient Name</li>
+                        <li>DOS</li>
+                        <li>Payment By</li>
+                        <li>Next Responsibility</li>
+                    </ul>
+                </div>
+                <ng-container [formGroupName] = "i"  *ngFor="let charge of chargeInsurancesForm.controls.charges['controls']; let i = index;" >
+                    <div class="list-body era-popup-list-body">
+                        <a>
+                            <div class="item-1">{{ charge.get('patient_name').value }} </div>
+                            <div class="item-2">{{ charge.get('dos').value | _Date:'MM/dd/yyyy' }}</div>
+                            <div class="item-3">
+                                <div class="ng-select-wrap" [ngClass]="{'is-invalid':(((IsformSubmitted || rowSubmitted[i]) && charge.get('payment_by').status == 'INVALID') || charge.get('invalid_insurance_error').value)}">
+                                    <ng-select 
+                                        *ngIf="this.current_practice_id != PRACTICEIDs.SHSS"
+                                        [clearable]="true"
+                                        placeholder="Choose.."
+                                        class="custom wd-100" 
+                                        id="insurance_id"
+                                        (change)="onPaymentByChange($event,charge)"
+                                        [ngClass]="{ 'is-invalid': (((IsformSubmitted || rowSubmitted[i])  && charge.get('payment_by').status=='INVALID') || charge.get('invalid_insurance_error').value) }" 
+                                        [formControl]="charge.get('payment_by')">
+                                        <ng-option [value]="item.insurance_id" *ngFor="let item of charge.get('ChargesInsuranceList').value">{{item.plan_name_ex}}</ng-option>
+                                    </ng-select>
+                                    <ng-select 
+                                        *ngIf="this.current_practice_id == PRACTICEIDs.SHSS"
+                                        [clearable]="true"
+                                        placeholder="Choose.."
+                                        class="custom wd-100" 
+                                        id="insurance_id"
+                                        (change)="onPaymentByChange($event,charge)"
+                                        [ngClass]="{ 'is-invalid': (((IsformSubmitted || rowSubmitted[i])  && charge.get('payment_by').status=='INVALID') || charge.get('invalid_insurance_error').value) }" 
+                                        [formControl]="charge.get('payment_by')">
+                                        <ng-option [value]="item.insurance_id" *ngFor="let item of charge.get('PatientInsuranceList').value">{{item.plan_name_ex}}</ng-option>
+                                    </ng-select>
+                                    <div class="invalid-feedback">
+                                        <span *ngIf="!charge.get('invalid_insurance_error').value && charge.get('payment_by')?.errors?.required">Payment By is required.</span>
+                                        <span *ngIf="charge.get('invalid_insurance_error').value">{{charge.get('invalid_insurance_error').value}}</span>
+                                      </div>
+                                  </div>
+                            </div>
+                            <div class="item-4">
+                                <div class="ng-select-wrap" [ngClass]="{'is-invalid':(((IsformSubmitted || rowSubmitted[i])  && charge.get('next_responsibility_id').status == 'INVALID') || charge.get('invalid_next_responsible_error').value)}">
+                                    <ng-select
+                                              [clearable]="true"
+                                              placeholder="Choose.."
+                                              class="custom wd-100" 
+                                              id="insurance_id"
+                                              bindLabel="plan_name_ex" 
+                                              (change)="setNextResponsibleErrorForMultiple(charge)"
+                                              [items]="charge.get('nextResponsibilityArray').value"
+                                              [ngClass]="{ 'is-invalid': (((IsformSubmitted || rowSubmitted[i])  && charge.get('next_responsibility_id').status=='INVALID') || charge.get('invalid_next_responsible_error').value)  }" 
+                                              [formControl]="charge.get('next_responsibility_id')">
+                                    </ng-select>
+                                    <div class="invalid-feedback">
+                                        <span *ngIf="!charge.get('invalid_next_responsible_error').value && charge.get('next_responsibility_id')?.errors?.required">Next Responsibility is required.</span>
+                                        <span *ngIf="charge.get('invalid_next_responsible_error').value">{{charge.get('invalid_next_responsible_error').value}}</span>
+                                      </div>
+                                  </div>
+                            </div>
+                        </a>
+                        <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                                <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                                  <li><a class="dropdown-item" (click)="openInsurancePopup(insuranceContent,'edit',true,charge.value)"><i class="fa fa-eye"></i> View Insurance</a></li>
+                                </ul>
+                            </li>
+                        </ul>
+                    </div>
+                </ng-container>
+            </div>
+            <div class="modal-footer">
+                <button type="button" (click)="linkMultipleInsurances()" class="btn btn-primary">Link</button>
+                <button type="button" class="btn btn-default" (click)="close('close')">Cancel</button>
+            </div>
+        </form>
+      </div>
+</ng-container>
+<ng-template #statusAlertPopup let-c="close" let-d="dismiss">
+    <div class="modal-header">
+        <h4 class="modal-title" id="specialty-modal-basic-title">Status Alert</h4>
+        <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+        </button>
+    </div>
+    <div class="sm-modal-body">
+      <div *ngIf="LinkInsurancesErrors.length>0">
+          <div class="mb-2 alert alert-info">Following claim(s) are not updated, beause some data elements are missing.</div>
+            <div class="list era-status-popup-list mt-20">
+                <ul>
+                    <li>Patient Name</li>
+                    <li>DOS</li>
+                    <li>Message</li>
+                </ul>
+            </div>
+            <div class="list-body era-status-popup-list-body" *ngFor="let item of LinkInsurancesErrors; let i = index;">
+                <a>
+                    <div class="item-1">{{ item.patient_name }}  </div>
+                    <div class="item-2">{{item.dos | _Date:'MM/dd/yyyy' }} </div>
+                    <div class="item-3">{{item.message }}</div>
+                </a>
+            </div>
+      </div>
+    </div>
+  </ng-template>
+
+
+
+  <ng-template #insuranceContent let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Edit Insurance</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body"> 
+        <app-insurance [popupSettings]="insurancePopupSettings" [view]="'popup'" [current_patient]="this.insurancePopupSettings['current_patient']" [patientID]="patient_id" [selfPayCheck]="patient_self_pay_status" (updatedSelfPayCheckEvent)="updateSelfPayCheck($event)" (updatedInsuranceList)="setUpdatedInsuranceList($event)"></app-insurance>
+    </div>
+</ng-template>

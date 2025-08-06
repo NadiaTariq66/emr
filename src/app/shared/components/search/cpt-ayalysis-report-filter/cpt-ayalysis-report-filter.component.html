@@ -1,0 +1,103 @@
+<form  [formGroup]="filterform">
+
+  <ng-container *ngIf="type == 'single' " >
+    <div class="form-row space-sm-panel mt-2">
+      <div class="col-sm-3">
+        <label>Code</label>
+        <input class="form-control" formControlName="cpt_code" type="text">
+      </div>
+      <div class="col-sm-6">
+        <label>Modifiers</label>
+        <div class="ng-select-wrap">
+          <ng-select
+              [maxSelectedItems]="4" 
+              [items]="modifierList"
+              [closeOnSelect]="false" 
+              [multiple]="true"  
+              class="custom mr-2" 
+              placeholder="Choose.." 
+              [searchable]="true"
+              bindLabel="id"
+              bindValue="id"
+              formControlName="modifiers"
+              [clearSearchOnAdd]="true">
+            <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                {{item.name}}
+            </ng-template>
+          </ng-select>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+  
+  <ng-container *ngIf="type == 'range' " >
+    <div class="form-row space-sm-panel mt-2">
+      <div class="col-sm-3">
+        <label>From</label>
+        <input class="form-control" formControlName="cpt_from" type="text">
+      </div>
+      <div class="col-sm-3">
+        <label>To</label>
+        <input class="form-control" formControlName="cpt_to" type="text">
+      </div>
+      <div class="col-sm-6">
+        <label>Modifiers</label>
+        <div class="ng-select-wrap">
+          <ng-select
+            [maxSelectedItems]="4" 
+            [items]="modifierList"
+            [closeOnSelect]="false" 
+            [multiple]="true"  
+            class="custom mr-2" 
+            placeholder="Choose.." 
+            [searchable]="true"
+            bindLabel="id"
+            bindValue="id"
+            formControlName="modifiers"
+            [clearSearchOnAdd]="true">
+            <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                {{item.name}}
+            </ng-template>
+          </ng-select>
+        </div>
+      </div>
+    </div>
+  </ng-container>
+  
+  <ng-container *ngIf="type == 'list' " formArrayName="cpt_list">
+    <ng-container [formGroupName] = "i" *ngFor="let cpt of filterform.controls.cpt_list['controls']; let i = index;"  >
+      <div class="form-row space-sm-panel mt-2">
+        <div class="col-sm-3">
+          <label>Code</label>
+          <input class="form-control" formControlName="cpt_code"  type="text">
+        </div>
+        <div class="col-sm-6">
+          <label>Modifiers</label>
+          <div class="ng-select-wrap">
+            <ng-select
+                [maxSelectedItems]="4" 
+                [items]="modifierList"
+                [closeOnSelect]="false" 
+                [multiple]="true"  
+                class="custom mr-2" 
+                placeholder="Choose.." 
+                [searchable]="true"
+                bindLabel="id"
+                bindValue="id"
+                formControlName="modifiers"
+                [clearSearchOnAdd]="true">
+              <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                  {{item.name}}
+              </ng-template>
+            </ng-select>
+          </div>
+        </div>
+        <div *ngIf="filterform.controls.cpt_list['controls'].length==(i+1)" class="add-patient-dropdown col-sm-1 btn-add">
+          <a (click)="AddControl(1)" class="ic_add_large"></a>
+        </div>
+      </div>
+    </ng-container>
+  </ng-container>
+
+</form>
+

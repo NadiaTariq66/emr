@@ -1,0 +1,33 @@
+.accepted-claims-list > ul li:nth-child(1), .accepted-claims-list-body a > div:nth-child(1){ width: 17%;}
+.accepted-claims-list > ul li:nth-child(2), .accepted-claims-list-body a > div:nth-child(2){ width: 15%;}
+.accepted-claims-list > ul li:nth-child(3), .accepted-claims-list-body a > div:nth-child(3){ width: 15%;}
+.accepted-claims-list > ul li:nth-child(4), .accepted-claims-list-body a > div:nth-child(4){ width: 11%;}
+.accepted-claims-list > ul li:nth-child(5), .accepted-claims-list-body a > div:nth-child(5){ width: 14%;}
+.accepted-claims-list > ul li:nth-child(6), .accepted-claims-list-body a > div:nth-child(6){ width: 14%;}
+.accepted-claims-list > ul li:nth-child(7), .accepted-claims-list-body a > div:nth-child(7){ width: 14%;}
+.info-icon {
+    color: orange;
+    padding-left: 10px;
+    font-size: 16px;
+}
+.pagination-accepted-listing{
+    position: relative;
+    display: flex;
+    justify-content: center;
+}
+.pagination-accepted-listing .pagination{
+    margin-right: 44px;
+}
+.pagination-accepted-listing .pagination-number{
+    position: absolute;
+    right: 0;
+    top: 40px;
+    font-size: 12px;
+    color: #434343;
+  }
+.pagination-accepted-listing .pagination-limit{
+    margin-top: 10px;
+    font-size: 12px;
+    width: 100px;
+    color: #434343;
+}

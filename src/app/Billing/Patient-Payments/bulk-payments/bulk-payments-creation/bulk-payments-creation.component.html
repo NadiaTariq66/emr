@@ -1,0 +1,110 @@
+
+<div class="mt-15 mb-15">
+  <div class="card-widget-body">
+      <form  [formGroup]="paymentForm">
+          <div class="form-section-wrap">
+                <div class="form-row">
+                  <div class="col-md-3 form-group mb-3">
+                    <div id="patient_name"  [ngClass]="{'disable' : paymentForm.controls['patient_name'].status=='DISABLED'}">
+                        <label *ngIf="!paymentForm.controls['pid'].value || paymentForm.controls['pid'].value == ''" for="">Patient</label>
+                        <a class="customLink label-link" *ngIf="paymentForm.controls['pid'].value && paymentForm.controls['pid']?.value != ''" (click)="openPatientPopup(editPatientContent)">Patient</a>
+                        <span class="fieldRequired">*</span>
+                        <app-patient-search [formSubmitted]="formSubmitted" [patientValueChanges]="patientValueChanges"  [parentForm]="paymentForm" [controlName]="'patient_name'" [controlID]="'pid'" [updatedPatient] = "updatedPatient" (selectedPatient)="selectedPatient($event)"></app-patient-search>
+                      </div>
+                  </div>
+                  <div class="col-md-3 form-group mb-2">
+                    <label for="lastName">Search Patient with Claim Number</label>
+                    <span class="fieldRequired">*</span>
+                    <div class="ng-select-loader paymentSearch">
+                    <ng-select [isOpen]="claimNoOpenDropdown" #claimNoPatientSearchLookup placeholder="Type min. 3 characters"
+                      [items]="claimNoPatients$ | async" bindLabel="full_name" [clearSearchOnAdd]="true" [clearable]="true"
+                      [loading]="claimNoPatientLoading" [typeahead]="claimNoPatientLookup$"
+                      (change)="onClaimNoSelectPatient(claimNoPatientSearchLookup,$event)"
+                      (blur)="onClaimNoBlurPatient(claimNoPatientSearchLookup);" (clear)="onClear()" formControlName="claim_no">
+                      <ng-template ng-option-tmp let-patient="item" let-item$="item$" let-index="index">
+                        <div class="patient-search-item">
+                          <div class="patient-search-img">
+                            <img height="32" width="32" *ngIf="patient?.file=='' && (patient.sex=='Male'||patient.sex=='male')"
+                              src="assets/images/male_placeholder.svg" alt="" />
+                            <img height="32" width="32" *ngIf="patient?.file=='' && (patient.sex=='Female'||patient.sex=='female')"
+                              src="assets/images/female_placeholder.svg" alt="" />
+                            <img height="32" width="32" *ngIf="patient?.file=='' && (patient.sex=='Other'||patient.sex=='other')"
+                              src="assets/images/female_placeholder.svg" alt="" />
+                            <img height="32" width="32" *ngIf="patient?.file!=''"
+                              [src]="imageBaseUrl + '&attachment_id='+patient.file+'&pid='+patient.pid" alt="" />
+                          </div>
+                          <div class="patient-search-content">
+                            <h3 fullNameDirective [fullName]="patient.full_name">{{ patient.name}}</h3>
+                            <h4>{{ patient.sex}},
+                              <span *ngIf="(patient.dob != '0000-00-00 00:00:00')"> {{ patient.dob| date:'MM/dd/yyyy' }} </span>
+                              ({{ patient.age}})
+                            </h4>
+                            <h4 style="display:inline-block;">MRN:{{ patient.mrn}} </h4>
+                            <span ngbTooltip="Home Health" placement="top" *ngIf="patient.is_homehealth && patient.is_homehealth!='0'"
+                              class="homeHealth_status_ic hospic_ic"></span>
+                            <span ngbTooltip="Hospice" placement="top" *ngIf="patient.is_hospice && patient.is_hospice!='0' && patient.hospice_organization"
+                              class="hospice_status_ic hospic_ic"></span>
+                          </div>
+                          <div class="patient-search-right" *ngIf="patient.is_active!=true">
+                            <span *ngIf="patient.inactive_reason !=''" class="badge badge-danger">{{ patient.inactive_reason}}</span>
+                            <h4>
+                              <span *ngIf="(patient.inactivate_datetime != '0000-00-00 00:00:00')">{{ patient.inactivate_datetime|
+                                date:'MM/dd/yyyy' }}</span>
+                            </h4>
+                          </div>
+                        </div>
+                      </ng-template>
+                    </ng-select>
+                    </div>
+                  </div>
+                  <div class="col-md-2 form-group mb-3">
+                    <label>Date of Service(s)</label>
+                    <span class="fieldRequired">*</span>
+                     <div class="ng-select-wrap"  [ngClass]="{ 'is-invalid': formSubmitted && this.form.dos.status=='INVALID' }">
+                        <ng-select [clearable]="false" (change)="onDOSChange($event)"  class="custom" placeholder="Choose.." 
+                          [searchable]="false" formControlName="dos" [ngClass]="{ 'is-invalid': formSubmitted && this.form.dos.status=='INVALID'}">
+                          <ng-option value="">Choose..</ng-option>
+                          <ng-option [value]="item.id" *ngFor="let item of PatientDOS">{{item.dos_date | _Date:'MM/dd/yyyy' }}</ng-option>
+                        </ng-select> 
+                        <div class="invalid-feedback">
+                          Date of Service is required
+                        </div>
+                     </div>
+                    
+                  </div>
+                  <div class="col-md-4 form-group mb-3 pt-22">
+                    <button class="btn-normal btn-primary" type="button" (click)="ApplyDefaults()">Apply Defaults</button>
+                    <button class="btn-normal btn-primary" type="button" (click)="openBulkPaymentDefaults(paymentsBulkDefaultPopup)">Set Defaults</button>
+                  </div>
+
+                </div>
+          </div>
+      </form>
+  </div>
+
+  <app-add-patient-payment *ngIf="chargeId" [view]="'popup'" [chargeId]="chargeId" [paymentDefaults]="paymentDefaults" [showSaveAndCloseBtn]="false"> </app-add-patient-payment>
+</div>
+
+<ng-template #paymentsBulkDefaultPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Set Payment Defaults</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+  </div>
+  <div class="modal-body">
+      <app-bulk-payments-template [popupSettings]="popupSettings" ></app-bulk-payments-template>
+  </div>
+</ng-template>
+
+<ng-template #editPatientContent let-c="close">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Edit Patient</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-demographics [popupSettings]="popupSettings" (patientAdded)="patientAdded($event);"></app-demographics>
+  </div>
+</ng-template>

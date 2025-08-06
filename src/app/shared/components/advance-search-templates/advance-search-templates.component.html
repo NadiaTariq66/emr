@@ -1,0 +1,124 @@
+
+    <!-- <ng-template #planSearch>
+        <form class="needs-validation" [formGroup]="subForm">
+            <label>Plan</label>
+            <app-plan-search [formSubmitted]="'false'" 
+                [self_pay_required]="'true'" 
+                [parentForm]="subForm" 
+                [planControlName]="templateConfig.planSearch.patchName" 
+                (selectedPlan)="getSelectedPlan($event)">
+          </app-plan-search>
+        </form>
+    </ng-template> -->
+    <ng-template #planSearch *ngFor="let t of templateConfig.planSearch">
+        <form class="needs-validation" [formGroup]="subForm">
+            <label>{{t.label}}</label>
+            <div class="label-checkbox" *ngIf="isDentalEnabled"> 
+                <div class="form-check readonly-checkbox">
+                  <input class="form-check-input" id="isDental" type="checkbox" (change)="onDentalPlanCheckboxChange(t.patchName,t.controlName)" [disabled]="t.isDentalCheckboxDisabled ? true : null" [(ngModel)]="t.isDental" [ngModelOptions]="{standalone: true}">
+                  <span class="checkmark"></span>
+                  <label class="form-check-label" for="isDental"> Dental</label>
+                </div>
+              </div>
+            <app-plan-search [formSubmitted]="'false'" 
+                [self_pay_required]="'true'" 
+                [parentForm]="subForm" 
+                [planControlName]="t.patchName"
+                [controlID]="t.controlName"
+                [isDental]="t.isDental" 
+                (selectedPlan)="getSelectedPlan($event,t.controlName)">
+          </app-plan-search>
+        </form>
+    </ng-template>
+    <!-- <ng-template #providerSearch>
+        <form class="needs-validation" [formGroup]="form">
+            <label>Provider</label>
+            <app-provider-search [form]="form" [providerType]="'rendering'" 
+            [name]="'provider_name'" 
+            [id]="'provider'">
+            </app-provider-search>
+        </form>
+    </ng-template> -->
+    <!-- <ng-template #billingProviderSearch>
+        <form class="needs-validation" [formGroup]="form">
+            <label>Billing Provider</label>
+            <app-provider-search [form]="form" [providerType]="'billing'" 
+                [name]="'billing_provider_name'"
+                [id]="'billing_provider_id'">
+            </app-provider-search>
+        </form>
+    </ng-template> -->
+    <ng-template #locationSearch>
+        <form class="needs-validation" [formGroup]="subForm">
+            <label>Location</label>
+            <app-location-search  
+                [parentForm]="subForm" 
+                [controlName]="templateConfig.locationSearch.patchName" 
+                [controlID]="templateConfig.locationSearch.controlName">
+            </app-location-search>
+        </form>
+    </ng-template>
+    <ng-template #patientSearch>
+        <form class="needs-validation" [formGroup]="subForm">
+            <label>{{templateConfig.patientSearch['template_label']}}</label>
+            <app-patient-search    
+                [parentForm]="subForm" 
+                [controlName]="templateConfig.patientSearch.patchName" 
+                [controlID]="templateConfig.patientSearch.controlName"> 
+            </app-patient-search>
+        </form>
+    </ng-template>
+
+    <ng-template #batchPrintNumberSearch>
+        <form class="needs-validation" [formGroup]="subForm">
+            <label>Batch Print Number</label>
+            <app-search-batch-print-number    
+                [parentForm]="subForm" 
+                [controlName]="templateConfig.batchPrintNumberSearch.patchName" 
+                [controlID]="templateConfig.batchPrintNumberSearch.controlName"> 
+            </app-search-batch-print-number>
+        </form>
+    </ng-template>
+
+    <!-- ****************** provider templates ******************** -->
+
+    <!-- <ng-template #providerTemplate>
+        <ng-container *ngTemplateOutlet="inner; context:templateConfig.providerTemplate"></ng-container>
+    </ng-template>
+    <ng-template #inner let-name="patchName" let-id="controlName" let-providerType="provider_type" let-label="label">
+        <form class="needs-validation" [formGroup]="form">
+            <label>{{label}}</label>
+            <app-provider-search [form]="form" 
+                [providerType]="providerType" 
+                [name]="name"
+                [id]="id">
+            </app-provider-search>
+        </form>
+    </ng-template> -->
+    <ng-template #providerTemplate *ngFor="let t of templateConfig.providerTemplate">
+        <form class="needs-validation" [formGroup]="subForm">
+            <label>{{t.label}}</label>
+            <app-provider-search [form]="subForm" 
+                [isUser]="t.isUser"
+                [providerType]="t.provider_type" 
+                [name]="t.patchName"
+                [id]="t.controlName"
+                [isMultiple]="t.isMultiple"
+                [include_inactive]="include_inactive"
+                (selectedProvider)="selectedProvider($event)"
+            >
+            </app-provider-search>
+        </form>
+    </ng-template>
+    <ng-template #refProviderSearch *ngFor="let t of templateConfig.refProviderSearch">
+        <form class="needs-validation" [formGroup]="subForm">
+            <label>{{t.label}}</label>
+            <app-referring-provider-search 
+            [form]="subForm" 
+            [name]="t.patchName" 
+            [idInputControl]="t.controlName"
+            >
+        </app-referring-provider-search>
+        </form>
+    </ng-template>
+    

@@ -1,0 +1,75 @@
+<div class="detail">
+
+  <div class="patient-detail pull-left">
+
+    <div><b>Patient Detail</b></div>
+    <div class="name" fullNameDirective [fullName]="ClaimDetailResponse.PatientData.full_name">{{
+      ClaimDetailResponse.PatientData.fname }} {{ ClaimDetailResponse.PatientData.mname }} {{
+      ClaimDetailResponse.PatientData.lname }}</div>
+    <div>{{ ClaimDetailResponse.PatientData.sex }}, {{ ClaimDetailResponse.PatientData.DOB }} ({{
+      ClaimDetailResponse.PatientData.age }})</div>
+    <div>MRN: {{ ClaimDetailResponse.PatientData.mrn }}</div>
+    <div>{{ ClaimDetailResponse.PatientData.postal_code }}, {{
+      ClaimDetailResponse.PatientData.city }}, {{ ClaimDetailResponse.PatientData.state }}</div>
+    <div>Location : {{ ClaimDetailResponse.location }}</div>
+  </div>
+
+  <div class="insurance-detail pull-left">
+
+    <div><b>Insurance Detail</b></div>
+    <div class="name">{{ ClaimDetailResponse.ResponsibleInsuranceCompany.plan_name }}</div>
+    <div *ngIf="ClaimDetailResponse.ResponsibleInsuranceCompany.policy_number">Policy Number: {{
+      ClaimDetailResponse.ResponsibleInsuranceCompany.policy_number }}</div>
+      <div *ngIf="ClaimDetailResponse.ResponsibleInsuranceCompany.type">Type: {{
+        ClaimDetailResponse.ResponsibleInsuranceCompany.type }}</div>
+        <div *ngIf="ClaimDetailResponse.ResponsibleInsuranceCompany.category">Category: {{
+          ClaimDetailResponse.ResponsibleInsuranceCompany.category }}</div>
+  </div>
+
+</div>
+
+<div class="list claim-info-list mt-20">
+  <ul>
+    <li>DOS</li>
+    <li>Rendering Provider</li>
+    <li>Location</li>
+    <li>CPT's</li>
+    <li>ICD's</li>
+    <li>Plan Balance</li>
+    <li>Patient Balance</li>
+  </ul>
+</div>
+<div class="list-body claim-info-list-body">
+  <a>
+    <div>{{ ClaimDetailResponse.DenialData.DOS | _Date:'MM/dd/yyyy' }}</div>
+    <div>{{ ClaimDetailResponse.DenialData.rendering_provider }}</div>
+    <div>{{ ClaimDetailResponse.DenialData.location }}</div>
+    <div>{{ ClaimDetailResponse.DenialData.cpt_codes }}</div>
+    <div>{{ ClaimDetailResponse.DenialData.icd_codes }}</div>
+    <div>${{ ClaimDetailResponse.DenialData.plan_balance }}</div>
+    <div>${{ ClaimDetailResponse.DenialData.patient_balance }}</div>
+  </a>
+</div>
+
+
+<div class="cls-status mt-20">
+  <div class="pull-left">
+    <span><b>Status:</b> {{ ClaimDetailResponse.Status }}</span> &nbsp;&nbsp;
+  </div>
+  <div class="pull-right">
+    <a *ngIf="ClaimDetailResponse.BillingCharge['id']"
+      (click)="openFinancialSummary(viewFinancialSummary)" class="customLink min-80"> Financial Summary </a>
+  </div>
+</div>
+
+<ng-template #viewFinancialSummary let-c="close">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Financial Summary</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-financial-summary [popupSettings]="popupSettings"></app-financial-summary>
+  </div>
+</ng-template>

@@ -1,0 +1,235 @@
+
+  <div class="profile-holder">
+    <div class="sub-tabs-content" >
+        <ul class="sub-tabs">
+          <li *ngIf="this.current_practice_id=='387' || this.current_practice_id=='102'">
+             <a (click)="openTab('unapplied')" [ngClass]="{ 'active': current_tab == 'unapplied'}">Unapplied</a>
+          </li>
+          <li>
+            <a (click)="openTab('credits')" [ngClass]="{ 'active': current_tab == 'credits'}">Credits</a>
+          </li>
+           <li>
+             <a (click)="openTab('applied')" [ngClass]="{ 'active': current_tab == 'applied'}">Applied</a>
+           </li>
+           <div class="clearfix"></div>
+        </ul>
+    
+  <div class="card-widget-header">
+          <i class="ic_grain"></i> {{this.current_practice_id=='165'?'Patient Payments':'Advance Payments'}}
+          <div class="add-patient-dropdown">
+              <a (click)="addAdvancePayment('add',addAdvancePaymentPopup,null);" placement="top" [ngbTooltip]="getTooltipTitle()"  class="ic_add_large"></a>
+          </div>
+          <app-search-options [searchOptions]="searchOptions" [defaultOptions]="defaultOptions" (dynamicForm)="getFormObject($event)"></app-search-options>
+
+          
+      <div class="pull-right">
+        
+      <div class="patient-search pull-right">
+        <form (ngSubmit)="searchkeywordAdvancePayment()">
+          <input (keyup)="checkKeywordSearch($event)" autocomplete="off" type="text" class="form-control" name="advancePaymentSearch" id="advancePaymentSearch" aria-describedby="advancePaymentSearch" placeholder="Search by Patient, Amount, Payment Date..." [(ngModel)]="advancePaymentSearchField" />
+          <button (click)="clearKeywordSearch()" *ngIf="advancePaymentSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+                  <span aria-hidden="true"></span>
+          </button>
+          <button  class="btn patient-search-btn" type="submit"><i></i></button>
+          <div class="clearfix"></div>
+        </form>
+        
+
+      </div>
+      <div class="quick-nav-slider pull-right mt7">
+        <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+        <div class="quick-nav-slider-content bulk-action-menu">
+          <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+              <li><a class="filter-icon exportas-excel" (click)="exportAsCSV()" placement="top" ngbTooltip="Export As Excel"></a></li>
+          </ul>
+        </div>
+      </div>
+      </div>
+      <div class="clearfix"></div>
+      </div>
+<div class="card-widget-body">
+  <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" (getAdvanceSearchFormValue)="getAdvanceSearchFormValue($event)"></app-search-form>
+
+<div class="list advance-payment-list mt-20">
+    <ul>
+        <li (click)="sortTable('patient_name',order['patient_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='patient_name') , 'asc': (order[path[0]] == 1 && path[0]=='patient_name')}">Patient Name</li>
+        <li (click)="sortTable('location_name',order['location_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='location_name') , 'asc': (order[path[0]] == 1 && path[0]=='location_name')}">Location</li>
+        <li (click)="sortTable('amount_paid_debit',order['amount_paid_debit'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='amount_paid_debit') , 'asc': (order[path[0]] == 1 && path[0]=='amount_paid_debit')}">Amount</li>
+        <li (click)="sortTable('balance',order['balance'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='balance') , 'asc': (order[path[0]] == 1 && path[0]=='balance')}">Balance</li>
+        <li [ngbTooltip]="'Unapplied Finance Charges'" placement="top" (click)="sortTable('finance_charges',order['finance_charges'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='finance_charges') , 'asc': (order[path[0]] == 1 && path[0]=='finance_charges')}">Unapplied FC</li>
+        <li (click)="sortTable('payment_date',order['payment_date'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='payment_date') , 'asc': (order[path[0]] == 1 && path[0]=='payment_date')}">Payment Date</li>
+        <li (click)="sortTable('payment_method',order['payment_method'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='payment_method') , 'asc': (order[path[0]] == 1 && path[0]=='payment_method')}">Payment Method</li>
+        <li (click)="sortTable('appointment_date',order['appointment_date'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='appointment_date') , 'asc': (order[path[0]] == 1 && path[0]=='appointment_date')}">Encounter/ Appointment Date</li>
+        <li (click)="sortTable('dos',order['dos'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='dos') , 'asc': (order[path[0]] == 1 && path[0]=='dos')}">DOS</li>
+        <li (click)="sortTable('created_by_name',order['created_by_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='created_by_name') , 'asc': (order[path[0]] == 1 && path[0]=='created_by_name')}">User</li>
+    </ul>
+</div>
+<div class="list-body advance-payment-list-body active" *ngFor="let advancePayment of advancePaymentList | Sorting:path:order[path[0]];let i=index">
+    <a (click)="selectedIndex=advancePayment.id" [ngClass]="{'active':selectedIndex==advancePayment.id}">
+      <div>
+        <div class="row">
+          <div class="col-sm-1" >
+              <a *ngIf="advancePayment.children && advancePayment.children.length>0"  class="collapse-link" [ngClass]="{'ic-sm-plus':(collapsible[i]==false||!collapsible[i]),'ic-sm-minus':collapsible[i]==true}"  (click)="collapsible[i] = !collapsible[i]"></a>
+          </div>
+          <div class="col" fullNameDirective [fullName]="advancePayment.full_name">{{ advancePayment.patient_name }}</div>
+        </div>
+      </div>
+      <div>{{ advancePayment.location_name }}</div>
+      <div>{{ advancePayment.amount_paid_debit | currency }}</div>
+      <div>{{ advancePayment.balance | currency }}</div>
+      <div>{{ advancePayment.finance_charges | currency }}</div>
+      <div>
+        <span class="pull-left min-70">
+            {{ advancePayment.payment_date | _Date:'MM/dd/yyyy' }}
+        </span>
+        <a class="pull-left" *ngIf="advancePayment.comments" (click)="openViewComments(commentsPopup,advancePayment.comments)" >
+          <i placement="top"   [ngbTooltip]="advancePayment.comments" class="notes-icon has-notes" aria-hidden="true"></i>
+        </a>
+      </div>
+
+      <div class="capitalized">{{ advancePayment.payment_method}}
+        <span 
+        *ngIf="
+        advancePayment.payment_method == 'Check'||
+        advancePayment.payment_method == 'CHECK'||
+        advancePayment.payment_method == 'ACH'||
+        advancePayment.payment_method == 'Ach'
+        "> {{ advancePayment.check_number }}</span>
+        <span 
+        *ngIf="
+        advancePayment.payment_method == 'Credit Card'||
+        advancePayment.payment_method == 'CREDIT CARD'
+        "> {{ advancePayment.card_number }}</span>
+      </div>
+      <!-- <div>{{ advancePayment.payment_method }}</div> -->
+      <div>{{ advancePayment.appointment_date | _Date:'MM/dd/yyyy' }}</div>
+      <div [innerHTML]="advancePayment.dos"></div>
+      <div>{{advancePayment.created_by_name}}</div>
+
+    </a>    
+    <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+              <li class="nav-item dropdown">
+                  <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                  <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                    
+                    <!-- *ngIf="!advancePayment['children'] && !advancePayment['omni_paid']" -->
+                    <li ><a class="dropdown-item" (click)="addAdvancePayment('edit',addAdvancePaymentPopup,advancePayment);"  ><i  [ngClass]="{'action-edit': !(advancePayment['omni_paid'] || (advancePayment['children'] && advancePayment['children'].length>0) || (advancePayment['balance'] < advancePayment['amount_paid_debit'])) ,'fa fa-eye':(advancePayment['omni_paid'] || (advancePayment['children'] && advancePayment['children'].length>0) || (advancePayment['balance'] < advancePayment['amount_paid_debit']))}" ></i> 
+                      {{(advancePayment['omni_paid'] || (advancePayment['children'] && advancePayment['children'].length>0) || (advancePayment['balance'] < advancePayment['amount_paid_debit']))?'View' : 'Edit'}}
+                    </a></li>
+                    <!-- <li *ngIf="!advancePayment['children'] && !advancePayment['omni_paid']"><a class="dropdown-item" (click)="deleteAdvancePayment(advancePayment.id,deleteAdvancePaymentPopup)"><i class=" action-remove"></i> Remove</a></li> -->
+                    <li>
+                      <app-copay-and-advance-invoice-popup [type]="'dropdownMenu'" [currentPayment]="advancePayment" ></app-copay-and-advance-invoice-popup>
+                    </li>
+                    <li *ngIf="current_tab!='applied'">
+                      <app-void-refund-payment-popup 
+                      [class]="'dropdown-item'" 
+                      [payment]="advancePayment" 
+                      [showDropdownIc]="true" 
+                      [componentName]="'advance-payment'" 
+                      [popup_type]="'advances'" 
+                      [copay_and_advance_id]="advancePayment['id']" 
+                      [is_manual_void]="advancePayment['omni_paid']==false && advancePayment['id'] ?true:false"
+                      [paid_payments]="advancePayment['PatientPayment']?advancePayment['PatientPayment'] : []" 
+                      [appointment_id]="advancePayment.appointment_id" 
+                      [is_real_time_data]="true"  
+                      [copay_advance_charge_balance]="advancePayment['balance']"
+                      (transactionReverted)="transactionReverted($event)">  
+                      </app-void-refund-payment-popup>
+                    </li>
+                    <li><app-transfer-balance [balance]="advancePayment['balance']" [patient_id]="advancePayment['pid']" [advance_id]="advancePayment['id']" (transferPayment)="transferPayment($event)"></app-transfer-balance></li>
+                    <li *ngIf="current_tab!='applied' && (this.current_practice_id!= '165' || (this.current_practice_id == '165' && !advancePayment['omni_paid']))">
+                      <app-adjustment-payment-popup [payment]="advancePayment" (transactionReverted)="transactionReverted($event)"></app-adjustment-payment-popup>
+                    </li>
+                    <li *ngIf="current_tab!='applied' && (this.current_practice_id == '102' || this.current_practice_id == '165')">
+                      <app-adjustment-payment-popup [label]="'Manual Refund'" [isAdjustment]="false" [payment]="advancePayment" (transactionReverted)="transactionmanuallyRefunded($event)"></app-adjustment-payment-popup>
+                    </li>
+                    <li>
+                      <app-copay-and-advance-invoice-popup [dropdownMenuLabel]="'Email Reciept'" [dropdownMenuIc]="'share'" [allowShareInvoiceViaEmail]="true" [type]="'dropdownMenu'" [currentPayment]="advancePayment" ></app-copay-and-advance-invoice-popup>
+                    </li>
+                  </ul>
+              </li>
+          </ul>
+          <ng-container *ngIf="(collapsible[i]==true)">
+            <div class="collapse-panel mb-2 mt-2" *ngFor="let advancePaymentChild of advancePayment.children">
+              <div class="patient_parent_callapsible">
+                <div placement="top" ngbTooltip="Carry Forward" tooltipClass="carryForward-class" class="has-notes"
+                aria-hidden="true" *ngIf="advancePaymentChild.transfer_to_patient" class="patient_child_collapsible">CF:
+                  {{advancePaymentChild.transfer_to_patient}}</div>
+                <div placement="top" ngbTooltip="Carry Forward Date" tooltipClass="carryForwardDate-class" class="has-notes"
+                aria-hidden="true" *ngIf="advancePaymentChild.transfer_date" class="patient_child_collapsible">CF Date:
+                  {{advancePaymentChild.transfer_date | _Date:'MM/dd/yyyy hh:mm a'}}</div>
+                <div class="patient_child_collapsible">
+                  <span class="pull-left min-70">
+                    Created:{{advancePaymentChild.created | _Date:'MM/dd/yyyy hh:mm a'}}
+                  </span>
+                  <a class="pull-left" *ngIf="advancePaymentChild.comments"
+                    (click)="openViewComments(commentsPopup,advancePaymentChild.comments)">
+                    <i placement="top" [ngbTooltip]="advancePaymentChild.comments" class="notes-icon has-notes"
+                      aria-hidden="true"></i>
+                  </a>
+                </div>
+                <div class="patient_child_collapsible">Credit Amount: ${{advancePaymentChild.amount_paid_credit}}</div>
+                <div class="patient_child_collapsible">Ledger Account: {{advancePaymentChild.ledger_account_name |
+                  RemoveUnderscoreMakeCapitals}}</div>
+                <div class="collapse-grid-cell">
+                  <app-copay-and-advance-invoice-popup [type]="'quickLinkMenu'" [class]="'filter-icon print-gray'"
+                    [currentPayment]="advancePaymentChild"></app-copay-and-advance-invoice-popup>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+</div>
+
+</div>
+
+<div class="clearfix"></div>
+<div class="pagination-listing" *ngIf="pagination.total != 0">
+  <ngb-pagination class="d-flex justify-content-center" (pageChange)=changeListingPage($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+  <div class="pagination-counter">Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}</div>
+</div>
+</div>
+</div>
+
+<ng-template #deleteAdvancePaymentPopup let-c="close" let-d="dismiss">
+<div class="modal-header">
+<h4 class="modal-title" id="specialty-modal-basic-title">Remove Advance Payment</h4>
+<button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+  <span aria-hidden="true"></span>
+</button>
+</div>
+<div class="sm-modal-body">
+<span>Are you sure you want to remove the selected Payment?</span>
+</div>
+<div class="modal-footer">
+<button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+<button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+</div>
+</ng-template>
+
+<ng-template #addAdvancePaymentPopup let-c="close" let-d="dismiss">
+    <div class="modal-header">
+        <h4 class="modal-title" id="specialty-modal-basic-title"> {{getAdvanceLabel()}}</h4>
+        <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+        </button>
+     </div>
+     <div class="sm-modal-body">
+            <app-add-advance-payment [view]="'popup'" [componentName]="'advance-payment'" [popupSettings]="popupSettings"  (advancePaymentAdded)="advancePaymentAdded($event)"></app-add-advance-payment>
+     </div>
+        <div class="modal-footer">
+        </div>
+</ng-template>
+
+<ng-template #patientAdvanceSearch>
+    <form class="needs-validation" [formGroup]="advancePaymentListForm">
+        <label>Patient</label>
+        <app-patient-search [formSubmitted]="'false'"   
+            [parentForm]="advancePaymentListForm" 
+            [controlName]="'pid_name'" [controlID]="'pid'"> 
+        </app-patient-search>
+    </form>
+</ng-template>
+<ng-template #commentsPopup let-c="close" let-d="dismiss">
+  <app-view-edi-file [popupSettings]="popupSettings"></app-view-edi-file>
+</ng-template>
+

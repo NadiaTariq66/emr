@@ -1,0 +1,34 @@
+
+export enum PRACTICEIDs {
+    BANGALI_HEALTH_CARE = '102',
+    FOUR_CORNERS = '387',
+    SMC = '165',
+    SUMMIT_MEDICAL_CAROLINAS = '449',
+    SUMMIT_MEDICAL_CONSULTANT = '204',
+    SUMMIT_MEDICAL_HOSPITALIST = '686',
+    ARIZONA_HEART_SPECIALIST = '67',
+    BCBS_PRACTICE = '1104', //Behavior Care Solution
+    ABODE_CARE = '1237', //Abode Care Partners
+    DESTINY = '1242', // Destiny Internal Medicine PC
+    MID_ATLANTIC = '1232', // Mid-Atlantic Post Acute & Long Term Care PLLC
+    REHAB_ASSOCIATES = '1240', // Rehabilitation Associates PC
+    SHSS = '1238', // Senior Health Support Services
+    APOLLO_HEALTH_PLLC = '348',
+    ASIF_IQBAL_MD_SC = '260',
+    COMMUNITY_HOME_PHYSICIANS = '117',
+    D_AND_G_MEDICAL = '450',
+    ETHIZO = '111',
+    EXCELLENCE_HEALTH = '720',
+    HELICASE_LLC = '960',
+    IMPACT_HEALTH_PC = '1218',
+    IN_HOME_MEDICAL_GROUP = '1820',
+    KATHRYN_AMACHER = '570',
+    MASSIL_MD_INC = '428',
+    ONESTOP_MEDICAL_CLINIC = '393',
+    PEDIATRIC_ASSOCIATES = '462',
+    SALUTOGENESIS = '416',
+    SELECT_FAMILY_CLINIC = '730',
+    SYNERGY_MEDICAL_SERVICES = '120',
+    GERIATRIC_ASSOCIATES_OF_MICHIGAN_PLLC = '1904'
+
+}

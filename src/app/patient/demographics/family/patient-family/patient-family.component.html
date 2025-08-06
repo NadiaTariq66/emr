@@ -1,0 +1,23 @@
+<div class="billing-era">
+  <div class="profile-holder">
+    <div class="sub-tabs-content" >
+        <ul class="sub-tabs">
+          <!-- <li>
+            <a (click)="current_tab='family'" [ngClass]="{ 'active': current_tab == 'family'}">Family</a>
+          </li> -->
+           <li>
+             <a (click)="current_tab='income'" [ngClass]="{ 'active': current_tab == 'income'}">Income</a>
+           </li>
+        </ul>
+        <div class="card-widget-body">
+             <!-- <div class="pt-2" *ngIf="current_tab == 'family'">
+                  <app-family-listing [pid]="this.pid" [patient]="this.patient" [popupSettings]="popupSettings" (familyUpdated)="familyUpdated($event)" ></app-family-listing>
+             </div> -->
+             <div class="pt-2" *ngIf="current_tab == 'income'">
+              <app-income-listing [pid]="this.pid" [popupSettings]="popupSettings" (incomeUpdated)="incomeUpdated($event)" ></app-income-listing>
+            </div>
+        </div>
+    </div>
+  </div>
+</div>
+

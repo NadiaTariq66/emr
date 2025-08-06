@@ -1,0 +1,17 @@
+
+.procedure-table > thead > tr td:nth-child(1){width: 10%;}
+.procedure-table > thead > tr td:nth-child(2){width: 40%;}
+.procedure-table > thead > tr td:nth-child(3){width: 22%;}
+.table-action-dropdown {
+    position: relative;
+    top: -10px;
+}
+.procedures-droupdown {
+    width: 40px;
+}
+.ist-col{
+    width: 120px;
+}
+.txt-units{
+    height: 30px;
+}

@@ -1,0 +1,102 @@
+<div class="card-widget mb-15">
+  <div class="card-widget-header edi-eligibility-insurance-filter">
+    <i class="ic_grain"></i> EDI Eligibility Insurances
+    <div class="add-patient-dropdown">
+      <a (click)="addEditOpenScreen('add',addEditinsurancePopup,null)" placement="top" ngbTooltip="Add EDI Eligibility Insurance" class="ic_add_large"></a>
+    </div>
+
+    <app-search-options [searchOptions]="searchOptions" [defaultOptions]="defaultOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+
+    
+  <div class="pull-right">
+  <div class="patient-search pull-left">   
+    <form (ngSubmit)="searchkeywordEdiEligibilityInsurance()">
+        <input (keyup)="checkKeywordSearch($event)" autocomplete="off"  type="text" class="form-control" name="ediEligibilityInsuranceSearch" id="ediEligibilityInsuranceSearch" aria-describedby="planSearch" placeholder="Search your Eligibility Insurance by Name, Payer Name, Clearing House	......" [(ngModel)]="EdiEligibilityInsuranceSearchField" />
+        <button (click)="clearKeywordSearch()" *ngIf="EdiEligibilityInsuranceSearchField!=''"  type="button" class="close-gray clear-input-group" aria-label="Close">
+            <span aria-hidden="true"></span>
+        </button>
+        <button class="btn patient-search-btn" type="submit"><i></i></button>
+        <div class="clearfix"></div>
+    </form>
+  </div>
+  </div>
+  <div class="clearfix"></div>
+  </div>
+
+
+  <div class="card-widget-body">
+
+    <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" ></app-search-form>
+
+      <div class="list edi-eligibility-list mt-20">
+        <ul>
+          <li (click)="sortTable('eligibility_insurance_name',order['eligibility_insurance_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='eligibility_insurance_name') , 'asc': (order[path[0]] == 1 && path[0]=='eligibility_insurance_name')}">EDI Eligibility Insurance</li>
+          <li (click)="sortTable('payer_id',order['payer_id'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='payer_id') , 'asc': (order[path[0]] == 1 && path[0]=='payer_id')}">Payer ID</li>
+          <li (click)="sortTable('CPID',order['CPID'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='CPID') , 'asc': (order[path[0]] == 1 && path[0]=='CPID')}">CPID</li>
+          <li (click)="sortTable('clearing_house_name',order['clearing_house_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='clearing_house_name') , 'asc': (order[path[0]] == 1 && path[0]=='clearing_house_name')}">Clearing House</li>
+          <li (click)="sortTable('is_active',order['is_active'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='is_active') , 'asc': (order[path[0]] == 1 && path[0]=='is_active')}">Status</li>
+        </ul>
+      </div>
+      <div class="list-body edi-eligibility-list-body active"  *ngFor="let eligibilityList of ediEligibilityInsuranceList | Sorting:path:order[path[0]]" >
+        <a  (click)="selectedIndex=eligibilityList.id" 
+            [ngClass]="{'active':selectedIndex==eligibilityList.id}"
+            (dblclick)="selectItem(eligibilityList)">
+            
+          <div>{{eligibilityList.eligibility_insurance_name}}</div>
+          <div>{{eligibilityList.payer_id}}</div>
+          <div>{{eligibilityList.CPID}}</div>
+          <div>{{eligibilityList.clearing_house_name}}</div>
+          <div *ngIf="eligibilityList.is_active==true"><span class="status-icon active"></span> Active</div>
+          <div *ngIf="eligibilityList.is_active==false"><span class="status-icon"></span> Inactive</div>
+        </a>
+        <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+            <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+              <li *ngIf="view == 'popup'"><a class="dropdown-item" (click)="selectItem(eligibilityList)"><i class="action-select"></i> Select</a></li>
+              <li><a class="dropdown-item" (click)="addEditOpenScreen('edit',addEditinsurancePopup,eligibilityList)" ><i class=" action-edit"></i> Edit</a></li>
+              <li><a class="dropdown-item" (click)="deleteEligibilityInsurance(eligibilityList,deleteEligibilityInsurancePopup)"><i class=" action-remove"></i> Remove</a></li>
+              <li *ngIf="eligibilityList.is_active==true"><a  class="dropdown-item action-deactivate" (click)="changeEligibilityInsuranceInsuranceStatus(eligibilityList)"><i class="action-deactivate"></i> Deactivate</a></li>
+              <li *ngIf="eligibilityList.is_active==false"><a  class="dropdown-item action-active" (click)="changeEligibilityInsuranceInsuranceStatus(eligibilityList)"><i class="action-active"></i> Activate</a></li> 
+            </ul>
+          </li>
+        </ul>
+      </div>
+  </div>
+</div>
+
+<div class="pagination-listing" *ngIf="this.ediEligibilityInsuranceList.length!=0">
+  <ngb-pagination class="d-flex justify-content-center" (pageChange)=loadEligibilityInsuranceListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks"  aria-label="Default pagination"></ngb-pagination>
+  <div class="pagination-counter">
+      Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+  </div>
+</div>
+
+  <!-- ----------------- popup templates ------------------ -->
+  <ng-template #addEditinsurancePopup let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title"> {{popupSettings.id ? 'Edit' : 'Add' }} EDI Eligibility Insurance</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <app-edi-eligibility-insurance-add [view]="'popup'" [popupSettings]="popupSettings" (InsuranceUpdated)="InsuranceUpdated($event)"></app-edi-eligibility-insurance-add>
+    </div>
+</ng-template>
+
+<ng-template #deleteEligibilityInsurancePopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">Remove Eligibility Insurance</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="sm-modal-body">
+    <span>Are you sure you want to remove the selected eligibility insurance?</span>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+    <button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+  </div>
+  </ng-template>

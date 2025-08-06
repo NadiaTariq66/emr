@@ -1,0 +1,48 @@
+.patient-payments-list > ul li:nth-child(1), .patient-payments-list-body a > div:nth-child(1){
+    width: 20%;
+}
+.patient-payments-list > ul li:nth-child(2), .patient-payments-list-body a > div:nth-child(2){
+    width: 15%;
+}
+.patient-payments-list > ul li:nth-child(3), .patient-payments-list-body a > div:nth-child(3){
+    width: 15%;
+}
+.patient-payments-list > ul li:nth-child(4), .patient-payments-list-body a > div:nth-child(4){
+    width: 15%;
+}
+.patient-payments-list > ul li:nth-child(5), .patient-payments-list-body a > div:nth-child(5){
+    width: 10%;
+}
+.patient-payments-list > ul li:nth-child(6), .patient-payments-list-body a > div:nth-child(6){
+    width: 13%;
+}
+.patient-payments-list > ul li:nth-child(7), .patient-payments-list-body a > div:nth-child(7){
+    width: 16%;
+}
+.collapse-panel {
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    background-color: #FAFAFA;
+    font-size: 13px;
+    font-weight: 300;
+    padding: 10px 14px;
+    margin-left: 41px;
+    position: relative;
+}
+.collapse-grid-row{
+    display: table;
+    width: 100%;
+}
+.collapse-grid-cell{
+    display: table-cell;
+}
+.collapse-grid-row .collapse-grid-cell:nth-child(1) { width: 28%;}
+.collapse-grid-row .collapse-grid-cell:nth-child(2) { width: 14%;}
+.collapse-grid-row .collapse-grid-cell:nth-child(3) { width: 15%;}
+.collapse-grid-row .collapse-grid-cell:nth-child(4) { width: 15%;}
+.collapse-grid-row .collapse-grid-cell:nth-child(5) { width: 10%;}
+.collapse-grid-row .collapse-grid-cell:nth-child(6) { width: 20%;}
+.collapse-grid-row .collapse-grid-cell:nth-child(7) { width: 10%;}
+.eye_{
+    padding-left: 5px;
+}

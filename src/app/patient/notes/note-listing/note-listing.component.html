@@ -1,0 +1,98 @@
+<div class="card-widget mb-15">
+  <div class="card-widget-header">
+          <i class="ic_grain"></i> Notes
+          <div class="add-patient-dropdown">
+              <a placement="top" (click)="addNote(addNotePopup,'add');" ngbTooltip="Add Note"  class="ic_add_large"></a>
+          </div>
+      <div class="pull-right">
+        <div class="quick-nav-slider pull-left mt7">
+            <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+            <div class="quick-nav-slider-content bulk-action-menu">
+              <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+                  <li><a (click)="downloadDocumentAttachment()"   placement="top" [ngbTooltip]="'Print All'" class="filter-icon print"></a></li>
+              </ul>
+          </div>
+        </div>
+      </div>
+      <div class="clearfix"></div>
+      </div>
+<div class="card-widget-body non-sorting-table">
+
+<div class="list note-discharge-list mt-20">
+    <ul>
+        <li class="checkbox-col">
+          <div class="form-check">
+            <input class="form-check-input" [checked]="isSelectAll" (click)="selectAll()" type="checkbox" >
+            <span class="checkmark"></span>
+            <label class="form-check-label" for=""> </label>
+          </div>
+        </li> 
+        <li>Notes</li>
+        <li>Created By</li>
+        <li>Created Date</li>
+    </ul>
+</div>
+<div class="list-body note-discharge-list-body list-body active" *ngFor="let note of PatientNotes;let i=index">
+    <a (click)="selectedIndex=note.id" [ngClass]="{'active':selectedIndex==note.id}">
+      <div class="checkbox-col">
+        <div class="form-check">
+          <input class="form-check-input" [checked]="note.selected" type="checkbox" (click)="selectClaims(note,$event)" >
+          <span class="checkmark"></span>
+          <label class="form-check-label" for=""> </label>
+        </div>
+      </div>
+      <div>{{note.note}}</div>
+      <div>{{note.created_name}}</div>
+      <div>{{note.created | _Date:'MM/dd/yyyy'}}</div>
+    
+    <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+              <li class="nav-item dropdown">
+                  <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                  <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                        <li><a class="dropdown-item" (click)="deleteTemplate(note.id,deleteTemplatePopupRef)"><i class="action-remove"></i>Remove</a></li>
+                        <li *ngIf="note.read=='0'"><a class="dropdown-item" (click)="emailPatientNote(note.id)" ><i class="email-remove"></i> Email</a></li>
+                        <li><a class="dropdown-item" (click)="addNote(addNotePopup,'share',note);" ><i class="share-remove"></i> Share</a></li>
+                        <li><a class="dropdown-item" (click)="addNote(addNotePopup,'edit',note);"><i class="action-edit"></i> Edit</a></li>
+                  </ul>
+              </li>
+          </ul>
+      </a>
+</div>
+
+</div>
+<div class="pagination-listing" *ngIf="this.PatientNotes.length!=0">
+  <ngb-pagination class="d-flex justify-content-center" (pageChange)=loadPatientNotesing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+  <div class="pagination-counter">
+        Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+  </div>
+  </div>
+  <!-- Workaround: Adds extra space to prevent scrollbar jump when few records and pid is set -->
+  <div *ngIf="this.pid" style="margin-top: 70px;"></div>
+</div>
+
+<ng-template #addNotePopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+		<h4 class="modal-title" id="specialty-modal-basic-title">{{notePopupTitle}}</h4>
+		<button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+			<span aria-hidden="true"></span>
+		</button>
+	</div>
+	<div class="sm-modal-body">
+		<app-add-note [popupData]="popupData" [modalRef]="modalRef" [pid]="pid" [type]="type" (NoteUpdated)="NoteUpdated($event)"></app-add-note>
+	</div>
+</ng-template>  
+<ng-template #deleteTemplatePopupRef let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">Remove Note</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="sm-modal-body">
+    <span>Are you sure you want to remove the selected Note?</span>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+    <button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+  </div>
+</ng-template>

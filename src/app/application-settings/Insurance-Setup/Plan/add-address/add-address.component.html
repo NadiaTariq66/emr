@@ -1,0 +1,88 @@
+<form  [formGroup]="planAddressForm" (submit)="saveAddress();">
+    <div>
+      <div class="form-row">
+        <div class="col-md-6">
+          <label for="address1">Address</label>
+          <span class="fieldRequired">*</span>
+          <input  formControlName="line1" name="adr01" type="text" class="form-control" id="address1" placeholder="Line 1" autocomplete="adr01" [ngClass]="{ 'is-invalid': formSubmitted && planAddressForm.controls['line1'].status=='INVALID' }">
+          <div class="invalid-feedback">
+            <span *ngIf="!this.form.line1['is_scrubber_error_exist'] && this.form.line1.hasError('required')">Address is required</span>
+            <span *ngIf="this.form.line1['is_scrubber_error_exist'] && this.form.line1.hasError('pattern')">{{this.form.line1['custom_message']}}</span>
+          </div>
+        </div>
+        <div class="col-md-6">
+        <label for="address2">&nbsp;</label>
+        <input  formControlName="line2" name="adr02" type="text" class="form-control" id="address2" placeholder="Line 2" autocomplete="adr02" value="" [ngClass]="{ 'is-invalid': formSubmitted && planAddressForm.controls['line2'].status=='INVALID' }">
+        <div class="invalid-feedback">
+          <span *ngIf="!this.form.line2['is_scrubber_error_exist'] && this.form.line2.hasError('required')">Address is required</span>
+          <span *ngIf="this.form.line2['is_scrubber_error_exist'] && this.form.line2.hasError('pattern')">{{this.form.line2['custom_message']}}</span>
+        </div>
+        </div>
+      </div>
+      <app-zip [form]="planAddressForm" [zip]="'zip'" [state]="'state'" class="col-md-6" [cssClass]="'col-md-6'" [city]="'city'" [IsZip5to9]="true" [county]="'county'" [has_county_field]="this.isFromDemographics?true:false" [formSubmitted]="formSubmitted" ></app-zip>
+           <div class="form-row" formGroupName="phone" *ngIf="!this.isFromDemographics">
+              <div class="col-md-4 mb-3" >
+                <label for="home_phone">Home</label>
+                <!-- <span class="fieldRequired">*</span> -->
+                <input formControlName="home" autocomplete="home1" name="home1"  mask="(000) 000-0000"  [clearIfNotMatch]="true"  placeholder="(___) ___-____" type="text" class="form-control" id="home_phone" value="" [ngClass]="{ 'is-invalid': formSubmitted && planAddressForm.controls['phone'].errors?.required}">
+                <div class="invalid-feedback">
+                  <span>Atleast one phone number is required Home, Work, or Mobile.</span>
+                </div>
+              </div>
+              <div class="col-md-4 mb-3" >
+                <label for="mobile">Mobile</label>
+                  <input  formControlName="mobile" autocomplete="mobile1" name="mobile1"  mask="(000) 000-0000" [clearIfNotMatch]="true" type="text" class="form-control" id="work_phone" placeholder="(___) ___-____" value="" [ngClass]="{ 'is-invalid': formSubmitted && planAddressForm.controls['phone'].errors?.required}">
+                  <div class="invalid-feedback">
+                    <span>Atleast one phone number is required Home, Work, or Mobile.</span>
+                  </div>
+              </div>
+              <div class="col-md-4 mb-3" >
+                <label for="work">Work</label>
+                <input  formControlName="work" autocomplete="work1" name="work1"  type="text" mask="(000) 000-0000" [clearIfNotMatch]="true" class="form-control" id="mobile_number" placeholder="(___) ___-____" value="" [ngClass]="{ 'is-invalid': formSubmitted && planAddressForm.controls['phone'].errors?.required}">
+                <div class="invalid-feedback">
+                  <span>Atleast one phone number is required Home, Work, or Mobile.</span>
+              </div>
+              </div>
+           </div>
+           <div class="form-row" *ngIf="!this.isFromDemographics">
+              <div class="col-md-4 mb-3">
+                  <label for="fax">Fax</label>
+                  <input  formControlName="fax" autocomplete="off"  mask="(000) 000-0000" [clearIfNotMatch]="true" type="text" class="form-control" id="fax" placeholder="(___) ___-____" value="">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label for="email">Email</label>
+                <input placeholder="Type Here.." autocomplete="email1" name="email1"   formControlName="email" type="text" class="form-control" id="email"  [ngClass]="{ 'is-invalid': formSubmitted && planAddressForm.controls['email'].status=='INVALID'}">
+                <div class="invalid-feedback">
+                    <span *ngIf="planAddressForm.controls['email'].errors?.required">Email is required</span>
+                    <span *ngIf="planAddressForm.controls['email'].errors?.email">Invalid Email address</span>
+                </div>
+              </div> 
+              <div class="form-check form-inline-custom mt-35">
+                <input  formControlName="active" class="form-check-input"  type="checkbox" >
+                <span class="checkmark"></span>
+                <label class="form-check-label" for=""> Active </label>
+              </div>
+           </div>
+           <div class="form-row" *ngIf="this.isFromDemographics">
+               <div class="col-md-4 mb-15">
+                <label for="country">Country</label>
+                <div class="ng-select-wrap">
+                <ng-select [clearable]="false" placeholder="Choose..." [searchable]="false" formControlName="country" class="custom d-block w-100" [items]="planAddressForm['country']" bindLabel="title" bindValue="title"></ng-select>
+                </div>
+              </div>
+               <div class="col-md-4 mb-15">
+                <label for="from_date">From</label>
+                <input formControlName="from_date" autocomplete="off" (click)="startD.toggle();" ngbDatepicker #startD="ngbDatepicker" type="text" class="form-control" id="from_date" placeholder="MM/DD/YYYY" >
+              </div>
+               <div class="col-md-4 mb-15">
+                <label for="to_date">To</label>
+                <input formControlName="to_date" autocomplete="off" [minDate]="planAddressForm.controls['from_date'].value" type="text" (click)="endD.toggle();" ngbDatepicker #endD="ngbDatepicker" class="form-control" id="to_date" placeholder="MM/DD/YYYY">
+              </div>
+           </div>
+  
+        </div>
+      <div class="modal-footer pr-0">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <button type="button" class="btn btn-default" (click)="closeAddress()">Cancel</button>
+      </div>
+  </form>

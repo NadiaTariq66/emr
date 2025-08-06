@@ -1,0 +1,36 @@
+.batch-list > ul li:nth-child(1), .batch-list-body a div:nth-child(1){width: 10%;}
+.batch-list > ul li:nth-child(2), .batch-list-body a div:nth-child(2){width: 12%;}
+.batch-list > ul li:nth-child(3), .batch-list-body a div:nth-child(3){width: 13%;}
+.batch-list > ul li:nth-child(4), .batch-list-body a div:nth-child(4){width: 8%;}
+.batch-list > ul li:nth-child(5), .batch-list-body a div:nth-child(5){width: 9%;}
+.batch-list > ul li:nth-child(6), .batch-list-body a div:nth-child(6){width: 10%;}
+.batch-list > ul li:nth-child(7), .batch-list-body a div:nth-child(7){width: 10%;}
+.batch-list > ul li:nth-child(8), .batch-list-body a div:nth-child(8){width: 9%;}
+.batch-list > ul li:nth-child(9), .batch-list-body a div:nth-child(9){width: 8%;}
+.batch-list > ul li:nth-child(10), .batch-list-body a div:nth-child(10){width:11%;}
+
+.attachmentIcon{
+    font-size: 20px;
+    margin-left: 10px;
+}
+.pagination-batch-listing{
+    position: relative;
+    display: flex;
+    justify-content: center;
+}
+.pagination-batch-listing .pagination{
+    margin-right: 44px;
+}
+.pagination-batch-listing .pagination-number{
+    position: absolute;
+    right: 0;
+    top: 40px;
+    font-size: 12px;
+    color: #434343;
+  }
+.pagination-batch-listing .pagination-limit{
+    margin-top: 10px;
+    font-size: 12px;
+    width: 100px;
+    color: #434343;
+}

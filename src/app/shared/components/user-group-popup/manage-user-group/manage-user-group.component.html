@@ -1,0 +1,84 @@
+<ng-template #userGroupPopup let-c="close">
+	<div class="modal-header">
+		<h4 class="modal-title" id="modal-basic-title">Manage User Groups</h4>
+		<button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+			<span aria-hidden="true"></span>
+		</button>
+	</div>
+	<div class="modal-body">
+    <div class="row">
+      <div class="col-md-6">
+        <div class="list user-group">
+          <ul>
+            <li>Group Name</li>
+            <li>Last Updated</li>
+          </ul>
+        </div>
+        <div class="user-group-container">
+          <div class="list-body user-group-body list-body active" *ngFor="let userGroup of userGroupList">
+            <a [ngClass]="{'active' : selectedItem == userGroup.id}">
+              <div><a (click)="getGroupByID(userGroup.id);selectedItem = userGroup.id;" class="customLink">{{userGroup.title}} ({{userGroup.user_array.length}})</a></div>
+              <div>{{userGroup.updated | _Date:'MM/dd/yyyy'}}</div>
+            </a>
+            <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+                <li class="nav-item dropdown">
+                  <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                  <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                    <li (click)="getGroupByID(userGroup.id);selectedItem = userGroup.id;"><a class="dropdown-item"><i class="action-select"></i> Select</a></li>
+                    <li (click)="openConfirmationPopup(userGroup.id,confirmationPopup)"><a class="dropdown-item"><i class="action-remove"></i> Remove</a></li>
+                  </ul>
+                </li>
+            </ul>
+          </div>
+        </div>
+        
+ 
+
+
+      </div>
+      <div class="col-md-6">
+        <form [formGroup]="userGroupForm" (submit)="saveUserGroup()">
+          <div class="row">
+            <div class="col-md-12 mb-3">
+              <label>Group Name</label>
+              <span class="fieldRequired">*</span>
+              <button (click)="resetForm();" ngbTooltip="Add User Group" placement="top"  class="ic_add_large" type="button" id="dropdownMenu3">
+                <i></i>
+              </button>
+              <input class="form-control" placeholder="Type Here.." formControlName="title" [ngClass]="{'is-invalid' : formSubmitted && this.form.title.status=='INVALID'}">
+              <div class="invalid-feedback">
+                Group Name is required
+              </div>
+            </div>
+            <div class="col-md-12 mb-3">
+              <label for="assigned_to">Members</label>
+              <span class="fieldRequired">*</span>
+              <div class="ng-select-wrap">
+                <app-provider-search [isMultiple]="true" [formSubmitted]="formSubmitted" [form]="userGroupForm" [isUser]="true" [validationLabel]="'Members'" [helpingVerb]="'are'" [providerType]="'rendering'"  [name]="'assigned_to_name'"></app-provider-search>
+              </div>
+            </div>
+          </div>
+          <div class="text-right mt-15"><button class="btn-normal btn-primary" type="submit">Save</button></div>
+        </form>
+      </div>
+    </div>
+	</div>
+</ng-template>
+<a class="customLink label-link" (click)="openUserGroupPopup(userGroupPopup)">Manage Groups</a>
+
+
+<ng-template #confirmationPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">{{confirmationPopupTitle}}</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="sm-modal-body">
+    <span [ngClass]="{'red-color':isCaution}">{{confirmationPopupMessage}}</span>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+    <button type="button" class="btn btn-default" (click)="c('')">No</button>
+  </div>
+</ng-template>

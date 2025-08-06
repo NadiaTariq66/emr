@@ -1,0 +1,40 @@
+<div class="ng-select-lookup ng-select-loader" [formGroup]="parentForm">
+  <div class="input-group">
+    <ng-select  class="custom-select" 
+                #drugsSearchLookup
+                bindLabel="ndc_code"
+                [items]="drugs$ | async"
+                [typeahead]="drugsLookup$"
+                placeholder="Type min. 3 characters" 
+                [formControlName]="inputControl" 
+                [loading]="Loading"
+                [ngClass]="{'is-invalid':(formSubmitted && parentForm.get(this.inputControl).status=='INVALID')||(searchFailed)}"
+                (blur)="onFocusOutInput(drugsSearchLookup)"
+                (change)="onChange($event)"
+                (clear)="onClear()">
+    <ng-template ng-option-tmp let-drug="item" let-item$="item$" let-index="index">
+        {{ drug.ndc_code}}
+    </ng-template>
+    </ng-select>
+   
+    <div class="input-group-append">
+      <a (click)="displayDrugs(drugsListing)" class="lookup-btn" ><i class="search_icon"></i></a>
+    </div>
+    <div class="invalid-feedback">
+      <span *ngIf="searchFailed">Sorry, suggestions could not be loaded.</span>
+      <span> NDC is required</span>
+    </div>
+  </div>
+</div>
+
+<ng-template #drugsListing let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Select NDC </h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-drugs-listing [view]="'popup'" (selectedDrug)="selectDrugFromList($event)" [activeID]="activeID"></app-drugs-listing>
+  </div>
+</ng-template>

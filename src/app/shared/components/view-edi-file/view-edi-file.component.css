@@ -1,0 +1,21 @@
+.edi-file-textarea{
+    min-height: 375px;
+    max-height: 375px;
+    overflow: auto;
+    background-color: #e9ecef;
+    opacity: 1;
+    color: #84848d;
+    font-size: 12px;
+    font-weight: 300;
+    padding: 15px;
+    font-size: 12px;
+    font-weight: 300;
+    border: 1px solid #c0c0c0;
+    border-radius: 5px;
+    width: 100%
+  }
+  .open_text{
+    white-space: pre;
+    overflow-wrap: normal;
+    overflow-x: scroll;
+  }

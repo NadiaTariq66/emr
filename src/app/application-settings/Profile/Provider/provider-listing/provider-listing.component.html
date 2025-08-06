@@ -1,0 +1,171 @@
+<div class="card-widget mb-15">
+  <div class="card-widget-header">
+		<i class="ic_grain"></i> {{isUser?'Users':'Providers'}}
+		<div *ngIf="!isUser && !isOpenFromFeeSchedule" class="add-patient-dropdown">
+			<a (click)="addProvider(addProviderPopup)" placement="top" ngbTooltip="Add {{isUser?'Users':'Providers'}}" class="ic_add_large"></a>
+		</div>
+		<app-search-options [searchOptions]="searchOptions" [defaultOptions]="defaultOptions" (dynamicForm)="getFormObject($event)"></app-search-options>
+	<div class="pull-right">
+	<div class="patient-search pull-right" *ngIf="!isOpenFromFeeSchedule">
+		<form (ngSubmit)="searchProviderByKeyword()">
+			<input (keyup)="checkKeywordSearch()" autocomplete="off"  type="text" class="form-control" name="providerSearch" id="patientSearch" aria-describedby="patientSearchPanel" placeholder="Search {{ isUser==true ? ' by Name, Gender, DOB...':' by Name, NPI, Specialty...'}}" [(ngModel)]="searchField" />
+			<button (click)="clearKeywordSearch()" *ngIf="searchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+				<span aria-hidden="true"></span>
+			</button>
+			<button  class="btn patient-search-btn" type="submit"><i></i></button>
+			<div class="clearfix"></div>
+		</form>
+      </div>
+  <div class="quick-nav-slider pull-right mt7">
+        <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+        <div class="quick-nav-slider-content bulk-action-menu">
+          <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+              <li *ngIf="!isOpenFromFeeSchedule"><a class="filter-icon exportas-excel" (click)="exportAsCSV()" placement="top" ngbTooltip="Export As Excel"></a></li>
+			  <li *ngIf="isOpenFromFeeSchedule"><a (click)="submitSelectedProviders()" placement="top" ngbTooltip="Apply Selected Providers"><i class="fa fa-check-circle text-success apply-location-icon"></i></a></li>
+          </ul>
+        </div>
+      </div>
+  </div>
+  <div class="clearfix"></div>
+  </div>
+  <div class="card-widget-body">
+			<app-search-form [formData]="searchForm" [extraParams]="advancedSearchParams" [defaultSearch]="defaultSearch" (results)="getAdvancedSearchResults($event)" (getAdvanceSearchFormValue)="getAdvanceSearchFormValue($event)" ></app-search-form>
+	  <div class="list {{ isUser==true ? 'user-list':'provider-list'}}  mt-20" [ngClass]="{'is-open-from-fee-schedule': isOpenFromFeeSchedule}">
+	  	<ul>
+			<li class="checkbox-col" *ngIf="isOpenFromFeeSchedule">
+				<div class="form-check">
+				  <input class="form-check-input" [checked]="isSelectAll" (click)="selectAll()" type="checkbox" >
+				  <span class="checkmark"></span>
+				  <label class="form-check-label" for=""> </label>
+				</div>
+			</li>
+			<li (click)="sortTable('User.name',order['User.name'])" [ngClass]="{ 'desc': (order[orderByKey] == -1 && orderByKey=='User.name') , 'asc': (order[orderByKey] == 1 && orderByKey=='User.name')}">{{ isUser==true ? 'Name' : 'Provider Name' }} </li>
+			<li *ngIf="isUser==true" (click)="sortTable('User.username',order['User.username'])" [ngClass]="{ 'desc': (order[orderByKey] == -1 && orderByKey=='User.username') , 'asc': (order[orderByKey] == 1 && orderByKey=='User.username')}">Username</li>
+			<li *ngIf="isUser==true" (click)="sortTable('User.sex',order['User.sex'])" [ngClass]="{ 'desc': (order[orderByKey] == -1 && orderByKey=='User.sex') , 'asc': (order[orderByKey] == 1 && orderByKey=='User.sex')}">Gender</li>
+			<li *ngIf="isUser!=true" (click)="sortTable('User.npi',order['User.npi'])" [ngClass]="{ 'desc': (order[orderByKey] == -1 && orderByKey=='User.npi') , 'asc': (order[orderByKey] == 1 && orderByKey=='User.npi')}">NPI</li>
+			<li *ngIf="isUser==true" (click)="sortTable('User.DOB',order['User.DOB'])" [ngClass]="{ 'desc': (order[orderByKey] == -1 && orderByKey=='User.DOB') , 'asc': (order[orderByKey] == 1 && orderByKey=='User.DOB')}">DOB</li>
+			<li *ngIf="isUser!=true" (click)="sortTable('User.specialty',order['User.specialty'])" [ngClass]="{ 'desc': (order[orderByKey] == -1 && orderByKey=='User.specialty') , 'asc': (order[orderByKey] == 1 && orderByKey=='User.specialty')}">Specialty</li>
+			<li (click)="sortTable('User.phone',order['User.phone'])" [ngClass]="{ 'desc': (order[orderByKey] == -1 && orderByKey=='User.phone') , 'asc': (order[orderByKey] == 1 && orderByKey=='User.phone')}">Phone</li>
+			<li (click)="sortTable('User.email',order['User.email'])" [ngClass]="{ 'desc': (order[orderByKey] == -1 && orderByKey=='User.email') , 'asc': (order[orderByKey] == 1 && orderByKey=='User.email')}">Email</li>
+			<li *ngIf="isUser==true" (click)="sortTable('User.user_type_name',order['User.user_type_name'])" [ngClass]="{ 'desc': (order[orderByKey] == -1 && orderByKey=='User.user_type_name') , 'asc': (order[orderByKey] == 1 && orderByKey=='User.user_type_name')}">Type</li>
+			<li *ngIf="isUser!=true" (click)="sortTable('User.provider_types',order['User.provider_types'])" [ngClass]="{ 'desc': (order[orderByKey] == -1 && orderByKey=='User.provider_types') , 'asc': (order[orderByKey] == 1 && orderByKey=='User.provider_types')}">Type</li>
+			<li (click)="sortTable('User.user_status',order['User.user_status'])" [ngClass]="{ 'desc': (order[orderByKey] == -1 && orderByKey=='User.user_status') , 'asc': (order[orderByKey] == 1 && orderByKey=='User.user_status')}">Status</li>
+			<li (click)="sortTable('User.active',order['User.active'])" [ngClass]="{ 'desc': (order[orderByKey] == -1 && orderByKey=='User.active') , 'asc': (order[orderByKey] == 1 && orderByKey=='User.active')}">In Practice</li>
+	  		
+	  	</ul>
+		</div>
+		<!-- [routerLink]="['']"  [queryParams]="{'id':provider['User'].id}" -->
+		<!-- :order[path[0]] -->
+	  <div [ngClass]="{'fee-schedule-provider-list': isOpenFromFeeSchedule}">
+	  <div class="list-body {{ isUser==true ? 'user-list-body':'provider-list-body'}} active" [ngClass]="{'is-open-from-fee-schedule': isOpenFromFeeSchedule}"  *ngFor="let provider of providerList | Sorting:path:order[orderByKey]" >
+	  	<a (click)="activeID=provider['User'].id" (dblclick)="selectProvider(provider)" [ngClass]="{'active':activeID==provider['User'].id}">
+			<div class="checkbox-col" *ngIf="isOpenFromFeeSchedule">
+			<div class="form-check">
+				<input class="form-check-input" [checked]="provider.selected" type="checkbox" (click)="selectProviderCheckbox(provider)" >
+				<span class="checkmark"></span>
+				<label class="form-check-label" for=""> </label>
+			</div>
+			</div>
+			<div>{{provider['User'].name}}</div>
+			<div *ngIf="isUser==true">{{provider['User'].username}}</div>
+			<div>{{ isUser==true ? provider['User'].sex : provider['User'].npi }}</div>
+			<div>{{ isUser==true ? (provider['User'].DOB | date:'MM/dd/yyyy') : provider['User'].specialty }}</div>
+		
+			<div class="contacts-col">
+					<section  class="phone-number" placement="right" container="body" triggers="mouseenter:mouseleave" [ngbPopover]="popContent" [popoverTitle]="popTitle">
+							<ng-container
+							*ngIf="provider['User'].phonecell!=''; then phone_cell; else work_phone">
+						</ng-container>
+						<ng-template #phone_cell>
+								<span>M: {{provider['User'].phonecell |mask:'(000) 000-0000'}}</span>
+						</ng-template>
+						<ng-template #work_phone>
+								<span>W: {{provider['User'].phone |mask:'(000) 000-0000'}}</span>
+						</ng-template>
+					</section>
+						 <ng-template #popContent>
+								 <ul class="phone-list">
+									 <li *ngIf="provider['User'].phonecell!=''"> <span>M: {{provider['User'].phonecell |mask:'(000) 000-0000'}}</span></li>
+									 <li *ngIf="provider['User'].phone!=''"><span >W: {{provider['User'].phone |mask:'(000) 000-0000'}}</span></li>
+								 </ul> 
+						 </ng-template>
+						 <ng-template #popTitle> Phone Numbers</ng-template>
+			</div>
+			<div>{{ provider['User'].email }}</div>
+			<div>{{ isUser==true ? provider['User'].user_type_name : provider['User'].provider_types != 0 ? provider['User'].provider_types : ''  }}</div>
+			<div><span class="status-icon {{provider['User'].user_status?'active':''}}"></span>{{provider['User'].user_status?'Active':'Inactive'}}</div>
+			<div><span class="status-icon {{provider['User'].active==1?'active':''}}"></span>{{provider['User'].active==1?'Yes':'No'}}</div>
+			  <!-- <div *ngIf="provider['User'].active==0"><span class="status-icon"></span> Inactive</div> -->
+			</a>
+			<!-- <a></a> -->
+	  	<ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks" *ngIf="!isOpenFromFeeSchedule">
+					<li class="nav-item dropdown">
+						<a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+						<ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+							<li *ngIf="view == 'popup'"><a class="dropdown-item" (click)="selectProvider(provider)"><i class="action-select"></i> Select</a></li>
+							<li><a class="dropdown-item" (click)="editProvider(provider,listDropdown, editProviderPopup)"><i class=" action-edit"></i> Edit</a></li>
+							<li *ngIf="isAdmin == 'true'"><a (click)="togglePracticeAndStatus(provider['User'],listDropdown,'userStatus',providerStatusPopup)" class="dropdown-item action-deactivate" ><i class="action-{{provider['User'].user_status?'deactivate':'active'}}"></i> {{provider['User'].user_status?'Deactivate':'Activate'}}</a></li>
+							<li><a (click)="togglePracticeAndStatus(provider['User'],listDropdown,'inPracticeStatus', providerStatusPopup)" class="dropdown-item action-active" ><i class="action-active"></i> {{provider['User'].active==0?'Add to Practice':'Remove from Practice'}}</a></li>
+						</ul>
+					</li>
+				</ul>
+	  </div>
+	  </div>
+	</div>
+</div>
+
+<div class="pagination-listing" *ngIf="this.providerList.length!=0 && !this.isOpenFromFeeSchedule">
+	<ngb-pagination class="d-flex justify-content-center" (pageChange)=loadProviderListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+	<div class="pagination-counter">Displaying {{((pagination.page * pagination.limit)-pagination.limit)+ (pagination.collectionSize==0?0 : 1) }} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}</div>
+</div>
+
+<!-- ----------------- popup templates ------------------ -->
+<ng-template #addProviderPopup let-c="close" let-d="dismiss">
+	<div class="modal-header">
+		<h4 class="modal-title" id="addProviderPopup">Add {{isUser?'User':'Provider'}}</h4>
+		<button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+			<span aria-hidden="true"></span>
+		</button>
+	</div>
+	<div class="modal-body">
+		<app-add-provider [view]="'popup'" [isUser]="isUser" (userAdded)="userAdded($event)"></app-add-provider>
+	</div>
+	<!-- <div class="modal-footer">
+		<button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+		<button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+	</div> -->
+</ng-template>
+
+<ng-template #providerStatusPopup let-c="close" let-d="dismiss">
+<div class="modal-header">
+	<h4 class="modal-title" id="speciality-modal-basic-title">{{providerStatusPopupTitle}}</h4>
+	<button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+		<span aria-hidden="true"></span>
+	</button>
+</div>
+<div class="sm-modal-body">
+	<span>{{providerStatusPopupBody}}</span>
+</div>
+<div class="modal-footer">
+	<button type="button" class="btn btn-primary" (click)="c('yes')">Yes</button>
+	<button type="button" class="btn btn-default" (click)="c('no')">No</button>
+</div>
+</ng-template>
+
+
+
+<ng-template #editProviderPopup let-c="close" let-d="dismiss">
+	<div class="modal-header">
+		<h4 class="modal-title" id="editProviderPopup">Edit {{isUser?'User':'Provider'}}</h4>
+		<button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+			<span aria-hidden="true"></span>
+		</button>
+	</div>
+	<div class="modal-body">
+		<app-edit-provider [popupSettings]="editPopupSettings" (userUpdated)="userAdded($event, true)"></app-edit-provider>
+	</div>
+	<!-- <div class="modal-footer">
+		<button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+		<button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+	</div> -->
+</ng-template>

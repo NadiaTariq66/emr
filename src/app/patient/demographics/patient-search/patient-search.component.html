@@ -1,0 +1,66 @@
+<div class="ng-select-lookup ng-select-loader" [formGroup]="parentForm">
+  <div class="input-group">
+    <ng-select
+    [ngbTooltip]="patientAlert" placement="top"
+    class="custom-select" 
+    #patientSearchLookup
+    bindLabel="full_name"
+    [items]="patients$ | async"
+    [typeahead]="patientLookup$"
+    placeholder="Type min. 3 characters" 
+    [formControlName]="controlName" 
+    [loading]="patientLoading"
+    [ngClass]="{ 'is-invalid': formSubmitted && this.parentForm.controls[controlName]?.status=='INVALID'}"
+    (blur)="onFocusOut(patientSearchLookup)"
+    (change)="onChangePatient($event)"
+    (clear)="onClear()"
+    [multiple]="isMultiple"
+    >
+    <!-- <ng-template ng-label-tmp let-patient="item" let-item$="item$" let-index="index">
+      <span>{{ patient.mrn }} - {{ patient.name }}</span>
+    </ng-template> -->
+    <ng-template ng-option-tmp let-patient="item" let-item$="item$" let-index="index">
+      <div class="patient-search-item ">
+        <div class="patient-search-img">
+        <img height="32" width="32" *ngIf="(patient.sex=='Male'||patient.sex=='male')" src="assets/images/male_placeholder.svg" alt="" />
+        <img height="32" width="32" *ngIf="(patient.sex=='Female'||patient.sex=='female')" src="assets/images/female_placeholder.svg" alt="" />
+        <img height="32" width="32" *ngIf="(patient.sex=='Other'||patient.sex=='other')" src="assets/images/female_placeholder.svg" alt="" />
+        </div>
+        <div class="patient-search-content">
+            <h3 fullNameDirective [fullName]="patient.full_name">{{ patient.name}}</h3>
+            <h4>{{ patient.sex}},
+              <span *ngIf="(patient.dob != '0000-00-00 00:00:00')"> {{ patient.dob| date:'MM/dd/yyyy' }} </span>
+              ({{ patient.age}}) </h4>
+            <h4 style="display: inline">MRN:{{ patient.mrn}} </h4>
+            <span ngbTooltip="Home Health" placement="top" *ngIf="patient.is_homehealth && patient.is_homehealth!='0'" class="homeHealth_status_ic hospic_ic"></span>
+            <span ngbTooltip="Hospice" placement="top" *ngIf="patient.is_hospice && patient.is_hospice!='0' && patient.hospice_organization" class="hospice_status_ic hospic_ic"></span>
+        </div>
+        <div class="patient-search-right" *ngIf="patient.is_active!=true">
+          <span *ngIf="patient.inactive_reason !=''"  class="badge badge-danger">{{ patient.inactive_reason}}</span>
+          <h4> 
+            <span *ngIf="(patient.inactivate_datetime != '0000-00-00 00:00:00')">{{ patient.inactivate_datetime| date:'MM/dd/yyyy' }}</span> </h4>
+        </div>
+    </div>  
+    </ng-template>
+    </ng-select>
+    <div class="input-group-append">
+      <a (click)="openPatientSearchPopup(patientContent)" class="lookup-btn" ><i class="search_icon"></i></a>
+    </div>
+    <div *ngIf="this.parentForm.get(this.controlName).value && !this.isMultiple" placement="top" ngbTooltip="Copy" class="fa fa-clipboard" [ngClass]="this.parentForm.controls[this.controlName].status=='DISABLED'?'disable':'clipboard'" (click)="copyPatientName()"></div>
+    <div class="invalid-feedback">
+      <span>Patient is required</span>
+    </div>
+  </div>
+</div>
+
+<ng-template #patientContent let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Select Patient</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+      <app-patient-listing [view]="'popup'" (selectedPatient)="selectPatientFromList($event)" (updatedPatient)="updatePatientName($event)"></app-patient-listing>
+  </div>
+</ng-template>

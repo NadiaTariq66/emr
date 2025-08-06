@@ -1,0 +1,81 @@
+.list-body > a:hover, .list-body > a.active {
+    background:none !important;
+    cursor: default;
+}
+.list > ul li {
+    background:none !important;
+}
+.list-body > a {
+    background:none !important; 
+    border-bottom: 1px solid #f4f4f4;
+}
+.mb-5 {
+    margin-bottom: 5px !important;
+}
+.according-list-wrap {
+    margin-left: 45px;
+    background: #fafafa;
+}
+.comment-box {
+    background: #e6e6e6;
+    display: inline-block;
+    color: #878791;
+    padding: 11px 11px;
+    border-radius: 3px;
+    margin-left: 10px;
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+.cpt-detail-list > ul li:nth-child(1), .cpt-detail-list-body a div:nth-child(1){width: 16.666%;}
+.cpt-detail-list > ul li:nth-child(2), .cpt-detail-list-body a div:nth-child(2){width: 16.666%;}
+.cpt-detail-list > ul li:nth-child(3), .cpt-detail-list-body a div:nth-child(3){width: 22.666%;}
+.cpt-detail-list > ul li:nth-child(4), .cpt-detail-list-body a div:nth-child(4){width: 14.666%;}
+.cpt-detail-list > ul li:nth-child(5), .cpt-detail-list-body a div:nth-child(5){width: 14.666%;}
+.cpt-detail-list > ul li:nth-child(6), .cpt-detail-list-body a div:nth-child(6){width: 14.666%;}
+
+
+
+.cpt-according-one-list > ul li:nth-child(1), .cpt-according-one-list-body a div:nth-child(1){width: 14.28%;}
+.cpt-according-one-list > ul li:nth-child(2), .cpt-according-one-list-body a div:nth-child(2){width: 14.28%;}
+.cpt-according-one-list > ul li:nth-child(3), .cpt-according-one-list-body a div:nth-child(3){width: 14.28%;}
+.cpt-according-one-list > ul li:nth-child(4), .cpt-according-one-list-body a div:nth-child(4){width: 14.28%;}
+.cpt-according-one-list > ul li:nth-child(5), .cpt-according-one-list-body a div:nth-child(5){width: 14.28%;}
+.cpt-according-one-list > ul li:nth-child(6), .cpt-according-one-list-body a div:nth-child(6){width: 14.28%;}
+.cpt-according-one-list > ul li:nth-child(7), .cpt-according-one-list-body a div:nth-child(7){width: 14.28%;}
+/* .cpt-according-one-list > ul li:nth-child(7), .cpt-according-one-list-body a div:nth-child(7){width: 12.28%;} */
+
+
+.according-header {
+    padding-left: 45px;
+    position: relative;
+}
+.according-btn {
+    position: absolute;
+    left: 0;
+    top: 2px;
+}
+.tras-container{
+     width:100% !important;
+}
+.tras-container .ch1{
+    width:40% !important;
+    float: left;
+}
+.tras-container .ch2{
+    width:60% !important;
+    float: left;
+}
+.print{
+    border: none;
+}
+.ch-txt{
+    width: 100% !important;
+    float: left;
+}
+@media print {
+  
+    .on-print {
+        display: none;
+
+    }
+}

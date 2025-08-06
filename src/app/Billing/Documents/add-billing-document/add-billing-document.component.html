@@ -1,0 +1,246 @@
+<div class="card-widget mt-15 mb-15" >
+    <div class="card-widget-header"> 
+      <span><i class="ic_grain"></i>{{document_id?'Edit' : 'Add'}} Document
+        <div *ngIf="!isPatientDocumentModule || (isPatientDocumentModule && !selectedDocument)" class="add-patient-dropdown">
+            <a (click)="addDocControlWraper()" class="ic_add_large"></a>
+        </div>
+    </span>
+      <div class="pull-right" *ngIf="this.view == 'template'">
+        <button type="button" class="close-gray" aria-label="Close" (click)="closeDocument()">
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+    <div class="card-widget-body">
+
+        <form [formGroup]="documentForm" >
+            <div class="form-row" *ngIf="isPatientDocumentModule">
+                <div class="col-md-3 mb-3 autocomplate-scroller">
+                    <label *ngIf="!documentForm.controls['assign_uid'].value || documentForm.controls['assign_uid'].value == ''" for="rendering_provider">Provider</label>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <app-provider-search [formSubmitted]="formSubmitted" [isMultiple]="true" [isUser]="true" [form]="documentForm" [providerType]="'rendering'" [name]="'provider_name'"></app-provider-search>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group col-md-3 mb-3" *ngIf="selectedDocument">
+                    <label>URL</label>
+                    <input formControlName="url" [pattern]="webURLPatterns" type="text" class="form-control" id="url" placeholder="Enter URL" [ngClass]="{ 'is-invalid': formSubmitted && documentForm.controls['url'].status=='INVALID' }">
+                    <div class="invalid-feedback">
+                        <span>Invalid URL</span>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-3" *ngIf="!selectedDocument">
+                  <div class="form-check mt33">
+                      <input formControlName="create_task" class="form-check-input"  id="create_task" type="checkbox" >
+                      <span class="checkmark"></span>
+                      <label class="form-check-label" for="create_task"> Create Task</label>
+                    </div>
+                </div>
+            </div>
+            <table [ngClass]="{'patient-document':isPatientDocumentModule}" class="pms-table"  formArrayName="documents">
+            <thead>
+                <tr>
+                    <td>Attachments (Limit 50 MB) <span class="required">*</span></td>
+                    <td>Title <span class="required">*</span></td>
+                    <td *ngIf="isPatientDocumentModule">   
+                        <div class="d-flex align-items-center">
+                            <span class="mr-2">Date</span>
+                            <input
+                                autocomplete="off"
+                                (dateSelect)="onGlobalDateSelect()"
+                                [maxDate]="maxDateLimit"
+                                [formControl]="documentForm.get('date')"
+                                (click)="startD.toggle();"
+                                ngbDatepicker
+                                #startD="ngbDatepicker"
+                                id="docFrom"
+                                type="text"
+                                class="form-control"
+                                placeholder="MM/DD/YYYY"
+                                style="width: 150px;"
+                            >
+                        </div>
+                    </td>
+                    <td>
+                        
+                        <div class="d-flex align-items-center">
+                            <span class="mr-2">Category <span class="required">*</span></span>
+                            <ng-select
+                            *ngIf="!isPatientDocumentModule"
+                            [items]="documentCategories"
+                            class="custom mr-2" 
+                            placeholder="Choose.." 
+                            [searchable]="true"
+                            bindLabel="title"
+                            bindValue="option_id"
+                            [searchFn]="customSearchFn"
+                            autocomplete="off"
+                            [formControl]="documentForm.get('category_id')"
+                            [clearSearchOnAdd]="true"
+                            style="width: 150px;"
+                            (change)="onGlobalCategoryChange()"
+                            >
+                            <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                                {{item.title}}
+                            </ng-template>
+                            </ng-select>
+
+                            <ng-select
+                            *ngIf="isPatientDocumentModule"
+                            [items]="documentCategories"
+                            class="custom mr-2" 
+                            placeholder="Choose.." 
+                            [searchable]="true"
+                            bindLabel="name"
+                            bindValue="id"
+                            [searchFn]="customSearchFn"
+                            autocomplete="off"
+                            [formControl]="documentForm.get('category_id')"
+                            [clearSearchOnAdd]="true"
+                            style="width: 150px;"
+                            (change)="onGlobalCategoryChange()"
+                            >
+                            <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                                {{item.name}}
+                            </ng-template>
+                            </ng-select>
+                        </div>
+                    </td>
+                    <td>Description</td>
+                    <td></td>
+                </tr>
+            </thead>
+            <tbody [formGroupName] = "i"  *ngFor="let doc of documentForm.controls.documents['controls']; let i = index;" class="procedures-charge-list-wrap">
+                <tr class="entry-row" >
+                <td>
+                    <div class="form-group">
+                        <div class="upload-panel inline-div">
+                            <label for="file-{{i}}">
+                                <span class="upload-image ml-10"></span>
+                                <input (change)="onDocumentSelected($event,i)" formControlName="document" id="file-{{i}}" type="file" style="display:none;" class="form-control" [ngClass]="{'is-invalid':formSubmitted && doc.get('document').status=='INVALID'}">
+                                <div class="invalid-feedback mt-39">
+                                    <span *ngIf="doc.get('document')?.hasError('required')">Attachment is required</span>
+                                </div>
+                            </label>
+                        </div>
+                        <a [ngbTooltip]="doc.get('fileName').value" class="fileName" [ngClass]="{'customLink':doc.get('uuid').value}" (click)="viewDocument(doc,viewDocumentRef)">{{doc.get('fileName').value && doc.get('fileName').value.length > 23?doc.get('fileName').value.slice(0, 23) + '..':doc.get('fileName').value}}</a>
+                        <!-- <input id="file-{{i}}" (change)="onDocumentSelected($event,i)" formControlName="document" type="file" class="form-control" [ngClass]="{'is-invalid':formSubmitted && doc.get('document').status=='INVALID'}"> -->
+                    </div>
+                </td>
+                <td>
+                    <div class="form-group">
+                        <input type="text" class="form-control" autocomplete="off" formControlName="title" placeholder="Type Here.." [ngClass]="{'is-invalid':formSubmitted && doc.get('title').status=='INVALID'}">
+                        <div class="invalid-feedback">
+                            <span *ngIf="doc.get('title')?.hasError('required')">Title is required</span>
+                        </div>
+                    </div>
+                </td>
+                <td *ngIf="isPatientDocumentModule">
+                    <div class="form-group">
+                        <input autocomplete="off" [maxDate]="maxDateLimit" formControlName="date" (click)="startD.toggle();" ngbDatepicker #startD="ngbDatepicker" id="docFrom" type="text" class="form-control"  placeholder="MM/DD/YYYY">
+                        <div class="invalid-feedback">
+                            <span *ngIf="doc.get('date')?.hasError('required')">Date is required</span>
+                            <span *ngIf="doc.get('date')?.hasError('ngbDate')">Invalid date</span>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <div class="form-group">
+                        <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && doc.get('category_id').status=='INVALID' }">
+                            <ng-select
+                            *ngIf="!isPatientDocumentModule"
+                            [items]="documentCategories"
+                            class="custom mr-2" 
+                            placeholder="Choose.." 
+                            [searchable]="true"
+                            bindLabel="title"
+                            bindValue="option_id"
+                            [searchFn]="customSearchFn"
+                            autocomplete="off"
+                            formControlName="category_id"
+                            [clearSearchOnAdd]="true"
+                            [ngClass]="{ 'is-invalid': formSubmitted && doc.get('category_id').status=='INVALID' }"
+                            >
+                            <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                                {{item.title}}
+                            </ng-template>
+                            </ng-select>
+
+                            <ng-select
+                            *ngIf="isPatientDocumentModule"
+                            [items]="documentCategories"
+                            class="custom mr-2" 
+                            placeholder="Choose.." 
+                            [searchable]="true"
+                            bindLabel="name"
+                            bindValue="id"
+                            [searchFn]="customSearchFn"
+                            autocomplete="off"
+                            formControlName="category_id"
+                            [clearSearchOnAdd]="true"
+                            [ngClass]="{ 'is-invalid': formSubmitted && doc.get('category_id').status=='INVALID' }"
+                            >
+                            <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                                {{item.name}}
+                            </ng-template>
+                            </ng-select>
+                            <div class="invalid-feedback">
+                                <span *ngIf="doc.get('category_id').hasError('required')" >Category is required.</span>
+                            </div>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <div class="form-group">
+                        <input type="text" class="form-control" autocomplete="off" formControlName="description" placeholder="Type Here.." [ngClass]="{'is-invalid':formSubmitted && doc.get('description').status=='INVALID'}">
+                        <div class="invalid-feedback">
+                            <span *ngIf="doc.get('description')?.hasError('required')">Description is required</span>
+                        </div>
+                    </div>
+                </td>
+                <td>
+                    <div class="remove-procedures-row">
+                      <a (click)="deleteDocRow(deleteDocRowPopup,i)"><i class="action-remove"></i></a>
+                    </div>
+                </td>
+                </tr>
+            </tbody>
+            </table>
+            <div class="text-right mt-20">
+                <button class="btn-normal btn-primary" type="button" (click)="saveDocument()">Save</button>
+            </div>
+        </form>
+    </div>
+</div>
+  
+<ng-template #deleteDocRowPopup let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="specialty-modal-basic-title">Remove Document</h4>
+      <button type="button"  class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="lg-modal-body">
+      <span>Are you sure you want to remove the selected document?</span>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+      <button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+    </div>
+  </ng-template>
+
+  <ng-template #viewDocumentRef let-c="close" let-d="dismiss">
+    <div class="modal-header">
+        <h4 class="modal-title" id="modal-basic-title">{{documentTitle}}</h4>
+        <button type="button"class="close-gray" aria-label="Close" (click)="d('Cross click')">
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="view-modal-body">
+        <iframe 
+        width="100%"
+        height="100%"
+        [src]='this.viewDocURL | SafeUrl'></iframe>
+    </div>
+  </ng-template>

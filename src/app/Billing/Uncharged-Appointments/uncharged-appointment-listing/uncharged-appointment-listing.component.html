@@ -1,0 +1,137 @@
+<div class="card-widget mb-15" [ngClass]="{ 'listing-view': this.pid}">
+  <div class="card-widget-header">
+      <i class="ic_grain"></i> Uncharged Appointments
+      <div class="add-patient-dropdown">
+          <div ngbDropdown class="dropdown">
+              <a *ngIf="!isDental" (click)="addCharge(false);"  placement="top" ngbTooltip="Add Charge" class="ic_add_large" ngbDropdownToggle></a>
+              <a *ngIf="isDental" placement="top" ngbTooltip="Add Charge" class="ic_add_large" ngbDropdownToggle></a>
+              <div ngbDropdownMenu aria-labelledby="dropdownBasic1">
+                  <a class="dropdown-item" ngbDropdownItem (click)="addCharge(false);">Professional</a>
+                  <a class="dropdown-item" ngbDropdownItem (click)="addCharge(true);">Dental</a>
+              </div>
+          </div>
+      </div>
+      <app-search-options [searchOptions]="searchOptions" [defaultOptions]="defaultOptions" (dynamicForm)="getFormObject($event)"></app-search-options>
+      
+      <div class="pull-right">
+          <div class="patient-search pull-left">
+              <form (ngSubmit)="searchkeywordUnchargedAppointments()">
+                  <input (keyup)="checkKeywordSearch($event)" type="text" class="form-control" name="unchargedAppointmentsSearchField" id="unchargedAppointmentsSearchField" aria-describedby="unchargedAppointmentsSearchField" placeholder="Search by Name, Location, Rendering Provider..." [(ngModel)]="unchargedAppointmentsSearchField" />
+                  <button (click)="clearKeywordSearch()" *ngIf="unchargedAppointmentsSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+                  <span aria-hidden="true"></span>
+                  </button>
+                  <button  class="btn patient-search-btn" type="submit"><i></i></button>
+                  <div class="clearfix"></div>
+              </form>
+          </div>
+      </div>
+      <div class="pull-right">
+        <div class="quick-nav-slider pull-right mt7">
+          <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+          <div class="quick-nav-slider-content bulk-action-menu">
+            <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+                <li><a class="filter-icon exportas-csv" (click)="exportUnchargedAppointmentsAsCSV()" placement="top" ngbTooltip="Export As CSV"></a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    <div class="clearfix"></div>
+  </div>
+<div class="card-widget-body">
+<app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" (getAdvanceSearchFormValue)="getAdvanceSearchFormValue($event)" ></app-search-form>
+<div class="list charges-list mt-20">
+  <ul>
+      <li (click)="sortTable('appointment_date',order['appointment_date'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='appointment_date') , 'asc': (order[path[0]] == 1 && path[0]=='appointment_date')}">Appointment Date - Encounter ID</li>
+      <li (click)="sortTable('patient_name',order['patient_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='patient_name') , 'asc': (order[path[0]] == 1 && path[0]=='patient_name')}">Patient/DOB</li>
+      <li (click)="sortTable('mrn',order['mrn'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='mrn') , 'asc': (order[path[0]] == 1 && path[0]=='mrn')}">MRN</li>
+      <li>Rendering Provider</li>
+      <li (click)="sortTable('location_name',order['location_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='location_name') , 'asc': (order[path[0]] == 1 && path[0]=='location_name')}">Location</li>
+      <li (click)="sortTable('appointment_type_name',order['appointment_type_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='appointment_type_name') , 'asc': (order[path[0]] == 1 && path[0]=='appointment_type_name')}">Type</li>
+      <li (click)="sortTable('status',order['status'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='status') , 'asc': (order[path[0]] == 1 && path[0]=='status')}">Status</li>
+      <li (click)="sortTable('visit_reason',order['visit_reason'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='visit_reason') , 'asc': (order[path[0]] == 1 && path[0]=='visit_reason')}">Visit Reason</li>
+      <li (click)="sortTable('title',order['title'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='title') , 'asc': (order[path[0]] == 1 && path[0]=='title')}">Title</li>
+  </ul>
+</div>
+<!-- *ngFor="let charge of chargeList" -->
+<div class="list-body charges-list-body list-body active" *ngFor="let unchargedApp of unchargedAppointmentList | Sorting:path:order[path[0]]">
+  <a (click)="selectedIndex=unchargedApp.appointment_id" [ngClass]="{'active':selectedIndex==unchargedApp.appointment_id}">
+    <div>
+        <a class="text-primary min-80 pull-left" (click)="createCharge(unchargedApp,chargeStatusPopup)">
+            {{unchargedApp.appointment_date | _Date:'MM/dd/yyyy hh:mm a'}}
+        </a>
+        <span class="pull-left" *ngIf="unchargedApp.serial_number" placement="top" [ngbTooltip]="unchargedApp.serial_number.length > 5 ? unchargedApp.serial_number : ''"> - {{unchargedApp.serial_number.length > 5 ? unchargedApp.serial_number.substr(0,5) + '...' : unchargedApp.serial_number}} </span>
+    </div>
+    <div placement="top" [ngbTooltip]="patient_status"  triggers="mouseenter:mouseleave" (mouseenter)="mouseenter(unchargedApp)">
+      <div class="dot">
+        <span *ngIf="unchargedApp.patient_is_active==false" class="red-dot"></span>
+        <span *ngIf="unchargedApp.patient_is_active==true">&nbsp;</span>
+      </div> 
+      <div class="patient-name">
+          {{unchargedApp.patient_name}}
+      </div>
+      <div class="patient-dob">
+          {{unchargedApp.patient_dob | _Date:'MM/dd/yyyy'}}
+      </div>
+    </div>
+    <div>{{unchargedApp.mrn}}</div>
+    <div>{{unchargedApp.provider_name}}</div>
+    <div>{{unchargedApp.location_name}}</div>
+    <div>
+       <span class="badge badge-primary custom-tag"   [ngClass]="{'professional' : unchargedApp.appointment_type_name == 'Professional', 'dental' : unchargedApp.appointment_type_name == 'Dental'}" >{{ unchargedApp.appointment_type_name }}</span>
+    </div>
+  <div>{{unchargedApp.status}}</div>
+  <div>{{unchargedApp.visit_reason}}</div>
+  <div>{{unchargedApp.title}}</div>
+</a>
+  
+  <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                
+                  <li><a class="dropdown-item" (click)="createCharge(unchargedApp,chargeStatusPopup)" ><i class="action-add"></i> Create Charge</a></li>
+                        <!--<li><a class="dropdown-item"  (click)="deleteModifiers(modifiers.id,deleteModifiersPopup)"><i class="action-remove"></i> Remove</a></li>
+                        <li><a  class="dropdown-item action-deactivate" (click)="changeModifiersStatus(modifiers)"><i class="action-deactivate"></i> Deactivate</a></li> -->
+
+                </ul>
+            </li>
+        </ul>
+</div>
+
+</div>
+</div>
+<!-- Begin Pagination -->
+<div class="pagination-listing" *ngIf="this.unchargedAppointmentList.length!=0">
+  <ngb-pagination class="d-flex justify-content-center" (pageChange)=loadUnchargedAppointmentListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks"   aria-label="Default pagination"></ngb-pagination>
+  <div class="pagination-counter">
+      Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+  </div>
+</div> 
+   
+<!-- End Pagination-->
+<ng-template #chargeStatusPopup let-c="close" let-d="dismiss">
+    <div class="modal-header">
+        <h4 class="modal-title" id="specialty-modal-basic-title">Charge Status</h4>
+        <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+          <span aria-hidden="true"></span>
+        </button>
+    </div>
+    <div class="sm-modal-body">
+        <span>Charge is already created for this Date of Service. Do you want to create New Charge?</span>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-primary" (click)="c('yes')">Yes</button>
+        <button type="button" class="btn btn-default" (click)="c('no')">No</button>
+    </div>
+</ng-template>
+<ng-template #chargeTemplate let-c="close" let-d="dismiss">
+  <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title">{{ Title }}</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+   </div>
+   <div class="modal-body">
+    <app-add-charge [componentName]="'charge'" [isDental]="isDentalCharge" [isCreateChargeForm]="true" [appointmentID]="appointment_id" [popupSettings]="popupSettings" [view]="'popup'"></app-add-charge>
+   </div>
+</ng-template>

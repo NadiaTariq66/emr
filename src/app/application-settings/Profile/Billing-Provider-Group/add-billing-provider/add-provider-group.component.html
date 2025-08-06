@@ -1,0 +1,259 @@
+
+<div class="card-widget mt-15 mb-15">
+  <div class="card-widget-header" *ngIf="this.popupSettings.view !='popup' ">
+  <i class="ic_grain"></i> {{formData.mode+' '+(provider_type == 'billing'?'Billing':'Pay to')}} Provider Group
+  <div class="pull-right">
+      <button type="button" class="close-gray" aria-label="Close" (click)="closeProviderGroup()">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+  <div class="card-widget-body">
+		<form scrollToFirstInvalid [formGroup]="providerGroupForm" class="needs-validation" (submit)="saveBillingProvider()" novalidate="">
+            <div class="form-row">
+              <div class="form-group col-md-3 mb-3">
+                <label for="name">Name</label><span class="fieldRequired">*</span>
+                <input maxlength="60" formControlName="name"  autocomplete="billing_name" name="billing_name" type="text" class="form-control" id="firstName" placeholder="Type Here.."  [ngClass]="{'is-invalid':formSubmitted && providerGroupForm.controls['name'].errors?.required}">
+                <div class="invalid-feedback">
+                  Name is required.
+                </div>
+              </div>
+              <div class="form-group col-md-3 mb-3">
+                <label for="npi">NPI</label><span class="fieldRequired">*</span>
+                <input maxlength="10" formControlName="npi"  autocomplete="billing_npi" name="billing_npi" type="text" class="form-control" id="npi" placeholder="Type Here.."   [ngClass]="{'is-invalid':formSubmitted && providerGroupForm.controls['npi'].status == 'INVALID'}">
+                <div class="invalid-feedback">
+                  Please enter valid NPI.
+                </div>
+              </div>
+              <div class="form-group col-md-3 mb-3">
+                <label for="tax_id">Tax ID</label><span class="fieldRequired">*</span>
+                <input mask="00-0000000" formControlName="tax_id" type="text" class="form-control" id="tax_id" placeholder="Type Here.."  [ngClass]="{'is-invalid':formSubmitted && providerGroupForm.controls['tax_id'].status == 'INVALID'}" >
+                <div class="invalid-feedback">
+                  Please enter valid Tax ID.
+                </div>
+              </div>
+              <div class="form-group col-md-3 mb-3">
+                <label for="firstName">Specialty</label>
+                <span *ngIf="providerGroupForm.controls['specialty_id']?.hasError('required')" class="fieldRequired">*</span>
+                <app-speciality-lookup [form]="providerGroupForm" [submitted]="formSubmitted" [inputFormControl]="providerGroupForm.controls['specialty_id']" [speciality]="spTitle" ></app-speciality-lookup>
+                <div class="invalid-feedback">
+                  Specialty is required.
+                </div>
+              </div>
+            </div>
+
+
+            <div class="form-row">
+              <div class="form-group col-md-3 mb-3" *ngIf="current_practice == '111' || current_practice == '1237'">
+                <label for="">ACO Name</label>
+                <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && this.form.aco_state_configuration_id.status=='INVALID'}">
+                  <ng-select [clearable]="true"  class="custom" placeholder="Choose.." [searchable]="true"  formControlName="aco_state_configuration_id"  [ngClass]="{ 'is-invalid': formSubmitted && this.form.aco_state_configuration_id.status=='INVALID'}" >
+                      <ng-option value="">Choose..</ng-option>
+                      <ng-option [value]="aco.id" *ngFor="let aco of acoTypeList">{{aco.aco_type}} - {{aco.state_code}}</ng-option>
+                  </ng-select>
+                  <div class="invalid-feedback">
+                      <span *ngIf="this.form.aco_state_configuration_id.hasError('required')">ACO type is required</span>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group col-md-6 mb-3">
+                <label for="address1">Billing Address</label><span class="fieldRequired">*</span>
+                <input maxlength="55" formControlName="address1"  autocomplete="billing_address01" name="billing_address01" type="text" class="form-control" id="address1" placeholder="Line1.." [ngClass]="{'is-invalid':formSubmitted && this.form.address1.status == 'INVALID'}" >
+                <div class="invalid-feedback">
+                  <span *ngIf="!this.form.address1['is_scrubber_error_exist'] && this.form.address1.hasError('required')">Address is required</span>
+                  <span *ngIf="this.form.address1['is_scrubber_error_exist'] && this.form.address1.hasError('pattern')">{{this.form.address1['custom_message']}}</span>
+                </div>
+              </div>
+              <div class="form-group col-md-3 mb-3">
+                <label for="address2">&nbsp;</label>
+                <input formControlName="address2" type="text"  autocomplete="billing_address11" name="billing_address11" class="form-control" id="address2" placeholder="Line2.."  [ngClass]="{'is-invalid':formSubmitted && this.form.address2.status == 'INVALID'}">
+                <div class="invalid-feedback">
+                  <span *ngIf="!this.form.address2['is_scrubber_error_exist'] && this.form.address2.hasError('required')">Address is required</span>
+                  <span *ngIf="this.form.address2['is_scrubber_error_exist'] && this.form.address2.hasError('pattern')">{{this.form.address2['custom_message']}}</span>
+                </div>
+              </div>
+
+              
+            </div>
+            <div class="row">
+              <app-zip [form]="providerGroupForm" class="col-md-9" [cssClass]="'col-md-4'" [IsZip5to9]="true" [zip]="'zip'" [state]="'state'" [city]="'city'" [formSubmitted]="formSubmitted" ></app-zip>
+              <div class="col-md-2">
+                <div class="form-group mb-3 pr-0">
+                  <div class="form-check mt-35">
+                    <input id="ignore_groupbilling" class="form-check-input" formControlName="ignore_group_combination"  type="checkbox" aria-label="...">
+                    <span class="checkmark"></span>
+                    <label class="form-check-label" for="ignore_group_billing">Ignore Group Combinations</label>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-1 pl-0">
+                <div class="form-group mb-3 ">
+                  <div class="form-check mt-35">
+                    <input id="is_active_billing" class="form-check-input" formControlName="is_active"  type="checkbox" name="plan[]" aria-label="...">
+                    <span class="checkmark"></span>
+                    <label class="form-check-label" for="is_active_billing">Active</label>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="row" *ngIf="IS_DATES_ENABLED()">
+                <div class="form-group col-md-3 mb-3">
+                  <label for="lastName">Effective Start</label>
+                  <!-- <span class="fieldRequired">*</span> -->
+                  <input formControlName="effective_start_date" (click)="startD.toggle();" ngbDatepicker #startD="ngbDatepicker" type="text" class="form-control" id="effective_start_date" placeholder="MM/DD/YYYY"  [ngClass]="{ 'is-invalid': formSubmitted && providerGroupForm.controls['effective_start_date'].status=='INVALID' }">
+                  <div class="invalid-feedback">
+                    <span *ngIf="providerGroupForm.controls['effective_start_date']?.errors?.required">Effective Start Date is required.</span>
+                    <span *ngIf="providerGroupForm.controls['effective_start_date']?.errors?.ngbDate">Effective Start Date is invalid.</span>
+                  </div>
+                </div>
+                <div class="form-group col-md-3 mb-3">
+                  <label for="lastName">Effective End</label>
+                  <input formControlName="effective_end_date" [minDate]="providerGroupForm.controls['effective_start_date'].value" type="text" (click)="endD.toggle();" ngbDatepicker #endD="ngbDatepicker" class="form-control" id="effective_end_date" placeholder="MM/DD/YYYY" [ngClass]="{ 'is-invalid': formSubmitted && providerGroupForm.controls['effective_end_date'].status=='INVALID' }">
+                  <div class="invalid-feedback">
+                    <span *ngIf="providerGroupForm.controls['effective_end_date']?.errors?.required">Effective End Date is required.</span>
+                    <span *ngIf="providerGroupForm.controls['effective_end_date']?.errors?.ngbDate">Effective End Date is invalid.</span>
+                  </div>
+                </div>
+            </div>
+            <div class="sub-heading">
+              <i class="ic_grain"></i> Associate 
+            </div>
+            <input type="hidden" class="form-control" [ngClass]="{'is-invalid':formSubmitted && associated.duplicateFound}" >
+            <div class="invalid-feedback col-md-4">
+              Selected combination already exists!
+            </div>
+            <div class="row">
+            	<div class="col-md-4">
+                <div class="scorll-widget-box">
+                
+                <div class="white-panel" [ngClass]="{'box-invalid':formSubmitted && providerGroupForm.controls['location_ids'].errors?.required}">
+                  <input formControlName="location_ids" type="hidden" class="form-control" [ngClass]="{'is-invalid':formSubmitted && providerGroupForm.controls['location_ids'].errors?.required}" >
+                  <div class="invalid-feedback">
+                    Location is required.
+                  </div>
+                  <div class="panel-header">
+                    <div class="row">
+                        <div class="col-md-5">
+                            <div class="form-check">
+                                <input class="form-check-input" (change)="selectAllAssociate($event,'location_ids')" type="checkbox" >
+                                <span class="checkmark"></span>
+                                <label class="form-check-label" > Location </label>
+                              </div>
+                        </div>
+                        <div class="col-md-7">
+                            <input type="text" class="form-control" [formControl]="associated.location_ids.filter" placeholder="Search Location" >
+                         </div>
+                    </div> 
+                  </div>
+                  
+                  <div class="panel-scroll-body">
+                  <div 
+                  *ngFor="let location of associated.location_ids.list" 
+                  [hidden]="location.name.toLowerCase().indexOf(associated.location_ids.filter.value.toLowerCase()) == -1" 
+                  class="form-check mt-15" 
+                  [ngClass]="{'duplicate':associated.duplicate.location_id && associated.duplicate.location_id.indexOf(location.id) > -1}"
+                  >
+                    <input id="location-{{location.id}}" [checked]="providerGroupForm.controls['location_ids'].value.indexOf(location.id) > -1" class="form-check-input" (change)="toggleOption($event,location.id, 'location_ids')" type="checkbox" name="location[]" id="location-{{location.id}}" value="location.id" aria-label="...">
+                    <span class="checkmark"></span>
+                    <label class="form-check-label" for="location-{{location.id}}">{{location.name}}</label>
+                  </div>
+                </div>
+
+
+                </div>
+              </div>
+                
+
+              </div>
+              <div class="col-md-4">
+                  <div class="scorll-widget-box">
+                <div class="white-panel" [ngClass]="{'box-invalid':formSubmitted && providerGroupForm.controls['provider_ids'].errors?.required}">
+                  <input formControlName="provider_ids" type="hidden" class="form-control" [ngClass]="{'is-invalid':formSubmitted && providerGroupForm.controls['provider_ids'].errors?.required}" >
+                  <div class="invalid-feedback">
+                    Provider is required.
+                  </div>
+                 
+                  <div class="panel-header">
+                    <div class="row">
+                        <div class="col-md-5">
+                            <div class="form-check">
+                                <input class="form-check-input" (change)="selectAllAssociate($event,'provider_ids')" type="checkbox" >
+                                <span class="checkmark"></span>
+                                <label class="form-check-label" > Provider </label>
+                              </div>
+                        </div>
+                        <div class="col-md-7">
+                            <input type="text" class="form-control" [formControl]="associated.provider_ids.filter" placeholder="Search Provider" >
+                         </div>
+                    </div> 
+                  </div>
+                  <div class="panel-scroll-body">
+                  <div 
+                  *ngFor="let provider of associated.provider_ids.list" 
+                  [hidden]="provider.User.name.toLowerCase().indexOf(associated.provider_ids.filter.value.toLowerCase()) == -1" 
+                  class="form-check mt-15" 
+                  [ngClass]="{'duplicate':associated.duplicate.provider_id && associated.duplicate.provider_id.indexOf(provider.User.id) > -1}"
+                  >
+                    <input id="provider-{{provider.User.id}}" [checked]="providerGroupForm.controls['provider_ids'].value.indexOf(provider.User.id) > -1" class="form-check-input" type="checkbox" (change)="toggleOption($event,provider.User.id, 'provider_ids')" name="provider[]" id="provider-{{provider.User.id}}" value="provider.User.id" aria-label="...">
+                    <span class="checkmark"></span>
+                    <label class="form-check-label" for="provider-{{provider.User.id}}">{{provider.User.name}}</label>
+                  </div>
+                </div>
+
+
+                </div>
+                </div>
+              </div>
+              <div class="col-md-4">
+                  <div class="scorll-widget-box">
+                <div class="white-panel" >
+                  <div class="invalid-feedback">
+                    Plan is required.
+                  </div>
+                  <div class="panel-header">
+                    <div class="row">
+                        <div class="col-md-5">
+                            <div class="form-check">
+                                <label class="form-check-label" > Plan </label>
+                              </div>
+                        </div>
+                        <div class="col-md-7">
+                            <input type="text" class="form-control" [formControl]="associated.plan_ids.filter" placeholder="Search Plan" >
+                         </div>
+                    </div> 
+                  </div>
+                <div class="panel-scroll-body">
+                  <div [hidden]="plan.name.toLowerCase().indexOf(associated.plan_ids.filter.value.toLowerCase()) == -1" *ngFor="let plan of associated.plan_ids.list" class="form-check mt-15">
+                  <input disabled id="plan-{{plan.id}}" [checked]="providerGroupForm.controls['plan_ids'].value.indexOf(plan.id) > -1" class="form-check-input"  type="checkbox" name="plan[]" aria-label="...">
+                  <span [ngClass]="{'disable-checkmark':providerGroupForm.controls['plan_ids'].value.indexOf(plan.id) > -1}" class="checkmark"></span>
+                  <label class="form-check-label" for="plan-{{plan.id}}">{{plan.name}}</label>
+                </div>
+              </div>
+
+              </div>
+                </div>
+              </div>
+            </div>
+            <div class="text-right mt-35">
+            	<button class="btn-normal btn-primary" type="submit">Save</button>
+            </div>
+          </form>
+	  </div>
+  </div>
+  <ng-template #checkMIPSAlertPopup let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title">MIPS Alert</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="sm-modal-body">
+      <span>This provider group is exists in MIPS Settings.
+            <br> Are you sure you want to update the selected provider group?</span>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary" (click)="c('yes')">Yes</button>
+      <button type="button" class="btn btn-default" (click)="c('no')">No</button>
+    </div>
+  </ng-template>
+

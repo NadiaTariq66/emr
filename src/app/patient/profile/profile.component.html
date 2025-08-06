@@ -1,0 +1,45 @@
+
+
+	<div class="sub-tabs-content mb-20">
+
+		<ul class="sub-tabs">
+		<li>
+			<a [ngClass]="{'active': this.router.url == '/patient/'+this.pid+'/profile/demographics' || this.router.url == '/patient/'+pid+'/profile'}" [routerLink]="['/patient',pid,'profile','demographics']">Demographics</a>
+		</li>
+		<li>
+			<a [ngClass]="{'active': router.url == '/patient/'+this.pid+'/profile/insurance'}"  [routerLink]="['/patient' , pid ,'profile','insurance']">Insurance</a>
+		</li>
+		<li>
+			<a [ngClass]="{'active': router.url == '/patient/'+this.pid+'/profile/referrals'}"  [routerLink]="['/patient' , pid ,'profile','referrals']">Referrals</a>
+		</li>
+		<li>
+			<a [ngClass]="{'active': router.url == '/patient/'+this.pid+'/profile/admission/admission-discharge' || router.url == '/patient/'+this.pid+'/profile/admission/other-dates'}"  [routerLink]="['/patient' , pid ,'profile','admission','admission-discharge']">Admission/Discharge</a>
+		</li>
+		<li>
+			<a [ngClass]="{'active': router.url == '/patient/'+this.pid+'/profile/notes'}" [routerLink]="['/patient' , pid ,'profile','notes']" >Notes</a>
+		</li>
+		<li>
+			<a [ngClass]="{'active': router.url == '/patient/'+this.pid+'/profile/tasks'}" [routerLink]="['/patient' , pid ,'profile','tasks']" >Tasks & Alerts</a>
+		</li>
+		<li>
+			<a [ngClass]="{'active': router.url == '/patient/'+this.pid+'/profile/documents'}" [routerLink]="['/patient' , pid ,'profile','documents']" >Documents</a>
+		</li>
+		<!-- <li>
+			<a [ngClass]="{'active': router.url == '/patient/'+this.pid+'/profile/contacts'}" [routerLink]="['/patient' , pid ,'profile','contacts']" >Contacts</a>
+		</li>
+		<li>
+			<a [ngClass]="{'active': router.url == '/patient/'+this.pid+'/profile/consents'}" [routerLink]="['/patient' , pid ,'profile','consents']">Consents</a>
+		</li> -->
+		<div class="clearfix"></div>
+	</ul>
+    <router-outlet></router-outlet>
+  </div>
+  <!-- <div class="sub-tabs-content" [hidden]='dashboardTab != "profile" || profileTab != "insurance"'>
+    <app-insurance></app-insurance>
+  </div>
+  <div class="sub-tabs-content" [hidden]='dashboardTab != "profile" || profileTab != "contacts"'>
+    <app-consents></app-consents>
+  </div>
+  <div class="sub-tabs-content" [hidden]='dashboardTab != "profile" || profileTab != "consents"'>
+    <app-consents></app-consents>
+  </div> -->

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="46px" height="46px" viewBox="0 0 46 46" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 52.2 (67145) - http://www.bohemiancoding.com/sketch -->
+    <title>delete_hover</title>
+    <desc>Created with Sketch.</desc>
+    <g id="Extras" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="delete_hover">
+            <polygon id="Bounds" fill="#FFFFFF" points="46 0 0 0 0 46 46 46"></polygon>
+            <g id="if_basket_1814090" transform="translate(11.000000, 8.000000)" fill="#14BD7D" fill-rule="nonzero">
+                <polygon id="Fill-6" points="7.8125 9.3125 9.6875 9.3125 9.6875 24.3125 7.8125 24.3125"></polygon>
+                <polygon id="Fill-7" points="11.5625 9.3125 13.4375 9.3125 13.4375 24.3125 11.5625 24.3125"></polygon>
+                <polygon id="Fill-8" points="15.3125 9.3125 17.1875 9.3125 17.1875 24.3125 15.3125 24.3125"></polygon>
+                <polygon id="Fill-9" points="0.3125 3.6875 24.6875 3.6875 24.6875 5.5625 0.3125 5.5625"></polygon>
+                <path d="M17.125,4.625 L15.375,4.625 L15.375,2.75 C15.375,2.1875 14.9375,1.75 14.375,1.75 L10.625,1.75 C10.0625,1.75 9.625,2.1875 9.625,2.75 L9.625,4.625 L7.875,4.625 L7.875,2.75 C7.875,1.25 9.125,0 10.625,0 L14.375,0 C15.875,0 17.125,1.25 17.125,2.75 L17.125,4.625" id="Fill-10"></path>
+                <path d="M18.125,29.9375 L6.875,29.9375 C5.375,29.9375 4.0625,28.6875 3.9375,27.1875 L2.1875,4.6875 L4.0625,4.5625 L5.8125,27.0625 C5.875,27.625 6.375,28.0625 6.875,28.0625 L18.125,28.0625 C18.6875,28.0625 19.1875,27.5625 19.1875,27.0625 L20.9375,4.5625 L22.8125,4.6875 L21.0625,27.1875 C20.9375,28.75 19.625,29.9375 18.125,29.9375" id="Fill-11"></path>
+            </g>
+        </g>
+    </g>
+</svg>

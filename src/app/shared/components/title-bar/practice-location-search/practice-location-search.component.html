@@ -1,0 +1,11 @@
+<label>Select Practice</label>
+<select (change)="changingPractice($event)" class="btn btn-sm btn-outline-gray dropdown-toggle mr-4">
+    <option value="">Select Practice</option>
+    <option [value]="practice.id" *ngFor="let practice of this.practiceList" [selected]="practice.id==this.currentPracticeId">{{practice.name}}</option>
+</select>
+<label>Select Practice</label>
+<select (change)="changingLocation($event);" class="btn btn-sm btn-outline-gray dropdown-toggle mr-5">
+  <option value="" selected>Select Location</option>
+  <option [value]="location.id" [selected]="location.id==this.currentLocationId"  *ngFor="let location of this.locationList[currentPracticeId]" [selected]="location.id==this.currentLocationId">{{location.name}}</option>
+</select>
+

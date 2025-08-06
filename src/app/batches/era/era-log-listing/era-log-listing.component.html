@@ -1,0 +1,215 @@
+<div class="card-widget mb-15">
+    <div class="card-widget-header">
+        <i class="ic_grain"></i> ERA Log
+        <app-search-options  [defaultOptions]="defaultOptions" [searchOptions]="searchOptions" (dynamicForm)="getFormObject($event)"></app-search-options>
+        <div class="pull-right">
+          <div class="patient-search pull-right">
+              <form (ngSubmit)="searchKeyword(true)">
+                    <input (keyup)="checkKeywordSearch($event)" autocomplete="off" type="text" class="form-control" name="SearchField" id="SearchField" aria-describedby="eraSearch" placeholder="Search by Patient, ACNT, ICN, Billed Amount, Paid Amount..." [(ngModel)]="SearchField" />
+                    <button (click)="clearKeywordSearch()" *ngIf="SearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+                            <span aria-hidden="true"></span>
+                    </button>
+                    <button  class="btn patient-search-btn" type="submit"><i></i></button>
+                    <div class="clearfix"></div>
+              </form>
+            </div>
+        </div>
+      <div class="clearfix"></div>
+    </div>
+<div class="card-widget-body non-sorting-table" >
+
+    <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" ></app-search-form>
+   
+      <div class="list era-list mt-20">
+      <ul>
+          <li>Payer Name</li>
+          <li>Payee Name</li>
+          <li>Payee ID</li>
+          <li>Check Date</li>
+          <li>Check/EFT Amount</li>
+          <li>Batch Paid Amount</li>
+          <li>Check/EFT Type</li>
+          <!-- <li>Claims</li> -->
+          <li>Check EFT Number</li>
+          <li>Status</li>
+          <!-- <li>File Name</li> -->
+          <!-- <li>Create Date</li> -->
+      </ul>
+    </div>
+    <ng-container *ngFor="let era of ERAList; let i = index; " >
+      <div class="era-top-row">
+          <div>Claims: <span>{{ era.claim_count }}</span></div>
+          <div>File Name: <span>{{ era.era_file_name }}</span> </div>
+          <div>Create Date: <span>{{ era.parsed_date_time | _Date:'MM/dd/yyyy' }}</span></div>
+      </div>
+    
+      <div class="list-body era-list-body list-body">
+        <ng-template *ngIf="era.errors && era.errors.length > 0 && era.isErrorExist; then withERATooltip else noERATooltip" >
+        </ng-template>
+
+        <ng-template #withERATooltip>
+            <a (click)="isCollapsed[i] = !isCollapsed[i]" [ngClass]="{'active':(isCollapsed[i]==false||!isCollapsed[i])}" placement="top" container="body" popoverClass="error-popup" triggers="mouseenter:mouseleave"  [ngbPopover]="popContent" [popoverTitle]="popTitle">
+                <ng-template  #popContent>
+                    <div *ngFor="let error of era.errors" >
+                          <span style="font-weight: bold">{{ error["field_name"] }} : </span>
+                              {{ error["error_message"]  }}
+                    </div>
+                </ng-template>
+                <ng-template #popTitle>
+                      <i class="error-icon"></i> <span>Error Message</span> 
+                </ng-template>
+              <ng-container *ngTemplateOutlet="era_content" ></ng-container>
+            </a>
+        </ng-template>
+
+        <ng-template #noERATooltip>
+          <a (click)="isCollapsed[i] = !isCollapsed[i]" [ngClass]="{'active':(isCollapsed[i]==false||!isCollapsed[i])}">
+              <ng-container *ngTemplateOutlet="era_content" ></ng-container>
+          </a>
+        </ng-template>
+
+        <ng-template #era_content>
+            <div>{{ era.payer_name }} </div>
+            <div>{{ era.payee_name }}</div>
+            <div>{{ era.payee_id }}</div>
+            <div><span *ngIf="era.check_date" >{{ era.check_date | _Date:'MM/dd/yyyy' }}</span></div>
+            <div>{{ era.check_amount }}</div>
+            <div>{{ era.batch_paid_amount }}</div>
+            <div>{{ era.check_type }}</div>
+            <!-- <div>{{ era.claim_count }}</div> -->
+            <div>{{ era.trace_no }}</div>
+            <div><span class="badge badge-primary custom-tag"[ngClass]="{'success': era.era_file_status == 'Success', 'error': era.era_file_status == 'Error'}">{{ era.era_file_status }}</span></div>
+            <!-- <div>{{ era.era_file_name }}</div> -->
+            <!-- <div>{{ era.parsed_date_time | _Date:'MM/dd/yyyy' }}</div> -->
+        </ng-template>
+        <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+            <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                <li *ngIf="era.claim_count > 0" ><a class="dropdown-item" (click)="viewEOBDetail(viewEOBModal,era.era_file_id,era.trace_no)"><i class="fa fa-eye"></i>View EOB</a></li>
+                <li><a class="dropdown-item" (click)="viewFile(era.era_file_id,viewFilePopup)"><i class="action-view-file"></i>View 835</a></li>
+            </ul>
+        </li>
+        </ul>
+      </div>
+      <div class="collapse-panel-wrapper" *ngIf="(isCollapsed[i]==true)"  >
+        <div class="collapse-panel">
+          <div class="collapse-panel-head">
+            <ul>
+              <li>Patient</li>
+              <li>ACNT</li>
+              <li>ICN</li>
+              <li>Billed Amount</li>
+              <li>Paid Amount</li>
+              <li>From Date</li>
+              <li>To Date</li>
+              <li>AGS</li>
+            </ul>
+          </div>
+          <div class="collapse-panel-body" *ngFor="let claim of era.claimlist" >
+            <ng-template *ngIf="claim.era_errors && claim.era_errors.length > 0 && era.isErrorExist; then withTooltip else noTooltip" > </ng-template>
+
+            <ng-template #withTooltip>
+                <a placement="top" container="body" popoverClass="error-popup" triggers="mouseenter:mouseleave"  [ngbPopover]="popClaim" [popoverTitle]="popClaimTitle">
+                    <ng-template  #popClaim>
+                        <div *ngFor="let error of claim.era_errors" >
+                            <div *ngIf="(claim.era_status_code != '1' && claim.era_status_code != '2' )">
+                              <span style="font-weight: bold">{{ error["field_name"] }} : </span>
+                                  {{ error["error_message"]  }}
+                            </div>
+                        </div>
+                    </ng-template>
+                    <ng-template #popClaimTitle>
+                          <i class="error-icon"></i> <span>Error Message</span> 
+                    </ng-template>
+                  <ng-container *ngTemplateOutlet="claim_content" ></ng-container>
+                </a>
+            </ng-template>
+
+            <ng-template #noTooltip>
+              <a>
+                  <ng-container *ngTemplateOutlet="claim_content" ></ng-container>
+              </a>
+            </ng-template>
+
+            <ng-template #claim_content>
+              <div fullNameDirective [fullName]="claim.full_name">{{ claim.patient_name }}</div>
+              <span placement="top" [ngbTooltip]="claim.alternate_claim_no && claim.alternate_claim_no !='0'  ? 'Encounter ID: ' + claim.alternate_claim_no : null">{{
+                claim.claim_no }}</span>
+              <div>{{ claim.ICN }}</div>
+              <div>${{ claim.charge_amount }}</div>
+              <div>${{ claim.payment_amount }}</div>
+              <div><span *ngIf="claim.dos_from_date" >{{ claim.dos_from_date | _Date:'MM/dd/yyyy' }}</span></div>
+              <div><span *ngIf="claim.dos_to_date" >{{ claim.dos_to_date | _Date:'MM/dd/yyyy' }}</span></div>
+              <div>{{ claim.ags }}</div>
+            </ng-template>
+
+            <ul *ngIf="claim.billing_charge_id > 0 " ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                    <li><a class="dropdown-item" (click)="openLinkInsurances(LinkInsurances,claim)" ><i class="era-link"></i>Link Insurances</a></li>
+                    <li><a class="dropdown-item" (click)="openCharge(viewCharge,claim.billing_charge_id)" ><i class="fa fa-eye"></i>View Charge</a></li>
+                    <li><a class="dropdown-item" (click)="openFinancialSummary(viewFinancialSummary,claim.billing_charge_id)" ><i class="view-era-fc"></i>Financial Summary</a></li>
+                </ul>
+            </li>
+            </ul> 
+          </div>
+        </div>
+
+      </div>
+    </ng-container>
+    
+    <!-- Begin Pagination -->
+    <div class="clearfix"></div>
+        <div class="pagination-listing" *ngIf="this.ERAList.length != 0">
+        <ngb-pagination class="d-flex justify-content-center" (pageChange)=loadERAListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+        <div class="pagination-counter">Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}</div>
+    </div>
+    <!-- End Pagination -->
+</div>
+
+</div>
+
+<ng-template #viewEOBModal let-c="close">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Explanation of Benefits</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <app-eob-detail [InputParameters]="eobParameters" ></app-eob-detail>
+    </div>
+  </ng-template>
+
+<ng-template #viewFilePopup let-c="close" let-d="dismiss">
+    <app-view-edi-file [popupSettings]="popupSettings"></app-view-edi-file>
+</ng-template>
+
+<ng-template #viewFinancialSummary let-c="close">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Financial Summary</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <app-financial-summary [popupSettings]="popupSettings" ></app-financial-summary>
+    </div>
+  </ng-template>
+  <ng-template #LinkInsurances let-c="close">
+      <app-era-popups [setting]="setting" (popupDone)="popupDone($event)" ></app-era-popups>
+  </ng-template>
+
+<ng-template #viewCharge let-c="close">
+        <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title">Edit Charge</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <app-add-charge [componentName]="'charge'" [popupSettings]="popupSettings" [view]="'popup'" [chargeId]="popupSettings.chargeId" (chargeUpdated)="updateErrorStatus($event)"  ></app-add-charge>
+        </div>
+</ng-template>

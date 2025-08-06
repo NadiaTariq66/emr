@@ -1,0 +1,287 @@
+
+<div class="card-widget mt-15 mb-15">
+    <div class="card-widget-header"> <span *ngIf="procedureID && procedureID!=''"><i class="ic_grain" ></i> Edit Procedure</span> <span *ngIf="!procedureID"><i class="ic_grain" ></i> Add Procedure</span>
+      <div class="pull-right" *ngIf="view =='template'">
+        <button type="button" class="close-gray" aria-label="Close" (click)="closeProcedure()"> <span aria-hidden="true"></span> </button>
+      </div>
+    </div>
+    <div class="card-widget-body">
+      <form scrollToFirstInvalid class="needs-validation" novalidate [formGroup]="procedureForm" (submit)="saveProcedure()">
+        <div class="form-row">
+          <div class="form-group col-md-3 mb-3">
+            <label for="firstName">Procedure</label>
+            <span class="fieldRequired">*</span>
+            <input formControlName="cpt_code" autocomplete="off" maxlength="5" [patterns]="alphaNumericPatterns " mask="L*" type="text" class="form-control" id="cpt_code" placeholder="Enter Procedure Code" [ngClass]="{ 'is-invalid': formSubmitted && procedureForm.controls['cpt_code'].status=='INVALID' }">
+            <div class="invalid-feedback"> <span *ngIf="procedureForm.controls['cpt_code']?.errors?.required">Procedure code is required.</span> <span *ngIf="procedureForm.controls['cpt_code']?.errors?.maxlength">Procedure code length is invalid</span> </div>
+          </div>
+          <div class="form-group col-md-3 mb-3">
+            <label for="lastName">Short Description</label>
+            <span class="fieldRequired">*</span>
+            <input formControlName="short_description" autocomplete="off" type="text" class="form-control" id="short_description" placeholder="Enter Short Description"  [ngClass]="{ 'is-invalid': formSubmitted && procedureForm.controls['short_description'].status=='INVALID' }">
+            <div class="invalid-feedback"> Short Description is required. </div>
+          </div>
+          <app-list-options-dropdown class="col-md-3" [form]="procedureForm" [formSubmitted]="formSubmitted" [label]="'Type of service'" [controlName]="'type_of_service_id'" [list_option_id]="'type_of_service'"></app-list-options-dropdown>
+           <div class="form-group col-md-3 mb-3">
+            <div *ngIf="!this.form.is_custom_code.value && !this.form.pseudo_code.value">
+            <div class="form-check mt-35">
+                  <input formControlName="is_custom_code" (change)="customCodeCheckboxChange()" class="form-check-input" id="" type="checkbox" >
+                  <span class="checkmark"></span>
+                  <label class="form-check-label" for=""> Custom Code </label>
+                </div>
+            </div>
+            <div class="row" *ngIf="this.form.is_custom_code.value || this.form.pseudo_code.value">
+                <div class="form-group col-sm-12 mb-3 autocomplate-scroller">            
+                  <label for="rendering_provider">Pseudo Code:</label>
+                  <span class="fieldRequired">*</span>
+                  <div class="label-checkbox"> 
+                    <div class="form-check">
+                      <input formControlName="is_custom_code" (change)="customCodeCheckboxChange()" class="form-check-input" id="" type="checkbox" >
+                      <span class="checkmark"></span>
+                      <label class="form-check-label custom_code" for=""> Custom Code </label>
+                    </div>
+                  </div>
+                  <div>  
+                    <input formControlName="pseudo_code" maxlength="7"  (input)="customCodeCheckboxChange()" [patterns]="alphaNumericPatterns " mask="L*" type="text" class="form-control" id="pseudo_code" placeholder="Enter Pseudo Code" [ngClass]="{ 'is-invalid': formSubmitted && procedureForm.controls['pseudo_code'].status=='INVALID' }">
+                    <div class="invalid-feedback"> Pseudo Code is required. </div>
+                  </div>
+                </div>
+            </div>
+         
+           
+          
+           </div>
+          
+         
+          
+        </div>
+        <div class="form-row">
+           
+           <div class="form-group col-md-6 mb-3">
+            <label for="lastName">Long Description</label>
+            <span class="fieldRequired">*</span>
+            <input formControlName="long_description" autocomplete="off" type="text" class="form-control" id="long_description" placeholder="Enter Long Description"  [ngClass]="{ 'is-invalid': formSubmitted && procedureForm.controls['long_description'].status=='INVALID' }">
+            <div class="invalid-feedback"> Long Description is required. </div>
+          </div>
+          <div class="form-group col-md-3 mb-3">
+            <label for="lastName">Default Modifier</label>
+            <ng-select
+                      [maxSelectedItems]="4" 
+                      [items]="modifierList"
+                      [closeOnSelect]="false" 
+                      [multiple]="true"  
+                      class="custom mr-2" 
+                      placeholder="Choose.." 
+                      [searchable]="true"
+                      bindLabel="id"
+                      [searchFn]="customSearchFn"
+                      [clearSearchOnAdd]="true"
+                      formControlName="default_modifier">
+              <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                <input id="default_modifier-{{index}}" type="checkbox" [(ngModel)]="item$.selected" [ngModelOptions]="{ standalone : true }"/>
+                {{item.name}} </ng-template>
+            </ng-select>
+            <!-- <input type="text" class="form-control" id="default_modifier" placeholder="Enter Default Modifier"  [ngClass]="{ 'is-invalid': formSubmitted && procedureForm.controls['default_modifier'].status=='INVALID' }"> -->
+            <div class="invalid-feedback"> Default Modifier is required. </div>
+          </div>
+          <div class="col-md-3">
+            <div class="row">
+                <div class="col-sm-3">
+                  <div class="form-check mt-35">
+                      <input formControlName="is_active" class="form-check-input" id="" type="checkbox" >
+                      <span class="checkmark"></span>
+                      <label class="form-check-label" for=""> Active </label>
+                    </div>
+              </div>
+              <div class="col-sm-4">
+                  <div class="form-check mt-35">
+                      <input formControlName="is_bill_to_patient" class="form-check-input" id="" type="checkbox" >
+                      <span class="checkmark"></span>
+                      <label class="form-check-label" for=""> Bill to Patient </label>
+                    </div>
+              </div>
+              <div class="col-sm-5">
+                <div class="form-check mt-35">
+                  <input formControlName="force_paper" class="form-check-input" id="force_paper" type="checkbox" >
+                  <span class="checkmark"></span>
+                  <label class="form-check-label" for="force_paper"> Force To Paper  </label>
+                </div>
+              </div>
+            </div>
+          
+           
+            
+          </div>
+     
+           </div>
+        
+        
+        <div class="form-row">
+          <div class="form-group col-md-3 mb-3">
+            <label for="lastName">Effective Start</label>
+            <span class="fieldRequired">*</span>
+            <input name="effective_start_date" autocomplete="off" formControlName="effective_start_date" (click)="startD.toggle();" ngbDatepicker #startD="ngbDatepicker" type="text" class="form-control" id="effective_start_date" placeholder="MM/DD/YYYY"  [ngClass]="{ 'is-invalid': formSubmitted && procedureForm.controls['effective_start_date'].status=='INVALID' }">
+            <div class="invalid-feedback"> <span *ngIf="procedureForm.controls['effective_start_date']?.errors?.required">Effective Start Date is required.</span> <span *ngIf="procedureForm.controls['effective_start_date']?.errors?.ngbDate">Effective Start Date is invalid.</span> </div>
+          </div>
+          <div class="form-group col-md-3 mb-3">
+            <label for="lastName">Effective End</label>
+            <input formControlName="effective_end_date" autocomplete="off" [minDate]="procedureForm.controls['effective_start_date'].value" type="text" (click)="endD.toggle();" ngbDatepicker #endD="ngbDatepicker" class="form-control" id="effective_end_date" placeholder="MM/DD/YYYY" [ngClass]="{ 'is-invalid': formSubmitted && procedureForm.controls['effective_end_date'].status=='INVALID' }">
+            <div class="invalid-feedback"> <span *ngIf="procedureForm.controls['effective_end_date']?.errors?.required">Effective End Date is required.</span> <span *ngIf="procedureForm.controls['effective_end_date']?.errors?.ngbDate">Effective End Date is invalid.</span> </div>
+          </div>
+          <div class="form-group col-md-3 mb-3">
+            <label for="lastName">Non Specific Procedure Description</label>
+            <input formControlName="non_specific_description" autocomplete="off" type="text" class="form-control" id="non_specific_description" placeholder="Enter Non Specific Procedure Description"  [ngClass]="{ 'is-invalid': formSubmitted && procedureForm.controls['non_specific_description'].status=='INVALID' }">
+            <div class="invalid-feedback"> Non Specific Description is required. </div>
+          </div>
+           <div class="col-md-3">
+            <div class="row">
+              <div class="col-sm-3">
+                <div class="form-check mt-35">
+                  <input formControlName="is_non_specific" class="form-check-input" id="" type="checkbox" >
+                  <span class="checkmark"></span>
+                  <label class="form-check-label" for=""> Non Specific </label>
+                </div>
+              </div>
+              <div class="col-sm-4">
+                <div class="form-check mt-35">
+                  <input formControlName="is_exclude_edi" class="form-check-input" id="" type="checkbox">
+                  <span class="checkmark"></span>
+                  <label class="form-check-label" for=""> Exclude EDI/HCFA </label>
+                </div>
+              </div>
+              <div class="col-sm-5">
+                <div class="form-check mt-35 ">
+                    <input formControlName="is_referral_required" class="form-check-input" id="" type="checkbox" >
+                    <span class="checkmark"></span>
+                    <label class="form-check-label" for=""> Referring Provider Required </label>
+                  </div>
+
+            </div>
+            </div>
+          </div> 
+        </div>
+        
+        <div class="form-row">
+          <app-revenue-code-search 
+            [form]="procedureForm" 
+            [name]="'revenue_code'" 
+            [formSubmitted]="formSubmitted"
+            [validationLabel]="'Revenue Code'"
+            [helpingVerb]="'is'"
+            [isMultiple]="true"
+            class="col-md-3"
+            >
+            </app-revenue-code-search>
+          <!-- <div class="form-group col-md-3 mb-3">
+            <label for="revenue_code">Revenue Code</label>
+            <input formControlName="revenue_code" type="text" maxlength="4" class="form-control" id="revenue_code" placeholder="Enter Procedure Code">
+            <div class="invalid-feedback"> 
+              <span *ngIf="procedureForm.controls['revenue_code']?.errors?.maxlength">Revenue code length is invalid</span> 
+            </div>
+          </div> -->
+          <!-- <div class="form-group col-md-6 mb-3">
+            <label for="revenue_code">Revenue Code Description</label>
+            <input formControlName="revenue_code_description" type="text" class="form-control" id="revenue_code_description" placeholder="Type here..">
+            <div class="invalid-feedback"> 
+            </div>
+          </div> -->
+        <app-list-options-dropdown class="col-md-3" [form]="procedureForm" [formSubmitted]="formSubmitted" [label]="'Place of Service'" [controlName]="'pos_code'" [list_option_id]="'pos_code'"></app-list-options-dropdown>
+          <div class="col-md-3">
+            <div class="row">
+              <div class="col-sm-6">
+                <div class="form-check mt-35">
+                  <input formControlName="adjust_balance" class="form-check-input" id="" type="checkbox" >
+                  <span class="checkmark"></span>
+                  <label class="form-check-label" for=""> Adjust Balance </label>
+                </div>
+              </div>
+              <div class="col-sm-6">
+                <div class="form-check mt-35">
+                  <input formControlName="family_planning" class="form-check-input" id="" type="checkbox" >
+                  <span class="checkmark"></span>
+                  <label class="form-check-label" for=""> Family Planning </label>
+                </div>
+              </div>
+          </div>
+        </div>
+    
+        </div>
+        <div class="form-row">
+          <div class="form-group col-md-3">
+            <label for="type">Code Category</label>
+            <!-- <span class="fieldRequired">*</span> -->
+            <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && procedureForm.controls['cpt_code_category_id'].status=='INVALID' }">
+              <ng-select [clearable]="true"  [searchable]="true" formControlName="cpt_code_category_id"  placeholder="Choose.." [ngClass]="{ 'is-invalid': formSubmitted && procedureForm.controls['cpt_code_category_id'].status=='INVALID' }">
+                <ng-option [value]="code.id" *ngFor="let code of codeCategoryList">{{code.title}}</ng-option>
+              </ng-select>
+              <div class="invalid-feedback">
+                Code Category is required
+              </div>    
+             </div>
+          </div>
+          <div class="form-group col-md-3">
+            <label for="type">Code Group</label>
+            <!-- <span class="fieldRequired">*</span> -->
+            <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && procedureForm.controls['cpt_code_group_id'].status=='INVALID' }">
+              <ng-select [clearable]="true"  [searchable]="true" formControlName="cpt_code_group_id"  placeholder="Choose.." [ngClass]="{ 'is-invalid': formSubmitted && procedureForm.controls['cpt_code_group_id'].status=='INVALID' }">
+                <ng-option [value]="code.id" *ngFor="let code of codeGroupList">{{code.title}}</ng-option>
+              </ng-select>
+              <div class="invalid-feedback">
+                Code Group is required
+              </div>    
+             </div>
+          </div>
+        </div>
+       
+        <div class="text-right mt-15">
+          <button class="btn-normal btn-primary" type="submit">Save</button>
+        </div>
+      </form>
+      <div class="sub-heading mt-25"> <i class="ic_grain"></i> NDC
+        <div class="add-patient-dropdown">
+          <add-ndc ndcType="add"  [procedureID]="this.procedureID" (ndcAdded)="newNDCAdded($event)"></add-ndc>
+        </div>
+        <div class="pull-right addPlanSearch">
+          <div class="patient-search pull-left rel">
+            <form>
+              <input type="text" class="form-control" name="ndcSearch" id="ndcSearch" aria-describedby="ndcSearch" placeholder="Search your NDC by NDC Code, Proprietary Name..." [(ngModel)]="ndcSearchField" />
+              <button (click)="clearKeywordSearch()" *ngIf="ndcSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close"> <span aria-hidden="true"></span> </button>
+              <button  class="btn patient-search-btn" type="button"><i></i></button>
+              <div class="clearfix"></div>
+            </form>
+          </div>
+        </div>
+        <div class="clearfix"></div>
+      </div>
+      <div class="list add-ndc-list mt-15">
+        <ul>
+          <li>NDC</li>
+          <li>Proprietary Name</li>
+          <li>Generic Name</li>
+          <li>Default Unit</li>
+        </ul>
+      </div>
+      <div class="list-body add-ndc-list-body active" *ngFor="let ndc of ndcList | Filter : ndcSearchField : localFilterParams ;let ndcIndex = index;"> <a (click)="selectedIndex=ndc.id" [ngClass]="{'active':selectedIndex==ndc.id}" >
+        <div>{{ndc.ndc_code}}</div>
+        <div>{{ndc.proprietary_name}}</div>
+        <div>{{ndc.generic_name}}</div>
+        <div>{{ndc.ndc_unit}} - {{ndc.ndc_measurement_name}}</div>
+        </a>
+        <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+          <li class="nav-item dropdown"> <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+            <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+              <li>
+                <add-ndc ndcType="edit" [ndcID]="ndc.id"  [procedureID]="this.procedureID" (ndcAdded)="newNDCAdded($event)"></add-ndc>
+              <li><a class="dropdown-item" (click)="deleteNDC(ndc.id)"><i class=" action-remove"></i> Remove</a></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <!-- <ng-template #serviceTypeCodeList let-serviceType="result" let-t="term" >
+        {{ serviceType.title}}
+      </ng-template> --> 
+  <!-- <ng-template #routeLookupTemp let-r="result" let-t="term">
+          {{r.title}}
+        </ng-template> --> 
+  <!-- (addressAdded)="newAddressAdded()" --> 

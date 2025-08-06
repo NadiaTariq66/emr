@@ -1,0 +1,471 @@
+
+<div class="row">
+  <div class="card-widget mt-25 mb-15 col-md-3">
+    <div class="card-widget-header pl-10">
+      <span><i class="ic_grain"></i> Contact Information</span>
+      <div class="pull-right">
+      </div>
+    </div>
+    <div class="card-widget-body pl-12 pr-12">
+      
+      <div class="row">
+        <div class="col-md-12 form-group mb-3">
+          <div id="patient_name" class=""  [ngClass]="{'disable' : patientForm.controls['name'].status=='DISABLED'}">
+              <label *ngIf="!patientForm.controls['pid'].value" for="">Patient</label>
+              <a class="customLink label-link" *ngIf="patientForm.controls['pid'].value && patientForm.controls['pid']?.value != ''" (click)="openPatientPopup(editPatientContent)">Patient</a>
+              <app-patient-search [patientValueChanges]="patientValueChanges"  [parentForm]="patientForm" [controlName]="'name'" [controlID]="'pid'" [updatedPatient] = "updatedPatient" (selectedPatient)="selectedPatient($event)"></app-patient-search>
+            </div>
+        </div>
+      </div>
+      <span *ngIf="this.demographicsObj && this.demographicsObj['street']" class="address-text">
+        {{this.demographicsObj['street']}}, {{this.demographicsObj['city']}},  {{this.demographicsObj['state']}} {{this.demographicsObj['postal_code']}}
+      </span>
+      <ul class="custom-list mt-18">
+        <li *ngIf="this.demographicsObj && this.demographicsObj['phone_cell']"> 
+          <strong>Phone(Mobile)</strong>
+          <span class="right">{{this.demographicsObj['phone_cell']}}</span>
+        </li>
+				<li *ngIf="this.demographicsObj && this.demographicsObj['phone_home']"> 
+          <strong>Phone(Home)</strong>
+          <span class="right">{{this.demographicsObj['phone_home']}}</span>
+        </li>
+        <li *ngIf="this.demographicsObj && this.demographicsObj['biz']"> 
+          <strong>Phone(Work)</strong>
+          <span class="right">{{this.demographicsObj['biz']}}</span>
+        </li>
+        <li *ngIf="this.demographicsObj['DOB']"> 
+          <strong>DOB</strong>
+          <span class="right">{{this.demographicsObj['DOB']| _Date : 'MM/dd/yyyy'}} {{this.demographicsObj['age']}}</span>
+        </li>
+			</ul>
+    </div>
+  </div>
+  <div class="card-widget mt-22 mb-15 col-md-3">
+    <div class="card-widget-header pl-10">
+      <span><i class="ic_grain" ></i> Patient Insurances</span>
+      <div class="pull-right">
+      
+      </div>
+    </div>
+    <div class="card-widget-body">
+      
+      <ul class="custom-list insurance-container">
+        <ng-container *ngFor="let item of patientInsuranceList | keyvalue">
+          <li *ngFor="let insurance of item.value"> 
+            <div *ngIf="item.key == 'SelfPay'">
+              <strong>{{insurance.insurance_type}}</strong>
+            <br>
+            <span>{{insurance.plan_name}}</span>
+            </div>
+            
+            <div *ngIf="item.key != 'SelfPay'">
+              <strong>{{insurance.type_ordinal}} {{insurance.plan_name}}</strong> - {{insurance.subscriber_relationship_title}} <br />
+              {{insurance.policy_number}} <span *ngIf="insurance.date && insurance.date!='0000-00-00'">- {{insurance.date | _Date:'MM/dd/yyyy'}}</span> - <span [ngClass]="{'red-color':insurance.active==false,'cyan-color':insurance.active==true}">{{insurance.active?'Active':'Inactive'}} </span>
+              <a (click)="showEligibilityHistory(eligibilityHistoryView,insurance)" class="patient-eligibility" placement="top" ngbTooltip="Patient Eligibility"></a>
+            </div>
+          </li>
+        </ng-container>
+			</ul>
+      <span class="message-span" *ngIf="!patientInsuranceList || patientInsuranceList.length<=0">No insurance exist.</span>
+    </div>
+  </div>
+  <div class="card-widget mt-25 mb-15 col-md-6">
+    <div class="card-widget-header pl-10">
+      <span><i class="ic_grain" ></i> Aging</span>
+      <div class="pull-right">
+      </div>
+    </div>
+    <div class="card-widget-body">
+      <table class="pms-table">
+        <thead>
+          <tr>
+            <th></th>
+            <th>Paid Amount</th>
+            <th>To Be Billed</th>
+            <th>0-30</th>
+            <th>31-60</th>
+            <th>61-90</th>
+            <th>90+</th>
+            <th>Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Patient</th>
+            <td>${{aging_data['patient']['paid_amount'] | RoundNumber}}</td>
+            <td>${{aging_data['patient']['to_be_billed'] | RoundNumber}}</td>
+            <td>${{aging_data['patient']['30'] | RoundNumber}}</td>
+            <td>${{aging_data['patient']['60'] | RoundNumber}}</td>
+            <td>${{aging_data['patient']['90'] | RoundNumber}}</td>
+            <td>${{aging_data['patient']['90+']| RoundNumber}}</td>
+            <td>${{aging_data['patient']['total'] | RoundNumber}}</td>
+          </tr>
+          <tr>
+            <th>Primary Ins.</th>
+            <td>${{aging_data['primary']['paid_amount'] | RoundNumber}}</td>
+            <td>${{aging_data['primary']['to_be_billed'] | RoundNumber}}</td>
+            <td>${{aging_data['primary']['30'] | RoundNumber}}</td>
+            <td>${{aging_data['primary']['60'] | RoundNumber}}</td>
+            <td>${{aging_data['primary']['90'] | RoundNumber}}</td>
+            <td>${{aging_data['primary']['90+'] | RoundNumber}}</td>
+            <td>${{aging_data['primary']['total'] | RoundNumber}}</td>
+          </tr>
+          <tr>
+            <th>Secondary Ins.</th>
+            <td>${{aging_data['secondary']['paid_amount'] | RoundNumber}}</td>
+            <td>${{aging_data['secondary']['to_be_billed'] | RoundNumber}}</td>
+            <td>${{aging_data['secondary']['30'] | RoundNumber}}</td>
+            <td>${{aging_data['secondary']['60'] | RoundNumber}}</td>
+            <td>${{aging_data['secondary']['90'] | RoundNumber}}</td>
+            <td>${{aging_data['secondary']['90+'] | RoundNumber}}</td>
+            <td>${{aging_data['secondary']['total'] | RoundNumber}}</td>
+          </tr>
+          <tr>
+            <th>Other</th>
+            <td>${{aging_data['other']['paid_amount'] | RoundNumber}}</td>
+            <td>${{aging_data['other']['to_be_billed'] | RoundNumber}}</td>
+            <td>${{aging_data['other']['30'] | RoundNumber}}</td>
+            <td>${{aging_data['other']['60'] | RoundNumber}}</td>
+            <td>${{aging_data['other']['90'] | RoundNumber}}</td>
+            <td>${{aging_data['other']['90+'] | RoundNumber}}</td>
+            <td>${{aging_data['other']['total'] | RoundNumber}}</td>
+          </tr>
+        </tbody>
+        <tfoot>
+          <tr>
+            <td colspan="8">
+              <textarea placeholder="Notes.." [(ngModel)]="notes" class="form-control" rows="4"  maxlength="255"></textarea>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="8">
+              <button (click)="saveNotes()" class="btn-normal btn-primary custom-btn" type="button">Update Patient Comments</button>
+            </td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+</div>
+
+
+<div class="card-widget mb-15">
+  <div class="profile-holder">
+    <div class="sub-tabs-content" >
+        <ul class="sub-tabs">
+          <li>
+            <a (click)="changeChargeStatusTab('all')" [ngClass]="{ 'active': billing_charge_status == 'all'}">All</a>
+          </li>
+          <li>
+            <a (click)="changeChargeStatusTab('new')" [ngClass]="{ 'active': billing_charge_status == 'new'}">New Charges</a>
+          </li>
+          <!-- <li>
+            <a (click)="changeChargeStatusTab('billed')" [ngClass]="{ 'active': billing_charge_status == 'billed'}">Billed</a>
+          </li> -->
+          <li>
+            <a (click)="changeChargeStatusTab('submitted')" [ngClass]="{ 'active': billing_charge_status == 'submitted'}">Submitted</a>
+          </li>
+          <li>
+            <a (click)="changeChargeStatusTab('paid')" [ngClass]="{ 'active': billing_charge_status == 'paid'}">Paid</a>
+          </li>
+          <li>
+            <a (click)="changeChargeStatusTab('rejected')" [ngClass]="{ 'active': billing_charge_status == 'rejected'}">Rejected</a>
+          </li>
+          <li>
+            <a (click)="changeChargeStatusTab('denied')" [ngClass]="{ 'active': billing_charge_status == 'denied'}">Denied</a>
+          </li>
+          
+        </ul>
+        <ng-container *ngIf="billing_charge_status != 'denied' && billing_charge_status!='paid'">
+          <div class="card-widget-header services-widget-header">
+            <i class="ic_grain"></i> Services
+            <div class="quick-nav-slider pull-right mt7" *ngIf="ledgerAccountsList && ledgerAccountsList.length>0">
+              <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected bulk-action-btn" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+              <div class="quick-nav-slider-content bulk-action-menu">
+                <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+                  <li><button placement="top" [ngbTooltip]="'Print'" class="filter-icon print" (click)="openPrintPopup(printPopup)"></button></li>
+              </ul>
+              </div>
+            </div>
+          </div>
+          <div class="card-widget-body non-sorting-table">
+            <div class="list ledger-accounts-list mt-20">
+                <ul>
+                    <li>Service Date</li>
+                    <li>Current Responsible</li>
+                    <li>Provider</li>
+                    <li>Submission Date</li>
+                    <li>CPT Code</li>
+                    <li>Charge Amount</li>
+                    <li>Paid Amount</li>
+                    <li>Patient Responsibility</li>
+                    <li>Adjustment</li>
+                    <li>Balance</li>
+                </ul>
+            </div>
+            <div class="list-body ledger-accounts-list-body list-body active" *ngFor="let ledgeraccount of ledgerAccountsList">
+                <a>
+                  <div>
+                    <a (click)="openCharge(ledgeraccount.id,viewChargePopup)" class="customLink">{{ledgeraccount.dos | _Date:'MM/dd/yyyy'}}</a>
+                  </div>
+                  <div>{{ledgeraccount.current_responsible}}</div>
+                  <div>{{ledgeraccount.provider}}</div>
+                  <div>{{ledgeraccount.submitted_date | _Date:'MM/dd/yyyy'}}</div>
+                  <div>{{ledgeraccount.pseudo_code?ledgeraccount.pseudo_code:ledgeraccount.cpt_code}}</div>
+                  <div>${{ledgeraccount.charge_amount|RoundNumber}}</div>
+                  <div>${{ledgeraccount.paid_amount|RoundNumber}}</div>
+                  <div>{{ledgeraccount.responsible_party_text}}</div>
+                  <div>${{ledgeraccount.Adjustment|RoundNumber}}</div>
+                  <div *ngIf="ledgeraccount.responsible_party=='PA'"> ${{ledgeraccount.patient_balance|RoundNumber}}</div>
+                  <div *ngIf="ledgeraccount.responsible_party!='PA'"> ${{ledgeraccount.plan_balance|RoundNumber}}</div>
+                </a>
+                <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+                  <li class="nav-item dropdown">
+                      <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                      <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                        <generate-claim *ngIf="(GenerateClaimForStatus.indexOf(ledgeraccount.billing_claim_status) >= 0 && !ledgeraccount.is_hold_claim) && ledgeraccount.plan_balance > 0 && ledgeraccount.responsible_party !='PA' && ledgeraccount.charge_amount > 0 && ledgeraccount.location_name && ledgeraccount.billing_provider_id && ledgeraccount.is_electronic_claim"
+                                        [Inputs]="{selectedclaim :ledgeraccount , IsListOption: true , From:'charge',IsShowStatusAlert :true, list_type: ledgeraccount.is_rebilled?'rebilled' : ''}" 
+                                        [dos_date]="ledgeraccount.dos"
+                                        (reLoadSearch)="reLoadSearch($event)" >
+                        </generate-claim>
+                        <li *ngIf="ledgeraccount.responsible_party!='PA' && ledgeraccount.is_electronic_claim == false && (GenerateClaimForStatus.indexOf(ledgeraccount.billing_claim_status) >= 0 && !ledgeraccount.is_hold_claim) && ledgeraccount.appointment_type_id != '2' " ><a class="dropdown-item" (click)="generateHCFA(ledgeraccount,0)"><i class="action-generate"></i> Generate HCFA</a></li>
+                        <li *ngIf="ledgeraccount.appointment_type_id == '1' && ledgeraccount.responsible_party!='PA'" ><a class="dropdown-item" (click)="generateHCFA(ledgeraccount,1)"><i class="fa fa-eye"></i> Preview HCFA</a></li>
+                        <li *ngIf="ledgeraccount.appointment_type_id == '4' && ledgeraccount.responsible_party!='PA'" ><a class="dropdown-item" (click)="generateHCFA(ledgeraccount,1)"><i class="fa fa-eye"></i> Preview UB04</a></li>
+                        <li *ngIf="ledgeraccount.billing_claim_id && ledgeraccount.billing_claim_status != '6'"><a class="dropdown-item" (click)="viewEOBDetail(viewEOBModal, ledgeraccount.era_claim_id)"><i class="fa fa-eye"></i>View EOB</a>                </li>
+                        <li><a class="dropdown-item" (click)="openCharge(ledgeraccount.id,viewChargePopup)"><i class="action-edit"></i> Edit</a></li>
+                        <li><a class="dropdown-item"  (click)="openPatientPayment(ledgeraccount.id,postPaymentPopup)"><i class="action-dollar"></i> Post Payment</a></li>
+                        <li *ngIf="ledgeraccount.encounter_id && ledgeraccount.encounter_id>0"><a class="dropdown-item" (click)="viewNote(ledgeraccount.encounter_id,viewNoteTemplate)" ><i class="fa fa-eye" aria-hidden="true"></i> View Note</a></li>
+                        <li><a class="dropdown-item"  (click)="deleteCharge(ledgeraccount.id,deleteChargePopup)"><i class="action-remove"></i> Remove</a></li>
+                      </ul>
+                  </li>
+              </ul>
+            </div>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="billing_charge_status == 'paid'">
+          <div>
+          <div  class="card-widget-header services-widget-header">
+            <i class="ic_grain"></i> Services
+            <div class="quick-nav-slider pull-right mt7" *ngIf="patientPaymentsList && patientPaymentsList.length>0">
+              <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected bulk-action-btn" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+              <div class="quick-nav-slider-content bulk-action-menu">
+                <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+                  <li><button placement="top" [ngbTooltip]="'Print'" class="filter-icon print"  (click)="openPrintPopup(printPopup)"></button></li>
+              </ul>
+              </div>
+            </div>
+          </div>
+          <div class="card-widget-body non-sorting-table">
+          <div class="list ledger-paid-list  mt-20">
+            <ul>
+                <li>Patient</li>
+                <li>Date of Service</li>
+                <li>Rendering Provider</li>
+                <li>Plan</li>
+                <li>Status</li>
+                <li>Patient Balance</li>
+                <li>Plan Balance</li>           
+            </ul>
+          </div>
+          <div class="list-body ledger-paid-list-body list-body active">
+            <ng-container *ngFor="let payment of patientPaymentsList; let i = index;">
+              <a>
+                    <div>
+                      <div class="row">
+                          <div *ngIf="payment.BillingChargePayments.length > 0" class="col-sm-1">
+                              <a  class="collapse-link" [ngClass]="{'ic-sm-plus':(paymentCollapsible[i]==false||!paymentCollapsible[i]),'ic-sm-minus':paymentCollapsible[i]==true}"  (click)="paymentCollapsible[i] = !paymentCollapsible[i]"></a>
+                          </div>
+                        <div class="col"  fullNameDirective [fullName]="payment.full_name">{{ payment.patient_name }}</div>
+                    </div>
+                    </div>
+                    <div>
+                          <a (click)="openCharge(payment.id,viewChargePopup)" class="customLink pull-left min-80">
+                              {{ payment.dos_date | _Date:'MM/dd/yyyy' }}
+                          </a>
+                          <a class="pull-left eye_" placement="top"  ngbTooltip="View Charge Detail">
+                              <i class="fa fa-eye"></i>
+                          </a>
+                          <a>
+                                  <ng-template [ngIf]="payment.is_follow_up_notes == 1" [ngIfElse]="addNotes">
+                                          <i placement="top"  ngbTooltip="View Follow-up Notes" class="notes-icon has-notes" [ngClass]="{'IS_DESTINY_PRACTICE': IS_DESTINY_PRACTICE}" aria-hidden="true"></i>
+                                  </ng-template>
+                                  <ng-template #addNotes>
+                                          <i placement="top"  ngbTooltip="Add Follow-up Notes" class="notes-icon" aria-hidden="true"></i>
+                                  </ng-template>
+                          </a>
+                    </div>
+                    <div>{{ payment.rendering_provider }}</div>
+                    <div *ngIf="payment.plan == 'Self Pay' || payment.plan == 'Patient'">{{payment.plan}}</div>
+                    <div *ngIf="payment.plan != 'Self Pay' && payment.plan != 'Patient'">{{payment.plan}} &nbsp; ({{payment.responsible_party}})</div>
+                    <div>{{ payment.payment_status ? payment.payment_status : '' }} </div>
+                    <div>${{ payment.patient_balance }}</div>
+                    <div>${{ payment.plan_balance }}
+                    </div>
+                </a>
+                <ng-container  *ngIf="(paymentCollapsible[i]==true)">
+                      <div *ngFor="let item of payment.PaymentHeaders; let i = index;" class="collapse-panel mb-2 mt-2">
+                              <div class="collapse-grid-row">
+                                      <div class="collapse-grid-cell"> 
+        
+                                      <ng-container *ngIf="item.IsCopay || item.is_refund || item.is_sliding_discount; then span_; else a_"></ng-container>
+                                      <ng-template #span_>
+                                          <span class="pull-left">Entry Date: {{ item.created | _Date:'MM/dd/yyyy' }} &nbsp; <span class="pull-right"  placement="top" ngbTooltip="Payment Date">{{ item.payment_date | _Date:'MM/dd/yyyy' }}</span></span>   
+                                      </ng-template>
+                                      <ng-template #a_>
+                                          <span class="pull-left ">Entry Date: {{ item.created | _Date:'MM/dd/yyyy' }}&nbsp;<a class="pull-right customLink" placement="top" ngbTooltip="Payment Date">{{ item.payment_date | _Date:'MM/dd/yyyy' }}</a></span>
+                                      </ng-template>
+                                      <div> &nbsp; - {{ item.payment_by }} {{  item.IsAdvance ? '-AD' : ''   }} </div></div>
+                                      <div class="collapse-grid-cell">{{item.payment_type_label?item.payment_type_label : 'Paid'}}: <span amountFormat [amount]=item.paid></span></div>
+                                      <div class="collapse-grid-cell">Transfer: <span amountFormat [amount]=item.transfers></span></div>
+                                      <div class="collapse-grid-cell">PR Write-off: <span amountFormat [amount]=item.prWriteOffs></span></div>
+                                      <div class="collapse-grid-cell">Write-off: <span amountFormat [amount]=item.writeOffs></span></div>
+                                      <div class="collapse-grid-cell">User: {{ item.user_name }}</div>
+                                      <div class="collapse-grid-cell"><app-void-refund-payment-popup></app-void-refund-payment-popup></div>
+                                      <div *ngIf="!item.IsCopay" class="collapse-grid-cell">
+                                          <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+                                              <li class="nav-item dropdown">
+                                                  <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                                                      <ul  ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                                                          <li><a class="dropdown-item"><i class="action-remove"></i> Remove</a></li>
+                                                      </ul>
+                                              </li>
+                                          </ul>
+                                      </div>
+                                  </div>
+                              </div>
+                </ng-container>
+              </ng-container>
+          </div>
+      </div>
+          </div>
+    </ng-container>
+        <ng-container *ngIf="billing_charge_status == 'denied'">
+            <app-denial-claims-listing [patient_id]="patient_id" [popupSettings]="popupSettings"></app-denial-claims-listing>
+        </ng-container>   
+      </div>
+  </div>
+  
+</div>
+
+
+
+<div class="pagination-listing" *ngIf="this.ledgerAccountsList.length>0">
+<ngb-pagination class="d-flex justify-content-center" (pageChange)=loadLedgerAccountsListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+<div class="pagination-counter">
+      Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+</div>
+</div>
+
+<ng-template #printPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title"> Print Accounts </h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+  </div>
+  <div class="modal-body">
+      <app-ledger-print [patient_id]="patient_id" [ledger_type]="'ledger-accounts'" [ledger_status]="billing_charge_status" [payment_list]="patientPaymentsList"></app-ledger-print>
+  </div>
+</ng-template>
+
+<ng-template #viewEOBModal let-c="close">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Explanation of Benefits</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-eob-detail [InputParameters]="eobParameters"></app-eob-detail>
+  </div>
+</ng-template>
+
+<ng-template #editPatientContent let-c="close">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Edit Patient</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-demographics [showPatientLedgerMenu]="false" [popupSettings]="popupSettings" (patientAdded)="patientAdded($event);"></app-demographics>
+  </div>
+</ng-template>
+
+<ng-template #viewChargePopup let-c="close" let-d="dismiss" >
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title"> Edit Charge</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-add-charge [componentName]="'charge'" [popupSettings]="popupSettings" [view]="'popup'" [chargeId]="charge_id"  (chargeUpdated)="updateCharge($event)" ></app-add-charge>
+  </div>
+</ng-template>
+
+<ng-template #deleteChargePopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+      <h4 class="modal-title" id="specialty-modal-basic-title">Remove Charge</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+          <span aria-hidden="true"></span>
+      </button>
+  </div>
+  <div class="sm-modal-body">
+      <span>Are you sure you want to remove the selected charge?</span>
+  </div>
+  <div class="modal-footer">
+      <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+      <button type="button" class="btn btn-default" (click)="c('')">No</button>
+  </div>
+</ng-template>
+
+<ng-template #hcfaStatusAlertPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">{{ PopUpTitle }} Status Alert</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+    </button>
+</div>
+<div class="sm-modal-body">
+  <app-hcfa-status-alert [hcfa_errors_list]="hcfa_errors_list"></app-hcfa-status-alert>
+</div>
+</ng-template>
+
+<ng-template #hcfaPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title"> {{ PopUpTitle }} Form</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+  </div>
+  <div class="modal-body">
+       <app-hcfa  [is_preview]="is_preview" [hcfa_errors_list]="hcfa_errors_list" [pdf_url]="hcfa_pdf_url" [appointment_type_id]="current_appointment_type_id"  ></app-hcfa>
+  </div>
+</ng-template>
+
+<ng-template #postPaymentPopup let-c="close" let-d="dismiss" >
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title"> Patient Payments</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-add-patient-payment [view]="'popup'" [chargeId]="this.charge_id" [postPaymentPopup]="this.popupSettings.modal"></app-add-patient-payment>
+  </div>
+</ng-template>
+
+<ng-template #eligibilityHistoryView let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Patient Eligibility</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click');"> <span aria-hidden="true"></span> </button>
+  </div>
+  <div class="modal-body">
+    <app-check-eligibility-form [pid]="patient_id" [insurance_plan_id]="this.insurance_plan_id" [currentInsurance]="this.currInsurance" [current_patient]="current_patient_for_eligibility" [view]="'popup'"></app-check-eligibility-form>
+
+  <!-- <app-patients-eligibility-listing [pid]="patient_id" [insurance_plan_id]="this.insurance_plan_id"></app-patients-eligibility-listing> -->
+</div>
+<div class="modal-footer"> 
+</div>
+</ng-template>

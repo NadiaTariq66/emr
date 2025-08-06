@@ -1,0 +1,22 @@
+<div class="electronic-claims">
+  <div class="profile-holder">
+    <div class="sub-tabs-content">
+        <ul class="sub-tabs">
+          <li>
+            <a [ngClass]="{'active': this.router.url == '/billing/electronic-claims/professional/clean' || this.router.url == '/billing/electronic-claims' || this.router.url == '/billing/electronic-claims/professional'}" [routerLink]="['/billing','electronic-claims','professional','clean']">Clean</a>
+          </li>
+          <li>
+            <a [ngClass]="{'active': router.url == '/billing/electronic-claims/professional/incomplete'}"  [routerLink]="['/billing' ,'electronic-claims','professional','incomplete']">Incomplete</a>
+          </li>
+          <li>
+            <a [ngClass]="{'active': router.url == '/billing/electronic-claims/professional/claim-files'}"  [routerLink]="['/billing' ,'electronic-claims','professional','claim-files']">Claim Files</a>
+          </li>
+          <div class="clearfix"></div>
+      </ul>
+        <router-outlet></router-outlet>
+      </div>
+  </div>
+</div>
+ 
+ 
+ 

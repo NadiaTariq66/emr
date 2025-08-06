@@ -1,0 +1,128 @@
+
+<div class="card-widget mt-15 mb-15">
+  <div class="card-widget-header">
+      <span *ngIf="infoType=='edit'"><i class="ic_grain" ></i> Edit Admission</span>
+      <span *ngIf="infoType=='add' || infoType=='admission'"><i class="ic_grain" ></i> Add Admission</span>
+      <span *ngIf="infoType=='discharge'"><i class="ic_grain" ></i> Discharge Patient</span>
+  <div class="pull-right">
+      <button type="button" class="close-gray" aria-label="Close" (click)="closeAdmission()">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+  <div class="card-widget-body">
+		<form scrollToFirstInvalid class="needs-validation" novalidate="" [formGroup]="admissionForm" (submit)="saveAdmission()">
+              <div class="default-content">
+                <h3 class="mb0">Admission Information</h3>
+              </div>
+              <div class="form-row">
+              <div class="form-group col-md-3 mb-3">
+                <label for="admission_date">Admission Date</label>
+                <span class="fieldRequired">*</span>
+                <input formControlName="admission_date" autocomplete="off"  (click)="admission_date.toggle();" ngbDatepicker #admission_date="ngbDatepicker" type="text" class="form-control" id="admission_date" placeholder="MM/DD/YYYY"  [ngClass]="{ 'is-invalid': formSubmitted && admissionForm.controls['admission_date'].status=='INVALID' }">
+                <div class="invalid-feedback">
+                  <span *ngIf="admissionForm.controls['admission_date']?.errors?.required">Admission Date is required.</span>
+                </div>
+              </div>
+              <div class="form-group col-md-3 mb-3">
+                <div class="autocomplate-scroller">
+                  <label for="admission_location_id">Admission Location</label>
+                  <span class="fieldRequired">*</span>
+                  <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && admissionForm.controls['admission_location_id'].status=='INVALID' }">
+                  <ng-select placeholder="Choose.." class="custom mr-2" (change)="changeLocation($event)" [searchable]="true" formControlName="admission_location_id" [ngClass]="{ 'is-invalid': formSubmitted && admissionForm.controls['admission_location_id'].status=='INVALID' }">
+                      <!-- <ng-option value="" >Choose..</ng-option> -->
+                      <ng-option [value]="location.id" *ngFor="let location of locations">{{location.name}}</ng-option>
+                </ng-select>
+                <div class="invalid-feedback">
+                  <span *ngIf="admissionForm.controls['admission_location_id']?.errors?.required">Admission Location is required.</span>
+                </div>
+                </div>
+              </div>
+              </div>
+              <div class="form-group col-md-3 mb-3">
+                  <label for="room_name">Room Number</label>
+                  <!-- <ng-select placeholder="Select Room" class="custom mr-2" [searchable]="true" [addTag]="true" formControlName="room_name" [ngClass]="{ 'is-invalid': formSubmitted && admissionForm.controls['room_name'].status=='INVALID' }">
+                    <ng-option [value]="room.room_name" *ngFor="let room of rooms">{{room.room_name}}</ng-option>
+              </ng-select>               -->
+              <ng-select [items]="rooms"
+              [searchable]="true" 
+              [addTag]="true" 
+              placeholder="Select Room"
+              bindLabel="room_name"
+              bindValue="room_name"
+              formControlName="room_name">
+            </ng-select>
+              </div>
+                <div class="form-group col-md-3 mb-3">
+                  <div class="autocomplate-scroller">
+                  <label for="location_type">Location Type</label>
+                  <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && admissionForm.controls['location_type'].status=='INVALID' }">
+                  <ng-select placeholder="Choose.." class="custom mr-2" [searchable]="true" formControlName="location_type" [ngClass]="{ 'is-invalid': formSubmitted && admissionForm.controls['location_type'].status=='INVALID' }">
+                      <!-- <ng-option value="" >Choose..</ng-option> -->
+                      <ng-option [value]="locationType.value" *ngFor="let locationType of location_types">{{locationType.value}}</ng-option>
+                </ng-select>
+                </div>
+              </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group col-md-4 mb-4">
+                <div class="autocomplate-scroller">
+                  <label for="admission_type">Admission Type</label>
+                  <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && admissionForm.controls['admission_type'].status=='INVALID' }">
+                  <ng-select placeholder="Choose.." class="custom mr-2" [searchable]="true" formControlName="admission_type" [ngClass]="{ 'is-invalid': formSubmitted && admissionForm.controls['admission_type'].status=='INVALID' }">
+                      <ng-option [value]="admission_type.value" *ngFor="let admission_type of admission_types">{{admission_type.value}}</ng-option>
+                </ng-select>
+                </div>
+              </div>
+              </div>
+              <div class="col-md-2" *ngIf="infoType == 'admission'">
+	              <div class="form-check mt-35">
+	              	<input formControlName="is_new_admission" [attr.disabled]="true" class="form-check-input" id="" type="checkbox" >
+                  <span class="checkmark"></span>
+	              	<label class="form-check-label" for=""> New Admission </label>
+	              </div>
+          	  </div>
+                
+            </div>
+            <div class="default-content" *ngIf="admissionObj?.infoType == 'discharge' || (admissionObj?.discharged==true && admissionObj?.infoType!= 'add')">
+              <h3 class="mb0">Discharge Information</h3>
+            </div>
+            <div class="form-row" *ngIf="admissionObj?.infoType == 'discharge' || (admissionObj?.discharged==true && admissionObj?.infoType!= 'add')">
+              <div class="form-group col-md-3 mb-3">
+                <label for="discharge_date">Discharge Date</label>
+                <input formControlName="discharge_date" [minDate]="getToday()" [maxDate]="getToday()" (click)="discharge_date.toggle();" ngbDatepicker #discharge_date="ngbDatepicker" type="text" class="form-control" id="discharge_date" placeholder="MM/DD/YYYY"  [ngClass]="{ 'is-invalid': formSubmitted && admissionForm.controls['discharge_date'].status=='INVALID' }">
+              </div>
+              <div class="form-group col-md-3 mb-3" *ngIf="this.form.discharge_date.value">
+                <div class="autocomplate-scroller">
+                  <label for="facility_type">Discharge To</label>
+                  <span class="fieldRequired">*</span>
+                  <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && admissionForm.controls['facility_type'].status=='INVALID' }">
+                  <ng-select placeholder="Choose.." class="custom mr-2" [searchable]="true" formControlName="facility_type" [ngClass]="{ 'is-invalid': formSubmitted && admissionForm.controls['facility_type'].status=='INVALID' }">
+                      <!-- <ng-option value="" >Choose..</ng-option> -->
+                      <ng-option [value]="facility_type.value" *ngFor="let facility_type of facility_types">{{facility_type.value}}</ng-option>
+                </ng-select>
+                <div class="invalid-feedback">
+                  <span *ngIf="admissionForm.controls['facility_type']?.errors?.required">Discharge To is required.</span>
+                </div>
+                </div>
+              </div>
+              </div>
+    
+              <div class="form-group col-md-3 mb-3" *ngIf="this.form.discharge_date.value">
+                <label for="facility_name">Facility Name</label>
+                <span class="fieldRequired">*</span>
+                <input formControlName="facility_name"  type="text" class="form-control" id="facility_name" placeholder="Facility Name" [ngClass]="{ 'is-invalid': formSubmitted && admissionForm.controls['facility_name'].status=='INVALID' }">
+               
+                <div class="invalid-feedback">
+                  <span *ngIf="admissionForm.controls['facility_name']?.errors?.required">Facility Name is required.</span>
+                </div>
+              </div>
+            </div>
+            <div class="text-right mt-15"><button class="btn-normal btn-primary" type="submit">Save</button></div>
+          </form>
+	  </div>
+  </div>
+  
+
+  

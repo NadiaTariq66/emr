@@ -1,0 +1,168 @@
+.sub-tabs-content{
+    border-top:none;
+}
+.card-widget-header{
+    height: 0px;
+    border-bottom: none;
+}
+.profile-holder .sub-tabs{
+    border-bottom:none;
+}
+.allocated-advance-list > ul li:nth-child(1), .allocated-advance-list-body a > div:nth-child(1){
+    width: 14%;
+}
+.allocated-advance-list > ul li:nth-child(2), .allocated-advance-list-body a > div:nth-child(2){
+    width: 12%;
+}
+.allocated-advance-list > ul li:nth-child(3), .allocated-advance-list-body a > div:nth-child(3){
+    width: 12%;
+}
+.allocated-advance-list > ul li:nth-child(4), .allocated-advance-list-body a > div:nth-child(4){
+    width: 12%;
+}
+.allocated-advance-list > ul li:nth-child(5), .allocated-advance-list-body a > div:nth-child(5){
+    width: 15%;
+}
+.allocated-advance-list > ul li:nth-child(6), .allocated-advance-list-body a > div:nth-child(6){
+    width: 12%;
+}
+.allocated-advance-list > ul li:nth-child(7), .allocated-advance-list-body a > div:nth-child(7){
+    width: 12%;
+}
+.allocated-advance-list > ul li:nth-child(8), .allocated-advance-list-body a > div:nth-child(8){
+    width: 11%;
+}
+
+
+.deductible-list > ul li:nth-child(1), .deductible-list-body a > div:nth-child(1){
+    width: 20%;
+}
+.deductible-list > ul li:nth-child(2), .deductible-list-body a > div:nth-child(2){
+    width: 20%;
+}
+.deductible-list > ul li:nth-child(3), .deductible-list-body a > div:nth-child(3){
+    width: 20%;
+}
+.deductible-list > ul li:nth-child(4), .deductible-list-body a > div:nth-child(4){
+    width: 20%;
+}
+.deductible-list > ul li:nth-child(5), .deductible-list-body a > div:nth-child(5){
+    width: 20%;
+}
+.deductible-list-body a.balance > div:nth-child(1){
+    width: 75.5% !important;
+}
+.deductible-list-body a.balance > div:nth-child(2){
+    width: 25% !important;
+}
+.total-amount > div:nth-child(4){
+  text-align: right;
+}
+.total-amount:hover{
+background-color: transparent !important;
+}
+.total-amount .total{
+    text-align: right;
+}
+.print{
+    border: none;
+}
+div.capitalized{ text-transform: lowercase;}    /* Make all letters lowercase */
+div:first-letter {
+    text-transform: capitalize;        /* Make the first letters uppercase      */
+}
+
+.collapse-panel {
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    background-color: #FAFAFA;
+    font-size: 13px;
+    font-weight: 300;
+    padding: 10px 14px;
+    margin-left: 41px;
+    position: relative;
+}
+.collapse-grid-row{
+    display: table;
+    width: 100%;
+}
+.collapse-grid-cell{
+    display: table-cell;
+}
+.collapse-grid-row .collapse-grid-cell:nth-child(1) { width: 33%;}
+.collapse-grid-row .collapse-grid-cell:nth-child(2) { width: 33%;}
+.collapse-grid-row .collapse-grid-cell:nth-child(3) { width: 33%;}
+ 
+
+
+.finance-charges-list > ul li:nth-child(1), .finance-charges-list-body a > div:nth-child(1){width: 20%;}
+.finance-charges-list > ul li:nth-child(2), .finance-charges-list-body a > div:nth-child(2){width: 20%;}
+.finance-charges-list > ul li:nth-child(3), .finance-charges-list-body a > div:nth-child(3){width: 20%;}
+.finance-charges-list > ul li:nth-child(4), .finance-charges-list-body a > div:nth-child(4){width: 20%;}
+.finance-charges-list > ul li:nth-child(5), .finance-charges-list-body a > div:nth-child(5){width: 20%;}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+.fc-charge-list>ul li:nth-child(1),.fc-charge-list-body a>div:nth-child(1){width: 33%;}
+.fc-charge-list>ul li:nth-child(2),.fc-charge-list-body a>div:nth-child(2){width: 33%;}
+.fc-charge-list>ul li:nth-child(3),.fc-charge-list-body a>div:nth-child(3){width: 34%;}
+
+.fc-collapse-panel {
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    background-color: #FAFAFA;
+    font-size: 13px;
+    font-weight: 300;
+    padding: 10px 14px;
+    margin-left: 41px;
+    position: relative;
+}
+.fc-collapse-grid-row{
+    display: table;
+    width: 100%;
+}
+.fc-collapse-grid-cell{
+    display: table-cell;
+}
+.fc-collapse-grid-row .fc-collapse-grid-cell:nth-child(1) { width: 25%;}
+.fc-collapse-grid-row .fc-collapse-grid-cell:nth-child(2) { width: 25%;}
+.fc-collapse-grid-row .fc-collapse-grid-cell:nth-child(3) { width: 25%;}
+.fc-collapse-grid-row .fc-collapse-grid-cell:nth-child(4) { width: 25%;}
+
+
+.viewAttachmentModal embed{
+    width: 100%;
+    min-height: 400px !important;
+
+}
+.viewAttachmentModal iframe{
+    width: 100%;
+    min-height: 400px !important;
+
+}
+.viewAttachmentModal *{
+    max-width: 100%;
+    max-height: 100%;
+}
+.no-data{
+    text-align: center;
+    padding: 17px;
+}

@@ -1,0 +1,115 @@
+<!-- <div  class=" ic_search_autocomplete"> -->    
+    <!-- <a *ngIf="isPopup==true" (click)="openDiagnosisListPopup(diagnosisContent)"><i></i></a>   -->
+    <div [formGroup]="form" *ngIf="showDescription" class="form-group">
+        <div class="form-row">
+          <div [ngClass]="{'col-md-4':isInstitutionalCharge,'col-md-5':!isInstitutionalCharge}" class="form-group">
+          
+        
+            <div class="form-row">
+                <div class="col-sm-1">
+                    <div class="count-label"> {{countLabel}}.</div>
+                </div>
+                <div class="col-sm-11" [ngClass]="{'disable' : (inputControl && inputControl.status=='DISABLED')}" >
+                        <label *ngIf="showLabel">{{label}}  <span *ngIf="isRequired && inputControl?.errors?.required" class="fieldRequired">*</span></label>
+                    <div class="providerSearchInput typeAhead-Scroll ic_search_autocomplete ng-untouched ng-pristine ng-valid custom-typeAhead-Scroll">
+                            
+                           
+                
+                        <input type="text" (selectItem)="selectedItem($event)" (keyup)="onKeyPressed($event)" (keydown)="typeaheadKeydown($event,diagnosisLookupInstance)" (focusout)="clearLookup($event.target.value,diagnosisLookupInstance)"  #diagnosisLookupInstance="ngbTypeahead" #diagnosisLookupRef [formControl]="inputControl" class="form-control" placeholder="Type min. 3 characters" [ngbTypeahead]="searchDiagnosis" [resultTemplate]="searchDiagnosisList" [inputFormatter]="formatter" 
+                        [ngClass]="{'is-invalid':(isRequired && formSubmitted && inputControl.status=='INVALID') || inputControl?.errors?.invalidEffectiveDates || inputControl?.errors?.invalidStart }"
+                        >
+                        <button  (click)="clearLookupSearch()" *ngIf="(inputControl.value!=''||inputControl.value) && inputControl.status!='DISABLED' && this.showInputLoader==false " type="button" class="close-gray clear-input-group clear-input-popup-search" aria-label="Close">
+                            <span aria-hidden="true"></span>
+                        </button>
+                        <div class="lookup-loader lookup-loader-search" *ngIf="showInputLoader">
+                            <img src="../assets/images/input_loader.gif" />
+                        </div>
+                        <div class="invalid-feedback">
+                            <span *ngIf="inputControl?.errors?.required">{{requiredError}}</span>
+                            <span *ngIf="inputControl?.errors?.pattern">ICD-10 code must be unique.</span>
+                            <span *ngIf="inputControl?.errors?.invalidEffectiveDates">The ICD code is not active on the DOS.</span>
+                            <span *ngIf="inputControl?.errors?.invalidStart">The ICD code must start with 'v', 'w', 'x','y' or 'z'.</span>
+                            <span *ngIf="inputControl?.errors?.invalidICDCode">The ICD code is not valid. It contains space or more than 7 characters.</span>
+                            <span *ngIf="inputControl?.errors?.invalidUnspecifiedICDCode">Unspecified ICD code is not valid on charge.</span>
+                            <span *ngIf="inputControl?.errors?.invalidICDCodeRange">Primary Diagnosis codes cannot fall within the range of V00-Y99.</span>
+                            <span *ngIf="inputControl?.errors?.invalidPrimaryICDCode">This code cannot be used as primary ICD code.</span>
+                        </div>
+                      <a (click)="openDiagnosisListPopup(diagnosisContent)"><i></i></a> 
+                    </div>
+
+                </div>
+
+            </div>
+             
+            
+           
+          </div>
+          <div [ngClass]="{'col-md-4':isInstitutionalCharge,'col-md-7':!isInstitutionalCharge}" class="form-group">
+            <label>Description</label>
+            <input type="text" class="form-control bold-text" [ngbTooltip]="icdName" placement="top" value="{{icdName}}" readonly>
+          </div>
+          <div class="form-group col-md-3 mb-3" *ngIf="isInstitutionalCharge"> 
+            <label for="poa">POA</label>
+            <div class="ng-select-wrap">
+              <ng-select placeholder="Choose.." class="custom" [searchable]="false" [formControl]="poaControl" [clearable]="false">
+                <ng-option value="">Choose..</ng-option>
+                <ng-option [value]="poa.option_id" *ngFor="let poa of diagnosisPOAList">{{poa.title}}</ng-option>
+              </ng-select>
+              <div class="invalid-feedback">
+                POA is required
+              </div>
+            </div>
+          </div>
+          <div class="form-group col-md-1 mb-3" *ngIf="isInstitutionalCharge">
+            <!-- <div *ngIf="enableRemoveButton" class="remove_button_autocomplete_ic" (click)="removeButtonClick()">
+              <a><i></i></a>
+            </div> -->
+            <div *ngIf="enableAddButton" class="add_button_autocomplete_ic" (click)="addButtonClick()">
+              <a><i></i></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div [formGroup]="form" *ngIf="!showDescription" class="form-group" [ngClass]="{'disable' : (inputControl && inputControl.status=='DISABLED')}">
+        <label *ngIf="showLabel">{{label}} <span *ngIf="isRequired && inputControl?.errors?.required" class="fieldRequired">*</span></label>
+        <div class="providerSearchInput typeAhead-Scroll ic_search_autocomplete ng-untouched ng-pristine ng-valid custom-typeAhead-Scroll" >
+            <input type="text" (selectItem)="selectedItem($event)" (keydown)="typeaheadKeydown($event,diagnosisLookupInstance)" (focusout)="clearLookup($event.target.value,diagnosisLookupInstance)"  #diagnosisLookupInstance="ngbTypeahead" #diagnosisLookupRef [formControl]="inputControl" class="form-control" placeholder="Type min. 3 characters" [ngbTypeahead]="searchDiagnosis" [resultTemplate]="searchDiagnosisList" [inputFormatter]="formatter" [ngClass]="{'is-invalid':(isRequired && formSubmitted && inputControl.status=='INVALID') || inputControl?.errors?.invalidEffectiveDates || inputControl?.errors?.invalid_diagnosis_list || inputControl?.errors?.invalidStart}">
+            <button  (click)="clearLookupSearch()" *ngIf="(inputControl.value!=''||inputControl.value) && inputControl.status!='DISABLED' && this.showInputLoader==false " type="button" class="close-gray clear-input-group clear-input-popup-search" aria-label="Close">
+                <span aria-hidden="true"></span>
+            </button>
+            <div class="lookup-loader lookup-loader-search" *ngIf="showInputLoader">
+                <img src="../assets/images/input_loader.gif" />
+            </div>
+            <div class="invalid-feedback">
+              <span *ngIf="!inputControl?.errors?.pattern && inputControl?.errors?.required">{{requiredError}}</span>
+              <span *ngIf="inputControl?.errors?.pattern">{{inputControl?.custom_message? inputControl?.custom_message : 'ICD-10 code must be unique'}}</span>
+              <span *ngIf="inputControl?.errors?.invalidEffectiveDates">The ICD code is not active on the DOS</span>
+              <span *ngIf="inputControl?.errors?.invalid_diagnosis_list">Please replace the ICD code with the one that is active on the DOS.</span>
+              <span *ngIf="inputControl?.errors?.invalidStart">The ICD code must start with 'v', 'w','x','y' or 'z'.</span>
+              <span *ngIf="inputControl?.errors?.invalidICDCode">The ICD code is not valid. It contains space or more than 7 characters..</span>
+              <span *ngIf="inputControl?.errors?.invalidUnspecifiedICDCode">Unspecified ICD code is not valid on charge.</span>
+              <span *ngIf="inputControl?.errors?.invalidICDCodeRange">Primary Diagnosis codes cannot fall within the range of V00-Y99.</span>
+              <span *ngIf="inputControl?.errors?.invalidPrimaryICDCode">This code cannot be used as primary ICD code.</span>
+
+            </div>
+          <a (click)="openDiagnosisListPopup(diagnosisContent)"><i></i></a> 
+        </div>
+      </div>
+<!-- Template for plan search lookup -->
+<ng-template #searchDiagnosisList let-diagnosis="result" let-t="term" >
+	{{ diagnosis.name}}
+</ng-template>
+<ng-template #diagnosisContent let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Select Diagnosis</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+        <app-diagnosis-listing [popupSettings]="popupSettings" (selectedDiagnosis)="selectDiagnosisFromList($event)"></app-diagnosis-listing>
+    </div>
+  </ng-template>
+
+
+

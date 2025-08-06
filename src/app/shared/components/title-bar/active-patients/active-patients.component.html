@@ -1,0 +1,14 @@
+<div ngbDropdown class="switch_patient " *ngIf="activePatients.length > 0" >
+    <button ngbTooltip="Switch Patients" placement="top" class="btn dropdown-toggle " ngbDropdownToggle type="button" id="activePatientsDropdownBtn" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+        <i></i>
+    </button>
+    <div ngbDropdownMenu aria-labelledby="activePatientsDropdownBtn" placement="right-bottom" class="switch-patient-dropdown scrollable-content">
+        <ul class="searchOptionsList list-unstyled selectedPatient" >
+            <li [ngClass]="{'active':selectedPid == p.pid}" *ngFor="let p of activePatients;let i = index">
+                <a [routerLink]="[p.lastVisitedUrl]" [queryParams]="p.queryParams">{{p.name}} </a>
+                <span (click)="removeActivePatient(p)" ></span>
+                <div class="clearfix"></div>
+            </li>
+        </ul> 
+    </div>
+</div>

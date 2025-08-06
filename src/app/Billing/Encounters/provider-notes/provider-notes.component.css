@@ -1,0 +1,27 @@
+.encounters-list > ul li:nth-child(1){width: 11%;}
+.encounters-list > ul li:nth-child(2){width: 11%;}
+.encounters-list > ul li:nth-child(3){width: 14%;}
+.encounters-list > ul li:nth-child(4){width: 12%;}
+.encounters-list > ul li:nth-child(5){width: 15%;}
+.encounters-list > ul li:nth-child(6){width: 16%;}
+.encounters-list > ul li:nth-child(7){width: 10%;}
+.encounters-list > ul li:nth-child(8){width: 11%;}
+
+
+.encounters-list-body a div:nth-child(1){width: 11%;}
+.encounters-list-body a div:nth-child(2){width: 11%;}
+.encounters-list-body a div:nth-child(3){width: 14%;}
+.encounters-list-body a div:nth-child(4){width: 12%;}
+.encounters-list-body a div:nth-child(5){width: 15%;}
+.encounters-list-body a div:nth-child(6){width: 16%;}
+.encounters-list-body a div:nth-child(7){width: 10%;}
+.encounters-list-body a div:nth-child(8){width: 11%;}
+
+.btn-print button{
+    border: none;
+    margin: 10px;
+    float: right;
+}
+.green{
+    color: #008000b0 !important;
+}

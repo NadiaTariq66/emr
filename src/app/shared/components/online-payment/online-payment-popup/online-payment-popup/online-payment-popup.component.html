@@ -1,0 +1,412 @@
+<ng-template #onlinePaymentFormPopup let-c="close">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Online Payment</h4>
+      <button *ngIf="(!isPaymentFromPublicURL && !isPatientPaymentFromPublicUrl) || (isPatientPaymentFromPublicUrl && view == 'popup')" type="button" class="close-gray" aria-label="Close" (click)="closePopup()">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <!-- lg-modal-body -->
+    <div class="lg-modal-body">
+      <form [formGroup]="fattJsForm" (submit)="pay()">
+        <div class="sub-heading"><i class="ic_grain"></i>{{isPatientPaymentFromPublicUrl?'Search Patient' : 'Billing Details'}}</div>
+
+
+
+        <ng-container *ngIf="isPatientPaymentFromPublicUrl">
+          <form class="needs-validation" [formGroup]="patientForm">
+            <div class="form-row">
+              <div class="form-group col-md-4 mb-3">
+                <label>Reference No</label>
+                <span class="fieldRequired">*</span>
+                <input formControlName="patient_statement_reference_no"type="text" class="form-control" id="patient_statement_reference_no" placeholder="Enter Reference No" [ngClass]="{ 'is-invalid': pFormSubmitted && patientForm.controls['patient_statement_reference_no'].status=='INVALID' }">
+                <div class="invalid-feedback">
+                  <span *ngIf="patientForm.controls['patient_statement_reference_no']?.errors?.required">Reference No is required.</span>
+                </div>
+              </div>
+              <div class="form-group col-md-2 mb-3 text-right mt-23">
+                <button class="btn-normal btn-primary" type="button" (click)="searchPatient()">Search</button>  
+              </div>
+            </div>
+          </form>
+
+          <div class="list patient-list mt-20 patient-grid-list">
+            <ul>
+              <li>MRN #</li>
+              <li>Name</li>
+              <li>Date Of Birth</li>
+            </ul>
+            <div class="list-body patient-list-body" *ngFor="let patient of patientList">
+              <a (click)="selectedIndex=patient.mrn;getPatientConfigData(patient)" [ngClass]="{'active':selectedIndex==patient.mrn}">
+                <div></div>
+                <div>
+                  <img *ngIf="patient.sex == 'male'" src="assets/images/patient_male.png" alt=""/>
+                  <img *ngIf="patient.sex == 'female'" src="assets/images/patient_female.png" alt="" height="100%"/>
+                </div>
+                <div><span class="fw-600">Name:</span> {{patient.fname}} {{patient.lname}}</div>
+                <div><span class="fw-600">DOB:</span> {{patient.DOB | _Date:'MM/dd/yyyy'}}</div>
+                <div><span class="fw-600">MRN:</span> {{patient.mrn}}</div>
+              </a>
+            </div>
+            <div class="clearfix"></div>
+            <div class="mb-12 center-align" *ngIf="this.patientList.length==0 && pFormSubmitted"><h6>No Patient exists</h6></div>
+          </div>
+          <div *ngIf="patientList.length>0" class="sub-heading stmt-blnce"><i class="ic_grain"></i> Statement Balance</div>
+         
+        </ng-container>
+       
+        <div class="form-row mt-18">
+          
+          <div  [ngClass]="{'provider-payment-amt-field' : parentComponentName == 'providerpayments','col-md-4' : isPatientPaymentFromPublicUrl,'col-md-3' : !isPatientPaymentFromPublicUrl}" class="form-group" *ngIf="!isPatientPaymentFromPublicUrl || (isPatientPaymentFromPublicUrl && patientList.length>0)">
+           
+            <div *ngIf="isPatientPaymentFromPublicUrl" class="pull-left label-radio provider-radiso">
+              <div class="custom-control custom-radio custom-control-inline">
+                <input [(ngModel)]="statement_balance_amount_type" (change)="onStatementBalanceAmountTypeChange($event)" [ngModelOptions]="{standalone: true}" value="full" type="radio" class="custom-control-input" id="full_amt">
+                <label class="custom-control-label" for="full_amt">Pay Full Amount</label>
+              </div>
+              <div class="custom-control custom-radio custom-control-inline padding-0">
+                <input [(ngModel)]="statement_balance_amount_type" (change)="onStatementBalanceAmountTypeChange($event)" [ngModelOptions]="{standalone: true}" value="custom" type="radio" class="custom-control-input" id="custom_amt">
+                <label class="custom-control-label" for="custom_amt">Pay Custom Amount</label>
+              </div>
+            </div>
+
+            <input placeholder="Type Here.."  formControlName="amount" [specialCharacters]="['.']" [dropSpecialCharacters]="false" prefix="$" mask="0*.0*" class="form-control" [ngClass]="{'is-invalid':formSubmitted && this.form.amount.status=='INVALID'}">
+            <div class="invalid-feedback">
+              <span *ngIf="this.form.amount.hasError('required')">Amount is required</span>
+              <span *ngIf="!this.form.amount.hasError('required') && this.form.amount.hasError('max')">Paid Amount should be less than or equals to charge amount.</span>
+              <span *ngIf="!this.form.amount.hasError('required') && this.form.amount.hasError('min')">Paid Amount should be greater than zero.</span>
+            </div>
+          </div>
+          <div class="col-md-4 mb-3 right-align ml-50 mt-23"  *ngIf="isPatientPaymentFromPublicUrl && patientList.length>0">
+            <span class="total-amount-label">Amount Due: </span> 
+            <span class="total-due-amount-value">${{patient_statement_amount_due}}</span>
+          </div>
+          <ng-container *ngIf="parentComponentName == 'providerpayments'" >
+            <div class="form-group mb-3 col-md-3">
+              <label>Provider Type</label>
+              <span class="fieldRequired">*</span>
+              <div class="ng-select-wrap" [ngClass]="{'is-invalid':formSubmitted && fattJsForm.controls['is_provider_individual'].status == 'INVALID'}">
+                <ng-select [clearable]="false" (change)="onChangeProviderType()" placeholder ="Choose.." class="custom mr-2" [ngClass]="{ 'is-invalid': formSubmitted && fattJsForm.controls['is_provider_individual'].status=='INVALID' }" [searchable]="false" formControlName="is_provider_individual">
+                  <ng-option [value]="obj.id" *ngFor="let obj of ProviderTypeList">{{obj.title }}</ng-option>
+                </ng-select>
+                <div class="invalid-feedback">
+                  <span *ngIf="fattJsForm.controls['is_provider_individual']?.errors?.required">Provider Type is required.</span>
+                </div>
+              </div>
+            </div>
+            <div *ngIf="fattJsForm.controls['is_provider_individual'].value==1" class="form-group col-md-3">
+              <label *ngIf="!fattJsForm.controls['provider_id'].value || fattJsForm.controls['provider_id'].value == ''" for="rendering_provider">Provider</label>
+              <a class="customLink label-link" *ngIf="fattJsForm.controls['provider_id'].value && fattJsForm.controls['provider_id'].value != ''" (click)="openEditProvider(editProviderPopup,'provider_id')">Provider</a>
+              <span class="fieldRequired">*</span>
+              <app-provider-search [form]="fattJsForm" [providerType]="'rendering'" [name]="'provider_name'" [formSubmitted]="formSubmitted"></app-provider-search>
+            </div>
+            <app-provider-group-search 
+                *ngIf="fattJsForm.controls['is_provider_individual'].value==0"
+                [form]="fattJsForm" 
+                [name]="'provider_name'" 
+                [id]="'provider_id'" 
+                [providerGroupType]="'billing'"
+                [formSubmitted]="formSubmitted"
+                [validationLabel]="'Billing Provider Group'"
+                [helpingVerb]="'is'"
+                [isMultiple]="false"
+                [fieldRequired]="true"
+                class="col-md-3">
+            </app-provider-group-search>
+          </ng-container>
+        
+        </div>
+        <ng-container *ngIf="!isPatientPaymentFromPublicUrl || (isPatientPaymentFromPublicUrl && patientList.length>0)">
+          <div class="form-row">
+            <div *ngIf="parentComponentName != 'providerpayments'" class="form-group col-md-3">
+                <label>First Name</label>
+                <span class="fieldRequired">*</span>
+                <input placeholder="Type Here.." autocomplete="fname" formControlName="firstname" class="form-control" [ngClass]="{'is-invalid':formSubmitted && this.form.firstname.status=='INVALID'}">
+                <div class="invalid-feedback">
+                  <span *ngIf="this.form.firstname.hasError('required')">First name is required</span>
+                  <span *ngIf="!this.form.firstname.hasError('required') && this.form.firstname.hasError('maxlength')">First name maximum length cannot be exceeded than 50 chars.</span>
+                </div>
+            </div>
+            <div *ngIf="parentComponentName != 'providerpayments'" class="form-group col-md-3">
+                <label>Last Name</label>
+                <span class="fieldRequired">*</span>
+                <input placeholder="Type Here.." autocomplete="lname" formControlName="lastname" class="form-control" [ngClass]="{'is-invalid':formSubmitted && this.form.lastname.status=='INVALID'}">
+                <div class="invalid-feedback">
+                  <span *ngIf="this.form.lastname.hasError('required')">Last name is required</span>
+                  <span *ngIf="!this.form.lastname.hasError('required') && this.form.lastname.hasError('maxlength')">Last name maximum length cannot be exceeded than 50 chars.</span>
+                </div>
+            </div>
+          
+          <div *ngIf="parentComponentName == 'providerpayments'" class="form-group col-md-3">
+            <label *ngIf="!fattJsForm.controls['plan_id'].value || fattJsForm.controls['plan_id'].value == ''" for="">Insurance Name</label>
+                <a class="customLink label-link" *ngIf="fattJsForm.controls['plan_id'].value && fattJsForm.controls['plan_id'].value != ''" (click)="openEditPlan(editPlanContent)">Insurance Name</a> <span class="fieldRequired">*</span>
+                <app-plan-search [formSubmitted]="formSubmitted" (selectedPlan)="planSelected($event)" [parentForm]="fattJsForm" [planControlName]="'plan_name'" [allowFreeText]="true" [isDentalEnabled]="isDentalEnabled" (modalClosed)="onClosingModal()"></app-plan-search>
+          </div>
+          <div *ngIf="parentComponentName == 'providerpayments'" class="form-group col-md-3">
+            <label>Payment Date</label>
+            <span class="fieldRequired">*</span>
+            <input class="form-control" (click)="d.toggle()" autocomplete="off"  [maxDate]="getToday()" formControlName="payment_date" [ngClass]="{ 'is-invalid': formSubmitted && fattJsForm.controls['payment_date'].status=='INVALID' }" placeholder="MM/DD/YYYY" name="paymentDate" ngbDatepicker #d="ngbDatepicker">
+            <div class="invalid-feedback">
+              <span *ngIf="fattJsForm.controls['payment_date']?.errors?.required">Payment Date is required.</span>
+              <span *ngIf="fattJsForm.controls['payment_date']?.errors?.ngbDate">Payment Date is invalid.</span>
+            </div>
+          </div>
+            <div class="form-group col-md-3">
+              <label>Email Address</label>
+              <input placeholder="Type Here.." autocomplete="email1" name="fake-email"  formControlName="email" class="form-control" [ngClass]="{'is-invalid':formSubmitted && this.form.email.status=='INVALID'}">
+              <div class="invalid-feedback">
+                <span *ngIf="this.form.email.hasError('required')">Email address is required</span>
+                <span *ngIf="!this.form.email.hasError('required') && this.form.email.hasError('email')"></span>Invalid email address
+              </div>
+            </div>
+            <div class="form-group col-md-3">
+              <label for="phone">Phone</label>
+              <span class="fieldRequired">*</span>
+              <input type="text" mask="(000) 000-0000" autocomplete="ph1" name="fake-phone" formControlName="phone" [clearIfNotMatch]="true" class="form-control" id="phone" placeholder="(___) ___-____" [ngClass]="{'is-invalid':formSubmitted && this.form.phone.status=='INVALID'}">
+              <div class="invalid-feedback">
+                Phone is required.
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group col-md-6 mb-3">
+              <label for="billing_address">Billing Address</label>
+              <span class="fieldRequired">*</span>
+              <input [patterns]="alphaNumericPatterns" autocomplete="adr1" name="fake-address1" formControlName="address_1" mask="L*" [specialCharacters]="[' ']" [dropSpecialCharacters]="false" type="text" class="form-control"  placeholder="Type Here.." [ngClass]="{'is-invalid':formSubmitted && this.form.address_1.status=='INVALID'}">
+              <div class="invalid-feedback">
+                <span *ngIf="this.form.address_1.hasError('required')">Billing address is required</span>
+                <span *ngIf="!this.form.address_1.hasError('required') && this.form.address_1.hasError('maxlength')">Billing address maximum length cannot be exceeded than 255 chars.</span>
+              </div>
+            </div>
+            <div class="form-group col-md-6 mb-3">
+              <label for="">Address Line 2</label>
+              <input [patterns]="alphaNumericPatterns" autocomplete="adr2" name="fake-address2" mask="L*" formControlName="address_2" [specialCharacters]="[' ']" [dropSpecialCharacters]="false" type="text" class="form-control"  placeholder="Type Here.." [ngClass]="{'is-invalid':formSubmitted && this.form.address_2.status=='INVALID'}">
+              <div class="invalid-feedback">
+                <span *ngIf="this.form.address_2.hasError('required')">Line2 address is required</span>
+                <span *ngIf="!this.form.address_2.hasError('required') && this.form.address_2.hasError('maxlength')">Line2 address maximum length cannot be exceeded than 255 chars.</span>
+              </div>
+            </div>
+          </div>
+          <div class="form-row">
+            <app-zip class="col-md-6" [cssClass]="'col-md-4'" [states]="states" [disableZipCodeFunctionality]="isPaymentFromPublicURL" [form]="fattJsForm" [IsZip5to9]="true" [zip]="'zip'" [state]="'state'" [city]="'city'"  [formSubmitted]="formSubmitted" ></app-zip>
+          </div>
+        </ng-container>
+        <ng-container *ngIf="this.paymentGatewayConfigurations">
+          <div class="sub-heading"><i class="ic_grain"></i>Payment Method</div>
+          <div class="payment-method-choices">
+            <div class="ui-field payment-method-choice">
+              <label for="methodcard" class="ui-radio-label -full">
+                <input formControlName="payment_method" (change)="changePaymentMethod($event)" name="payment_method" type="radio" id="methodcard" data-testid="method-card-radio-selection" class="ui-toggle" value="4">
+                <span class="ui-text">Card</span>
+                <img class="ui-image" src="../../../../../assets/images/credit-cards.svg" height="100%">
+              </label>
+            </div>
+            <div class="ui-field payment-method-choice">
+              <label for="methodbank" class="ui-radio-label -full">
+                <input formControlName="payment_method" (change)="changePaymentMethod($event)" name="payment_method" type="radio" id="methodbank" data-testid="method-bank-radio-selection" class="ui-toggle" value="3">
+                <span class="ui-text">Bank</span>
+                <i class="bank-icon fa fa-bank"></i>
+              </label>
+            </div>
+            
+          </div>
+          <div class="form-row" *ngIf="this.fattJsForm.get('payment_method').value=='4'">
+            <div class="form-group col-md-6">
+              <label>Card Number</label>
+              <span class="fieldRequired">*</span>
+              <div id="fattjs-number" class="is-invalid"></div>
+              <div class="custom-invalid-feedback" *ngIf="formSubmitted && !this.credit_card_vilidity.validNumber">
+                <span>Please enter a valid card number.</span>
+              </div>
+            </div>
+          </div>
+          <div class="form-row" *ngIf="this.fattJsForm.get('payment_method').value=='4'">
+            <div class="form-group col-md-3">
+              <label>Expiration</label>
+              <span class="fieldRequired">*</span>
+              <input [placeholder]="(current_practice_id == '102' || current_practice_id == '204' || current_practice_id == '449')?'MM/YY':'MM/YYYY'"  (focusout)="checkExpiryDateValidation()" formControlName="expiry_date" [mask]="(current_practice_id == '102' || current_practice_id == '204' || current_practice_id == '449')?'00/00':'00/0000'" [specialCharacters]="['/']" [dropSpecialCharacters]="false" [clearIfNotMatch]="true" class="form-control" [ngClass]="{'is-invalid':formSubmitted && this.form.expiry_date.status=='INVALID'}">
+              <div class="invalid-feedback">
+                Expiry date is required
+              </div>
+            </div>
+            <div class="form-group col-md-3">
+              <label>CVV</label>
+              <span class="fieldRequired">*</span>
+              <div id="fattjs-cvv"></div>
+              <div class="custom-invalid-feedback" *ngIf="formSubmitted && !this.credit_card_vilidity.validCvv">
+                <span>Please enter a valid cvv.</span>
+              </div>
+            </div>
+          </div>
+          <div class="form-row" *ngIf="this.fattJsForm.get('payment_method').value == '3'">
+            <div class="form-group col-md-6">
+              <label>Bank Name</label>
+              <span class="fieldRequired">*</span>
+              <input placeholder="Type Here.." class="form-control" formControlName="bank_name" [ngClass]="{'is-invalid':formSubmitted && this.form.bank_name.status=='INVALID'}">
+              <div class="invalid-feedback">
+                Bank name is required
+              </div>
+            </div>
+          </div>
+          <div class="form-row" *ngIf="this.fattJsForm.get('payment_method').value == '3'">
+            <div class="form-group col-md-3">
+              <label>Routing Number</label>
+              <span class="fieldRequired">*</span>
+              <input placeholder="Type Here.."class="form-control" formControlName="routing_number" [ngClass]="{'is-invalid':formSubmitted && this.form.routing_number.status=='INVALID'}">
+              <div class="invalid-feedback">
+                Routing number is required
+              </div>
+            </div>
+            <div class="form-group col-md-3">
+              <label>Account Number</label>
+              <span class="fieldRequired">*</span>
+              <input placeholder="Type Here.."class="form-control" formControlName="account_number" [ngClass]="{'is-invalid':formSubmitted && this.form.account_number.status=='INVALID'}">
+              <div class="invalid-feedback">
+                Account number is required
+              </div>
+            </div>
+          </div>
+          <div class="form-row" *ngIf="this.fattJsForm.get('payment_method').value == '3'">
+            <div class="col-md-4 mb-3">
+              <div class="mb-5">
+                <label>Account Type</label>
+              </div>
+              <div class="custom-control custom-radio pull-left mr-10">
+                  <input name="account_type" formControlName="account_type" id="checking" value="checking" type="radio" class="custom-control-input">
+                  <label class="custom-control-label pt-3" for="checking">Checking</label>
+              </div>
+              <div class="custom-control custom-radio pull-left">
+                  <input name="account_type" formControlName="account_type" value="savings" id="savings" type="radio" class="custom-control-input">
+                  <label class="custom-control-label pt-3" for="savings">Savings</label>
+              </div>
+          </div>
+          </div>
+          <div class="form-row" *ngIf="this.fattJsForm.get('payment_method').value == '3'">
+            <div class="col-md-4 ">
+              <div class="mb-5">
+                <label>Bank Holder Type</label>
+              </div>
+              <div class="custom-control custom-radio pull-left mr-10">
+                  <input name="bank_holder_type" formControlName="bank_holder_type" id="personal" value="personal" type="radio" class="custom-control-input">
+                  <label class="custom-control-label pt-3" for="personal">Personal</label>
+              </div>
+              <div class="custom-control custom-radio pull-left">
+                  <input name="bank_holder_type" formControlName="bank_holder_type" value="business" id="business" type="radio" class="custom-control-input">
+                  <label class="custom-control-label pt-3" for="business">Business</label>
+              </div>
+          </div>
+          </div>
+        </ng-container>
+        <div class="text-right mt-15"><button [ngClass]="{'disable_a' : isOnlinePaymentInProcess||!this.paymentGatewayConfigurations}" [disabled]="isOnlinePaymentInProcess||!this.paymentGatewayConfigurations" class="btn-normal btn-primary" type="submit">Pay</button></div>
+      </form>
+    </div>
+</ng-template>
+
+
+<!-- <div class="form-row"> -->
+  <!--  [ngClass]="{'col-md-6': view == 'popup', 'col-md-3': view != 'popup'}"  -->
+    <!-- <div class="form-group online-payment-button">
+        <a class="customLink" >Online Payment</a>
+    </div> -->
+    <!-- <div class="form-row">
+    <div class="form-group"> -->
+      <button *ngIf="!isPaymentFromPublicURL && !isPatientPaymentFromPublicUrl && parentComponentName != 'providerpayments' && payment_module_type == 'onlinepayment'" (click)="openPaymentPopup(onlinePaymentFormPopup)" class="btn-normal btn-primary" type="button">
+        <i class="online-payment-ic"></i>Online Payment
+      </button>
+      <button *ngIf="!isPaymentFromPublicURL && !isPatientPaymentFromPublicUrl && parentComponentName != 'providerpayments' && payment_module_type == 'swipecardpayment'" (click)="openPaymentPopup(swipeCardPopup)" class="btn-normal btn-primary" type="button">
+        <i class="online-payment-ic"></i>Swipe Card Payment
+      </button>
+      <a *ngIf="!isPaymentFromPublicURL && !isPatientPaymentFromPublicUrl && parentComponentName == 'providerpayments'" (click)="openPaymentPopup(onlinePaymentFormPopup);" placement="top" ngbTooltip="Add Provider Payment"  class="ic_add_large add_icon"></a>
+    <!-- </div>
+  </div> -->
+<!-- </div> -->
+
+
+
+<ng-template #paymentInvoicePopup  let-c="close" let-d="dismiss">
+	<div class="modal-header">
+		<h4 class="modal-title" id="modal-basic-title">Online Payment Invoice</h4>
+		<button type="button" class="close-gray"  aria-label="Close" (click)="c('Cross click')">
+			<span aria-hidden="true"></span>
+		</button>
+	</div>
+	<div class="sm-modal-body viewAttachmentModal">
+    <!-- [ngStyle]="{'height.px': this.innerHeight}" *ngIf="!viewFileSettings.isImage" -->
+		<iframe  height="400px" [src]='this.invoiceURL | SafeUrl'></iframe>
+	</div>
+	<div class="modal-footer">
+		<button type="button" class="btn btn-default" (click)="c('Cross click')">Close</button>
+	</div>
+</ng-template>
+
+<ng-template #editProviderPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Edit Provider</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-edit-provider [popupSettings]="popupSettings" (userUpdated)="popupUserAdded($event, true)"></app-edit-provider>
+  </div>
+</ng-template>
+
+<ng-template #swipeCardPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title">Swipe Card for Payments</h4>
+          <button *ngIf="this.swipeCardState != 'processing'" type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+   </div>
+   <div class="modal-body">
+     <div class="form-group">
+       <div class="row">
+         <div class="form-group col-md-12">
+          <label>TPN</label>
+          <span class="fieldRequired">*</span>
+          <div class="ng-select-wrap" [ngClass]="{'is-invalid':!selectedTerminalRegister}">
+            <ng-select [clearable]="false" placeholder ="Choose.." class="custom mr-2" [ngClass]="{ 'is-invalid': !selectedTerminalRegister }" [searchable]="false" [(ngModel)]="selectedTerminalRegister">
+              <ng-option [value]="obj.register" *ngFor="let obj of terminalRegisterList">{{obj.tpn}}</ng-option>
+            </ng-select>
+            <div class="invalid-feedback">
+              <span>TPN is required.</span>
+            </div>
+          </div>
+        </div>
+       </div>
+     </div>
+    <div class="swipe-popup">
+      <div class="popup-header">
+          <div class="swipe-amount" >${{amount}}</div>
+      </div>
+      <div class="swipe-popup-body">
+        <img *ngIf="swipeCardState == 'initiate'" src="../assets/images/transaction-initiate.gif" >
+        <img *ngIf="swipeCardState == 'processing'" src="../assets/images/transaction-processing.gif" >
+        <img *ngIf="swipeCardState == 'complete'" src="../assets/images/transaction-complete.gif" >
+        <img *ngIf="swipeCardState == 'error'" src="../assets/images/transaction-error.gif" >
+      </div>
+      <div class="swipe-popup-footer">
+        <button *ngIf="swipeCardState == 'initiate'" class="btn-normal btn-primary" type="button" (click)="pay()">Initiate</button>
+      </div>
+    </div>
+   </div>
+</ng-template>
+<ng-template #alertPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+      <h4 class="modal-title" id="specialty-modal-basic-title">Confirmation Alert</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('no')">
+          <span aria-hidden="true"></span>
+      </button>
+  </div>
+  <div class="sm-modal-body">
+      <span>For this amount transaction is already been processed.</span>
+  </div>
+</ng-template>
+<ng-template #editPlanContent let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Edit Insurance Name</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')"> <span aria-hidden="true"></span> </button>
+  </div>
+  <div class="modal-body"> 
+    <app-add-plan [popupSettings]="popupSettings" [view]="'popup'"></app-add-plan>
+  </div>
+</ng-template>

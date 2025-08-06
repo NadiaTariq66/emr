@@ -1,0 +1,138 @@
+<div class="mb-15" [ngClass]="{'card-widget': isDentalEnabled == null}">
+  <div class="card-widget-header" [ngClass]="{'tabs-view-grid': isDentalEnabled}">
+    <span *ngIf="isDentalEnabled==null">
+      <i class="ic_grain"></i> Rebill Required Claims
+    </span>
+      <app-search-options [searchOptions]="searchOptions"  [defaultOptions]="defaultOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+      <div class="pull-right">
+        <div class="patient-search pull-right">
+            <form (ngSubmit)="searchByKeyWord(true)">
+                  <input (keyup)="checkKeywordSearch($event)" autocomplete="off" type="text" class="form-control" name="rebilledClaimsSearch" id="rebilledClaimsSearch" aria-describedby="rebilledClaimsSearch" placeholder="Search by Patient, Appointment, Rendering Provider, Plan..." [(ngModel)]="KeywordSearchField" />
+                  <button (click)="clearKeywordSearch()" *ngIf="KeywordSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+                          <span aria-hidden="true"></span>
+                  </button>
+                  <button  class="btn patient-search-btn" type="submit"><i></i></button>
+                  <div class="clearfix"></div>
+            </form>
+          </div>
+      </div>
+      <div class="quick-nav-slider pull-right mt7">
+        <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+        <div class="quick-nav-slider-content bulk-action-menu">
+          <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+            <generate-claim [selectedclaimslist]="selectedClaimsList" [Inputs]="{selectedclaim :null , IsListOption: false , From:'rebill',IsShowStatusAlert :true , is_rebilled:'1',list_type:'rebilled' }" (reLoadSearch)="reLoadSearch($event)" ></generate-claim>
+            <li><a class="filter-icon exportas-excel" (click)="exportAsCSV()" placement="top" ngbTooltip="Export As Excel"></a></li>
+          </ul>
+      </div>
+    </div>
+    <div class="clearfix"></div>
+  </div>
+
+    <div class="card-widget-body">
+      <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch"  [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" (getAdvanceSearchFormValue)="getAdvanceSearchFormValue($event)"></app-search-form>
+        <div class="list rebill-required-list mt-20">
+          <ul>
+              <li class="checkbox-col">
+                <div class="form-check">
+                  <input class="form-check-input" [checked]="isSelectAll" (click)="selectAll()" type="checkbox" >
+                  <span class="checkmark"></span>
+                  <label class="form-check-label" for=""> </label>
+                </div>
+              </li> 
+              <li (click)="sortTable('patient_name',order['patient_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='patient_name') , 'asc': (order[path[0]] == 1 && path[0]=='patient_name')}">Patient/DOB</li>
+              <li (click)="sortTable('dos_date',order['dos_date'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='dos_date') , 'asc': (order[path[0]] == 1 && path[0]=='dos_date')}">DOS - Encounter ID</li>
+              <li (click)="sortTable('rendering_provider',order['rendering_provider'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='rendering_provider') , 'asc': (order[path[0]] == 1 && path[0]=='rendering_provider')}">Rendering Provider</li>
+              <li (click)="sortTable('plan',order['plan'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='plan') , 'asc': (order[path[0]] == 1 && path[0]=='plan')}">Responsible</li>
+              <li (click)="sortTable('claim_amount',order['claim_amount'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='claim_amount') , 'asc': (order[path[0]] == 1 && path[0]=='claim_amount')}">Claim Amount</li>
+              <li (click)="sortTable('submitted_date',order['submitted_date'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='submitted_date') , 'asc': (order[path[0]] == 1 && path[0]=='submitted_date')}">Last Billed Date</li>
+              <li (click)="sortTable('location_name',order['location_name'])"
+                [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='location_name') , 'asc': (order[path[0]] == 1 && path[0]=='location_name')}">
+                Location</li>
+          </ul>
+        </div>
+        <div class="list-body rebill-required-list-body list-body" *ngFor="let claim of reBillClaimsList | Sorting:path:order[path[0]]" >
+            <a (click)="selectedIndex=claim.id" [ngClass]="{'active':selectedIndex==claim.id}">
+              <div class="checkbox-col">
+                <div class="form-check">
+                  <input class="form-check-input" type="checkbox" [checked]="claim.selected" (click)="selectClaim(claim,$event)" >
+                  <span class="checkmark"></span>
+                  <label class="form-check-label" for=""> </label>
+                </div>
+              </div>
+              <div>
+                <div class="dot">
+                  <span *ngIf="claim.patient_is_active==false" class="red-dot"></span>
+                  <span *ngIf="claim.patient_is_active==true">&nbsp;</span>
+                </div>
+                <div class="patient-name" fullNameDirective [fullName]="claim.full_name">
+                    {{claim.patient_name}}
+                </div>
+                <div class="patient-dob">
+                    {{claim.patient_dob | _Date:'MM/dd/yyyy'}}
+                </div>
+              </div>
+              <div> 
+                  <a class="customLink min-80 pull-left" (click)="editCharge(claim.id,claim.appointment_type_id)">
+                    {{claim.dos_date | _Date:'MM/dd/yyyy'}}
+                  </a>
+                 <span class="pull-left" *ngIf="claim.FormEncounter && claim.FormEncounter.serial_number" placement="top" [ngbTooltip]="claim.FormEncounter.serial_number.length > 5 ? claim.FormEncounter.serial_number : ''"> - {{claim.FormEncounter.serial_number.length > 5 ? claim.FormEncounter.serial_number.substr(0,5) + '...' : claim.FormEncounter.serial_number}} </span>
+                  <a class="pull-left eye_" placement="top"  ngbTooltip="View Charge Detail" (click)="openChargeDetail(claim,chargeDetailTemplate)">
+                    <i class="fa fa-eye"></i>
+                  </a>
+                  <span class="pull-right" (click)="openPatientChargeDetail(claim,viewChargeDetailPopup)"><i
+                    class="fa fa-info-circle info-icon" aria-hidden="true" placement="top"
+                    ngbTooltip="Charge Additional Info"></i></span>
+              </div>
+              <div>{{ claim.rendering_provider }} </div>
+              <div>{{ claim.plan }}</div>
+              <div>${{ claim.claim_amount }}</div>
+              <div>
+                <span *ngIf="claim.Billing837Batch">{{claim.Billing837Batch.submitted_date | _Date:'MM/dd/yyyy'}}</span>
+                <span *ngIf="!claim.Billing837Batch"></span>
+              </div>
+              <div>{{claim.location_name}}</div>
+          </a>
+  
+        </div>
+        <!-- Begin Pagination -->
+        <div class="clearfix"></div>
+            <div class="pagination-rebill-listing" *ngIf="reBillClaimsList.length > 0">
+            <ngb-pagination class="d-flex justify-content-center mt-35 pagination" (pageChange)=reBillClaimsListingPage($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+            <div  *ngIf="(this.isPaginationCounterEnabled && ClaimType == 'professional')" class="pagination-limit">
+              <label for="appointment_type_id">Rows Per Page</label>
+              <div class="ng-select-wrap">
+              <ng-select [clearable]="false" [searchable]="false" [ngModel]="this.pagination.limit" (change)="manualPageLimit($event)" id="appointment_type_id">
+                <ng-option value="10">10</ng-option>
+                <ng-option value="30">30</ng-option>
+                <ng-option value="50">50</ng-option>
+                <ng-option value="100">100</ng-option>
+              </ng-select>
+              </div>
+            </div>
+            <div class="pagination-number">Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}</div>
+         </div>
+        <!-- End Pagination -->
+    </div>
+</div>
+<ng-template #chargeDetailTemplate let-c="close" let-d="dismiss">
+  <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title">Charge Detail</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+   </div>
+   <div class="modal-body">
+     <app-charge-cpt-detail [chargeProcedures]="chargeProcedures"></app-charge-cpt-detail>
+   </div>
+</ng-template>
+<ng-template #viewChargeDetailPopup let-c="close">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Charge Detail</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-patient-detail-popup [chargeID]="chargeID"></app-patient-detail-popup>
+  </div>
+</ng-template>

@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="54px" height="54px" viewBox="0 0 54 54" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 51.3 (57544) - http://www.bohemiancoding.com/sketch -->
+    <title>eee</title>
+    <desc>Created with Sketch.</desc>
+    <defs></defs>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="add_patient" transform="translate(-581.000000, -541.000000)">
+            <g id="recent" transform="translate(534.000000, 238.000000)">
+                <g id="recent_list-copy-3" transform="translate(48.000000, 304.000000)">
+                    <g id="eee">
+                        <circle id="Oval-3" stroke="#EBEBEB" cx="26" cy="26" r="26"></circle>
+                        <path d="M30,24 C31.1477153,24 32,23.1477153 32,22 C32,20.8522847 31.1477153,20 30,20 C28.8522847,20 28,20.8522847 28,22 C28,23.1477153 28.8522847,24 30,24 Z M22,24 C23.1477153,24 24,23.1477153 24,22 C24,20.8522847 23.1477153,20 22,20 C20.8522847,20 20,20.8522847 20,22 C20,23.1477153 20.8522847,24 22,24 Z M16,32 L28,32 L28,30.5 C28,29.3455814 24.6503611,28 22,28 C19.3496389,28 16,29.3455814 16,30.5 L16,32 Z M31.332241,28.1003117 C31.7633113,28.8257481 32,29.6395286 32,30.5 L32,32 L36,32 L36,30.5 C36,29.5334756 33.6520055,28.4329518 31.332241,28.1003117 Z" id="Shape" stroke="#B0B0B0" stroke-width="2"></path>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

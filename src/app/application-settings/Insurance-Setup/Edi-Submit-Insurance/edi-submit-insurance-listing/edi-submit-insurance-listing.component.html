@@ -1,0 +1,103 @@
+<div class="card-widget mb-15">
+    <div class="card-widget-header">
+      <i class="ic_grain"></i> EDI Submit Insurances
+      <div class="add-patient-dropdown">
+        <a (click)="addEditOpenScreen('add',addEditinsurancePopup,null);" placement="top" ngbTooltip="Add EDI Submit Insurance" class="ic_add_large"></a>
+      </div>
+      <app-search-options [searchOptions]="searchOptions" [defaultOptions]="defaultOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+      
+    <div class="pull-right">
+    <div class="patient-search pull-left">
+      <form (ngSubmit)="searchkeywordEdiSubmitInsurance()">
+          <input (keyup)="checkKeywordSearch($event)" autocomplete="off"  type="text" class="form-control" name="submitInsuranceSearch" id="submitInsuranceSearch" aria-describedby="planSearch" placeholder="Search your Edi Submit Insurance by Clearing House, Payer ID..." [(ngModel)]="submitInsuranceSearchField" />
+          <button (click)="clearKeywordSearch()" *ngIf="submitInsuranceSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+							<span aria-hidden="true"></span>
+					</button>
+          <button  class="btn patient-search-btn" type="submit"><i></i></button>
+          <div class="clearfix"></div>
+      </form>
+    </div>
+    </div>
+    <div class="clearfix"></div>
+    </div>
+    <div class="card-widget-body">
+        <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch"  [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" ></app-search-form>
+      <div class="list submit-insurance mt-20">
+        <ul>
+          <li (click)="sortTable('submit_insurance_name',order['submit_insurance_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='submit_insurance_name') , 'asc': (order[path[0]] == 1 && path[0]=='submit_insurance_name')}">EDI Submit Insurance</li>
+          <li (click)="sortTable('payer_id',order['payer_id'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='payer_id') , 'asc': (order[path[0]] == 1 && path[0]=='payer_id')}">Payer ID</li>
+          <li (click)="sortTable('CPID',order['CPID'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='CPID') , 'asc': (order[path[0]] == 1 && path[0]=='CPID')}">CPID</li>
+          <li (click)="sortTable('clearing_house_name',order['clearing_house_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='clearing_house_name') , 'asc': (order[path[0]] == 1 && path[0]=='clearing_house_name')}">Clearing House</li>
+          <li (click)="sortTable('is_active',order['is_active'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='is_active') , 'asc': (order[path[0]] == 1 && path[0]=='is_active')}">Status</li>
+        </ul>
+      </div>
+      <!-- [routerLink]="['']"  [queryParams]="{'id':provider['User'].id} [ngClass]="{'active':selectedIndex==plan.id}"" -->
+      <div class="list-body submit-insurance-body active"  *ngFor="let submitInsurance of submitInsuranceList | Sorting:path:order[path[0]]">
+        
+        <a  (click)="selectedIndex=submitInsurance.id" 
+            [ngClass]="{'active':selectedIndex==submitInsurance.id}"
+            (dblclick)="selectItem(submitInsurance)">
+
+            <div>{{submitInsurance.submit_insurance_name}}</div>
+            <div>{{submitInsurance.payer_id}}</div>
+            <div>{{submitInsurance.CPID}}</div>
+            <div>{{submitInsurance.clearing_house_name}}</div>
+            <div *ngIf="submitInsurance.is_active==1"><span class="status-icon active"></span> Active</div>
+            <div *ngIf="submitInsurance.is_active==0"><span class="status-icon"></span> Inactive</div>
+        
+        </a>
+        <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+              <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                <!-- [routerLink]="['/setting/insurance-setup/edit-edi-submit-insurance']" [queryParams]="{'id':submitInsurance.id}" -->
+                  <li *ngIf="view == 'popup'"><a class="dropdown-item" (click)="selectItem(submitInsurance)"><i class="action-select"></i> Select</a></li>
+                  <li><a class="dropdown-item" (click)="addEditOpenScreen('edit',addEditinsurancePopup,submitInsurance);"  ><i class=" action-edit"></i> Edit</a></li>
+    							<li><a class="dropdown-item"  (click)="deleteSubmitInsurance(submitInsurance.id,deleteSubmitInsurancePopup)"><i class=" action-remove"></i> Remove</a></li>
+                  <!-- (click)="addEditPlan('edit',addPlanPopup,plan)" -->
+                  <li *ngIf="submitInsurance.is_active==1"><a  class="dropdown-item action-deactivate" (click)="changeSubmitInsuranceStatus(submitInsurance)"><i class="action-deactivate"></i> Deactivate</a></li>
+                  <li *ngIf="submitInsurance.is_active==0"><a  class="dropdown-item action-active" (click)="changeSubmitInsuranceStatus(submitInsurance)"><i class="action-active"></i> Activate</a></li> 
+              </ul>
+            </li>
+          </ul>
+      </div>
+    </div>
+  </div>
+  
+  
+  <div class="pagination-listing" *ngIf="this.submitInsuranceList.length!=0">
+      <ngb-pagination class="d-flex justify-content-center" (pageChange)=loadSubmitInsuranceListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+      <div class="pagination-counter">
+          Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+      </div>
+  </div>
+
+  <!-- ----------------- popup templates ------------------ -->
+<ng-template #addEditinsurancePopup let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title"> {{popupSettings.id ? 'Edit' : 'Add' }} EDI Submit Insurance</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <app-add-edi-submit-insurance [view]="'popup'" [popupSettings]="popupSettings" (InsuranceUpdated)="InsuranceUpdated($event)"></app-add-edi-submit-insurance>
+    </div>
+</ng-template>
+
+  <ng-template #deleteSubmitInsurancePopup let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="specialty-modal-basic-title">Remove EDI Submit Insurance</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="sm-modal-body">
+      <span>Are you sure you want to remove the selected submit insurance?</span>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+      <button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+    </div>
+    </ng-template>
+ 

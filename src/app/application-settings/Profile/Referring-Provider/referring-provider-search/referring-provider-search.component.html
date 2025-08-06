@@ -1,0 +1,54 @@
+<div [formGroup]="parentForm" class="providerSearchInput typeAhead-Scroll ic_search_autocomplete" >
+  <input 
+  id="typeahead-http" 
+  (focusout)="onFocusOutInput($event,refProviderLookup)" 
+  #refProviderLookup="ngbTypeahead" 
+  type="text" class="form-control" 
+  (selectItem)="selectedItem($event)" 
+  [formControlName]="inputControl" 
+  [inputFormatter]="formatter" 
+  [ngbTypeahead]="providerSearch" 
+  [resultTemplate]="rt" 
+  placeholder="Type min. 3 characters" 
+  [ngClass]="{'is-invalid':formSubmitted && parentForm.get(this.inputControl).status=='INVALID'}"
+  />
+    <button (click)="clearKeywordSearch()" *ngIf="(parentForm.get(this.inputControl).value&&parentForm.get(this.inputControl).value!='') && parentForm.get(this.inputControl).status!='DISABLED' && showInputLoader==false"  type="button" class="close-gray clear-input-popup-search" aria-label="Close">
+      <span aria-hidden="true"></span>
+  </button>
+
+  <div class="lookup-loader-search" *ngIf="showInputLoader" >
+    <img src="../assets/images/input_loader.gif" />
+  </div>
+
+  <div class="invalid-feedback">
+    <span  *ngIf="searchFailed">Sorry, suggestions could not be loaded.</span>
+    <span *ngIf="parentForm.get(this.inputControl)?.hasError('required')">{{validationLabel}} is required</span>
+  </div>
+  <a (click)="displayProviders(content)" class=""><i></i></a>
+</div>
+<ng-template #rt let-r="result" let-t="term">
+  {{ r.name}}
+</ng-template>
+<ng-template #content let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Select {{title}} Provider</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+
+    <ngb-tabset class="popup-tabs" (tabChange)="getSelectedProviderType($event)">
+      <ngb-tab id="referring-list-popup" title="Referring Provider">
+        <ng-template ngbTabContent>
+          <app-referring-provider-listing [view]="'popup'" (selectedProvider)="selectProviderFromList($event)" ></app-referring-provider-listing>
+        </ng-template>
+      </ngb-tab>
+      <ngb-tab id="provider-list-popup" title="Practice Provider">
+        <ng-template ngbTabContent>
+          <app-provider-listing [view]="'popup'" [providerType]="providerFieldType" (selectedProvider)="selectProviderFromList($event)" ></app-provider-listing>
+        </ng-template>
+      </ngb-tab>
+    </ngb-tabset>
+  </div>
+</ng-template>

@@ -1,0 +1,43 @@
+
+<div class="card-widget mb-15">
+  <div class="card-widget-header">
+    <i class="ic_grain"></i> Pharmacy
+    <app-search-options [selectAll]="true" [searchOptions]="searchOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+    <div class="pull-right">
+      <div class="patient-search pull-left">
+      </div>
+    </div>
+    <div class="clearfix"></div>
+  </div>
+<div class="card-widget-body">
+  <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" ></app-search-form>
+<div class="list pharmacy-list mt-20">
+    <ul>
+        <li (click)="sortTable('name',order['name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='name') , 'asc': (order[path[0]] == 1 && path[0]=='name')}">Pharmacy Name</li>
+        <li (click)="sortTable('pharmacy_specialties',order['pharmacy_specialties'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='pharmacy_specialties') , 'asc': (order[path[0]] == 1 && path[0]=='pharmacy_specialties')}">Specialty</li>
+        <li (click)="sortTable('address1',order['address1'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='address1') , 'asc': (order[path[0]] == 1 && path[0]=='address1')}">Address</li>
+        <li (click)="sortTable('city',order['city'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='city') , 'asc': (order[path[0]] == 1 && path[0]=='city')}">City</li>
+        <li (click)="sortTable('state',order['state'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='state') , 'asc': (order[path[0]] == 1 && path[0]=='state')}">State</li>
+        <li (click)="sortTable('zip_code',order['zip_code'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='zip_code') , 'asc': (order[path[0]] == 1 && path[0]=='zip_code')}">Zip</li>
+    </ul>
+</div>
+<div class="list-body pharmacy-list-body list-body" *ngFor="let pharmacy of pharmacyList | Sorting:path:order[path[0]]">
+    <a (dblclick)="selectItem(pharmacy)" (click)="selectedIndex=pharmacy.pharmacy_id" [ngClass]="{'active':selectedIndex==pharmacy.pharmacy_id}">
+      <div>{{pharmacy.name}}</div>
+      <div>{{pharmacy.pharmacy_specialties}}</div>
+      <div>{{pharmacy.address1}}</div>
+      <div>{{pharmacy.city}}</div>
+      <div>{{pharmacy.state}}</div>
+      <div>{{pharmacy.zip_code}}</div>
+    </a>
+    <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+      <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+          <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+            <li><a (click)="selectItem(pharmacy)"><i class="action-select"></i> Select</a></li>
+          </ul>
+      </li>
+    </ul>
+</div>
+</div>
+</div>

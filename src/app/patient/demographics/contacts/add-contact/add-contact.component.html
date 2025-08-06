@@ -1,0 +1,145 @@
+<div class="card-widget mt-15 mb-15">
+  <div class="card-widget-body">
+    <form class="needs-validation" novalidate="" [formGroup]="contactForm" (submit)="saveContact()">
+      <div class="form-row">
+        <div class="form-group col-md-3 mb-3">
+          <label for="type">Type</label>
+          <span class="fieldRequired">*</span>
+          <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && this.form.address_type.status=='INVALID'}">       
+            <ng-select [clearable]="false"  class="custom" placeholder="Choose.." [searchable]="false" formControlName="address_type" [ngClass]="{ 'is-invalid': formSubmitted && this.form.address_type.status=='INVALID'}">
+                <ng-option value="">Choose..</ng-option>
+                <ng-option [value]="addressType.id" *ngFor="let addressType of  addressTypeList">{{addressType.title}}</ng-option>
+            </ng-select>
+            <div class="invalid-feedback">
+              Type is required
+            </div>
+          </div>
+        </div>
+        <div class="form-group col-md-3 mb-3">
+          <div class="form-check form-inline-custom mt-35">
+            <input (change)="changeSupportContact($event)" formControlName="support_contact" class="form-check-input"  type="checkbox" >
+            <span class="checkmark"></span>
+            <label class="form-check-label" for=""> Contact Support</label>
+          </div>
+        </div>
+        <div class="col-md-3 mb-3" *ngIf="this.form.support_contact.value">
+          <label for="from_date">Support From</label>
+          <input formControlName="supported_from" autocomplete="off" [maxDate]="this.shareData.getToday()" (click)="fromD.toggle();" ngbDatepicker #fromD="ngbDatepicker" type="text" class="form-control" id="from_date" placeholder="MM/DD/YYYY" >
+          <div class="invalid-feedback">
+              <span *ngIf="contactForm.controls['supported_from']?.errors?.required">Supported From Date is required.</span>
+              <span *ngIf="contactForm.controls['supported_from']?.errors?.ngbDate">Supported From Date is invalid.</span>
+          </div>
+        </div>
+        <div class="col-md-3 mb-3" *ngIf="this.form.support_contact.value">
+          <label for="to_date">Support To</label>
+          <input formControlName="supported_to" autocomplete="off"  (click)="toD.toggle();" ngbDatepicker #toD="ngbDatepicker" type="text" class="form-control" id="to_date" placeholder="MM/DD/YYYY">
+          <div class="invalid-feedback">
+            <span *ngIf="contactForm.controls['supported_to']?.errors?.required">Supported To Date is required.</span>
+            <span *ngIf="contactForm.controls['supported_to']?.errors?.ngbDate">Supported To Date is invalid.</span>
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <app-list-options-dropdown class="col-md-3" [bindValueKey]="'title'" [form]="contactForm" [formSubmitted]="formSubmitted" [isSearchable]="false" [isClearable]="false" [label]="'Title'" [controlName]="'title'" [list_option_id]="'titles'"></app-list-options-dropdown>
+        <div class="form-group col-md-3 mb-3">
+          <label for="firstName">First Name</label>
+          <span class="fieldRequired">*</span>
+          <input formControlName="fname" autocomplete="fname" placeholder="Type Here.." type="text" class="form-control" [ngClass]="{ 'is-invalid': formSubmitted && this.form.fname.status=='INVALID'}">
+          <div class="invalid-feedback">
+            First Name is required
+          </div>
+        </div>
+        <div class="form-group col-md-3 mb-3">
+          <label for="firstName">Middle</label>
+          <input formControlName="mname" autocomplete="mname" placeholder="Type Here.." type="text" class="form-control">
+        </div>
+        <div class="form-group col-md-3 mb-3">
+          <label for="lName">Last Name</label>
+          <span class="fieldRequired">*</span>
+          <input formControlName="lname" autocomplete="lname" placeholder="Type Here.." type="text" class="form-control" [ngClass]="{ 'is-invalid': formSubmitted && this.form.lname.status=='INVALID'}">
+          <div class="invalid-feedback">
+            Last Name is required
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <app-list-options-dropdown class="col-md-3" [bindValueKey]="'title'" [form]="contactForm" [formSubmitted]="formSubmitted" [isSearchable]="false" [isClearable]="false" [label]="'Suffix'" [controlName]="'suffix'" [list_option_id]="'suffix'"></app-list-options-dropdown>
+        <div class="form-group col-md-3 mb-3">
+          <label for="relation">Relationship</label>
+          <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && this.form.relationship.status=='INVALID'}">
+            <ng-select  [searchable]="false" [clearable]="false" formControlName="relationship" class="custom" [ngClass]="{ 'is-invalid': formSubmitted && this.form.relationship.status=='INVALID'}" id="inlineFormCustomSelectPref"  >
+              <ng-option value="">Choose..</ng-option>
+              <ng-option [value]="relation.option_id" *ngFor="let relation of relationshipList">{{relation.title}}</ng-option>
+            </ng-select>
+            <div class="invalid-feedback">
+              Relationship is required
+            </div>
+          </div>
+        </div>
+        <div class="form-group col-md-3 mb-3">
+          <label for="email">Email</label>
+          <input formControlName="email" autocomplete="em1" name="fake-email" placeholder="Type Here.." type="text" class="form-control" [ngClass]="{ 'is-invalid': formSubmitted && this.form.email.status=='INVALID'}">
+          <div class="invalid-feedback">
+              Email is required
+          </div>
+        </div>
+
+      </div>
+      <div class="form-row">
+        <div class="col-md-6 mb-3">
+          <label for="address1">Address</label>
+          <span class="fieldRequired">*</span>
+          <input formControlName="address_line1" autocomplete="contact_line1" name="line1"  type="text" class="form-control" id="address1" placeholder="Line 1" [ngClass]="{ 'is-invalid': formSubmitted && this.form.address_line1.status=='INVALID'}">
+          <div class="invalid-feedback">
+            Address is required
+          </div>
+        </div>
+        <div class="col-md-6 mb-3">
+          <label for="address2">&nbsp;</label>
+          <input formControlName="address_line2" autocomplete="contact_line2" name="line2" type="text" class="form-control" id="address2" placeholder="Line 2" value="">
+          <!-- <div class="invalid-feedback">
+            Valid address2 is required.
+          </div> -->
+        </div>
+
+      </div>
+        <app-zip [form]="contactForm" [zip]="'zip'" [state]="'state'" [city]="'city'"  [formSubmitted]="formSubmitted" ></app-zip>
+      <div class="form-row" [formGroup]="this.form.phone">
+        <div class="col-md-3 mb-3">
+          <label for="home_phone">Home Phone</label>
+          <input formControlName="phone" autocomplete="hp0" name="fake-ph0" mask="(000) 000-0000" placeholder="(___) ___-____" [clearIfNotMatch]="true" type="text" class="form-control" id="home_phone" value="" [ngClass]="{ 'is-invalid': formSubmitted && this.form.phone.status=='INVALID'}">
+          <div class="invalid-feedback">
+            Atleast 1 phone number is required Home/Work/Mobile
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+          <label for="work_phone">Work Phone</label>
+          <div class="form-row">
+            <div class="col-md-8">
+              <input formControlName="work" autocomplete="wp0" name="fake-wp0"  mask="(000) 000-0000" [clearIfNotMatch]="true" type="text" class="form-control" id="work_phone" placeholder="(___) ___-____" value="" [ngClass]="{ 'is-invalid': formSubmitted && this.form.phone.status=='INVALID'}">
+              <div class="invalid-feedback">
+                Atleast 1 phone number is required Home/Work/Mobile
+                </div>
+            </div>
+            <div class="col-md-4">
+              <input  [formControl]="this.form.work_ext" autocomplete="wp1" name="fake-wp1" type="text" mask="000" class="form-control" id="work_phone_ext" placeholder="(___)" value="">
+            </div>
+          </div>
+          
+        </div>
+        <div class="col-md-3 mb-3">
+          <label for="mobile_number">Mobile Number</label>
+          <input formControlName="mobile" autocomplete="mp1" name="fake-mp1" type="text" mask="(000) 000-0000" [clearIfNotMatch]="true" class="form-control" id="mobile_number" placeholder="(___) ___-____" value="" [ngClass]="{ 'is-invalid': formSubmitted && this.form.phone.status=='INVALID'}">
+          <div class="invalid-feedback">
+            Atleast 1 phone number is required Home/Work/Mobile
+            </div>
+        </div>
+        <div class="col-md-3 mb-3">
+          <label for="fax">Fax</label>
+          <input  [formControl]="this.form.fax" autocomplete="fax1" name="fake-fax1" mask="(000) 000-0000" [clearIfNotMatch]="true" type="text" class="form-control" id="fax" placeholder="(___) ___-____" value="">
+        </div>
+      </div>
+      <div  class="text-right mt-15"><button class="btn-normal btn-primary" type="submit">Save</button></div>
+    </form>
+  </div>
+</div>

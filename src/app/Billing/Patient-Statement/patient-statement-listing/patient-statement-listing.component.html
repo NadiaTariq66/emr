@@ -1,0 +1,20 @@
+<div class="billing-era">
+  <div class="profile-holder">
+    <div [ngClass]="{ 'sub-tabs-content': !this.pid}" >
+        <ul class="sub-tabs">
+          <li>
+            <a [ngClass]="{'active': (this.router.url.indexOf('/patient/')>-1 && this.router.url.indexOf('/billing/statements/pending') > -1) || this.router.url.indexOf('/billing/patient-statements/pending') > -1 || this.router.url == '/billing/patient-statements' }" (click)="openTab('pending')" >Pending</a>
+          </li>
+          <li *ngIf="clearing_house_id">
+            <a [ngClass]="{'active': (this.router.url.indexOf('/patient/')>-1 && this.router.url.indexOf('/billing/statements/upload') > -1) || this.router.url.indexOf('/billing/patient-statements/upload') > -1 || this.router.url == '/billing/patient-statements' }" (click)="openTab('upload')" >Upload</a>
+          </li>
+          <li>
+            <a [ngClass]="{'active': (this.router.url.indexOf('/patient/')>-1 && this.router.url.indexOf('/billing/statements/submitted') > -1) || this.router.url.indexOf('/billing/patient-statements/submitted') > -1}" (click)="openTab('submitted')">Submitted</a>
+          </li>
+          <div class="clearfix"></div>
+      </ul>
+        <router-outlet></router-outlet>
+      </div>
+  </div>
+</div>
+ 

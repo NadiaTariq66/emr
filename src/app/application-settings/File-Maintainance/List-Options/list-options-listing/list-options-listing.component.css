@@ -1,0 +1,113 @@
+.listoption-list > ul li:nth-child(1), .listoption-list-body a div:nth-child(1){width: 20%;}
+.listoption-list > ul li:nth-child(2), .listoption-list-body a div:nth-child(2){width: 19%;}
+.listoption-list > ul li:nth-child(3), .listoption-list-body a div:nth-child(3){width: 19%;}
+.listoption-list > ul li:nth-child(4), .listoption-list-body a div:nth-child(4){width: 12%;}
+.listoption-list > ul li:nth-child(5), .listoption-list-body a div:nth-child(5){width: 30%;}
+
+.flex-container {
+    display: flex;
+    flex-wrap: nowrap;
+}
+.flex-container > div:nth-child(1) {
+    width: 140px;
+    margin: 10px 0 0 26px;
+}
+.flex-container > div:nth-child(2) {
+    width: 210px;
+    margin-left: 5px;
+}
+
+
+/* The switch - the box around the slider */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 34px;
+    height: 21px;
+  }
+  
+  /* Hide default HTML checkbox */
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  
+  /* The slider */
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    -webkit-transition: .4s;
+    transition: .4s;
+  }
+  
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 15px;
+    width: 15px;
+    left: 2px;
+    bottom: 3px;
+    background-color: white;
+    -webkit-transition: .4s;
+    transition: .4s;
+  }
+  .left .slider:before
+  {
+    left: 2px;
+  }
+  .right .slider:before{
+    left: -9px;
+  }
+  
+  input:checked + .slider {
+    background-color: #14BD7D;
+  }
+  
+  input:focus + .slider {
+    box-shadow: 0 0 1px #14BD7D;
+  }
+  
+  input:checked + .slider:before {
+    -webkit-transform: translateX(26px);
+    -ms-transform: translateX(26px);
+    transform: translateX(26px);
+  }
+  
+  /* Rounded sliders */
+  .slider.round {
+    border-radius: 34px;
+  }
+  
+  .slider.round:before {
+    border-radius: 50%;
+  }
+
+  .lbl_marked_as_active
+  {
+    margin-left: -26px;
+  }
+  .lbl_marked_as_inactive{
+    margin-right: 5px;
+  }
+  .btn-radio{
+    margin-top: -3px;
+  }
+  .sm-slider-right{padding: 0;}
+  .mt-12{margin-top: 12px !important;}
+  .sm-slider-left {
+    margin-right: -344px !important; 
+  }
+  .endDate {
+    width: 70% !important;
+  }
+
+.saveBtn {
+    margin-top: -32px;
+    cursor: pointer;
+}

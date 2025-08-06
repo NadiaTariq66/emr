@@ -1,0 +1,545 @@
+<div class="card-widget mb-15">
+  <div class="card-widget-header">
+    <div class="card-widget-heading">
+      <span><i class="ic_grain"></i> Hold Claims</span>
+      <app-search-options [defaultOptions]="defaultOptions" [searchOptions]="searchOptions"
+        (dynamicForm)="getFormObject($event)"></app-search-options>
+        <div class="pull-right mt-15" *ngIf="isHoldClaimEnabled">
+          <label for="lblfilterwhitch" class="lbl-all pull-left">All</label>
+          <div class="btn-radio pull-left">
+            <label class="switch" [ngClass]="{ 'right' : FilterSwitch, 'left' : !FilterSwitch }" >
+              <input id="lblfilterwhitch"  [attr.disabled]="(this.advanceSearchFilters && (this.advanceSearchFilters['assigned_user_id'] || this.advanceSearchFilters['isAssignUser'])) ? true : null" [(ngModel)]="FilterSwitch" (change)="onAssigneUserChange($event)" name="lblfilterwhitch" type="checkbox">
+              <span class="slider round"></span>
+            </label>
+          </div>
+          <label for="lblfilterwhitch" class="lbl-assigne pull-left">Assigned to me</label>
+        </div>
+    </div>
+
+    <div class="pull-right">
+      <div class="patient-search pull-left">
+        <!--  -->
+        <form (ngSubmit)="searchkeywordCharge()">
+          <input (keyup)="checkKeywordSearch($event)" autocomplete="off" type="text" class="form-control" name="holdSearchField"
+            id="holdSearchField" aria-describedby="holdSearchField"
+            placeholder="Search by Patient, DOS, Rendering Provider, Plan..." [(ngModel)]="holdSearchField" />
+          <button (click)="clearKeywordSearch()" *ngIf="holdSearchField!=''" type="button"
+            class="close-gray clear-input-group" aria-label="Close">
+            <span aria-hidden="true"></span>
+          </button>
+          <button class="btn patient-search-btn" type="submit"><i></i></button>
+          <div class="clearfix"></div>
+        </form>
+      </div>
+    </div>
+    <div class="quick-nav-slider eSuperBill-qLinks pull-right mt7">
+      <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected"
+        (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+      <div class="quick-nav-slider-content">
+        <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+          <!-- [ngClass]="{ 'view-ub04': is_institutional , 'paper': is_professional }" -->
+          <li *ngIf="isHoldClaimEnabled"><a placement="top"
+            [ngbTooltip]="'Assigned User'" (click)="openAssignedChargeStatusPopup(assignedStatusUpdatePopup)"
+            class="filter-icon view-charge"></a></li>
+          <li><a placement="top" [ngClass]="{'disable_a': isDentalChargeSelected}"
+              [ngbTooltip]="'Update Status In Bulk'" (click)="openBulkChargeStatusPopup(bulkStatusUpdatePopup)"
+              class="filter-icon bulk-creation"></a></li>
+          <li><a placement="top"
+              [ngClass]="{'disable_a': !isAllProfessionalChargeSelected && !this.isAllInstitutionalChargeSelected}"
+              [ngbTooltip]="ViewHCFAOptionTitle" (click)="generateHCFA(null,1)" class="filter-icon paper"></a></li>
+          <li><a ngbTooltip="Create Charge in Bulk " placement="top" class="filter-icon bulk-creation"
+              (click)="openBulkCharge(bulkCharges)"></a></li>
+          <li><a class="filter-icon exportas-excel" (click)="exportChargesAsCSV()" placement="top"
+              ngbTooltip="Export As Excel"></a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="clearfix"></div>
+  </div>
+  <div class="card-widget-body">
+    <!--  -->
+    <!-- [{name : 'planSearch',control : planSearch}] -->
+    <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams"
+      (results)="getAdvancedSearchResults($event)"
+      (getAdvanceSearchFormValue)="getAdvanceSearchFormValue($event)"></app-search-form>
+    <div class="list hold-list mt-20" [ngClass]="{'isDental' : isDental,'isHoldClaimEnabled' : isHoldClaimEnabled}">
+      <ul>
+        <li [style.display]="isAnyChargeToSelect ? '' : 'none'" class="checkbox-col">
+          <div class="form-check">
+            <input class="form-check-input" [checked]="isSelectAll" (click)="selectAll()" type="checkbox">
+            <span class="checkmark"></span>
+            <label class="form-check-label" for=""> </label>
+          </div>
+        </li>
+        <li (click)="sortTable('patient_name',order['patient_name'])"
+          [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='patient_name') , 'asc': (order[path[0]] == 1 && path[0]=='patient_name')}">
+          Patient/DOB</li>
+        <li (click)="sortTable('dos_date',order['dos_date'])"
+          [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='dos_date') , 'asc': (order[path[0]] == 1 && path[0]=='dos_date')}">
+          Date of Service - Encounter ID</li>
+        <li (click)="sortTable('rendering_provider',order['rendering_provider'])"
+          [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='rendering_provider') , 'asc': (order[path[0]] == 1 && path[0]=='rendering_provider')}">
+          Rendering Provider</li>
+        <li (click)="sortTable('plan',order['plan'])"
+          [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='plan') , 'asc': (order[path[0]] == 1 && path[0]=='plan')}">
+          Responsible</li>
+        <li (click)="sortTable('patient_balance',order['patient_balance'])"
+          [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='patient_balance') , 'asc': (order[path[0]] == 1 && path[0]=='patient_balance')}">
+          Patient Balance</li>
+        <li (click)="sortTable('plan_balance',order['plan_balance'])"
+          [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='plan_balance') , 'asc': (order[path[0]] == 1 && path[0]=='plan_balance')}">
+          Plan Balance</li>
+        <li *ngIf="isHoldClaimEnabled" (click)="sortTable('location_name',order['location_name'])"
+          [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='location_name') , 'asc': (order[path[0]] == 1 && path[0]=='location_name')}">
+          Location</li>
+          <li (click)="sortTable('billing_claim_status_text',order['billing_claim_status_text'])"
+          [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='billing_claim_status_text') , 'asc': (order[path[0]] == 1 && path[0]=='billing_claim_status_text')}">
+          Status</li>
+        <li (click)="sortTable('appointment_type_name',order['appointment_type_name'])"
+          [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='appointment_type_name') , 'asc': (order[path[0]] == 1 && path[0]=='appointment_type_name')}">
+          Type</li>
+        <li *ngIf="!isHoldClaimEnabled" (click)="sortTable('location_name',order['location_name'])"
+          [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='location_name') , 'asc': (order[path[0]] == 1 && path[0]=='location_name')}">
+          Location</li>
+        <li *ngIf="isHoldClaimEnabled" (click)="sortTable('assigned_user ',order['assigned_user '])"
+          [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='assigned_user ') , 'asc': (order[path[0]] == 1 && path[0]=='assigned_user ')}">
+          Assign to</li>
+      </ul>
+    </div>
+    <div class="list-body hold-list-body list-body active" [ngClass]="{'isDental' : isDental,'isHoldClaimEnabled' : isHoldClaimEnabled}"
+      *ngFor="let charge of chargeList | Sorting:path:order[path[0]]">
+      <a (click)="selectedIndex=charge.id" [ngClass]="{'active':selectedIndex==charge.id}">
+        <div [style.display]="isAnyChargeToSelect ? '' : 'none'" class="checkbox-col">
+          <div class="form-check">
+            <input class="form-check-input" [checked]="charge.selected" type="checkbox"
+              (click)="selectCharge(charge,$event)">
+            <span [style.display]="(charge.id) ? 'block' : 'none'" class="checkmark"></span>
+            <label class="form-check-label" for=""> </label>
+          </div>
+        </div>
+        <div placement="top" [ngbTooltip]="patient_status" triggers="mouseenter:mouseleave"
+          (mouseenter)="mouseenter(charge)">
+          <div class="dot">
+            <span *ngIf="charge.patient_is_active==false" class="red-dot"></span>
+            <span *ngIf="charge.patient_is_active==true">&nbsp;</span>
+          </div>
+          <!-- <div class="patient-name" style="width: 90% !important;">
+            <div style="width: 100%;float: left;">{{charge.patient_name}}</div>
+            <div style="width: 100%;float: left;font-size: 9px;">{{charge.dos_date | _Date:'MM/dd/yyyy'}}</div>
+        </div> -->
+          <div class="patient-name" fullNameDirective [fullName]="charge.full_name">
+            {{charge.patient_name}}
+          </div>
+          <div class="patient-dob">
+            {{charge.patient_dob | _Date:'MM/dd/yyyy'}}
+          </div>
+        </div>
+        <div>
+          <!-- [routerLink]="['/billing/edit-charge']" [queryParams]="{'id':charge.id}" -->
+          <a class="customLink pull-left min-70" (click)="editCharge(charge)">
+            {{charge.dos_date | _Date:'MM/dd/yyyy'}}
+          </a>
+          <span class="pull-left" *ngIf="charge.FormEncounter && charge.FormEncounter.serial_number" placement="top"
+            [ngbTooltip]="charge.FormEncounter.serial_number.length > 5 ? charge.FormEncounter.serial_number : ''"> -
+            {{charge.FormEncounter.serial_number.length > 5 ? charge.FormEncounter.serial_number.substr(0,5) + '...' :
+            charge.FormEncounter.serial_number}} </span>
+          <a class="pull-left eye_" placement="top" ngbTooltip="View Charge Detail"
+            (click)="openChargeDetail(charge,chargeDetailTemplate)">
+            <i class="fa fa-eye"></i>
+          </a>
+          <a class="pull-left" (click)="openFollowUpNotes(followUpPopup,charge.id,charge.pid)">
+            <ng-template [ngIf]="charge.is_follow_up_notes == 1" [ngIfElse]="addNotes">
+              <i placement="top" ngbTooltip="View Follow-up Notes" class="notes-icon has-notes" [ngClass]="{'IS_DESTINY_PRACTICE': IS_DESTINY_PRACTICE}" aria-hidden="true"></i>
+            </ng-template>
+            <ng-template #addNotes>
+              <i placement="top" ngbTooltip="Add Follow-up Notes" class="notes-icon" aria-hidden="true"></i>
+            </ng-template>
+          </a>
+          <span class="pull-right" (click)="openPatientChargeDetail(charge,viewChargeDetailPopup)"><i
+            class="fa fa-info-circle info-icon" aria-hidden="true" placement="top"
+            ngbTooltip="Charge Additional Info"></i></span>
+
+          <!-- <span *ngIf="charge.dos_date_end && charge.dos_date_end!='0000-00-00' ">- {{charge.dos_date_end | date:'MM/dd/yyyy'}}</span> -->
+        </div>
+        <div>{{charge.rendering_provider}}</div>
+        <div *ngIf="charge.plan == 'Self Pay' || charge.plan == 'Patient'">{{charge.plan}}
+          <span
+            *ngIf="current_practice_id != '165' && charge.is_insurance_exist && charge.responsible_party=='PA'"><i
+              class="fa fa-info-circle info-icon" aria-hidden="true" placement="top"
+              ngbTooltip="Insurance exists in patient demographics but not selected for this DOS."></i></span>
+          <span
+            *ngIf="current_practice_id == '165' && charge.is_patient_self_pay =='0' && charge.is_insurance_exist && charge.responsible_party=='PA'"><i
+              class="fa fa-info-circle info-icon" aria-hidden="true" placement="top"
+              ngbTooltip="Insurance exists in patient demographics but not selected for this DOS."></i></span>
+        </div>
+        <div *ngIf="charge.plan != 'Self Pay' && charge.plan != 'Patient'">{{charge.plan}} &nbsp;
+          ({{charge.responsible_party}})</div>
+        <div>${{charge.patient_balance}}</div>
+        <div>${{charge.plan_balance}}</div>
+        <div *ngIf="isHoldClaimEnabled">{{charge.location_name}}</div>
+        <div>{{charge.billing_claim_status_text}}</div>
+        <div>
+          <span class="badge badge-primary custom-tag" placement="top" [ngbTooltip]="charge.appointment_type_name"
+            [ngClass]="{'professional' : charge.appointment_type_id == 1, 'dental' : charge.appointment_type_id == 2}">{{
+            charge.appointment_type_id == 1 ? 'P' : (charge.appointment_type_id == 2 ? 'D' : 'I') }}</span>
+        </div>
+        <div *ngIf="!isHoldClaimEnabled">{{charge.location_name}}</div> 
+        <div *ngIf="isHoldClaimEnabled">
+          <!-- <span class="status-icon" [ngClass]="{'info':charge.status=='signed', 'active': charge.status=='charged', 'draft':charge.status=='draft'}"></span>  -->
+          {{ charge.assigned_user  }}
+        </div>
+      </a>
+
+      <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" ngbDropdownToggle></a>
+          <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+            <!-- [routerLink]="['/billing/edit-charge']" [queryParams]="{'id':charge.id}" -->
+
+            <generate-claim
+              *ngIf="(GenerateClaimForStatus.indexOf(charge.billing_claim_status) >= 0 && !charge.is_hold_claim) && charge.plan_balance > 0 && charge.responsible_party !='PA' && charge.claim_amount > 0 && charge.location_name && charge.billing_provider && charge.is_electronic_claim"
+              [Inputs]="{selectedclaim :charge , IsListOption: true , From:'charge',IsShowStatusAlert :true, list_type: charge.is_rebilled?'rebilled' : ''}"
+              [dos_date]="charge.dos_date"
+              (reLoadSearch)="reLoadSearch($event)">
+            </generate-claim>
+            <li
+              *ngIf="charge.ResponsibleInsuranceCompany && charge.responsible_party!='PA' && charge.ResponsibleInsuranceCompany.is_electronic_claim == false && GenerateClaimForStatus.indexOf(charge.billing_claim_status) >= 0 && charge.appointment_type_id == '1'">
+              <a class="dropdown-item" (click)="generateHCFA(charge,0)"><i class="action-generate"></i> Generate
+                HCFA</a></li>
+            <li
+              *ngIf="charge.ResponsibleInsuranceCompany && charge.responsible_party!='PA' && charge.ResponsibleInsuranceCompany.is_electronic_claim == false && GenerateClaimForStatus.indexOf(charge.billing_claim_status) >= 0 && charge.appointment_type_id == '4'">
+              <a class="dropdown-item" (click)="generateHCFA(charge,0)"><i class="action-generate"></i> Generate
+                UB04</a></li>
+            <li
+              *ngIf="(charge.appointment_type_id == '1' || charge.appointment_type_id == '4') && charge.responsible_party!='PA'">
+              <a class="dropdown-item" *ngIf="charge.appointment_type_id == '1'" (click)="generateHCFA(charge,1)"><i
+                  class="fa fa-eye"></i>Preview HCFA</a>
+              <a class="dropdown-item" *ngIf="charge.appointment_type_id == '4' && isInstitutional"
+                (click)="generateHCFA(charge,1)"><i class="fa fa-eye"></i>View UB04</a>
+            </li>
+            <li><a class="dropdown-item" (click)="editCharge(charge)"><i class="action-edit"></i> Edit</a></li>
+            <li><a class="dropdown-item" (click)="deleteCharge(charge.id,deleteChargePopup)"><i
+                  class="action-remove"></i> Remove</a></li>
+            <li><a class="dropdown-item" (click)="openPatientPayment(charge.id)"><i class="action-dollar"></i> Post
+                Payment</a></li>
+            <li *ngIf="charge.encounter_id && charge.encounter_id>0"><a class="dropdown-item"
+                (click)="viewNote(charge.encounter_id,viewNoteTemplate)"><i class="fa fa-eye" aria-hidden="true"></i>
+                View Note</a></li>
+            <li *ngIf="charge.pid"><a (click)="viewPatientLedger(charge,patientLedgerTemplate)" class="dropdown-item"><i
+                  class="action-view-ledger"></i> View Patient Ledger</a></li>
+            <li *ngIf="charge.appointment_type_id == 4 && isInstitutional"><a class="dropdown-item"
+                (click)="convertCharge(charge,false)"><i class="action-convert-to-professional"></i> Convert to
+                Professional</a></li>
+            <li *ngIf="charge.appointment_type_id == 1 && isInstitutional"><a class="dropdown-item"
+                (click)="convertCharge(charge,true)"><i class="action-convert-to-institutional"></i> Convert to
+                Institutional</a></li>
+            <li *ngIf="isHoldClaimEnabled"><a class="dropdown-item"
+              (click)="openAssignedUserPopup(charge.id,assginmentPopupRef)"><i class="action-view-ledger"></i>Assign History</a></li>
+          </ul>
+        </li>
+      </ul>
+    </div>
+
+  </div>
+</div>
+<!-- Begin Pagination -->
+<div class="pagination-hold-listing" *ngIf="this.chargeList.length > 0">
+  <ngb-pagination class="d-flex justify-content-center mt-35 pagination" (pageChange)=loadChargeListing($event)
+    [rotate]="pagination.rotate" [ellipses]="pagination.ellipses" [maxSize]="pagination.maxSize"
+    [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit" [(page)]="this.pagination.page"
+    [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+    <div  *ngIf="this.isPaginationCounterEnabled" class="pagination-limit">
+      <label for="appointment_type_id">Rows Per Page</label>
+      <div class="ng-select-wrap">
+      <ng-select [clearable]="false" [searchable]="false" [ngModel]="this.pagination.limit" (change)="manualPageLimit($event)" id="appointment_type_id">
+        <ng-option value="10">10</ng-option>
+        <ng-option value="30">30</ng-option>
+        <ng-option value="50">50</ng-option>
+        <ng-option value="100">100</ng-option>
+      </ng-select>
+      </div>
+    </div>
+  <div class="pagination-number">
+    Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) >
+    pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{
+    pagination.collectionSize}}
+  </div>
+</div>
+<!-- End Pagination -->
+
+<ng-template #deleteChargePopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">Remove Charge</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="sm-modal-body">
+    <span>Are you sure you want to remove the selected charge?</span>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+    <button type="button" class="btn btn-default" (click)="c('')">No</button>
+  </div>
+</ng-template>
+<ng-template #followUpPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title"> Follow up Notes</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-follow-up-notes [popupSettings]="popupSettings" (onUpdate)="onFollowUpUpdate($event)" [chargeId]="ChargeId"
+      [pid]="patient_id"></app-follow-up-notes>
+  </div>
+</ng-template>
+
+<ng-template #hcfaPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title"> {{ PopUpTitle }} Form</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-hcfa [is_preview]="is_preview" [hcfa_errors_list]="hcfa_errors_list" [pdf_url]="hcfa_pdf_url"
+      [hcfa_pdf_uuid]="hcfa_pdf_uuid" [appointment_type_id]="this.current_appointment_type_id"
+      [HCFASelectedCharges]="HCFASelectedCharges"></app-hcfa>
+  </div>
+</ng-template>
+
+<ng-template #hcfaStatusAlertPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">{{ PopUpTitle }} Status Alert</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="sm-modal-body">
+    <app-hcfa-status-alert [hcfa_errors_list]="hcfa_errors_list"></app-hcfa-status-alert>
+  </div>
+</ng-template>
+
+<ng-template #viewNoteTemplate let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">View Progress Note</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+
+  <div class="quick-nav-slider pull-right mt7 btn-print">
+    <button placement="top" [ngbTooltip]="'Print Note'" class="filter-icon print" ngxPrint [useExistingCss]="true"
+      printTitle="Print Note" printSectionId="print-note"></button>
+  </div>
+
+  <div [innerHTML]="notePreviewContent | SafeUrl:'html'" id="print-note" class="modal-body">
+  </div>
+</ng-template>
+
+<ng-template #chargeDetailTemplate let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Charge Detail</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-charge-cpt-detail [chargeProcedures]="chargeProcedures"></app-charge-cpt-detail>
+  </div>
+</ng-template>
+<ng-template #bulkCharges let-c="close">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Create Charges in Bulk </h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-bulk-creation [type]="'charge'" [view]="'popup'" [popupSettings]="popupSettings"
+      (onClose)="onBlukCreationClose($event)"></app-bulk-creation>
+  </div>
+</ng-template>
+
+
+<ng-template #patientLedgerTemplate let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Patient Ledger</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-patient-ledger [currentPatient]="ledgerPatient" [patient_id]="ledgerPatient['pid']"></app-patient-ledger>
+  </div>
+</ng-template>
+<ng-template #bulkStatusUpdatePopup let-c="close">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Bulk Update </h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <form [formGroup]="updateBillingChargeStatusesForm">
+      <div class="form-row">
+        <div class="mb-3" [ngClass]="{ 'col-md-8' : (this.IS_DNG_PRACTICE || this.IS_BANGALI_PRACTICE), 'col-md-12' : !this.IS_DNG_PRACTICE && !this.IS_BANGALI_PRACTICE }">
+          <div class="pull-left label-radio provider-radiso">
+            <div class="custom-control custom-radio custom-control-inline">
+              <input formControlName="type" value="billing_claim_status" (change)="onChangeStatusType($event)"
+                type="radio" class="custom-control-input" id="bulk_billing_claim_status">
+              <label class="custom-control-label" for="bulk_billing_claim_status">Claim Status</label>
+            </div>
+            <div class="custom-control custom-radio custom-control-inline padding-0">
+              <input formControlName="type" value="bill_to_patient" type="radio" (change)="onChangeStatusType($event)"
+                class="custom-control-input" id="bill_to_patient">
+              <label class="custom-control-label" for="bill_to_patient">Bill to patient</label>
+            </div>
+          </div>
+        </div>
+        <div class="col-md-4 mt-3" *ngIf="this.IS_DNG_PRACTICE || this.IS_BANGALI_PRACTICE">
+          <div class="form-check">
+              <input formControlName="is_release_forced_hold" id="force_unhold_chk" class="form-check-input" type="checkbox">
+              <span class="checkmark"></span>
+              <label class="form-check-label" for="force_unhold_chk"> Release Forced Hold </label>
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group col-md-12 mb-3">
+          <div class="autocomplate-scroller"
+            *ngIf="updateBillingChargeStatusesForm.get('type').value == 'billing_claim_status'">
+            <label for="service_type">Claim Status</label>
+            <span class="fieldRequired">*</span>
+            <div class="ng-select-wrap"
+              [ngClass]="{ 'is-invalid': chargeStatusFormSubmitted && updateBillingChargeStatusesForm.controls['billing_claim_status'].status=='INVALID' }">
+              <ng-select placeholder="Choose.." class="custom" [searchable]="true"
+                formControlName="billing_claim_status"
+                [ngClass]="{ 'is-invalid': chargeStatusFormSubmitted && updateBillingChargeStatusesForm.controls['billing_claim_status'].status=='INVALID' }">
+                <ng-option [value]="claimStatus.option_id"
+                  *ngFor="let claimStatus of claimStatusList">{{claimStatus.title}}</ng-option>
+              </ng-select>
+              <div class="invalid-feedback">
+                Claim Status is required
+              </div>
+            </div>
+          </div>
+          <div class="form-check" *ngIf="updateBillingChargeStatusesForm.get('type').value == 'bill_to_patient'">
+            <input formControlName="bill_to_patient" id="bill_to_patient_chk" class="form-check-input" type="checkbox">
+            <span class="checkmark"></span>
+            <label class="form-check-label" for="bill_to_patient_chk"> Bill To Patient </label>
+          </div>
+        </div>
+      </div>
+      <div class="text-right mt-20">
+        <button class="btn btn-sm btn-primary" type="button" (click)="updateChargeStatus()">Save</button>
+      </div>
+    </form>
+  </div>
+</ng-template>
+<ng-template #viewChargeDetailPopup let-c="close">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Charge Detail</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-patient-detail-popup [chargeID]="chargeID"></app-patient-detail-popup>
+  </div>
+</ng-template>
+<ng-template #assginmentPopupRef let-c="close">
+  <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Assign Users</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+  </div>
+  <div class="modal-body">
+    <div class="card-widget mb-15">
+      <div class="card-widget-body">
+        <div class="list user-list mt-20">
+            <ul>
+                <li>Assign To</li>
+                <li>Assign By</li>
+                <li>Date</li>
+            </ul>
+        </div>
+        <div class="list-body user-list-body list-body active" *ngFor="let user of assignedUser">
+            <a>
+              <div>{{user.assigned_to}}</div>
+              <div>{{user.created_by_name}}</div>
+              <div>{{user.created | _Date:'MM/dd/yyyy hh:mm a'}}</div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>
+<ng-template #assignedStatusUpdatePopup let-c="close">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Assigned Users</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <form [formGroup]="updateAssignedChargeStatusesForm">
+    <div class="form-row">
+    <div class="form-group col-md-12 mb-3"> 
+      <div class="autocomplate-scroller">
+        <label for="service_type">Assign To</label>
+        <span class="fieldRequired">*</span>
+        <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': assignedStatusFormSubmitted && updateAssignedChargeStatusesForm.controls['assigned_user_id'].status=='INVALID' }">
+          <ng-select placeholder="Choose.." class="custom" [searchable]="true" formControlName="assigned_user_id" [ngClass]="{ 'is-invalid': assignedStatusFormSubmitted && updateAssignedChargeStatusesForm.controls['assigned_user_id'].status=='INVALID' }">
+              <ng-option [value]="claimStatus['User'].id" *ngFor="let claimStatus of providerListing">{{claimStatus['User'].name}}</ng-option>
+          </ng-select>
+          <div class="invalid-feedback">
+            Assign To is required
+          </div>
+        </div>
+    </div>
+  </div>
+  </div>
+  <div class="form-row">
+    <div class="form-group col-md-12 mb-3"> 
+      <label for="reason">Reason</label>
+      <textarea class="form-control" rows="5" formControlName="reason"  id="reason" placeholder="Type Here.." [ngClass]="{ 'is-invalid': assignedStatusFormSubmitted && updateAssignedChargeStatusesForm.controls['reason'].status=='INVALID' }"></textarea>
+      <div class="invalid-feedback">
+        Reason is required
+      </div>
+    </div>
+  </div>
+    <div class="text-right mt-20">
+      <button class="btn btn-sm btn-primary"type="button" (click)="updateAssignedUser()">Assign</button>
+    </div>
+  </form>
+  </div>
+</ng-template>
+<ng-template #bulkUpdateStatusAlertPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+      <h4 class="modal-title" id="specialty-modal-basic-title">Bulk Update Status Alert</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+          <span aria-hidden="true"></span>
+      </button>
+  </div>
+  <div class="sm-modal-body">
+    <div *ngIf="bulkUpdateErrors.length>0">
+        <div class="mb-2 alert alert-info">
+          <b>{{ totalCharges - bulkUpdateErrors.length }}</b> out of <b>{{ totalCharges }}</b> charge(s) updated successfully. 
+          The status of the following charge(s) could not be updated because they are forcefully held.
+          Please verify and resolve the hold before proceeding.</div>
+        <div class="alert">
+          <div class="status-alert"  *ngFor="let item of bulkUpdateErrors; let i = index;">
+                <div ><label>Patient:</label> {{ item.patient_name }} </div>
+                <div ><label>DOS:</label> {{item.dos_date | _Date:'MM/dd/yyyy' }} </div>
+                <div *ngIf="isHoldClaimEnabled"><label>Assigned user:</label> {{ item.assigned_user }} </div>
+          </div>
+         </div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="c('ok')">OK</button>
+</div>
+</ng-template>

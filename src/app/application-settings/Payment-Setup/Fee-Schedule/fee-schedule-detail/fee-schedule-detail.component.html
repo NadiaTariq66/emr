@@ -1,0 +1,88 @@
+<div class="row">
+  <div class="col-md-4">
+    <div class="scorll-widget-box">
+    
+    <div class="white-panel">
+      <div class="panel-header">
+        <div class="row">
+            <div class="col-md-5">
+                <div class="form-check header">
+                    <label class="form-check-label" > Location </label>
+                  </div>
+            </div>
+            <div class="col-md-7">
+                <input type="text" class="form-control" placeholder="Search Location" (keyup)="onSearch($event,'location')">
+             </div>
+        </div> 
+      </div>
+      
+      <div class="panel-scroll-body">
+      <div 
+      *ngFor="let location of filteredLocations"  
+      class="form-check mt-15">
+        <label class="form-check-label" for="location">{{location}}</label>
+      </div>
+    </div>
+
+    </div>
+  </div>
+    
+  </div>
+  <div class="col-md-4">
+    <div class="scorll-widget-box">
+    
+    <div class="white-panel">
+      <div class="panel-header">
+        <div class="row">
+            <div class="col-md-5">
+                <div class="form-check header">
+                    <label class="form-check-label" > Provider </label>
+                  </div>
+            </div>
+            <div class="col-md-7">
+                <input type="text" class="form-control" placeholder="Search provider" (keyup)="onSearch($event,'provider')">
+             </div>
+        </div> 
+      </div>
+      
+      <div class="panel-scroll-body">
+      <div 
+      *ngFor="let provider of filteredProviders"  
+      class="form-check mt-15">
+        <label class="form-check-label" for="provider">{{provider}}</label>
+      </div>
+    </div>
+
+    </div>
+  </div>
+  </div>
+  <div class="col-md-4">
+    <div class="scorll-widget-box">
+    
+    <div class="white-panel">
+      <div class="panel-header">
+        <div class="row">
+            <div class="col-md-5">
+                <div class="form-check header">
+                    <label class="form-check-label" > Plan </label>
+                  </div>
+            </div>
+            <div class="col-md-7">
+                <input type="text" class="form-control" placeholder="Search Plan" (keyup)="onSearch($event,'plan')">
+             </div>
+        </div> 
+      </div>
+      
+      <div class="panel-scroll-body">
+      <div 
+      *ngFor="let plan of filteredPlans"  
+      class="form-check mt-15">
+        <label class="form-check-label" for="plan">{{plan}}</label>
+      </div>
+    </div>
+
+    </div>
+  </div>
+
+  </div>
+</div>

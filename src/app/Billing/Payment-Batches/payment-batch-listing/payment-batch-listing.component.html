@@ -1,0 +1,142 @@
+<div class="card-widget mb-15">
+  <div class="card-widget-header">
+       <div class="card-widget-heading"> 
+              <span><i class="ic_grain"></i> Payment Batches</span>
+              <div class="add-patient-dropdown">
+                      <a (click)="addEditOpenScreen('add',addEditPopup,null)"  placement="top" ngbTooltip="Add Payment Batch" class="ic_add_large"></a>
+              </div>
+              <app-search-options [defaultOptions]="defaultOptions"  [searchOptions]="searchOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+       </div>
+      <div class="pull-right">
+          <div class="patient-search pull-right">
+              <!--  -->
+              <form  (ngSubmit)="searchkeyword()">
+                  <input (keyup)="checkKeywordSearch($event)" autocomplete="off" type="text" class="form-control" name="batchSearchField" id="batchSearchField" aria-describedby="batchSearchField" placeholder="Search by Batch Number, Check Number, Check Date, Amount..." [(ngModel)]="batchSearchField" />
+                  <button (click)="clearKeywordSearch()" *ngIf="batchSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+                  <span aria-hidden="true"></span>
+                  </button>
+                  <button  class="btn patient-search-btn" type="submit"><i></i></button>
+                  <div class="clearfix"></div>
+              </form>
+          </div>
+          <div class="quick-nav-slider pull-right mt7">
+            <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+              <div class="quick-nav-slider-content bulk-action-menu">
+                <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+                    <li><a class="filter-icon exportas-excel" (click)="exportAsCSV()" placement="top" ngbTooltip="Export As Excel"></a></li>
+                </ul>
+              </div>
+          </div>
+      </div>
+    <div class="clearfix"></div>
+  </div>
+<div class="card-widget-body">
+  <!--  -->
+  <!-- [{name : 'planSearch',control : planSearch}] -->
+<app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch"  [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" (getAdvanceSearchFormValue)="getAdvanceSearchFormValue($event)" ></app-search-form>
+<div class="list batch-list mt-20">
+  <ul>
+      <li (click)="sortTable('payment_batch_number',order['payment_batch_number'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='payment_batch_number') , 'asc': (order[path[0]] == 1 && path[0]=='payment_batch_number')}">Batch Number</li>
+      <li (click)="sortTable('plan_name',order['plan_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='plan_name') , 'asc': (order[path[0]] == 1 && path[0]=='plan_name')}">Responsible</li>
+      <li (click)="sortTable('check_number',order['check_number'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='check_number') , 'asc': (order[path[0]] == 1 && path[0]=='check_number')}">Check Number</li>
+      <li (click)="sortTable('check_date',order['check_date'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='check_date') , 'asc': (order[path[0]] == 1 && path[0]=='check_date')}">Check Date</li>
+      <li (click)="sortTable('check_amount',order['check_amount'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='check_amount') , 'asc': (order[path[0]] == 1 && path[0]=='check_amount')}">Check Amount</li>
+      <li (click)="sortTable('batch_paid_amount',order['batch_paid_amount'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='batch_paid_amount') , 'asc': (order[path[0]] == 1 && path[0]=='batch_paid_amount')}">Batch Paid Amount</li>
+      <li (click)="sortTable('provider_payment_amount',order['provider_payment_amount'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='provider_payment_amount') , 'asc': (order[path[0]] == 1 && path[0]=='provider_payment_amount')}">Provider Amount</li>
+      <li (click)="sortTable('check_paid_amount',order['check_paid_amount'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='check_paid_amount') , 'asc': (order[path[0]] == 1 && path[0]=='check_paid_amount')}">Posted Amount</li>
+      <li (click)="sortTable('check_unpaid_amount',order['check_unpaid_amount'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='check_unpaid_amount') , 'asc': (order[path[0]] == 1 && path[0]=='check_unpaid_amount')}">Unposted Amount</li>
+      <li (click)="sortTable('batch_type',order['batch_type'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='batch_type') , 'asc': (order[path[0]] == 1 && path[0]=='batch_type')}">Batch Type</li>
+  </ul>
+</div>
+<div class="list-body batch-list-body list-body active" *ngFor="let batch of batchList | Sorting:path:order[path[0]]">
+  <a  (click)="selectedIndex=batch.id" 
+      [ngClass]="{'active':selectedIndex==batch.id}"
+      (dblclick)="selectItem(batch)">
+
+    <div>{{batch.payment_batch_number}}</div>
+    <div>{{batch.plan_name}}</div>
+    <div>{{batch.check_number}}</div>
+    <div>{{batch.check_date | _Date:'MM/dd/yyyy'}}</div>
+    <div>${{batch.check_amount}}</div>
+    <div>${{batch.batch_paid_amount}}</div>
+    <div>${{batch.provider_payment_amount? batch.provider_payment_amount : 0}}</div>
+    <div>${{batch.check_paid_amount}}</div>
+    <div>${{batch.check_unpaid_amount}}</div>
+    <div>{{batch.batch_type=='NON'?'Non Payment ERA':batch.batch_type}}
+      <span *ngIf="batch.attachment" class="fa fa-paperclip attachmentIcon"></span>
+    </div>
+</a>
+  
+  <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                  <li *ngIf="view == 'popup'"><a class="dropdown-item" (click)="selectItem(batch)"><i class="action-select"></i> Select</a></li>
+                  <li><a class="dropdown-item"(click)="addEditOpenScreen('edit',addEditPopup,batch)"><i class="action-edit"></i> Edit</a></li>
+                  <li *ngIf="allowedPracticeAndUser()"><a class="dropdown-item"  (click)="deletePaymentBatch(batch.id,deletePopup)"><i class="action-remove"></i> Remove</a></li>
+                  <li><a class="dropdown-item" (click)="viewEOBAttachments(viewEOBAttachmentsRef,batch.id)"><i
+                        class="fa fa-paperclip"></i>EOB Attachments</a></li>
+                </ul>
+            </li>
+        </ul>
+</div>
+
+</div>
+</div>
+<!-- Begin Pagination -->
+<div class="pagination-batch-listing" *ngIf="this.batchList.length > 0">
+  <ngb-pagination class="d-flex justify-content-center  mt-35 pagination" (pageChange)=loadBatchListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks"   aria-label="Default pagination"></ngb-pagination>
+  <div  *ngIf="this.isPaginationCounterEnabled" class="pagination-limit">
+    <label for="appointment_type_id">Rows Per Page</label>
+    <div class="ng-select-wrap">
+    <ng-select [clearable]="false" [searchable]="false" [ngModel]="this.pagination.limit" (change)="manualPageLimit($event)" id="appointment_type_id">
+      <ng-option value="10">10</ng-option>
+      <ng-option value="30">30</ng-option>
+      <ng-option value="50">50</ng-option>
+      <ng-option value="100">100</ng-option>
+    </ng-select>
+    </div>
+  </div>
+  <div class="pagination-number">
+      Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+  </div>
+</div>
+<!-- End Pagination -->
+
+<ng-template #deletePopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+      <h4 class="modal-title" id="specialty-modal-basic-title">Remove Payment Batch</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+          <span aria-hidden="true"></span>
+      </button>
+  </div>
+  <div class="sm-modal-body">
+      <span>Are you sure you want to remove the selected payment batch?</span>
+  </div>
+  <div class="modal-footer">
+      <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+      <button type="button" class="btn btn-default" (click)="c('')">No</button>
+  </div>
+</ng-template>
+<ng-template #addEditPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title"> {{popupSettings.id ? 'Edit' : 'Add' }} Payment Batch</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-add-payment-batch [view]="'popup'" [batchID]="popupSettings.id" (batchUpdated)="batchUpdated($event)" ></app-add-payment-batch>
+  </div>
+</ng-template>
+<ng-template #viewEOBAttachmentsRef let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">EOB Attachments</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-billing-documents-list [component]="'payment_batch'" [batch_id]="obAttachedBatchID" [view]="'popup'"></app-billing-documents-list>
+  </div>
+</ng-template>

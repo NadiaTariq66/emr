@@ -1,0 +1,48 @@
+.copay-payment-list-body a > div  {vertical-align: top;}
+.copay-payment-list > ul li:nth-child(1),.copay-payment-list-body a > div:nth-child(1){ width: 10%;}
+.copay-payment-list > ul li:nth-child(2),.copay-payment-list-body a > div:nth-child(2){ width: 10%;}
+.copay-payment-list > ul li:nth-child(3),.copay-payment-list-body a > div:nth-child(3){ width: 9%;}
+.copay-payment-list > ul li:nth-child(4),.copay-payment-list-body a > div:nth-child(4){ width: 9%;}
+.copay-payment-list > ul li:nth-child(5),.copay-payment-list-body a > div:nth-child(5){ width: 10%;}
+.copay-payment-list > ul li:nth-child(6),.copay-payment-list-body a > div:nth-child(6){ width: 11%;}
+.copay-payment-list > ul li:nth-child(7),.copay-payment-list-body a > div:nth-child(7){ width: 11%;}
+.copay-payment-list > ul li:nth-child(8),.copay-payment-list-body a > div:nth-child(8){ width: 10%;}
+.copay-payment-list > ul li:nth-child(9),.copay-payment-list-body a > div:nth-child(9){ width: 10%;}
+.copay-payment-list > ul li:nth-child(10),.copay-payment-list-body a > div:nth-child(10){ width: 10%;}
+
+.collapse-panel {
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    background-color: #FAFAFA;
+    font-size: 13px;
+    font-weight: 300;
+    padding: 10px 14px;
+    margin-left: 41px;
+    position: relative;
+}
+.collapse-grid-row{
+    display: table;
+    width: 100%;
+}
+.collapse-grid-cell{
+    display: table-cell;
+}
+.collapse-grid-row .collapse-grid-cell:nth-child(1) { width: 33%;}
+.collapse-grid-row .collapse-grid-cell:nth-child(2) { width: 33%;}
+.collapse-grid-row .collapse-grid-cell:nth-child(3) { width: 33%;}
+/* .collapse-grid-row .collapse-grid-cell:nth-child(4) { width: 25%;} */
+/* .collapse-grid-row .collapse-grid-cell:nth-child(5) { width: 20%;}
+.collapse-grid-row .collapse-grid-cell:nth-child(6) { width: 21%;} */
+
+
+div.capitalized{ text-transform: lowercase}    Make all letters lowercase
+div:first-letter {
+  text-transform: capitalize;        /* Make the first letters uppercase      */
+}
+
+.patient_parent_callapsible{
+    display: flex;
+}
+.patient_child_collapsible{
+    flex-grow: 1;
+}

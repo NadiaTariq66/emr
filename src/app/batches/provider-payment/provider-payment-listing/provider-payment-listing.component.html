@@ -1,0 +1,139 @@
+
+<div class="card-widget mb-15">
+  <div class="card-widget-header">
+          <i class="ic_grain"></i> {{isManualProviderPayment ? 'Provider' : 'Online Provider'}} Payment 
+          <div class="add-patient-dropdown">
+              <a *ngIf="isManualProviderPayment" (click)="addProviderPayment('add',null);" placement="top" ngbTooltip="Add Provider Payment"  class="ic_add_large"></a>
+              <app-online-payment-popup *ngIf="!isManualProviderPayment"
+              [view]="view" 
+              [paymentMethod]="'4'"
+              [amount]="1"
+              [payment_type]="'providerpayment'"
+              [parentComponentName]="'providerpayments'"
+              [location_id]="location_id"
+              (onlinePaidPaymentObject)="onlinePaidPaymentObject($event)"
+              ></app-online-payment-popup>
+          </div>
+          <app-search-options [searchOptions]="searchOptions" [defaultOptions]="defaultOptions" (dynamicForm)="getFormObject($event)"></app-search-options>
+
+          
+      <div class="pull-right">
+      <div class="patient-search pull-right">
+        <form (ngSubmit)="searchkeywordProviderPayment()">
+          <input (keyup)="checkKeywordSearch($event)" autocomplete="off" type="text" class="form-control" name="ProviderPaymentSearch" id="ProviderPaymentSearch" aria-describedby="ProviderPaymentSearch" placeholder="Search by Provider name,Insurance name, Amount..." [(ngModel)]="ProviderPaymentSearchField" />
+          <button (click)="clearKeywordSearch()" *ngIf="ProviderPaymentSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+                  <span aria-hidden="true"></span>
+          </button>
+          <button  class="btn patient-search-btn" type="submit"><i></i></button>
+          <div class="clearfix"></div>
+        </form>
+        
+
+      </div>
+      <div class="quick-nav-slider pull-right mt7">
+        <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected"
+          (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+        <div class="quick-nav-slider-content bulk-action-menu">
+          <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+            <li>
+             <a class="filter-icon remove" (click)="deleteProviderPayment()" placement="top" ngbTooltip="Delete Provider Payment"></a>
+            </li>
+          </ul>
+        </div>
+      </div>
+      </div>
+      <div class="clearfix"></div>
+      </div>
+<div class="card-widget-body">
+  <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" ></app-search-form>
+
+<div class="list provider-payment-list mt-20">
+    <ul>
+        <li class="checkbox-col">
+          <div class="form-check">
+            <input class="form-check-input" [checked]="isSelectAll" (click)="selectAll()" type="checkbox">
+            <span class="checkmark"></span>
+            <label class="form-check-label" for=""> </label>
+          </div>
+        </li>
+        <li (click)="sortTable('provider_name',order['provider_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='provider_name') , 'asc': (order[path[0]] == 1 && path[0]=='provider_name')}">Practice/Provider Name</li>
+        <li (click)="sortTable('plan_name',order['plan_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='plan_name') , 'asc': (order[path[0]] == 1 && path[0]=='plan_name')}">Insurance Name</li>
+        <li (click)="sortTable('amount_paid_debit',order['amount_paid_debit'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='amount_paid_debit') , 'asc': (order[path[0]] == 1 && path[0]=='amount_paid_debit')}">Amount</li>
+        <li (click)="sortTable('payment_date',order['payment_date'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='payment_date') , 'asc': (order[path[0]] == 1 && path[0]=='payment_date')}">Payment Date</li>
+        <li (click)="sortTable('payment_type_text',order['payment_type_text'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='payment_type_text') , 'asc': (order[path[0]] == 1 && path[0]=='payment_type_text')}">Payment Method</li>
+
+    </ul>
+</div>
+<div class="list-body provider-payment-list-body active" *ngFor="let providerPayment of providerPaymentsList | Sorting:path:order[path[0]];let i=index">
+    <a (click)="selectedIndex=providerPayment.id" [ngClass]="{'active':selectedIndex==providerPayment.id}">
+      <div class="checkbox-col">
+        <div class="form-check">
+          <input class="form-check-input" [checked]="providerPayment.selected" type="checkbox" (click)="selectProviderPayments(providerPayment,$event)">
+          <span class="checkmark"></span>
+          <label class="form-check-label" for=""></label>
+        </div>
+      </div>
+      <div>{{ providerPayment.provider_name == null ? providerPayment.practice_name : providerPayment.provider_name  }}</div>
+      <div>{{ providerPayment.plan_name }}</div>
+      <div amountFormat [amount]=providerPayment.amount></div>
+      <div>{{ providerPayment.payment_date | _Date:'MM/dd/yyyy' }}</div>
+      <div placement="top" [ngbTooltip]="providerPayment.check_number ? 'Check Number: ' +providerPayment.check_number : ''">{{ providerPayment.payment_type_text}}</div>
+    </a>    
+    <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+            <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+              <li *ngIf="isManualProviderPayment && ((providerPayment['omni_paid']=='0' || providerPayment['omni_paid']==false) && (!providerPayment['transaction_set_id'] || providerPayment['transaction_set_id']<=0 )) "><a class="dropdown-item" (click)="addProviderPayment('edit',providerPayment);"  >
+                <i class="action-edit"></i> Edit</a>
+              </li>
+              <li *ngIf="isManualProviderPayment && ((providerPayment['omni_paid']=='1' || providerPayment['omni_paid']==true) || (providerPayment['omni_paid']==true || providerPayment['transaction_set_id']>0 ))"><a class="dropdown-item" (click)="addProviderPayment('edit',providerPayment);"  >
+                <i class="fa fa-eye"></i> View</a>
+              </li>
+              <li *ngIf="!providerPayment.transaction_set_id || providerPayment.transaction_set_id==0">
+                <app-copay-and-advance-invoice-popup [type]="'dropdownMenu'" [currentPayment]="providerPayment" [componentName]="'providerpayments'"></app-copay-and-advance-invoice-popup>
+              </li>
+              <li *ngIf="providerPayment.transaction_set_id && providerPayment.transaction_set_id>0"><a class="dropdown-item" (click)="viewEOBDetail(viewEOBModal,providerPayment.transaction_set_id)"><i class="fa fa-eye"></i>View EOB</a></li>
+              <li *ngIf="providerPayment.era_file_id && providerPayment.era_file_id>0"><a class="dropdown-item" (click)="viewFile(providerPayment.era_file_id,viewFilePopup)" ><i class="action-view-file"></i>View 835</a></li>
+              <li><a class="dropdown-item" (click)="deleteProviderPayment(providerPayment.id,deleteProviderPaymentPopup)"><i class=" action-remove"></i>Remove</a></li>
+            </ul>
+        </li>
+    </ul>
+</div>
+</div>
+<div class="clearfix"></div>
+<div class="pagination-listing" *ngIf="this.providerPaymentsList.length!=0">
+  <ngb-pagination class="d-flex justify-content-center" (pageChange)=changeListingPage($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+  <div class="pagination-counter">Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}</div>
+</div>
+<ng-template #viewEOBModal let-c="close">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Explanation of Benefits</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-eob-detail [InputParameters]="eobParameters"></app-eob-detail>
+  </div>
+</ng-template>
+<ng-template #viewFilePopup let-c="close" let-d="dismiss">
+  <app-view-edi-file [popupSettings]="popupSettings"></app-view-edi-file>
+</ng-template>
+<ng-template #deleteProviderPaymentPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">Remove Provider Payment</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="sm-modal-body">
+    <span>Are you sure you want to remove the selected Provider Payment?</span>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+    <button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+  </div>
+</ng-template>
+
+
+

@@ -1,0 +1,59 @@
+<div class="card-widget mt-15 mb-15">
+  <div class="card-widget-header">
+      <span *ngIf="valueCodeID && valueCodeID!=''"><i class="ic_grain" ></i> Edit Value Code</span>
+      <span *ngIf="!valueCodeID"><i class="ic_grain" ></i> Add Value Code</span>
+  <div class="pull-right" *ngIf="popupSettings && popupSettings.view =='template'">
+      <button type="button" class="close-gray" aria-label="Close" (click)="closeValueCodes()">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+  <div class="card-widget-body">
+		<form class="needs-validation" novalidate="" [formGroup]="valueCodesForm" (submit)="saveValueCodes()">
+            <div class="form-row">
+              <div class="form-group col-md-2 mb-3">
+                <label>Value Code</label>
+                <span class="fieldRequired">*</span>
+                <input formControlName="code" [patterns]="alphaNumericPatterns" mask="L*" maxlength="2" type="text" class="form-control" id="code" placeholder="Enter Value Code" [ngClass]="{ 'is-invalid': formSubmitted && valueCodesForm.controls['code'].status=='INVALID' }">
+               
+                <div class="invalid-feedback">
+                  <span *ngIf="valueCodesForm.controls['code']?.errors?.required">Value code is required.</span>
+                  <span *ngIf="valueCodesForm.controls['code']?.errors?.maxlength">Value code length is invalid</span>
+                </div>
+              </div>
+              <div class="form-group col-md-3 mb-3">
+                <label>Value Code Description</label>
+                <input formControlName="description" type="text" class="form-control" id="description" placeholder="Enter Description"  [ngClass]="{ 'is-invalid': formSubmitted && valueCodesForm.controls['description'].status=='INVALID' }">
+              </div>
+              
+              <div class="form-group col-md-2 mb-3">
+                <label>Amount</label>
+                <input formControlName="amount" type="number" class="form-control" id="amount" placeholder="Enter Amount"  [ngClass]="{ 'is-invalid': formSubmitted && valueCodesForm.controls['amount'].status=='INVALID' }">
+              </div>
+              <div class="col-md-1">
+	              <div class="form-check mt33">
+	              	<input formControlName="is_active" class="form-check-input" id="" type="checkbox" >
+                  <span class="checkmark"></span>
+	              	<label class="form-check-label" for=""> Active </label>
+	              </div>
+          	  </div>
+            </div>
+            <!-- <div class="form-row">
+              <div class="form-group col-md-3 mb-3">
+                <label>Amount</label>
+                <input formControlName="amount" type="number" class="form-control" id="amount" placeholder="Enter Amount"  [ngClass]="{ 'is-invalid': formSubmitted && valueCodesForm.controls['amount'].status=='INVALID' }">
+              </div>
+              <div class="col-md-1">
+	              <div class="form-check mt33">
+	              	<input formControlName="is_active" class="form-check-input" id="" type="checkbox" >
+                  <span class="checkmark"></span>
+	              	<label class="form-check-label" for=""> Active </label>
+	              </div>
+          	  </div>
+            </div> -->
+
+            <div class="text-right mt-15"><button class="btn-normal btn-primary" type="submit">Save</button></div>
+
+          </form>
+	  </div>
+  </div>

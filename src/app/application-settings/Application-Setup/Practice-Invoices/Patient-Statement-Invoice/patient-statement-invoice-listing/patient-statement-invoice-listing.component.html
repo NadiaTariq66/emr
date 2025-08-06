@@ -1,0 +1,63 @@
+<div class="card-widget mb-15">
+  <div class="card-widget-header">
+      <div class="card-widget-heading">
+          <span><i class="ic_grain"></i> Statement Invoices</span>
+          <app-search-options [searchOptions]="searchOptions" [defaultOptions]="defaultOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+      </div>
+      <div class="pull-right">
+        <div class="patient-search pull-right">
+            <form (ngSubmit)="searchKeywordPatientStatementInvoices(true)">
+                  <input (keyup)="checkKeywordSearch($event)" type="text" class="form-control" name="patientStatementSearch" id="patientStatementSearch" aria-describedby="patientStatementSearch" placeholder="Search by Invoice Number" [(ngModel)]="patientStatementSearchField" />
+                  <button (click)="clearKeywordSearch()" *ngIf="patientStatementSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+                          <span aria-hidden="true"></span>
+                  </button>
+                  <button  class="btn patient-search-btn" type="submit"><i></i></button>
+                  <div class="clearfix"></div>
+            </form>
+          </div>
+      </div>
+    <div class="clearfix"></div>
+  </div>
+  <div class="card-widget-body">
+      <app-search-form [formData]="searchForm"  [defaultSearch]="defaultSearch"  [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" ></app-search-form>
+      <div class="list patient-statement-invoice-list mt-20">
+        <ul>
+            <li (click)="sortTable('invoice_date',order['invoice_date'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='invoice_date') , 'asc': (order[path[0]] == 1 && path[0]=='invoice_date')}" >Invoice Date</li>
+            <li (click)="sortTable('invoice_amount',order['invoice_amount'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='invoice_amount') , 'asc': (order[path[0]] == 1 && path[0]=='invoice_amount')}" >Invoice Amount</li>
+            <li (click)="sortTable('invoice_number',order['invoice_number'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='invoice_number') , 'asc': (order[path[0]] == 1 && path[0]=='invoice_number')}" >Invoice Number</li>
+            <li (click)="sortTable('Invoice_Statment_Count',order['Invoice_Statment_Count'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='Invoice_Statment_Count') , 'asc': (order[path[0]] == 1 && path[0]=='Invoice_Statment_Count')}" >Invoice Statement Count</li>
+            <li (click)="sortTable('Invoice_Page_No',order['Invoice_Page_No'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='Invoice_Page_No') , 'asc': (order[path[0]] == 1 && path[0]=='Invoice_Page_No')}" >No. of Pages</li>            
+        </ul>
+      </div>
+      <div *ngFor="let psInvoice of patientStatementInvoiceList | Sorting:path:order[path[0]] ; let i = index; "  class="list-body patient-statement-invoice-list-body list-body active">
+        <a (click)="selectedIndex=psInvoice.id" [ngClass]="{'active':selectedIndex==psInvoice.id}">
+              <div> {{ psInvoice.invoice_date | _Date:'MM/dd/yyyy'}}</div>
+              <div> ${{ psInvoice.invoice_amount }}</div>
+              <div>{{ psInvoice.invoice_number }}</div>
+              <div>{{ psInvoice.Invoice_Statment_Count}} </div>
+              <div>{{ psInvoice.Invoice_Page_No }}</div>
+                <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+                  <li class="nav-item dropdown">
+                      <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                      <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                        <li><a class="dropdown-item" (click)="viewPatientStatementInvoice(psInvoice);"><i class="fa fa-eye"></i> View Detail</a></li>
+                      </ul>
+                  </li>
+                </ul>
+          </a>
+      </div>
+
+  </div>
+</div>
+<!-- Begin Pagination -->
+<div class="pagination-listing" *ngIf="this.patientStatementInvoiceList.length!=0">
+    <ngb-pagination class="d-flex justify-content-center" (pageChange)=loadPatientStatementInvoiceListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks"   aria-label="Default pagination"></ngb-pagination>
+    <div class="pagination-counter">
+        Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+    </div>
+</div>
+<!-- End Pagination -->
+
+
+
+

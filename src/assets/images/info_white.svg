@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="20px" height="20px" viewBox="0 0 20 20" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 52.2 (67145) - http://www.bohemiancoding.com/sketch -->
+    <title>plus_circle [#1427]</title>
+    <desc>Created with Sketch.</desc>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="patient_profile-scroll-position" transform="translate(-1108.000000, -217.000000)" fill="#FFFFFF">
+            <g id="Alert" transform="translate(1098.000000, 197.000000)">
+                <path d="M21,25.007 L21,32.007 C21,32.559 20.552,33.007 20,33.007 C19.448,33.007 19,32.559 19,32.007 L19,25.007 C19,24.455 19.448,24.007 20,24.007 C20.552,24.007 21,24.455 21,25.007 L21,25.007 Z M21,35.007 C21,35.559 20.552,36.007 20,36.007 C19.448,36.007 19,35.559 19,35.007 C19,34.455 19.448,34.007 20,34.007 C20.552,34.007 21,34.455 21,35.007 L21,35.007 Z M20,38 C15.589,38 12,34.411 12,30 C12,25.589 15.589,22 20,22 C24.411,22 28,25.589 28,30 C28,34.411 24.411,38 20,38 M20,20 C14.477,20 10,24.477 10,30 C10,35.523 14.477,40 20,40 C25.523,40 30,35.523 30,30 C30,24.477 25.523,20 20,20" id="plus_circle-[#1427]"></path>
+            </g>
+        </g>
+    </g>
+</svg>

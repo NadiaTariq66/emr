@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="60px" height="61px" viewBox="0 0 60 61" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 51.2 (57519) - http://www.bohemiancoding.com/sketch -->
+    <title>Group</title>
+    <desc>Created with Sketch.</desc>
+    <defs></defs>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="tree_menu_step_2" transform="translate(0.000000, -61.000000)">
+            <g id="show_side_bar_menu" transform="translate(-1.000000, 0.000000)">
+                <g id="appointment-copy" transform="translate(0.000000, 61.000000)">
+                    <g id="Group">
+                        <rect id="Rectangle-3-Copy" fill="#14BD7D" x="0" y="0" width="61" height="61"></rect>
+                        <g id="ic_date_range" transform="translate(19.000000, 19.000000)"></g>
+                        <polygon id="Bounds" points="19 19 43 19 43 43 19 43"></polygon>
+                        <path d="M39,29 L23,29 L23,25.971 C23,25.435 23.435,25 23.971,25 L25,25 L25,27 L27,27 L27,25 L35,25 L35,27 L37,27 L37,25 L38,25 C38.552,25 39,25.448 39,26 L39,29 Z M39,38 C39,38.55 38.55,39 38,39 L24,39 C23.448,39 23,38.552 23,38 L23,31 L39,31 L39,38 Z M21.0638978,38.761 C21.0638978,39.865 22.0213658,41 23.1236022,41 L39.0980431,41 C40.201278,41 41,39.979 41,38.761 C41,38.372 40.9680511,26.36 40.9680511,25.708 C40.9680511,23.626 40.6875,23 36.9744409,23 L36.9744409,21 L34.9776358,21 L34.9776358,23 L26.9904153,23 L26.9904153,21 L24.9936102,21 L24.9936102,23 L22.9968051,23 C21.8985623,23 21,23.9 21,25 L21.0638978,38.761 Z" id="calendar-[#1322]-copy-2" fill="#FFFFFF"></path>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

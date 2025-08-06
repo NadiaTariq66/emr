@@ -1,0 +1,6 @@
+.practice-list > ul li:nth-child(1), .practice-list-body a div:nth-child(1){width: 20%;}
+.practice-list > ul li:nth-child(2), .practice-list-body a div:nth-child(2){width: 20%;}
+.practice-list > ul li:nth-child(3), .practice-list-body a div:nth-child(3){width: 10%;}
+.practice-list > ul li:nth-child(4), .practice-list-body a div:nth-child(4){width: 10%;}
+.practice-list > ul li:nth-child(5), .practice-list-body a div:nth-child(5){width: 15%;}
+.practice-list > ul li:nth-child(6), .practice-list-body a div:nth-child(6){width: 25%;}

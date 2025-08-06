@@ -1,0 +1,159 @@
+<form [formGroup]="incomeDetailForm" >
+  <div class="row">
+      <div class="col-md-12">
+        <div class="topForm">
+            <div class="form-row">
+                <div class="col-md-3 mb-3">
+                  <label>Annual Family Income : </label>
+                  <label class="mb-0"><span class="pl-3">{{formDetail.annual_total_value.value | currency}}</span></label>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <label>No. of Family Members : </label>
+                  <label class="mb-0"><span class="pl-3"> {{formDetail.family_size.value}}</span></label>
+                </div>
+                <div class="col-md-3 mb-3 form-check">
+                  <input class="form-check-input"  type="checkbox" id="apply_slidingscale" formControlName="apply_slidingscale" >
+                  <span class="checkmark"></span>
+                  <label class="form-check-label ml-3" for="apply_slidingscale">Apply Sliding Scale</label>
+                </div>
+            </div>
+            <div *ngIf="formDetail.apply_slidingscale.value" class="form-row">
+              <div class="col-md-3 mb-3">
+                <label>Poverty Level : </label>
+                <label class="mb-0"><span class="pl-3" amountFormat [amount]=formDetail.poverty_level_amount.value></span></label>
+              </div>
+              <div class="col-md-3 mb-3">
+                <label>Percent Poverty  : </label>
+                <label class="mb-0"><span class="pl-3">{{ formDetail.poverty_percent.value? formDetail.poverty_percent.value : 0 }}</span></label>
+              </div>
+              <div class="col-md-3 mb-3" *ngIf="formDetail.percent_pay.value">
+                <label>Percent Pay  : </label>
+                <label class="mb-0"><span class="pl-3">{{ formDetail.percent_pay.value }} %</span></label>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="col-md-3 mb-3" *ngFor="let scale of formDetail.all_scales.value">
+                <span class="fs-12">{{scale.title}}</span><br>
+                <label>({{scale.label}}) </label> 
+                <label class="pl-2"> {{scale.selected_mode | RemoveUnderscoreMakeCapitals:true}}: </label>
+                <label class="pl-3" amountFormat [amount]=scale.fixed_amount></label>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="col-md-3 mb-3">
+                <label>Source of Verification </label>
+                <ng-select [clearable]="false"  class="custom" placeholder="Choose.." [searchable]="false" formControlName="verification_source">
+                  <ng-option value="">Choose..</ng-option>
+                  <ng-option [value]="item.slug" *ngFor="let item of SourceVerificationList">{{item.title}}</ng-option>
+              </ng-select>
+              </div>
+              <div class="col-md-3 mb-3">
+                <label>Verification Date</label>
+                <input (click)="verification_date.toggle();"  formControlName="verification_date" ngbDatepicker #verification_date="ngbDatepicker" type="text" class="form-control" id="verification_date" placeholder="MM/DD/YYYY" >
+              </div>
+              <div class="col-md-2 mt-h4">
+                <label class="lbl-all pull-left mt-1" for="lblfilterwhitch">Gross Income</label>
+                <div class="btn-radio pull-left">
+                  <label class="switch" [ngClass]="{ 'right' : formDetail.gross_income.value, 'left' : !formDetail.gross_income.value }" >
+                    <input id="lblfilterwhitch" formControlName="gross_income" (change)="onToggleChange($event)" name="lblfilterwhitch" type="checkbox">
+                    <span class="slider round"></span>
+                  </label>
+                </div>
+              </div>
+              <div class="col-md-3 mb-3 form-check mt33">
+                <input class="form-check-input"  type="checkbox" id="addUpdateIncomeFlag" [(ngModel)]="addUpdateIncomeFlag" [ngModelOptions]="{standalone: true}" (change)="onChangeAddUpdateIncome($event)">
+                <span class="checkmark"></span>
+                <label class="form-check-label ml-3" for="apply_slidingscale">Disable Add/Update Income</label>
+              </div>
+            </div>
+        </div>
+      </div>
+  </div>
+</form>
+<div *ngIf="!this.form.verified" class="row bg-text text-white mb-3 mt-2 center-align">
+  <!-- <p class="bg-warning text-danger" ng-if="!Patient.familyIncome.verified &amp;&amp; Patient.parent_view!='patient_registration'"> -->
+    Please verify current income for all members for the year {{FullYear}}.
+    <!-- </p> -->
+</div>
+<form [formGroup]="incomeForm" >
+  <div class="row">
+      <div class="col-md-12">
+              <div class="topForm">
+                      <div class="form-row">
+                        <div *ngIf="this.formDetail.gross_income.value==false" class="col-md-3 mb-3">
+                          <label for="patient_family_id">Family Member</label>
+                          <span class="fieldRequired">*</span>
+                          <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && this.form.patient_family_id.status=='INVALID' }">  
+                              <ng-select name="patient_family_id" [compareWith]="compareFamilyMember" [clearable]="false"  class="custom" placeholder="Choose.." id="patient_family_id" [searchable]="false" formControlName="patient_family_id" [ngClass]="{ 'is-invalid': formSubmitted && this.form.patient_family_id.status=='INVALID' }">
+                                  <ng-option [value]="member.patient_family_id" *ngFor="let member of FamilyMembersList">{{member.name}}</ng-option>
+                                </ng-select> 
+                                <div class="invalid-feedback">
+                                  Family Member is required.
+                                </div>
+                          </div>
+                        </div>
+                        <div *ngIf="this.formDetail.gross_income.value==true" class="col-md-3 mb-3">
+                          <label for="family_members_count">Total Family Member</label>
+                          <span class="fieldRequired">*</span>
+                          <input formControlName="family_members_count" [dropSpecialCharacters]="true"  mask="00*"  [patterns]="customPatterns"
+                          type="text" class="form-control" id="family_members_count" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && this.form.family_members_count.status=='INVALID' }">
+                          <div class="invalid-feedback"z>
+                            Total Family Member is required
+                          </div>
+                        </div>
+
+                        <div class="col-md-3 mb-3">
+                          <label for="income">{{ incomeTitle }}</label>
+                          <span class="fieldRequired">*</span>
+                          <input formControlName="income"
+                          [dropSpecialCharacters]="false" specialCharacters="['.','-']"  mask="09*.99"  [patterns]="customPatterns"
+                          type="text" class="form-control" id="income" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && this.form.income.status=='INVALID' }">
+                          <div class="invalid-feedback">
+                            <span *ngIf="this.form.income.hasError('required')">{{incomeTitle}}  is required</span>
+                            <span *ngIf="!this.form.income.hasError('required') && this.form.income.hasError('min')">{{incomeTitle}} Min. value must be $5</span>
+                          </div>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                          <label for="title">Period</label>
+                          <span class="fieldRequired">*</span>
+                            <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && this.form.period.status=='INVALID' }">       
+                              <ng-select [clearable]="false"  class="custom" placeholder="Choose.." [searchable]="false" formControlName="period" [ngClass]="{ 'is-invalid': formSubmitted && this.form.period.status=='INVALID' }">
+                                  <ng-option value="">Choose..</ng-option>
+                                  <ng-option [value]="period.slug" *ngFor="let period of  PeriodsList">{{period.title}}</ng-option>
+                              </ng-select>
+                              <div class="invalid-feedback">
+                                Period is required.
+                              </div>
+                            </div>
+                        </div>
+                      </div>
+                        <div class="form-row">
+                           <div class="col-md-3 mb-3">
+                              <label for="dob">Effective From</label>
+                              <span class="fieldRequired">*</span>
+                              <input type="text" (dateSelect)="onDateSelect($event)" name="effective_from" formControlName="effective_from" class="form-control" (click)="incomeVerificationFrom.toggle();" ngbDatepicker #incomeVerificationFrom="ngbDatepicker" id="effective_from" placeholder="MM/DD/YYYY" [ngClass]="{ 'is-invalid': formSubmitted && this.form.effective_from.status=='INVALID' }">
+                              <div class="invalid-feedback">
+                                <span *ngIf="this.form.effective_from.errors?.required">Effective From is required.</span>
+                                <span *ngIf="this.form.effective_from.errors?.ngbDate">Effective From is invalid.</span>
+                              </div>
+                           </div>
+                           <div class="col-md-3 mb-3">
+                            <label for="dob">Effective To</label>
+                            <input type="text" [minDate]="incomeForm.controls['effective_from'].value" (dateSelect)="onDateSelect($event)" name="effective_to" formControlName="effective_to" class="form-control" (click)="incomeVerificationTo.toggle();" ngbDatepicker #incomeVerificationTo="ngbDatepicker" id="effective_to" placeholder="MM/DD/YYYY" [ngClass]="{ 'is-invalid': formSubmitted && this.form.effective_to.status=='INVALID' }">
+                            <div class="invalid-feedback">
+                              <span *ngIf="this.form.effective_to.errors?.ngbDate">Effective To is invalid.</span>
+                            </div>
+                          </div>
+                          <div *ngIf="formDetail.gross_income.value==false" class="col-md-3 mb-3">
+                            <label for="firstName">Employer</label>
+                            <input formControlName="employer" type="text" class="form-control" id="employer" placeholder="Type Here..">
+                          </div>
+                        </div>
+              </div>
+              <div class="text-right mt-20">
+                  <button class="btn-normal btn-default" type="button" (click)="resetForm();">Reset</button>
+                  <button class="btn-normal btn-primary" type="button" (click)="saveIncome();">Save</button>
+              </div>
+      </div>
+  </div>
+</form>

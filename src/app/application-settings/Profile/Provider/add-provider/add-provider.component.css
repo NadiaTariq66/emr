@@ -1,0 +1,31 @@
+.box-list{margin: 0 0 10px; position: relative;}
+.box-list-left{float: left;margin-right: 10px}
+.box-list-left img{width: 50px;height: 50px;}
+.box-list-right{float: right;width: 80%}
+.box-list-right h4{font-size: 14px;font-weight: 500;margin: 0;padding-right: 20px;}
+.box-list-right p{font-size: 12px;font-weight: 300;margin: 0}
+.close-icon{
+	background: url(../../../../../assets/images/close-gray.svg) no-repeat scroll 0 0 transparent; 
+    width: 15px;
+    height: 15px;
+    background-size: 100%;
+    position: absolute;
+    right: 0;
+    border: none;
+    box-shadow: none;
+    top: 0;
+}
+.sm-box-list{border: 1px solid #ccc;border-top: none;padding: 10px;margin: 0}
+
+
+.box-list:after, .box-list:before{
+    display: table;
+    content: " ";
+}
+.box-list:after{clear: both;}
+.lookup-loader{
+    margin-top: 3px;
+
+}
+
+  

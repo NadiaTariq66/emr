@@ -1,0 +1,41 @@
+.missing-responses-list > ul li:nth-child(1), .missing-responses-list-body a > div:nth-child(1){ width: 20%;}
+.missing-responses-list > ul li:nth-child(2), .missing-responses-list-body a > div:nth-child(2){ width: 23%;}
+.missing-responses-list > ul li:nth-child(3), .missing-responses-list-body a > div:nth-child(3){ width: 15%;}
+.missing-responses-list > ul li:nth-child(4), .missing-responses-list-body a > div:nth-child(4){ width: 16%;}
+.missing-responses-list > ul li:nth-child(5), .missing-responses-list-body a > div:nth-child(5){ width: 17%;}
+.missing-responses-list > ul li:nth-child(6), .missing-responses-list-body a > div:nth-child(6){ width: 13%;}
+.missing-responses-list > ul li:nth-child(7), .missing-responses-list-body a > div:nth-child(7){ width: 13%;}
+
+/* IF isDental Enabled */
+
+.missing-responses-list.isDentalEnabled > ul li:nth-child(2), .missing-responses-list-body.isDentalEnabled a div:nth-child(2){width: 15%;}
+.missing-responses-list.isDentalEnabled > ul li:nth-child(6), .missing-responses-list-body.isDentalEnabled a div:nth-child(6){width: 11%;}
+.missing-responses-list.isDentalEnabled > ul li:nth-child(4), .missing-responses-list-body.isDentalEnabled a div:nth-child(4){width: 16%;}
+.missing-responses-list.isDentalEnabled > ul li:nth-child(7), .missing-responses-list-body.isDentalEnabled a div:nth-child(7){width: 12%;}
+.missing-responses-list.isDentalEnabled > ul li:nth-child(8), .missing-responses-list-body.isDentalEnabled a div:nth-child(8){width: 15%;}
+.info-icon {
+    color: orange;
+    padding-left: 10px;
+    font-size: 16px;
+}
+.pagination-missing-listing{
+    position: relative;
+    display: flex;
+    justify-content: center;
+}
+.pagination-missing-listing .pagination{
+    margin-right: 44px;
+}
+.pagination-missing-listing .pagination-number{
+    position: absolute;
+    right: 0;
+    top: 40px;
+    font-size: 12px;
+    color: #434343;
+  }
+.pagination-missing-listing .pagination-limit{
+    margin-top: 10px;
+    font-size: 12px;
+    width: 100px;
+    color: #434343;
+}

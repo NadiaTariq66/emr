@@ -1,0 +1,87 @@
+<a (click)="openPreviousBalancePopup(previousBalancePopup)">
+  <i ngbTooltip="Previous Balances" placement="top" class="filter-icon copay-payment"></i>
+</a>
+<ng-template #previousBalancePopup let-c="close"  >
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Patient Previous Balances</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+    <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body"  >
+    <div class="previousBalanceWrapper" >
+    <div class="list previous-balance-list mt-20">
+        <ul>
+            <li (click)="sortTable('patient_name',order['patient_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='patient_name') , 'asc': (order[path[0]] == 1 && path[0]=='patient_name')}">Patient Name</li>
+            <li (click)="sortTable('mrn',order['mrn'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='mrn') , 'asc': (order[path[0]] == 1 && path[0]=='mrn')}">MRN</li>
+            <li (click)="sortTable('debit_amount',order['debit_amount'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='debit_amount') , 'asc': (order[path[0]] == 1 && path[0]=='debit_amount')}">Debit Amount</li>
+            <li>Debit Balance</li>
+            <li>Settle Debit</li>
+            <li (click)="sortTable('credit_amount',order['credit_amount'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='credit_amount') , 'asc': (order[path[0]] == 1 && path[0]=='credit_amount')}">Credit Amount</li>
+            <li>Credit Balance</li>
+            <li>Settle Credit</li>
+            <li>Action</li>
+            
+            
+        </ul>
+    </div>
+    
+    <div *ngIf="patientPreviousBalanceList.length<=0" class="emptyData">
+      <span>
+          No data exist.
+      </span>
+    </div>
+    <ng-container [formGroup]="debitCreditForm" *ngIf="patientPreviousBalanceList.length>0">
+      <ng-container formArrayName="debitCreditBalances">
+        <div class="list-body previous-balance-list-body list-body active" *ngFor="let balance of patientPreviousBalanceList | Sorting:path:order[path[0]] ; let i = index;" >
+          <a  (click)="selectedIndex=balance.id" [ngClass]="{'active':selectedIndex==balance.id}" [formGroupName] = "i" >
+            <div>
+              <div class="row">
+                <div class="col-sm-1" >
+                    <a *ngIf="balance.child && balance.child.length>0"  class="collapse-link" [ngClass]="{'ic-sm-plus':(collapsible[i]==false||!collapsible[i]),'ic-sm-minus':collapsible[i]==true}"  (click)="collapsible[i] = !collapsible[i]"></a>
+                </div>
+                <div class="col" fullNameDirective [fullName]="balance.full_name">{{balance.patient_name}}</div>
+              </div>
+            </div>
+            <div>{{balance.mrn}}</div>
+            <div>{{balance.debit_amount | currency}}</div>
+            <div>{{getBalance('debit',balance,i)}}</div>
+            <div>
+              <input mask="0*.00" [dropSpecialCharacters]="false" specialCharacters="['.']" class="form-control" formControlName="debit_settle" [ngClass]="{'is-invalid':this.formSubmitted[i] && this.debitCreditControlsArr.at(i).get('debit_settle').status == 'INVALID'}">
+              <div class="invalid-feedback">
+                <span *ngIf="this.debitCreditControlsArr.at(i).get('debit_settle').hasError('min')">Debit settle must be greater than $0</span>
+                <span *ngIf="this.debitCreditControlsArr.at(i).get('debit_settle').hasError('max')">Debit settle must be less than equal to ${{balance.debit_balance}}</span>
+              </div>
+            </div>
+            <div>{{balance.credit_amount | currency}}</div>
+            <div>{{getBalance('credit',balance,i)}}</div>
+            <div>
+              <input mask="0*.00" [dropSpecialCharacters]="false" specialCharacters="['.']" class="form-control" formControlName="credit_settle" [ngClass]="{'is-invalid':this.formSubmitted[i] && this.debitCreditControlsArr.at(i).get('credit_settle').status == 'INVALID'}">
+              <div class="invalid-feedback">
+                <span *ngIf="this.debitCreditControlsArr.at(i).get('credit_settle').hasError('min')">Credit settle must be greater than $0</span>
+                <span *ngIf="this.debitCreditControlsArr.at(i).get('credit_settle').hasError('max')">Credit settle must be less than equal to ${{balance.credit_balance}}</span>
+              </div>
+            </div>
+            <div><button class="btn btn-primary"  [ngClass]="{'disabled': this.debitCreditControlsArr.at(i).status == 'DISABLED'}" (click)="savePreviousBalance(i)">Save</button></div>
+          </a>
+          <ng-container  *ngIf="(collapsible[i]==true)">
+            <div class="collapse-panel mb-2 mt-2" *ngFor="let child of balance.child">
+              <div class="collapse-grid-row">
+                <div class="collapse-grid-cell">Created at: {{child.created | _Date:'MM/dd/yyyy hh:mm a'}}</div>
+                <div class="collapse-grid-cell">Debit Settled: {{child.debit_settle | currency}}</div>
+                <div class="collapse-grid-cell">Credit Settled: {{child.credit_settle | currency}}</div>
+                <div class="collapse-grid-cell">Settled by: {{child.user_name}}</div>
+              </div>
+            </div>
+          </ng-container>
+        </div>
+      </ng-container>
+    </ng-container>
+    <div class="clearfix"></div>
+<div class="pagination-listing mt-4" *ngIf="this.patientPreviousBalanceList.length!=0">
+  <ngb-pagination class="d-flex justify-content-center" (pageChange)=changeListingPage($event,previousBalancePopup) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+  <div class="pagination-counter">Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}</div>
+</div>
+  </div>
+  </div>
+  </ng-template>

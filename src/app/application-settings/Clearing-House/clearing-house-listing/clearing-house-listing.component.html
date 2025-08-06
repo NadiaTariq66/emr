@@ -1,0 +1,63 @@
+
+<div class="card-widget mb-15">
+  <div class="card-widget-header">
+      <i class="ic_grain"></i> Clearing Houses
+      <div class="add-patient-dropdown">
+        <a placement="top" ngbTooltip="Add Clearing House" (click)="addClearingHouse()"  class="ic_add_large"></a>
+      </div>
+    <div class="clearfix"></div>
+    </div>
+<div class="card-widget-body">
+
+  <div class="list clearing-house-list mt-20">
+    <ul>
+      <li (click)="sortTable('short_name',order['short_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='short_name') , 'asc': (order[path[0]] == 1 && path[0]=='short_name')}">Short Name</li>
+      <li (click)="sortTable('billing_site_id',order['billing_site_id'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='billing_site_id') , 'asc': (order[path[0]] == 1 && path[0]=='billing_site_id')}">Site ID</li>
+      <li (click)="sortTable('is_default',order['is_default'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='is_default') , 'asc': (order[path[0]] == 1 && path[0]=='is_default')}">Default</li>
+      <li (click)="sortTable('is_active',order['is_active'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='is_active') , 'asc': (order[path[0]] == 1 && path[0]=='is_active')}">Status</li>
+    </ul>
+  </div>
+  <div class="list-body clearing-house-list-body list-body active" *ngFor="let clearingHouse of clearingHouseList | Sorting:path:order[path[0]]">
+    <a>
+      <div>{{clearingHouse.short_name}}</div>
+      <div>{{clearingHouse.billing_site_id}}</div>
+      <div *ngIf="clearingHouse.is_default==true"><span class="status-icon active"></span> Yes</div>
+      <div *ngIf="clearingHouse.is_default==false"><span class="status-icon"></span> No</div>
+      
+      <div *ngIf="clearingHouse.is_active==true"><span class="status-icon active"></span> Active</div>
+      <div *ngIf="clearingHouse.is_active==false"><span class="status-icon"></span> Inactive</div>
+
+    </a>
+     <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+        <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+          <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+              <li><a class="dropdown-item" (click)="editClearingHouse(clearingHouse.id)" ><i class=" action-edit"></i> Edit</a></li>
+              <!-- <li><a class="dropdown-item" (click)="deleteClearingHouse(clearingHouse.id,deleteClearingHousePopup)"><i class=" action-remove"></i> Remove</a></li> -->
+              <li *ngIf="clearingHouse.is_active==true"><a  class="dropdown-item action-deactivate" (click)="changeClearingHouseStatus(clearingHouse)"><i class="action-deactivate"></i> Deactivate</a></li>
+              <li *ngIf="clearingHouse.is_active==false"><a  class="dropdown-item action-active" (click)="changeClearingHouseStatus(clearingHouse)"><i class="action-active"></i> Activate</a></li> 
+             
+          </ul>
+        </li>
+      </ul>
+  </div>
+  
+</div>
+</div>
+
+<ng-template #deleteClearingHousePopup let-c="close" let-d="dismiss">
+<div class="modal-header">
+  <h4 class="modal-title" id="specialty-modal-basic-title">Remove Clearing House</h4>
+  <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+    <span aria-hidden="true"></span>
+  </button>
+</div>
+<div class="sm-modal-body">
+  <span>Are you sure you want to remove the selected clearing house?</span>
+</div>
+<div class="modal-footer">
+  <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+  <button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+</div>
+</ng-template>
+

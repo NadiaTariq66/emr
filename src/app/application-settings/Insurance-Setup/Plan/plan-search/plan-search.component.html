@@ -1,0 +1,63 @@
+<div [ngClass]="{'mr-68':includeSelfPayLabelCheckbox}" class="label-checkbox" *ngIf="isDentalEnabled"> 
+  <div class="form-check readonly-checkbox">
+    <input class="form-check-input" id="isDental" type="checkbox" (change)="onDentalPlanCheckboxChange($event.target.checked)" [(ngModel)]="isDental" [ngModelOptions]="{standalone: true}"
+    [disabled]="this.parentForm.controls[planControlName]?.status=='DISABLED' ? true : null">
+    <span class="checkmark"></span>
+    <label class="form-check-label" for="isDental"> Dental</label>
+  </div>
+</div>
+<div class="label-checkbox" *ngIf="includeSelfPayLabelCheckbox"> 
+  <div class="form-check readonly-checkbox">
+    <input (change)="onSelfPayCheckBoxChange($event)" class="form-check-input" id="selfPayCheckBox" type="checkbox" [(ngModel)]="selfPayCheckBox" [ngModelOptions]="{standalone: true}">
+    <span class="checkmark"></span>
+    <label class="form-check-label" for="selfPayCheckBox"> Self pay</label>
+  </div>
+</div>
+<div  [formGroup]="parentForm" class="ic_search_autocomplete typeAhead-Scroll">
+  <span [ngbTooltip]="getTooltip()" placement="top">  
+  <input type="text" 
+    (focusout)="clearLookup($event.target.value,planLookupInstance,planControlName,'provider',controlID)"  
+    #planLookupInstance="ngbTypeahead"  
+    [formControlName]="planControlName" 
+    class="form-control" 
+    placeholder="Type min. 3 characters" 
+    [ngbTypeahead]="searchPlan" 
+    [resultTemplate]="searchCompanyList" 
+    [inputFormatter]="planFormatter" 
+    (selectItem)="selectPlanLookup($event)" 
+    [ngClass]="{ 'is-invalid': formSubmitted && this.parentForm.controls[planControlName]?.status=='INVALID'}"
+    >
+  </span>
+  
+    <button  (click)="clearLookupSearch(parentForm,planControlName , 'provider',controlID)" *ngIf="((this.parentForm.controls[planControlName]?.value!=''||this.parentForm.controls[planControlName]?.value)&&(this.parentForm.controls[planControlName]?.value?.name!='All')) && this.parentForm.controls[planControlName]?.status!='DISABLED' && this.showInputLoader==false " type="button" class="close-gray clear-input-group clear-input-popup-search" aria-label="Close">
+        <span aria-hidden="true"></span>
+    </button>
+    <div class="lookup-loader lookup-loader-search" *ngIf="showInputLoader">
+        <img src="../assets/images/input_loader.gif" />
+    </div>
+    <div class="invalid-feedback">
+        Plan is required
+     </div>
+    <a (click)="openPlanSearchPopup(planContent)"><i></i></a>
+    
+</div>
+
+<!-- Template for plan search lookup -->
+<ng-template #searchCompanyList let-company="result" let-t="term" >
+	<span *ngIf="!isFinancialClassEnabled || !company.financial_clause">{{company.plan_type == '1' ? 'P' : company.plan_type == '2' ? 'D' : company.plan_type == '5' ? 'V' : 'I'}} - {{ company.name}}</span>
+  <span *ngIf="isFinancialClassEnabled && company.financial_clause">{{company.plan_type == '1' ? 'P' : company.plan_type == '2' ? 'D' : company.plan_type == '5' ? 'V' : 'I'}} - {{ company.name}} - {{ company.financial_clause }}</span>
+</ng-template>
+<ng-template #planContent let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Select Plan</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+        <app-plan-listing [view]="'popup'" [isFromDentalPlans]="isDental" (selectedPlan)="selectPlanFromList($event)"></app-plan-listing>
+    </div>
+  </ng-template>
+
+
+

@@ -1,0 +1,92 @@
+.fee-schedule-list > ul li:nth-child(1){width: 40%;}
+.fee-schedule-list > ul li:nth-child(2){width: 30%;}
+.fee-schedule-list > ul li:nth-child(3){width: 30%;}
+
+.fee-schedule-list-body a div:nth-child(1){width: 40%;}
+.fee-schedule-list-body a div:nth-child(2){width: 30%;}
+.fee-schedule-list-body a div:nth-child(3){width: 30%;}
+
+.procedures-charge-list-body  {
+    display: table;
+    width: 100%;
+}
+.procedures-charge-list-body > div {
+    display: table-cell;
+    padding: 11px 7px;
+    vertical-align: top;
+}
+.procedures-charge-list > ul li:nth-child(1), .procedures-charge-list-body > div:nth-child(1) {width: 5%;}
+.procedures-charge-list > ul li:nth-child(2), .procedures-charge-list-body > div:nth-child(2) {width: 30%;}
+.procedures-charge-list > ul li:nth-child(3), .procedures-charge-list-body > div:nth-child(3) {width: 30%;}
+.procedures-charge-list > ul li:nth-child(4), .procedures-charge-list-body > div:nth-child(4){width: 35%; padding-right: 50px;}
+.procedures-charge-list-body .add-row-btn {
+    position: absolute;
+    right: 0;
+    top: 13px;
+}
+.file-format-wrap {
+    background-color: rgba(255, 255, 207, 1);
+    padding: 15px;
+    margin-top: 13px;
+    font-size: 12px;
+}
+.file-format-wrap h4 {
+    font-size: 14px;
+}
+.quick-nav-slider {
+    height: 35px;
+}
+.sm-slider-right {
+    margin: 8px 0 0;
+}
+.providerSearchInput{position: relative;}
+.procedure-charge-sr{
+    padding-top: 20px !important;
+    text-align: center;
+}
+.new-feeschedule-section{
+    max-height: 244px;
+    overflow-y: auto;
+}
+
+
+.card-widget-header{
+    border-bottom: none !important;
+}
+.emptyData{
+    text-align: center;
+    margin-top: 10px;
+}
+.filter-icon{
+    width: 24px !important;
+    height: 21px !important;
+    margin-right: 10px;
+    position: relative;
+    bottom: 1px;
+}
+.dental-label-checkbox {
+    position: absolute;
+    right: 75px;
+    top: 0;
+  }
+  .dental-label-checkbox label {
+    font-size: 9px;
+    cursor: pointer;
+  }
+  .dental-label-checkbox  .form-check {
+    padding-left: 20px;
+  }
+  .dental-label-checkbox  .form-check .checkmark:after {
+    border-width: 0 1.5px 1.5px 0;
+  }
+  .ng-select .ng-clear-wrapper{
+    margin-right: 10px !important;
+  }
+
+.listing-group > :first-child {
+  width: 90%;
+}
+
+.listing-group > :nth-child(2) {
+  width: 10%;
+}

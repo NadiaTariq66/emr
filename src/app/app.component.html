@@ -1,0 +1,21 @@
+<router-outlet ></router-outlet>
+  
+  <!-- <button class="btn btn-lg btn-outline-primary" (click)="openUnsaveWarningPopup(content)">Launch demo modal</button> -->
+
+  <ng-template #unsavedFormsTemplate let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Profile update</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <ul class="list-unstyled">
+          <li *ngFor="let form of unsavedForms"><a (click)="d('Cross click')" [routerLink]="form.url">{{form.name}}</a></li>
+      </ul>
+    </div>
+    <div class="modal-footer">
+      <!-- <button type="button" class="btn btn-outline-dark" (click)="c('Save click')">Save</button> -->
+    </div>
+  </ng-template>
+  

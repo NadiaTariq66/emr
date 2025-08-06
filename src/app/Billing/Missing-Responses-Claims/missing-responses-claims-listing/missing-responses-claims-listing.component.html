@@ -1,0 +1,23 @@
+<div class="billing-era">
+  <div class="profile-holder">
+    <div class="sub-tabs-content">
+        <ul class="sub-tabs">
+          <li>
+            <a [ngClass]="{'active': this.router.url == '/billing/missing-responses-claims/professional' || this.router.url == '/billing/missing-responses-claims'}"  [routerLink]="['/billing','missing-responses-claims']">Professional</a>
+          </li>
+          <li *ngIf="isInstitutional">
+            <a [ngClass]="{'active': router.url == '/billing/missing-responses-claims/institutional'}" [routerLink]="['/billing', 'missing-responses-claims', 'institutional']">Institutional</a>
+          </li>
+          <li *ngIf="isDentalEnabled == true">
+            <a [ngClass]="{'active': router.url == '/billing/missing-responses-claims/dental'}" [routerLink]="['/billing', 'missing-responses-claims', 'dental']">Dental</a>
+          </li>
+          <div class="clearfix"></div>
+      </ul>
+        <router-outlet></router-outlet>
+      </div>
+  </div>
+</div>
+<!-- <div *ngIf="isDentalEnabled == false">
+  <app-missing-claims [type]="professional" ></app-missing-claims>
+</div> -->
+ 

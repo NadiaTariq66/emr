@@ -1,0 +1,129 @@
+<div class="card-widget-header tabs-view-grid">
+    <app-search-options  [defaultOptions]="defaultOptions"  [searchOptions]="searchOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+    <div class="pull-right">
+      <div class="patient-search pull-right">
+          <form (ngSubmit)="searchkeywordBatch(1)">
+                <input (keyup)="checkKeywordSearch($event)" autocomplete="off" type="text" class="form-control" name="batchSearchField" id="batchSearchField" aria-describedby="electronicClaimsSearch" placeholder="Search by Provider, Location, Amount, Number fo Claims..." [(ngModel)]="batchSearchField" />
+                <button (click)="clearKeywordSearch()" type="button" *ngIf="batchSearchField!=''" class="close-gray clear-input-group" aria-label="Close">
+                        <span aria-hidden="true"></span>
+                </button>
+                <button  class="btn patient-search-btn" type="submit"><i></i></button>
+                <div class="clearfix"></div>
+          </form>
+        </div>
+        <div class="quick-nav-slider pull-right mt7">
+          <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+          <div class="quick-nav-slider-content">
+            <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+              <li *ngIf="current_practice_id!='204'"><a (click)="updateClaims();" ngbTooltip="Upload Files" placement="top" class="filter-icon upload"></a></li>
+              <li><a (click)="deleteClaims(deleteClaimFilePopup);" ngbTooltip="Remove Batches" placement="top" class="filter-icon remove"></a></li>
+              <li><a class="filter-icon exportas-excel" (click)="exportAsCSV()" placement="top" ngbTooltip="Export As Excel"></a></li>
+            </ul>
+        </div>
+      </div>
+  
+    </div>
+  <div class="clearfix"></div>
+  </div>
+  <div class="card-widget-body non-sorting-table">
+    <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" (getAdvanceSearchFormValue)="getAdvanceSearchFormValue($event)"></app-search-form>
+      <div class="list electronicClaims-list mt-20">
+        <ul>
+            <li class="checkbox-col">
+                <div class="form-check">
+                  <input class="form-check-input" [checked]="isSelectAll" (click)="selectAll()" type="checkbox" >
+                  <span class="checkmark"></span>
+                  <label class="form-check-label" for=""> </label>
+                </div>
+              </li>
+            <li>Batch Number</li>
+            <li>Billing Provider</li>
+            <li>Location</li>
+            <li>No. of Claims</li>
+            <li>Claim Amount</li>
+        </ul>
+      </div>
+      <div *ngFor="let batch of batchList" class="list-body electronicClaims-list-body list-body">
+        <a (click)="selectedIndex=batch.id" [ngClass]="{'active':selectedIndex==batch.id}">
+            <div class="checkbox-col">
+                <div class="form-check">
+                  <input class="form-check-input" [checked]="batch.selected" type="checkbox" (click)="selectBatch(batch,$event)" >
+                  <span class="checkmark"></span>
+                  <label class="form-check-label" for=""></label>
+                </div>
+            </div>
+            <div>{{batch.batch_control_no}}</div>
+            <div>{{batch.billing_provider_name}}</div>
+            <div>{{batch.location_name}}</div>
+            <div>{{batch.no_of_claims}}</div>
+            <div>${{batch.claim_amount}}</div>
+        </a>
+        <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+            <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                  <li><a class="dropdown-item" (click)="viewbatchDetail(batch);"><i class="fa fa-eye"></i> View Detail</a></li>
+                  <li><a class="dropdown-item"  (click)="viewFile(batch,viewFilePopup)"><i class="action-view-file"></i> View EDI File</a></li>
+                  <li><a class="dropdown-item"  (click)="deleteClaim(batch.id,deleteClaimFilePopup)"><i class="action-remove"></i> Remove</a></li>
+                </ul>
+            </li>
+        </ul>
+      </div>
+      <!-- Begin Pagination -->
+      <div class="clearfix"></div>
+      <div class="pagination-claimFiles-listing" *ngIf="this.batchList.length != 0">
+        <ngb-pagination class="d-flex justify-content-center mt-35 pagination" (pageChange)=loadBatchListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+        <div class="pagination-limit">
+          <label for="appointment_type_id">Rows Per Page</label>
+          <div class="ng-select-wrap">
+          <ng-select [clearable]="false" [searchable]="false" [ngModel]="this.pagination.limit" (change)="manualPageLimit($event)" id="appointment_type_id">
+            <ng-option value="10">10</ng-option>
+            <ng-option value="20">20</ng-option>
+            <ng-option value="30">30</ng-option>
+            <ng-option value="50">50</ng-option>
+            <ng-option value="100">100</ng-option>
+          </ng-select>
+          </div>
+        </div>
+        <div class="pagination-number">Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}</div>
+      </div>
+      <!-- End Pagination -->
+  </div>
+  
+  <ng-template #deleteClaimFilePopup let-c="close" let-d="dismiss">
+      <div class="modal-header">
+          <h4 class="modal-title" id="specialty-modal-basic-title">Remove Claim File</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+              <span aria-hidden="true"></span>
+          </button>
+      </div>
+      <div class="sm-modal-body">
+          <span>Are you sure you want to remove the selected claim file(s)?</span>
+      </div>
+      <div class="modal-footer">
+          <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+          <button type="button" class="btn btn-default" (click)="c('')">No</button>
+      </div>
+      </ng-template>
+  <ng-template #statusAlertPopup let-c="close" let-d="dismiss">
+          <div class="modal-header">
+              <h4 class="modal-title" id="specialty-modal-basic-title">Status Alert</h4>
+              <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+                  <span aria-hidden="true"></span>
+              </button>
+          </div>
+          <div class="sm-modal-body">
+             <div class="mb-2">Following batch(s) can't be deleted, becase batch(s) are submitted</div>
+             <div class="mt-1 ml-3"  *ngFor="let item of nonDeletedBatches; let i = index;">
+               <div class="form-check">
+                     <label class="form-check-label"> 
+                             Batch Number: {{ item.batch_control_no }}
+                     </label>
+                </div>
+             </div>
+          </div>
+      </ng-template>
+  <ng-template #viewFilePopup let-c="close" let-d="dismiss">
+       <app-view-edi-file [popupSettings]="popupSettings"></app-view-edi-file>
+  </ng-template>
+  

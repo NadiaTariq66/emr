@@ -1,0 +1,42 @@
+
+
+<a *ngIf="type=='dropdownMenu'" class="dropdown-item" (click)="openPaymentInvoicePopup()">
+	<i *ngIf="dropdownMenuIc == 'print'" class="fa fa-print"></i>
+	<i *ngIf="dropdownMenuIc == 'share'" class="fa fa-share"></i>
+	{{dropdownMenuLabel}}
+</a>
+<button *ngIf="type=='quickLinkMenu'" placement="top" [ngbTooltip]="'Print Invoice'" [class]="class"  (click)="openPaymentInvoicePopup()"></button>
+<ng-template #paymentInvoicePopup  let-c="close" let-d="dismiss">
+	<div class="modal-header">
+		<h4 class="modal-title" id="modal-basic-title">
+			<span *ngIf="!allowShareInvoiceViaEmail">{{(this.current_practice_id == '102' || this.current_practice_id == '165')?'Payment Receipt':'Payment Invoice'}}</span>
+			<span *ngIf="allowShareInvoiceViaEmail">Share Invoice</span>
+		</h4>
+		<button type="button" class="close-gray"  aria-label="Close" (click)="c('Cross click')">
+			<span aria-hidden="true"></span>
+		</button>
+	</div>
+	
+	<div class="sm-modal-body viewAttachmentModal">
+    <!-- [ngStyle]="{'height.px': this.innerHeight}" *ngIf="!viewFileSettings.isImage" -->
+		<form [formGroup]="shareInvoiceForm" *ngIf="allowShareInvoiceViaEmail">
+			<div class="form-group row">
+				<label for="email" class="col-sm-1 col-form-label">Email</label>
+				<div class="col-sm-9">
+					<input type="email" class="form-control" id="email" placeholder="Type Here.." formControlName="email" [ngClass]="{'is-invalid' : formSubmitted && this.form.email.status == 'INVALID'}">
+					<div class="invalid-feedback">
+						<span *ngIf="this.form.email.hasError('required')">Email is required</span>
+						<span *ngIf="this.form.email.hasError('email')">Invalid email address</span>
+					</div>
+				</div>
+				<div class="col-sm-2">
+					<button type="button" class="btn btn-primary" (click)="shareViaEmail()">Share</button>
+				</div>
+			</div>
+	  	</form>
+		<iframe  height="400px" [src]='this.invoiceURL | SafeUrl'></iframe>
+	</div>
+	<div class="modal-footer">
+		<button type="button" class="btn btn-default" (click)="c('Cross click')">Close</button>
+	</div>
+</ng-template>

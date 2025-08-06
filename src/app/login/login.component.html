@@ -1,0 +1,158 @@
+
+<!-- This is a Test Commit -->
+<div *ngIf="token==null && !is2FAEnabled" id="loginForm" class="text-center">
+<form [formGroup]="form" (ngSubmit)="onSubmit();" class="form-signin">
+  <img src="../../assets/images/Logo.svg" alt="" width="150" height="41">
+  <div class="form-signin-content">
+    <h1>Login</h1>
+    <div class="alert alert-danger" *ngIf="errorMessage">{{errorMessage}}</div>
+    <label for="userName" class="sr-only">User Name</label>
+    <input formControlName="username" type="text" id="userName" class="form-control" placeholder="User Name" required autofocus>
+    <label for="inputPassword" class="sr-only">Password</label>
+    <input formControlName="password" type="password" id="inputPassword" class="form-control" placeholder="Password" #password required>
+    <span *ngIf="this.loginForm.password.value" (click)="changeType(password)" [ngClass]="toggle?'fa fa-eye eyeIcon':'fa fa-eye-slash eyeIcon'"></span>
+    <label for="practiceCode" class="sr-only">Organization Code</label>
+    <input formControlName="practice_code" type="text" id="practiceCode" class="form-control" placeholder="Organization Code" #practice_code>
+
+    <button [disabled]="loginSubmitted" class="btn btn-lg btn-login btn-block" type="submit">Login</button>
+    <a class="mt-5 mb-3 text-muted forget-pass-a">Forget Password?</a>
+  </div>
+</form>
+<div class="circle-login"></div>
+</div>
+
+<div *ngIf="token==null && is2FAEnabled" id="loginForm" class="text-center">
+  <form [formGroup]="two_factor_form" (ngSubmit)="onSubmit2FA();" class="form-signin">
+    <img src="../../assets/images/Logo.svg" alt="" width="150" height="41">
+    <div class="form-signin-content">
+      <h1>Verification Code</h1>
+      <span *ngIf="this.two_factor_form.get('two_factor_auth_type').value == 'sms'">Please type the verification code sent to your mobile number.</span>
+      <span *ngIf="this.two_factor_form.get('two_factor_auth_type').value != 'sms'">Please enter 6-digit code from your two factor Authentication app.</span>
+      <div class="alert alert-danger" *ngIf="errorMessage">{{errorMessage}}</div>
+      <input formControlName="two_factor_auth_code" type="text" id="verCode" class="form-control mt-16" placeholder="Enter Code Here" required autofocus name="tf-acode" autocomplete="off"> 
+      <button class="btn btn-lg btn-login btn-block mt-20" type="submit">Proceed</button>
+      <div><a class="mt-5 blue-color" (click)="goBackLogin()">Go back to Login</a></div>
+      <div *ngIf="this.two_factor_form.get('two_factor_auth_type').value == 'sms'" >Didn't receive the code? <a class="mt-5 mb-3 red-color" (click)="resendOTP()">Resend Code</a></div>
+    </div>
+  </form>
+  <div class="circle-login"></div>
+</div>
+  
+  
+
+
+<ng-template #joinPracticePopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="speciality-modal-basic-title">Join Practice Request</h4>
+  </div>
+  <div class="modal-body">
+    <span>You have been invited by {{practiceName}} to join as: {{roleName}}</span>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="c('join_practice')">Accept Invite</button>
+    <button type="button" class="btn btn-default" (click)="c('no_thanks')">No Thanks</button>
+  </div>
+  </ng-template>
+
+  
+
+
+  <ng-template #successPopup let-c="close" let-d="dismiss">
+          <div class="modal-header">
+            <h4 class="modal-title" id="speciality-modal-basic-title">Join Practice Request</h4>
+            
+          </div>
+          <div class="modal-body">
+            <span>Now you are part of {{practiceName}}</span>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-primary" (click)="c('dashboard')">Take me To my Dashboard</button>
+          </div>
+  </ng-template>
+
+  <ng-template #rejectPopup let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="speciality-modal-basic-title">Information</h4>
+      
+    </div>
+    <div class="modal-body">
+      <span>You are not part of any Practice yet, Please contact Support Admin.</span>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary" (click)="c('ok')">Ok</button>
+    </div>
+  </ng-template>
+
+  <ng-template #pwdExpiryPopup let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Reset Password</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+      <div class="modal-body">
+          <form [formGroup]="expiryForm">
+            <div class="form-row">
+              <div class="col-md-12 mb-3">
+                <label for="old_password">Current Password</label>
+                <input formControlName="old_password" type="password" class="form-control" id="old_password" placeholder="Type Here.." [ngClass]="{'is-invalid' : expiryFormSubmitted && this.exForm.old_password.status=='INVALID'}">
+                <div class="invalid-feedback">
+                  Current Password is required.
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="col-md-12 mb-3">
+                <label for="new_password">New Password</label>
+                <input formControlName="new_password" type="password" class="form-control" id="new_password" placeholder="Type Here.." [ngClass]="{'is-invalid' : expiryFormSubmitted && this.exForm.new_password.status=='INVALID'}">
+                <div class="invalid-feedback">
+                    New Password is required.
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="col-md-12 mb-3">
+                <label for="repeat_password">Repeat New Password</label>
+                <input formControlName="repeat_password" type="password" class="form-control" id="repeat_password" placeholder="Type Here.." [ngClass]="{'is-invalid' : (expiryFormSubmitted && this.exForm.repeat_password.status=='INVALID' && !expiryError) || expiryError}">
+                  <div class="invalid-feedback">
+                    <span *ngIf="this.exForm.repeat_password.hasError('required') && expiryError">Repeat New Password is required</span>
+                    <span *ngIf="expiryError">Password does not match</span>
+                  </div>
+              </div>
+            </div>
+          </form>
+      </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-primary" (click)="changePassword()">Save</button>
+    </div>
+  </ng-template>
+
+  <ng-template #expiryWarningPopup let-c="close" let-d="dismiss">
+      <div class="modal-header">
+        <h4 class="modal-title" id="modal-basic-title">Reminder</h4>
+        <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+        <div class="modal-body">
+            <span>Your current password will be expired in 1 day. It is recommended you that you change your password
+              as early as possible for uninterrupted access to application.
+            </span>
+        </div>
+      <div class="modal-footer">
+          <button type="button" class="btn btn-default" (click)="c('Cross click')">Later</button>
+          <button type="button" class="btn btn-primary" (click)="openChangePasswordPopup(pwdExpiryPopup)">Change Now</button>
+      </div>
+    </ng-template>
+
+<ng-template #billingEnabledPracticePopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="speciality-modal-basic-title">Information</h4>
+  </div>
+  <div class="modal-body">
+    <span>Billing is not enabled for this practice yet, Please contact Support Admin.</span>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="c('ok')">Ok</button>
+  </div>
+</ng-template>

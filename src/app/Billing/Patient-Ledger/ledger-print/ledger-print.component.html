@@ -1,0 +1,200 @@
+<button placement="top" #btnPrint [ngbTooltip]="'Print'" class="filter-icon print pull-right" ngxPrint  [useExistingCss]="true" [printTitle]="Title"  printSectionId="print-payments" ></button>
+<div id="print-payments">
+  <div class="non-sorting-table" [hidden]="ledger_type == 'deductible' || ledger_type == 'ledger-accounts' || ledger_type == 'finance_charges'" >
+    <div class="list allocated-advance-list mt-20">
+      <ul>
+          <li>Patient Name</li>
+          <li>Amount</li>
+          <li>Balance</li>
+          <li>Payment Date</li>
+          <li>Appointment Date</li>
+          <li>DOS</li>
+          <li>Status</li>
+      </ul>
+    </div>
+    <div  class="list-body allocated-advance-list-body active">
+          <ng-container  *ngFor="let obj of Payments; let i = index;"  >
+              <a>
+                <div fullNameDirective [fullName]="obj.full_name">{{ obj.patient_name }}</div>
+                <div>${{ obj.amount }}</div>
+                <div>${{ obj.balance }}</div>
+                <div>{{ obj.payment_date | _Date:'MM/dd/yyyy' }}</div>
+                <div>{{ obj.appointment_date | _Date:'MM/dd/yyyy' }}</div>
+                <div>{{ obj.dos | _Date:'MM/dd/yyyy' }}</div>
+                <div>{{ obj.status }}</div>
+              </a>
+            </ng-container>
+    </div>
+  </div>
+  <div class="non-sorting-table" [hidden]="ledger_type == 'copay' || ledger_type == 'advance' || ledger_type == 'ledger-accounts'|| ledger_type == 'finance_charges'">
+    <div class="list deductible-list mt-20">
+      <ul>
+          <li>Patient Name</li>
+          <li>Insurance Name</li>
+          <li>DOS</li>
+          <li>Payment Date</li>
+          <li>Paid Amount</li>
+      </ul>
+    </div>
+    <div  class="list-body deductible-list-body active">
+          <ng-container  *ngFor="let obj of DeductiblePayments; let i = index;"  >
+              <a *ngIf="!obj.balance"> 
+                <div fullNameDirective [fullName]="obj.full_name">{{ obj.patient_name }}</div>
+                <div>{{ obj.plan_name }}</div>
+                <div>{{ obj.dos | _Date:'MM/dd/yyyy' }}</div>
+                <div>{{ obj.payment_date | _Date:'MM/dd/yyyy' }}</div>
+                <div>${{ obj.paid_amount }}</div>
+              </a>
+              <a *ngIf="obj.balance" class="balance">
+                <div></div>
+                <div><b>Balance: ${{ obj.balance }}</b></div>
+              </a>
+            </ng-container>
+    </div>
+  </div>
+  <div class="non-sorting-table" [hidden]="ledger_type == 'deductible' || ledger_type == 'copay' || ledger_type == 'advance' || ledger_type == 'finance_charges' || billing_charge_status=='paid'" >
+    <div class="list ledger-accounts-list mt-20">
+      <ul>
+        <li>Service Date</li>
+        <li>Current Responsible</li>
+        <li>Provider</li>
+        <li>Submission Date</li>
+        <li>CPT Code</li>
+        <li>Charge Amount</li>
+        <li>Paid Amount</li>
+        <li>Patient Responsibility</li>
+        <li>Adjustment</li>
+        <li>Balance</li>
+      </ul>
+    </div>
+    <div  class="list-body ledger-accounts-list-body list-body active">
+          <ng-container  *ngFor="let ledgeraccount of ledgerAccountsList; let i = index;"  >
+              <a>
+                <div>{{ledgeraccount.dos | _Date:'MM/dd/yyyy'}}</div>
+                <div>{{ledgeraccount.current_responsible}}</div>
+                <div>{{ledgeraccount.provider}}</div>
+                <div>{{ledgeraccount.submitted_date | _Date:'MM/dd/yyyy'}}</div>
+                <div>{{ledgeraccount.cpt_code}}</div>
+                <div>${{ledgeraccount.charge_amount|RoundNumber}}</div>
+                <div>${{ledgeraccount.paid_amount|RoundNumber}}</div>
+                <div>{{ledgeraccount.responsible_party}}</div>
+                <div>${{ledgeraccount.Adjustment|RoundNumber}}</div>
+                <div *ngIf="ledgeraccount.responsible_party=='PA'">${{ledgeraccount.patient_balance}}</div>
+                <div *ngIf="ledgeraccount.responsible_party!='PA'">${{ledgeraccount.plan_balance}}</div>
+              </a>
+            </ng-container>
+    </div>
+  </div>
+  <div class="non-sorting-table" *ngIf="ledger_type=='ledger-accounts' && billing_charge_status=='paid'" >
+    <div class="list payment-paid-list mt-20">
+      <ul>
+        <li>Patient</li>
+        <li>Date of Service</li>
+        <li>Rendering Provider</li>
+        <li>Plan</li>
+        <li>Status</li>
+        <li>Patient Balance</li>
+        <li>Plan Balance</li>
+      </ul>
+    </div>
+    <div class="list-body payment-paid-list-body list-body active">
+      <ng-container *ngFor="let payment of patientPaymentsList; let i = index;">
+      <a>
+            <div>
+               <div class="row">
+                  <div *ngIf="payment.BillingChargePayments.length > 0" class="col-sm-1">
+                      <span  class="collapse-link" [ngClass]="{'ic-sm-plus':(paymentCollapsible[i]==false||!paymentCollapsible[i]),'ic-sm-minus':paymentCollapsible[i]==true}"  (click)="paymentCollapsible[i] = !paymentCollapsible[i]"></span>
+                  </div> 
+                <div class="col" fullNameDirective [fullName]="payment.full_name">{{ payment.patient_name }}</div>
+            </div>
+            </div>
+            <div>
+                  <span class="customLink pull-left min-80">
+                      {{ payment.dos_date | _Date:'MM/dd/yyyy' }}
+                  </span>
+                  <span class="pull-left eye_" placement="top"  ngbTooltip="View Charge Detail">
+                      <i class="fa fa-eye"></i>
+                  </span>
+                  <span>
+                          <ng-template [ngIf]="payment.is_follow_up_notes == 1" [ngIfElse]="addNotes">
+                                  <i placement="top"  ngbTooltip="View Follow-up Notes" class="notes-icon has-notes" [ngClass]="{'IS_DESTINY_PRACTICE': IS_DESTINY_PRACTICE}" aria-hidden="true"></i>
+                          </ng-template>
+                          <ng-template #addNotes>
+                                  <i placement="top"  ngbTooltip="Add Follow-up Notes" class="notes-icon" aria-hidden="true"></i>
+                          </ng-template>
+                        </span>
+            </div>
+            <div>{{ payment.rendering_provider }}</div>
+            <div *ngIf="payment.plan == 'Self Pay' || payment.plan == 'Patient'">{{payment.plan}}</div>
+            <div *ngIf="payment.plan != 'Self Pay' && payment.plan != 'Patient'">{{payment.plan}} &nbsp; ({{payment.responsible_party}})</div>
+            <div>{{ payment.payment_status ? payment.payment_status : '' }} </div>
+            <div>${{ payment.patient_balance }}</div>
+            <div>${{ payment.plan_balance }}
+            </div>
+        </a>
+        <ng-container  *ngIf="(paymentCollapsible[i]==true)">
+              <div *ngFor="let item of payment.PaymentHeaders; let i = index;" class="collapse-panel mb-2 mt-2">
+                      <div class="collapse-grid-row">
+                              <div class="collapse-grid-cell"> 
+
+                              <ng-container *ngIf="item.IsCopay || item.is_refund || item.is_sliding_discount; then span_; else a_"></ng-container>
+                              <ng-template #span_>
+                                  <span class="pull-left">Entry Date: {{ item.created | _Date:'MM/dd/yyyy' }} &nbsp; <span class="pull-right"  placement="top" ngbTooltip="Payment Date">{{ item.payment_date | _Date:'MM/dd/yyyy' }}</span></span>   
+                              </ng-template>
+                              <ng-template #a_>
+                                  <span class="pull-left ">Entry Date: {{ item.created | _Date:'MM/dd/yyyy' }}&nbsp;<a class="pull-right customLink" placement="top" ngbTooltip="Payment Date">{{ item.payment_date | _Date:'MM/dd/yyyy' }}</a></span>
+                              </ng-template>
+                              <div> &nbsp; - {{ item.payment_by }} {{  item.IsAdvance ? '-AD' : ''   }} </div></div>
+                              <div class="collapse-grid-cell">{{item.payment_type_label?item.payment_type_label : 'Paid'}}: <span amountFormat [amount]=item.paid></span></div>
+                              <div class="collapse-grid-cell">Transfer: <span amountFormat [amount]=item.transfers></span></div>
+                              <div class="collapse-grid-cell">PR Write-off: <span amountFormat [amount]=item.prWriteOffs></span></div>
+                              <div class="collapse-grid-cell">Write-off: <span amountFormat [amount]=item.writeOffs></span></div>
+                              <div class="collapse-grid-cell">User: {{ item.user_name }}</div>
+                              <div class="collapse-grid-cell"><app-void-refund-payment-popup></app-void-refund-payment-popup></div>
+                              <div *ngIf="!item.IsCopay" class="collapse-grid-cell">
+                                  <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+                                      <li class="nav-item dropdown">
+                                          <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                                              <ul  ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                                                  <li><a class="dropdown-item"><i class="action-remove"></i> Remove</a></li>
+                                              </ul>
+                                      </li>
+                                  </ul>
+                              </div>
+                          </div>
+                      </div>
+        </ng-container>
+      </ng-container>
+    </div>
+  </div>
+  <div class="non-sorting-table" *ngIf="ledger_type == 'finance_charges'" >
+    <div class="list finance-charges-list mt-20">
+      <ul>
+        <li>Patient Name</li>
+        <li>Payment Date</li>
+        <li>Payment Method</li>
+        <li>Finance Amount</li>
+        <li>Invoice Number</li>
+      </ul>
+    </div>
+    <div  class="list-body finance-charges-list-body list-body active">
+      <ng-container  *ngFor="let obj of financeChargesList; let i = index;"  >
+        <a>
+          <div fullNameDirective [fullName]="obj.full_name">{{obj.patient_name }}</div>
+          <div>
+            <span class="pull-left min-70">
+              {{ obj.payment_date | _Date:'MM/dd/yyyy' }}
+            </span>
+          </div>
+          <div class="capitalized">{{ obj.payment_method }}</div>
+          <div>${{ obj.amount }}</div>
+          <div>{{ obj.invoice_number }}</div>
+        </a>
+      </ng-container>
+    </div>
+  </div>
+</div>
+
+  
+ 
+

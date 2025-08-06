@@ -1,0 +1,74 @@
+<div class="card-widget mb-15">
+        <div class="card-widget-body">
+            <div class="row claim-detail-header" >
+                <div class="col-md-6" ><h4 class="" >Module</h4></div>
+                <div class="col-md-6" ><h4>Response</h4></div>
+            </div>
+            <div class="row claim-detail-row" *ngFor="let claim of ClaimList" >
+               <div class="col-md-6" *ngIf="claim.module != 'Clia'"> {{ claim.module | titlecase  }} </div>
+               <div class="col-md-6" *ngIf="claim.module == 'Clia'" > CLIA </div>
+               <div class="col-md-6">
+                   <div *ngFor="let res of claim.response">
+                        <button class="btn btn-link customBtnLink" (click)="openModule(claim.module,res,ModulePop)" [disabled]="(!res.component.component_name && component == 'rejected-claims')">{{ res.message }}</button>
+                       
+                   </div>
+                </div>
+            </div>
+        </div>
+</div>
+<ng-template #ModulePop let-c="close" let-d="dismiss">
+        <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title"> {{ Title }}</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="modal-body">
+
+                <ng-container *ngIf="templeteInputs.IsInsurance">
+                        <app-insurance [view]="'popup'" [popupSettings]="popupSettings" [InputFields]="InputFields" [current_patient]="patient" [patientID]="this.patient.pid" (updatedInsuranceList)="updateErrorStatus($event)" ></app-insurance>
+                </ng-container>
+                
+                <ng-container *ngIf="templeteInputs.IsAddress">
+                        <app-add-address  [popupSettings]="popupSettings" [InputFields]="InputFields"   (addressAdded)="updateErrorStatus($event)"></app-add-address>
+                </ng-container>
+
+                <ng-container *ngIf="templeteInputs.IsPlan">
+                        <app-add-plan [popupSettings]="popupSettings" [InputFields]="InputFields" [isFromDentalPlans]="this.appointment_type_id == '2' ? true : false" (planAdded)="updateErrorStatus($event)" [view]="'popup'"></app-add-plan>
+                </ng-container>
+        
+                <ng-container *ngIf="templeteInputs.IsCharge">
+                        <app-add-charge [componentName]="'charge'" [isDental]="isDentalCharge" [isInstitutionalCharge]="isInstitutionalCharge" [popupSettings]="popupSettings" [InputFields]="InputFields" [view]="'popup'" [chargeId]="billing_charge_id" (chargeUpdated)="updateErrorStatus($event)"  ></app-add-charge>
+                </ng-container>
+        
+                <ng-container *ngIf="templeteInputs.IsProvider">
+                        <app-edit-provider [popupSettings]="popupSettings" [InputFields]="InputFields" (userUpdated)="updateErrorStatus($event)" ></app-edit-provider>
+                </ng-container>
+                
+                <ng-container *ngIf="templeteInputs.IsPayToProvider">
+                        <app-billing-provider [popupSettings]="popupSettings" [InputFields]="InputFields" (providerUpdated)="updateErrorStatus($event)" ></app-billing-provider>
+                </ng-container>
+
+                <ng-container *ngIf="templeteInputs.IsReferringProvider">
+                        <app-add-referring-provider [popupSettings]="popupSettings" [InputFields]="InputFields" (userAdded)="updateErrorStatus($event)" ></app-add-referring-provider>
+                </ng-container>
+
+                <ng-container *ngIf="templeteInputs.IsPatient">
+                        <app-demographics [popupSettings]="popupSettings" [InputFields]="InputFields" (patientAdded)="updateErrorStatus($event)" ></app-demographics>
+                </ng-container>
+        
+                <ng-container *ngIf="templeteInputs.IsLocation">
+                        <app-add-location [popupSettings]="popupSettings" [InputFields]="InputFields" (locationAdded)="updateErrorStatus($event)"  ></app-add-location>
+                </ng-container>
+                <ng-container *ngIf="templeteInputs.IsEdiSubmitInsurance">
+                        <app-add-edi-submit-insurance [view]="'popup'" [popupSettings]="popupSettings" [InputFields]="InputFields" (ediSubmitInsuranceAdded)="updateErrorStatus($event)"></app-add-edi-submit-insurance>
+                </ng-container>
+                <ng-container *ngIf="templeteInputs.IsPatientPayment">
+                        <app-add-patient-payment  [paymentsParameters]="InputFields" [view]="'popup'" [postPaymentPopup]="this.popupSettings.modal"></app-add-patient-payment>
+                </ng-container>
+                
+        </div>
+</ng-template>
+    
+      
+                 

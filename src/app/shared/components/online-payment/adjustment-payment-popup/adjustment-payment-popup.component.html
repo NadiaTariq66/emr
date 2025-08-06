@@ -1,0 +1,45 @@
+<a (click)="openVoidAdjustmentPopup(voidAdjustPopup,alertPopup)">
+  <i [ngClass]="{'adjustment' : isAdjustment,'action-void' : !isAdjustment}"class="adjustment"></i> {{label}}
+</a>
+<ng-template #voidAdjustPopup let-c="close">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">{{isAdjustment?'Adjustments' : 'Manual Refund'}} Payment</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <form [formGroup]="voidAdjusmentForm" (submit)="submitAdjustment()">
+        <div class="form-row">
+          <div class="form-group col-md-6">
+            <label>Amount</label>
+            <span class="fieldRequired">*</span>
+            <input placeholder="Type Here.." class="form-control" formControlName="total" mask="0*.00" [specialCharacters]="['.']" [dropSpecialCharacters]="false"  prefix="$" type="text" [ngClass]="{'is-invalid':this.formSubmitted && this.voidAdjusmentForm.get('total').status=='INVALID'}">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="col-md-12">
+            <label for="notes">Comments</label>
+            <textarea id="notes" formControlName="comments" class="form-control" rows="4" placeholder="Type here"></textarea>
+          </div>
+        </div>
+        <div class="text-right mt-15"><button class="btn-normal btn-primary" type="submit">{{isAdjustment? 'Adjustment' : 'Refund'}} Payment</button></div>
+      </form>
+    </div>
+</ng-template>
+
+<ng-template #alertPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+      <h4 class="modal-title" id="specialty-modal-basic-title">Confirmation Alert</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+          <span aria-hidden="true"></span>
+      </button>
+  </div>
+  <div class="sm-modal-body">
+      <span>Are you sure you want to {{isAdjustment? 'Adjust' : 'Manual Refund'}} Payment?</span>
+  </div>
+  <div class="modal-footer">
+      <button type="button" class="btn btn-primary" (click)="c('yes')">Yes</button>
+      <button type="button" class="btn btn-default" (click)="c('')">No</button>
+  </div>
+</ng-template>

@@ -1,0 +1,108 @@
+<div class="card-widget mb-15">
+  <div class="card-widget-header">
+          <i class="ic_grain"></i> Provider Notes
+          <app-search-options [searchOptions]="searchOptions"  [defaultOptions]="defaultOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+
+          <div class="pull-right">
+            <div class="patient-search pull-right">
+                <form (ngSubmit)="searchkeywordProviders()">
+                        <input (keyup)="checkKeywordSearch($event)" autocomplete="off" type="text" class="form-control" name="providerSearch" id="providerSearch" aria-describedby="providerSearch" placeholder="Search your Provider Note by Patient Name, Provider..." [(ngModel)]="providerSearchField" />
+                        <button (click)="clearKeywordSearch()" *ngIf="providerSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+                                <span aria-hidden="true"></span>
+                        </button>
+                        <button  class="btn patient-search-btn" type="submit"><i></i></button>
+                        <div class="clearfix"></div>
+                </form>
+            </div>
+             <div class="quick-nav-slider pull-right mt7">
+              <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+                <div class="quick-nav-slider-content bulk-action-menu">
+                  <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+                      <li><a class="filter-icon exportas-excel" (click)="exportAsCSV()" placement="top" ngbTooltip="Export As Excel"></a></li>
+                  </ul>
+                </div>
+             </div>
+          </div>
+            <div class="clearfix"></div>
+  </div>
+<div class="card-widget-body non-sorting-table">
+
+  <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" (getAdvanceSearchFormValue)="getAdvanceSearchFormValue($event)"></app-search-form>
+
+<div class="list encounters-list mt-20">
+    <ul>
+      <li>Patient</li>
+      <li>Encounter Date</li>
+      <li>Visit Reason</li>
+      <li>Encounter Type/ID</li>
+      <li>Provider</li>
+      <li>Facility</li>
+      <li>Encounter Status</li>
+      <li>eSuperBill Status</li>
+    </ul>
+</div>
+<div class="list-body encounters-list-body list-body active"  *ngFor="let encounter of providerList">
+  <a>
+    <div fullNameDirective [fullName]="encounter.Patient.full_name">{{encounter.Patient.fname + ' ' + encounter.Patient.lname}}</div>
+    <div (click)="viewNote(encounter.FormEncounter.id,previewEncounterTemplate)"  class="customLink">{{encounter.FormEncounter.date | _Date:'MM/dd/yyyy h:mm a'}}</div>
+    <div>{{encounter.FormEncounter.reason? encounter.FormEncounter.reason : 'N/A'}}</div>
+    <div>{{encounter.FormEncounter.encounter_type_title}}<br>
+      <span class="green" [ngbTooltip]="'Encounter ID is ' + encounter.FormEncounter.serial_number">{{encounter.FormEncounter.serial_number}}</span>
+    </div>
+    <div>{{encounter.FormEncounter.provider_name}}</div>
+    <div>{{encounter.FormEncounter.Location.name}}</div>
+    <div>{{encounter.FormEncounter.status}}</div>
+    <div>{{encounter.FormEncounter.esuper_bill_status? encounter.FormEncounter.esuper_bill_status : 'Not Created'}}</div>
+    </a>
+
+    <ul #listDropdown="ngbDropdown" ngbDropdown class="navbar-nav actionLinks">
+      <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+          <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+            <li  *ngIf="encounter.FormEncounter.id && encounter.FormEncounter.id>0"><a class="dropdown-item" (click)="viewNote(encounter.FormEncounter.id,previewEncounterTemplate)" ><i class="fa fa-eye" aria-hidden="true"></i> Preview Encounter</a></li>
+            <li *ngIf="encounter.FormEncounter.charge_id"><app-e-superbill-review-popup [showReviewBillForm]="false" [dropdownMenuLabel]="'Note Reviews'" [popupLabel]="'Note Reviews'" [type]="'dropdownMenu'" [chargeID]="encounter.FormEncounter.charge_id" (reviewedNotesAdded)="reviewedNotesAdded($event)"></app-e-superbill-review-popup></li>
+        </ul>
+      </li>
+  </ul>
+</div>
+
+</div>
+</div>
+<div class="pagination-listing" *ngIf="this.providerList.length!=0">
+<ngb-pagination class="d-flex justify-content-center" (pageChange)=loadProviderListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+<div class="pagination-counter">
+      Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+</div>
+</div>
+
+<ng-template #previewEncounterTemplate let-c="close" let-d="dismiss">
+  <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title">View Progress Note</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+   </div>
+   <div class="quick-nav-slider pull-right mt7 btn-print">
+        <button placement="top" [ngbTooltip]="'Print Note'" class="filter-icon print" 
+        ngxPrint  
+        [useExistingCss]="true" printTitle="Print Note"  
+        printSectionId="print-note"></button>
+    </div>
+   <div [innerHTML]="notePreviewContent | SafeUrl:'html'" id="print-note" class="modal-body">
+   </div>
+</ng-template>
+
+
+<ng-template #reviewNotesTemplate let-c="close" let-d="dismiss">
+  <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title">Review Notes</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+   </div>
+   <div [innerHTML]="reviewNotesContent | SafeUrl:'html'" id="print-note" class="modal-body">
+   </div>
+   <div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="c('')">Ok</button>
+  </div>
+</ng-template>

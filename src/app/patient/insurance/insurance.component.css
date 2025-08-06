@@ -1,0 +1,153 @@
+.inline-checkbox{
+    padding: 5px 10px;
+    height: 35px;
+}
+.inline-checkbox .form-check{float: left;}
+.inline-checkbox .form-check label{float: left; margin-top: 2px; margin-bottom: 0;}
+.inline-checkbox .btn{float: right;padding: 3px 10px;font-size: 12px;font-weight: 300;}
+
+
+
+
+/* Listing Popup Css */
+.list-popup-location{
+    margin: 0;
+}
+.list-popup-location > ul{
+    padding:0;
+    display: block;
+}
+.list-popup-location > ul li {
+    padding: 10px 5px;
+    font-size: 12px;
+    float: left;
+    min-height: 56px;
+    font-weight: 300;
+}
+.list-popup-location > ul li:nth-child(1), .list-popup-location-body a > div:nth-child(1){width: 5%;}
+.list-popup-location > ul li:nth-child(2), .list-popup-location-body a > div:nth-child(2){width: 11%;}
+.list-popup-location > ul li:nth-child(3), .list-popup-location-body a > div:nth-child(3){width: 11%;}
+.list-popup-location > ul li:nth-child(4), .list-popup-location-body a > div:nth-child(4){width: 11%;}
+.list-popup-location > ul li:nth-child(5), .list-popup-location-body a > div:nth-child(5){width: 11%;}
+.list-popup-location > ul li:nth-child(6), .list-popup-location-body a > div:nth-child(6){width: 11%;}
+.list-popup-location > ul li:nth-child(7), .list-popup-location-body a > div:nth-child(7){width: 10%;}
+.list-popup-location > ul li:nth-child(8), .list-popup-location-body a > div:nth-child(8){width: 10%;}
+.list-popup-location > ul li:nth-child(9), .list-popup-location-body a > div:nth-child(9){width: 10%;}
+.list-popup-location > ul li:nth-child(10), .list-popup-location-body a div:nth-child(10){width: 10%;}
+
+.list-popup-location-body{position: relative;border-top:1px solid #ddd; margin: 0;display: block;}
+.list-popup-location-body a{ padding: 0 ;}
+
+.list-popup-location-body a div{ float: left;padding:10px 5px;font-size: 12px;font-weight: 300;}
+
+
+.list-popup-location-body:nth-child(even) > a {background: #fff}
+.list-popup-location-body:nth-child(odd) > a {background: #f8f8f8}
+
+
+.popup-list > ul li:nth-child(1){width: 15%;}
+.popup-list > ul li:nth-child(2){width: 8%;}
+.popup-list > ul li:nth-child(3){width: 13%;}
+.popup-list > ul li:nth-child(4){width: 15%;}
+.popup-list > ul li:nth-child(5){width: 10%;}
+.popup-list > ul li:nth-child(6){width: 8%;}
+.popup-list > ul li:nth-child(7){width: 8%;}
+.popup-list > ul li:nth-child(8){width: 11%;}
+.popup-list > ul li:nth-child(9){width: 12%;}
+
+.popup-list-body a div:nth-child(1){width: 15%;}
+.popup-list-body a div:nth-child(2){width: 8%;}
+.popup-list-body a div:nth-child(3){width: 13%;}
+.popup-list-body a div:nth-child(4){width: 15%;}
+.popup-list-body a div:nth-child(5){width: 10%;}
+.popup-list-body a div:nth-child(6){width: 8%;text-align: right;}
+.popup-list-body a div:nth-child(7){width: 8%;text-align: right;}
+.popup-list-body a div:nth-child(8){width: 11%;}
+.popup-list-body a div:nth-child(9){width: 12%;}
+.btn-space{margin-top: 27px; padding: 6px 20px;}
+
+
+.responsive-accordion .card-body {
+    padding: 0;
+}
+
+.list-popup-error > ul li:nth-child(1){width: 34%;}
+.list-popup-error > ul li:nth-child(2){width: 33%;}
+.list-popup-error > ul li:nth-child(3){width: 33%;}
+
+.list-popup-error-body a div:nth-child(1){width: 34%;}
+.list-popup-error-body a div:nth-child(2){width: 33%;}
+.list-popup-error-body a div:nth-child(3){width: 33%;}
+.checkmark.is-invalid
+{
+    border-radius: 4px;
+    border: 1px solid #dc3545;
+}
+.insurance-wrapper {
+    margin-bottom: 65px;
+}
+.insurance-cover-img{
+    width: 260px;
+    height: 164px;
+    border-radius: 6px;
+    border: 1px solid #ddd;
+}
+.input-file-holder label{
+    cursor: pointer;
+}
+.input-file-holder input[type='file']{
+    visibility: hidden;
+}
+.zoomBtn{
+    margin-top: 5px;
+    padding-left: 16px;
+}
+
+.input-file-holder{margin-top: 12px !important;}
+.close-btn {
+    margin-top: -45px;
+    margin-right: 5px;
+}
+.sync_btn{
+    padding: 0px 8px 0px 8px;
+}
+.mt-5{
+    margin-top: -5px !important;
+}
+.header {
+    display: flex;
+    padding: 5px;
+    border: 1px solid #ccc;
+    margin: 12px 45px 15px 30px;
+    border-radius: 4px;
+    font-size: 12px;
+}
+.column {
+    flex: 1;
+    padding: 10px;
+}
+.item {
+    margin: 5px 0;
+}
+
+.format-definitions-tooltip {
+    font-size: 12px !important;
+}
+.format-definitions-tooltip strong {
+    color: #007bff;
+}
+.definition {
+    display: flex;
+    align-items: center;
+    margin-bottom: 5px;
+    margin-left: 10px;
+}
+.pcc-insurances{
+    text-decoration: underline;
+    cursor: pointer;
+    background: #14BD7D;
+}
+.pcc-Insurance-list > ul li:nth-child(1), .pcc-Insurance-list-body a div:nth-child(1){width: 30%;}
+.pcc-Insurance-list > ul li:nth-child(2), .pcc-Insurance-list-body a div:nth-child(2){width: 40%;}
+.pcc-Insurance-list > ul li:nth-child(3), .pcc-Insurance-list-body a div:nth-child(3){width: 15%;}
+.pcc-Insurance-list > ul li:nth-child(4), .pcc-Insurance-list-body a div:nth-child(4){width: 15%;}

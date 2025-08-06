@@ -1,0 +1,196 @@
+<div class="card-widget mb-15">
+  <div class="card-widget-header">
+    <i class="ic_grain"></i> Audit Logs
+    <app-search-options [selectAll]="selectAllOptions" [searchOptions]="searchOptions" [defaultOptions]="defaultOptions"
+      (dynamicForm)="getFormObject($event)"></app-search-options>
+      <div class="pull-right">
+         <div  *ngIf="!this.component" class="quick-nav-slider pull-right mt7">
+          <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+            <div class="quick-nav-slider-content bulk-action-menu">
+              <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+                  <li><a class="filter-icon exportas-excel" (click)="exportAsCSV()" placement="top" ngbTooltip="Export As Excel"></a></li>
+              </ul>
+            </div>
+         </div>
+      </div>
+        <div class="clearfix"></div>
+  </div>
+  <div class="card-widget-body non-sorting-table">
+
+    <app-search-form [formData]="searchForm" [isAuditLog]="true" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams"
+      (results)="getAdvancedSearchResults($event)" (getAdvanceSearchFormValue)="getAdvanceSearchFormValue($event)"></app-search-form>
+
+    <div class="list audit-logs-listing mt-20">
+      <ul>
+        <li>Component</li>
+        <li>Patient</li>
+        <li>User</li>
+        <li>Type</li>
+        <li>Time</li>
+        <li>Device</li>
+        <li>Result</li>
+      </ul>
+    </div>
+    <div *ngFor="let auditLog of auditLogList | Sorting:path:order[path[0]] ; let i = index;"
+      class="list-body audit-logs-listing-body list-body active">
+      <a (click)="selectedIndex=auditLog.id" [ngClass]="{'active':selectedIndex==auditLog.id}">
+        <div>
+          <div class="row auditLogParentClass">
+            <div *ngIf="(auditLog.data && auditLog.data.length>0) && (auditLog.type == 'edit' || auditLog.type == 'delete' || auditLog.type == 'add') && auditLog.showExpand" class="col-md-1">
+              <a class="collapse-link"
+                [ngClass]="{'ic-sm-plus':(auditLogCollapsible[i]==false||!auditLogCollapsible[i]),'ic-sm-minus':auditLogCollapsible[i]==true}"
+                (click)="auditLogCollapsible[i] = !auditLogCollapsible[i]"></a>
+            </div>
+            <div class="col">{{ auditLog.component }}</div>
+          </div>
+        </div>
+        <div>
+          <span *ngIf="auditLog.patient">{{ auditLog.patient.fname}}</span>
+        </div>
+        <div>
+          <span *ngIf="auditLog.device!='API'">{{auditLog.user && auditLog.user.fname ? auditLog.user.fname + ' ' +
+            auditLog.user.lname : '' }}</span>
+          <span *ngIf="auditLog.device=='API'">{{ auditLog.developer && auditLog.developer.company ?
+            auditLog.developer.company : '' }}</span>
+        </div>
+        <div><button type="button" class="bttn capital audit-type-legends" [ngClass]="{'btn-primary': auditLog.type == 'search','btn-purple': auditLog.type == 'export','btn-success': auditLog.type == 'add','btn-warning': auditLog.type == 'edit','btn-danger': auditLog.type == 'delete','btn-info': auditLog.type == 'view','btn-grey': auditLog.type == 'print'}">
+          {{ auditLog.type }}
+        </button></div>
+        <div><span *ngIf="auditLog.datetime && auditLog.datetime!='0000-00-00 00:00:00'"></span>{{ auditLog.datetime |
+          _Date:'MM/dd/yyyy h:mm a' }}</div>
+        <div>{{ auditLog.device && auditLog.device!='' ? auditLog.device : 'N/A'}}</div>
+        <div *ngIf="auditLog.result == 1"><i class="fa fa-check-circle" aria-hidden="true" style="font-size: 20px; color: #008000b0 !important;"></i></div>
+        <div *ngIf="auditLog.result != 1"><i class="fa fa-times-circle" aria-hidden="true" style="font-size: 20px; color: red !important;"></i></div>
+      </a>
+      <ng-container *ngIf="(auditLogCollapsible[i]==true)">
+        <div class="audit-sub-panel">
+          <div class="row audit-sub-panel-heading">
+            <div class="col-md-3 bold pl0">Field</div>
+            <div class="col-md-9">
+              <div class="row">
+                <div class="col-md-6 bold">Old Value</div>
+                <div class="col-md-6 bold">New Value</div>
+              </div>
+            </div>
+            <div class="clearfix">
+            </div>
+          </div>
+          <div *ngFor="let item of auditLog.data; let i = index;">
+            <div *ngIf="item.type!='data' && (item.change && (item.change=='updated' || item.change=='deleted' || item.change=='added'))" class="audit-sub-panel-body">
+              <div class="row">
+              <div class="col-md-3 bold pl0">
+                <span *ngIf="item.title && item.title != '' ">{{item.title}}</span>
+              </div>
+              <div [ngSwitch]="item.type" class="col-md-9">
+                <div *ngSwitchCase="'file'">
+                  <div *ngIf="item.change && (item.change=='updated' || item.change=='deleted' || item.change=='added')">
+                    <div class="row">
+                      <div class="col-md-6">{{item.old_value}}</div>
+                      <div class="col-md-6">{{item.new_value}}</div>
+                    </div>
+                  </div>
+                  <!-- <div *ngIf="item.change && item.change=='deleted'">
+                    <div class="row">
+                      <div class="col-md-6">{{item.old_value}}</div>
+                      <div class="col-md-6">{{item.new_value}}</div>
+                    </div>
+                  </div> -->
+                </div>
+                <div *ngSwitchDefault>
+                  <div *ngIf="item.change && (item.change=='updated' || item.change=='deleted' || item.change=='added')">
+                    <div class="row">
+                      <div class="col-md-6">{{item.old_value}}</div>
+                      <div class="col-md-6">{{item.new_value}}</div>
+                    </div>
+                  </div>
+                  <!-- <div *ngIf="item.change && item.change=='deleted'">
+                    <div class="row">
+                      <div class="col-md-6">{{item.old_value}}</div>
+                      <div class="col-md-6">{{item.new_value}}</div>
+                    </div>
+                  </div> -->
+                </div>
+              </div>
+              <div class="clearfix"></div>
+              </div>
+            </div>
+            <div *ngIf="item.type=='data'">
+              <ng-container *ngTemplateOutlet="Recursion; context:{ item: item,nestedChildLevel: nestedChildLevel + 1}"></ng-container>
+            </div>
+
+          </div>
+        </div>
+      </ng-container>
+      
+      <ng-template #Recursion let-item="item" let-nestedChildLevel="nestedChildLevel">
+          <div *ngIf="item.title && item.title!='' && (item.data && item.data.length>0) && item.showExpand" [ngClass]="{'audit-sub-panel-body' : nestedChildLevel == 1}">
+            <a class="collapse-link" [ngClass]="{'ic-sm-plus':!item.showChildren,'ic-sm-minus':item.showChildren}"
+              (click)="item.showChildren = !item.showChildren"></a>
+            <div class="bold">{{item.title}}</div>
+          </div>
+          <ng-container *ngIf="item.showChildren || (!item.title || item.title=='')">
+            <div [ngClass]="'audit-child-' + nestedChildLevel"> 
+              <div *ngFor="let sItem of item.data;">
+                <div *ngIf="sItem.type!='data' && (sItem.change && sItem.change=='updated' || sItem.change=='deleted' || sItem.change=='added')">
+                  <div class="row">
+                  <div class="col-md-3 bold pl0">
+                    <span *ngIf="sItem.title && sItem.title != '' ">{{sItem.title}}</span>
+                  </div>
+                  <div [ngSwitch]="sItem.type" class="col-md-9">
+                    <div *ngSwitchCase="'file'">
+                      <div *ngIf="sItem.change && (sItem.change=='updated' || sItem.change=='deleted' || sItem.change=='added')">
+                        <div class="row">
+                          <div class="col-md-6">{{sItem.old_value}}</div>
+                          <div class="col-md-6">{{sItem.new_value}}</div>
+                        </div>
+                      </div>
+                      <!-- <div *ngIf="sItem.change && sItem.change=='deleted'">
+                        <div class="row">
+                          <div class="col-md-6">{{sItem.old_value}}</div>
+                          <div class="col-md-6">{{sItem.new_value}}</div>
+                        </div>
+                      </div> -->
+                    </div>
+                    <div *ngSwitchDefault>
+                      <div *ngIf="sItem.change && (sItem.change=='updated' || sItem.change=='deleted' || sItem.change=='added')">
+                        <div class="row">
+                          <div class="col-md-6">{{sItem.old_value}}</div>
+                          <div class="col-md-6">{{sItem.new_value}}</div>
+                        </div>
+                      </div>
+                      <!-- <div *ngIf="sItem.change && sItem.change=='deleted'">
+                        <div class="row">
+                          <div class="col-md-6">{{sItem.old_value}}</div>
+                          <div class="col-md-6">{{sItem.new_value}}</div>
+                        </div>
+                      </div> -->
+                    </div>
+                  </div>
+                  <div class="clearfix"></div>
+                  </div>
+                </div>
+                <div *ngIf="sItem.type=='data'">
+                  <ng-container *ngTemplateOutlet="Recursion; context:{ item: sItem,nestedChildLevel: nestedChildLevel + 1}"></ng-container>
+                </div>
+              </div>
+            </div>
+          </ng-container>
+      </ng-template>
+      
+    </div>
+      <div *ngIf="auditLogList && auditLogList.length == 0" class="list-body audit-logs-listing-body list-body empty_row">
+          No record found.
+      </div>
+  </div>
+</div>
+<div class="pagination-listing" *ngIf="auditLogList && this.auditLogList.length!=0">
+  <ngb-pagination class="d-flex justify-content-center" (pageChange)=loadAuditLogList($event)
+    [rotate]="pagination.rotate" [ellipses]="pagination.ellipses" [maxSize]="pagination.maxSize"
+    [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit" [(page)]="this.pagination.page"
+    [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+  <div class="pagination-counter">
+    Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) >
+    pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{
+    pagination.collectionSize}}
+  </div>
+</div>

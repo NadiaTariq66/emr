@@ -1,0 +1,78 @@
+<div class="card-widget mt-15 mb-15">
+  <div class="card-widget-header">
+      <span *ngIf="templateID && templateID!=''"><i class="ic_grain" ></i> Edit eSuperbill Template</span>
+      <span *ngIf="!templateID"><i class="ic_grain" ></i> Add eSuperbill Template</span>
+  <div class="pull-right">
+      <button type="button" class="close-gray" aria-label="Close" (click)="closeForm()">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+  <div class="card-widget-body">
+    <form class="needs-validation" scrollToFirstInvalid novalidate="" [formGroup]="templateForm" (submit)="saveTemplate()">
+      <div class="form-row">
+        <div class="form-group col-md-3">
+          <label>Title</label>
+          <span class="fieldRequired">*</span>
+          <input formControlName="title"  type="text" class="form-control" id="title" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && templateForm.controls['title'].status=='INVALID' }">
+          <div class="invalid-feedback">
+            <span *ngIf="templateForm.controls['title']?.errors?.required">Title is required.</span>
+          </div>
+        </div>
+        <app-professional-dental-dropdown [label]="'Type'" [formSubmitted]="formSubmitted" *ngIf="isDentalEnabled" [form]="templateForm" [controlName]="'type'" class="col-md-3"></app-professional-dental-dropdown>
+
+        <div class="form-group col-md-3">
+          <label for="type">Provider Type</label>
+          <span class="fieldRequired">*</span> 
+          <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && templateForm.controls['criteria'].status=='INVALID' }">
+            <ng-select (change)="changeESuperbilCriteria($event)" formControlName="criteria" [clearable]="false" placeholder="Choose.."  bindLabel="name" bindValue="id" [items]="eSuperbillTypeList" [ngClass]="{ 'is-invalid': formSubmitted && templateForm.controls['criteria'].status=='INVALID' }">
+            </ng-select>
+            <div class="invalid-feedback">
+              eSuperbill Criteria is required
+            </div>    
+           </div>
+        </div>
+        <div class="form-group col-md-3">
+          <label for="type">Visit Type</label>
+          <div class="ng-select-wrap" >
+            <ng-select [clearable]="false"  class="custom" placeholder="Choose.." 
+            [searchable]="false" formControlName="encounter_type_id">
+            <ng-option value="">Choose..</ng-option>
+            <ng-option [value]="item.slug" *ngFor="let item of visitResaonType">{{item.type }}</ng-option>
+           </ng-select>  
+           </div>
+        </div>
+       
+        <div class="form-group col-md-3" *ngIf="this.form.criteria.value=='2'">
+          <label for="type">Specialities</label>
+          <span class="fieldRequired">*</span> 
+          <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && templateForm.controls['specialty'].status=='INVALID' }">
+            <ng-select [clearable]="true" formControlName="specialty" placeholder="Choose.."  bindLabel="title" [multiple]="true" [closeOnSelect]="false" [items]="specialtiesList" [ngClass]="{ 'is-invalid': formSubmitted && templateForm.controls['specialty'].status=='INVALID' }">
+            </ng-select>
+            <div class="invalid-feedback">
+              Specialty is required
+            </div>    
+           </div>
+        </div>
+        <div class="col-md-3 mb-4" *ngIf="this.form.criteria.value=='3'">
+          <label for="provider">Provider</label>
+          <span class="fieldRequired">*</span>
+		      <div class="ng-select-wrap typeAhead-Scroll">
+						<app-provider-search  [isMultiple]="true" [formSubmitted]="formSubmitted" [form]="templateForm" [validationLabel]="'Provider'" [providerType]="'all'" [name]="'provider'"></app-provider-search>
+					</div>
+				</div>
+        </div>
+        <div class="form-row">
+          <div class="col-md-1">
+            <div class="form-check">
+              <input formControlName="is_active" class="form-check-input" id="" type="checkbox" >
+              <span class="checkmark"></span>
+              <label class="form-check-label" for="">Active</label>
+            </div>
+          </div>
+        </div>
+        <app-icds-procedures [screen]="'template-setting'" [data]="this.Codes" (result)="getResult($event)" (diagnosisSelectedEvt)="diagnosisSelected($event)" [parent_form]="templateForm" [diagnosisControlName]="'diagnosis_codes'" [procedureControlName]="'cpt_codes'" [pid]="''"></app-icds-procedures>
+      <div class="text-right mt-15"><button class="btn-normal btn-primary" type="submit">Save</button></div>
+    </form>
+  </div>
+</div>

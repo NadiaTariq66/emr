@@ -1,0 +1,26 @@
+.submittedLog-detail-list > ul li:nth-child(1), .submittedLog-detail-list-body a > div:nth-child(1){width: 10%;}
+.submittedLog-detail-list > ul li:nth-child(2), .submittedLog-detail-list-body a > div:nth-child(2){width: 10%;}
+.submittedLog-detail-list > ul li:nth-child(3), .submittedLog-detail-list-body a > div:nth-child(3){width: 13%;}
+.submittedLog-detail-list > ul li:nth-child(4), .submittedLog-detail-list-body a > div:nth-child(4){width: 10%;}
+.submittedLog-detail-list > ul li:nth-child(5), .submittedLog-detail-list-body a > div:nth-child(5){width: 12%;}
+.submittedLog-detail-list > ul li:nth-child(6), .submittedLog-detail-list-body a > div:nth-child(6){width: 10%;}
+.submittedLog-detail-list > ul li:nth-child(7), .submittedLog-detail-list-body a > div:nth-child(7){width: 10%;}
+.submittedLog-detail-list > ul li:nth-child(8), .submittedLog-detail-list-body a > div:nth-child(8){width: 13%;}
+.submittedLog-detail-list > ul li:nth-child(9), .submittedLog-detail-list-body a > div:nth-child(9){width: 12%;}
+.collapse-panel {
+    background-color: #FAFAFA;
+    font-size: 13px;
+    font-weight: 300;
+    padding: 20px 14px;
+    color: #666;
+    position: relative;
+}
+.collapse-panel span {
+    font-weight: 600;
+}
+.batch-detail-action-links{
+    top: 28px;
+}
+.batch-detail-hcfa-links{
+    top: 20x;
+}

@@ -1,0 +1,177 @@
+<div class="card-widget mt-15 mb-15">
+  <div class="card-widget-header">
+    <span *ngIf="clearingHouseID && clearingHouseID!=''"><i class="ic_grain" ></i> Edit Clearing House</span>
+    <span *ngIf="!clearingHouseID"><i class="ic_grain" ></i> Add Clearing House</span>
+
+    <div class="pull-right">
+      <button type="button" class="close-gray"  (click)="closeClearingHouse()" aria-label="Close"> <span aria-hidden="true"></span> </button>
+    </div>
+  </div>
+  <div class="card-widget-body">
+    
+    <form class="needs-validation" novalidate="" [formGroup]="clearingHouseForm" (submit)="saveclearingHouse()">
+    <div class="form-row">
+        <div class="form-group col-md-3 mb-3">
+          <label>Short Name</label>
+          <span class="fieldRequired">*</span>
+          <input type="text" formControlName="short_name" class="form-control" placeholder="Enter Short Name" [ngClass]="{ 'is-invalid': formSubmitted && clearingHouseForm.controls['short_name'].status=='INVALID' }">
+          <div class="invalid-feedback">
+            <span *ngIf="clearingHouseForm.controls['short_name']?.errors?.required">Short Name is required.</span>
+          </div>
+        
+        </div>
+        <div class="form-group col-md-3 mb-3">
+          <label>FTP</label>
+          <span class="fieldRequired" *ngIf="clearingHouseForm.controls['ftp']?.errors?.required">*</span>
+          <input type="text" formControlName="ftp" class="form-control" placeholder="Enter FTP" (keyup)="hasFTP($event)" [ngClass]="{ 'is-invalid': formSubmitted && clearingHouseForm.controls['ftp'].status=='INVALID' }">
+          <div class="invalid-feedback">
+            <span *ngIf="clearingHouseForm.controls['ftp']?.errors?.required">FTP is required.</span>
+          </div>
+        </div>
+        <div class="form-group col-md-3 mb-3">
+          <label>FTP Port No.</label>
+          <span  *ngIf="clearingHouseForm.controls['ftp_port_no']?.errors?.required" class="fieldRequired">*</span>
+          <input type="text" class="form-control" mask="0000" formControlName="ftp_port_no" maxlength="4" placeholder="Enter FTP Port No." [ngClass]="{ 'is-invalid': formSubmitted && clearingHouseForm.controls['ftp_port_no'].status=='INVALID' }">
+          <div class="invalid-feedback">
+            <span *ngIf="clearingHouseForm.controls['ftp_port_no'].errors?.required">FTP Port No. is required.</span>
+            <span *ngIf="clearingHouseForm.controls['ftp_port_no'].errors?.maxlength">FTP Port No is incorrect.</span>
+          </div>
+        </div>
+        <div class="form-group col-md-3 mb-3">
+          <label>Eligibility URL</label>
+          <span class="fieldRequired" *ngIf="clearingHouseForm.controls['url']?.errors?.required">*</span>
+          <input type="url" class="form-control" [pattern]="webURLPatterns" formControlName="url" placeholder="Enter Eligibility URL" (keyup)="hasEligibilityURL($event)" [ngClass]="{ 'is-invalid': formSubmitted && clearingHouseForm.controls['url'].status=='INVALID' }">
+          <div class="invalid-feedback">
+            <span *ngIf="clearingHouseForm.controls['url']?.errors?.required">Eligibility URL is required.</span>
+            <span *ngIf="clearingHouseForm.controls['url']?.errors?.pattern">Eligibility URL is invalid.</span>
+          </div>
+        </div>
+       
+      </div>
+      <div class="form-row">
+        <div class="form-group col-md-3 mb-3">
+          <label>User Name</label>
+          <span class="fieldRequired"  *ngIf="clearingHouseForm.controls['user_name']?.errors?.required">*</span>
+          <input type="text" class="form-control" formControlName="user_name" placeholder="Enter User Name" autocomplete="off" [ngClass]="{ 'is-invalid': formSubmitted && clearingHouseForm.controls['user_name'].status=='INVALID' }">
+          <div class="invalid-feedback">
+            <span *ngIf="clearingHouseForm.controls['user_name']?.errors?.required">User Name is required.</span>
+          </div>
+        </div>
+        <div class="form-group col-md-3 mb-3">
+          <label>Password</label>
+          <span class="fieldRequired"  *ngIf="clearingHouseForm.controls['user_password']?.errors?.required">*</span>
+          <input type="password" class="form-control" formControlName="user_password" placeholder="Enter Password" autocomplete="off" [ngClass]="{ 'is-invalid': formSubmitted && clearingHouseForm.controls['user_password'].status=='INVALID' }">
+          <div class="invalid-feedback">
+            <span *ngIf="clearingHouseForm.controls['user_password']?.errors?.required">Password is required.</span>
+          </div>
+        </div>
+        <div class="form-group col-md-3 mb-3">
+          <label>In Claim</label>
+          <input type="text" class="form-control"  formControlName="in_uploaded" placeholder="Enter Im Claim">
+        </div>
+        <div class="form-group col-md-3 mb-3">
+          <label>In Statements</label>
+          <input type="text" class="form-control" formControlName="in_statements" placeholder="Enter In Statements">
+        </div>
+     
+      </div>
+      <div class="form-row">
+        <div class="form-group col-md-3 mb-3">
+          <label>Out Reports</label>
+          <input type="text" class="form-control" formControlName="out_reports" placeholder="Enter Out Reports">
+        </div>
+        <div class="form-group col-md-3 mb-3">
+          <label>OUT 277</label>
+          <input type="text" formControlName="out_277" class="form-control">
+        </div>
+        <div class="form-group col-md-3 mb-3">
+          <label>Out 271</label>
+          <input type="text" formControlName="out_271" class="form-control">
+        </div>
+        <div class="form-group col-md-3 mb-3">
+          <label>OUT 999</label>
+          <input type="text" class="form-control" formControlName="out_999">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group col-md-3">
+          <label>OUT 835</label>
+          <input type="text" class="form-control" formControlName="out_835">
+        </div>
+
+        <div class="form-group col-md-3 ">
+          <label>Site ID</label>
+          <span class="fieldRequired">*</span>
+          <input type="text" class="form-control" autocomplete="off" name="clearing_siteID" maxlength="5" formControlName="billing_site_id" [ngClass]="{ 'is-invalid': formSubmitted && clearingHouseForm.controls['billing_site_id'].status=='INVALID' }">
+          <div class="invalid-feedback">
+            <span *ngIf="clearingHouseForm.controls['billing_site_id']?.errors?.required">Password is required.</span>
+          </div>
+        </div>
+        <div class="form-group col-md-3 ">
+          <label>Absolute Path</label>
+          <input type="text" class="form-control" maxlength="5" formControlName="absolute_path" [ngClass]="{ 'is-invalid': formSubmitted && clearingHouseForm.controls['absolute_path'].status=='INVALID' }">
+         
+        </div>
+
+
+
+        
+        <div class="form-group col-md-3">
+          
+          <div class="form-check mt33 custom-control-inline">
+            <input class="form-check-input" id="is_default" formControlName="is_default" type="checkbox" >
+            <span class="checkmark"></span>
+            <label class="form-check-label" for="is_default"> Is Default </label>
+          </div>
+
+          <div class="form-check mt33 custom-control-inline">
+            <input class="form-check-input" id="is_active" formControlName="is_active" type="checkbox" >
+            <span class="checkmark"></span>
+            <label class="form-check-label" for="is_active"> Active </label>
+          </div>         
+        </div>
+       
+      </div>
+<!-- 
+      <div class="form-row">
+        <div class="form-group col-md-9 mb-3">
+        
+          <div class="form-check mt33 custom-control-inline">
+            <input class="form-check-input" id="allowClaimSubmit" formControlName="claim_submit_allowed" type="checkbox" >
+            <span class="checkmark"></span>
+            <label class="form-check-label" for="allowClaimSubmit"> Claim Submit Allowed </label>
+          </div>
+
+          <div class="form-check mt33 custom-control-inline">
+            <input class="form-check-input" id="allowEligibility" formControlName="eligibility_allowed" type="checkbox" >
+            <span class="checkmark"></span>
+            <label class="form-check-label" for="allowEligibility"> Eligibility Allowed </label>
+          </div>
+
+          <div class="form-check mt33 custom-control-inline">
+            <input class="form-check-input" id="allowClaimStatus" formControlName="claim_status_allowed" type="checkbox" >
+            <span class="checkmark"></span>
+            <label class="form-check-label" for="allowClaimStatus"> Claim Status Allowed </label>
+          </div>
+
+          <div class="form-check mt33 custom-control-inline">
+            <input class="form-check-input" id="allowElectronic" formControlName="electronic_eob_allowed" type="checkbox" >
+            <span class="checkmark"></span>
+            <label class="form-check-label" for="allowElectronic"> Electronic Allowed </label>
+          </div>
+
+          <div class="form-check mt33 custom-control-inline">
+            <input class="form-check-input" id="allowSecondary" formControlName="secondary_allowed" type="checkbox" >
+            <span class="checkmark"></span>
+            <label class="form-check-label" for="allowSecondary"> Secondary Allowed </label>
+          </div>
+     
+        </div>
+      </div> -->
+
+      <div class="text-right mt-15">
+        <button class="btn-normal btn-primary" type="submit">Save</button>
+      </div>
+    </form>
+  </div>
+</div>

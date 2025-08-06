@@ -1,0 +1,258 @@
+.patient-statements-list > ul li:nth-child(1), .patient-statements-list-body a div:nth-child(1){width: 13%;  background: none; }
+.patient-statements-list > ul li:nth-child(2), .patient-statements-list-body a div:nth-child(2){width: 13%;}
+.patient-statements-list > ul li:nth-child(3), .patient-statements-list-body a div:nth-child(3){width: 15%;}
+.patient-statements-list > ul li:nth-child(4), .patient-statements-list-body a div:nth-child(4){width: 15%;}
+.patient-statements-list > ul li:nth-child(5), .patient-statements-list-body a div:nth-child(5){width: 11%;}
+.patient-statements-list > ul li:nth-child(6), .patient-statements-list-body a div:nth-child(6){width: 12%;}
+.patient-statements-list > ul li:nth-child(7), .patient-statements-list-body a div:nth-child(7){width: 12%;}
+.patient-statements-list > ul li:nth-child(8), .patient-statements-list-body a div:nth-child(8){width: 9%;}
+.patient-statements-list > ul li:nth-child(9), .patient-statements-list-body a div:nth-child(9){width: 11%;}
+
+.patient-statements-list.is-split-by-tax-id > ul li:nth-child(5), .patient-statements-list-body.is-split-by-tax-id a div:nth-child(5){width: 9%;}
+.patient-statements-list.is-split-by-tax-id > ul li:nth-child(6), .patient-statements-list-body.is-split-by-tax-id a div:nth-child(6){width: 10%;}
+.patient-statements-list.is-split-by-tax-id > ul li:nth-child(7), .patient-statements-list-body.is-split-by-tax-id a div:nth-child(7){width: 10%;}
+.patient-statements-list.is-split-by-tax-id > ul li:nth-child(8), .patient-statements-list-body.is-split-by-tax-id a div:nth-child(8){width: 8%;}
+.patient-statements-list.is-split-by-tax-id > ul li:nth-child(9), .patient-statements-list-body.is-split-by-tax-id a div:nth-child(9){width: 8%;}
+.patient-statements-list.is-split-by-tax-id > ul li:nth-child(10), .patient-statements-list-body.is-split-by-tax-id a div:nth-child(10){width: 10%;}
+
+.submitted-tab > ul li:nth-child(1), .submitted-tab-body a div:nth-child(1){width: 12% !important;  background: none; }
+.submitted-tab > ul li:nth-child(2), .submitted-tab-body a div:nth-child(2){width: 13% !important;}
+.submitted-tab > ul li:nth-child(3), .submitted-tab-body a div:nth-child(3){width: 15% !important;}
+.submitted-tab > ul li:nth-child(4), .submitted-tab-body a div:nth-child(4){width: 15% !important;}
+.submitted-tab > ul li:nth-child(5), .submitted-tab-body a div:nth-child(5){width: 11% !important;}
+.submitted-tab > ul li:nth-child(6), .submitted-tab-body a div:nth-child(6){width: 12% !important;}
+.submitted-tab > ul li:nth-child(7), .submitted-tab-body a div:nth-child(7){width: 11% !important;}
+.submitted-tab > ul li:nth-child(8), .submitted-tab-body a div:nth-child(8){width: 11% !important;}
+
+.submitted-tab.is-split-by-tax-id > ul li:nth-child(5), .submitted-tab-body.is-split-by-tax-id a div:nth-child(5){width: 9% !important;}
+.submitted-tab.is-split-by-tax-id > ul li:nth-child(6), .submitted-tab-body.is-split-by-tax-id a div:nth-child(6){width: 9% !important;}
+.submitted-tab.is-split-by-tax-id > ul li:nth-child(7), .submitted-tab-body.is-split-by-tax-id a div:nth-child(7){width: 10% !important;}
+.submitted-tab.is-split-by-tax-id > ul li:nth-child(8), .submitted-tab-body.is-split-by-tax-id a div:nth-child(8){width: 8% !important;}
+.submitted-tab.is-split-by-tax-id > ul li:nth-child(9), .submitted-tab-body.is-split-by-tax-id a div:nth-child(9){width: 9% !important;}
+
+.upload-tab > ul li:nth-child(1), .upload-tab-body a div:nth-child(1){width: 12% !important;  background: none; }
+.upload-tab > ul li:nth-child(2), .upload-tab-body a div:nth-child(2){width: 13% !important;}
+.upload-tab > ul li:nth-child(3), .upload-tab-body a div:nth-child(3){width: 15% !important;}
+.upload-tab > ul li:nth-child(4), .upload-tab-body a div:nth-child(4){width: 15% !important;}
+.upload-tab > ul li:nth-child(5), .upload-tab-body a div:nth-child(5){width: 11% !important;}
+.upload-tab > ul li:nth-child(6), .upload-tab-body a div:nth-child(6){width: 12% !important;}
+.upload-tab > ul li:nth-child(7), .upload-tab-body a div:nth-child(7){width: 11% !important;}
+.upload-tab > ul li:nth-child(8), .upload-tab-body a div:nth-child(8){width: 11% !important;}
+
+.upload-tab.is-split-by-tax-id > ul li:nth-child(5), .upload-tab-body.is-split-by-tax-id a div:nth-child(5){width: 9% !important;}
+.upload-tab.is-split-by-tax-id > ul li:nth-child(6), .upload-tab-body.is-split-by-tax-id a div:nth-child(6){width: 9% !important;}
+.upload-tab.is-split-by-tax-id > ul li:nth-child(7), .upload-tab-body.is-split-by-tax-id a div:nth-child(7){width: 10% !important;}
+.upload-tab.is-split-by-tax-id > ul li:nth-child(8), .upload-tab-body.is-split-by-tax-id a div:nth-child(8){width: 8% !important;}
+.upload-tab.is-split-by-tax-id > ul li:nth-child(9), .upload-tab-body.is-split-by-tax-id a div:nth-child(9){width: 9% !important;}
+
+.patient-statements-list {
+    padding-left: 42px;
+    background: #14BD7D;
+}
+.patient-statement-wraper {
+    margin-bottom: 110px !important;
+}
+.patient-statements-list-body  {
+    padding-left: 60px;
+}
+.patient-statements-list .checkbox-col {
+    width: 45px !important;
+}
+.collapse-panel {
+    background-color: #e3e3e3;
+    font-size: 13px;
+    font-weight: 300;
+    color: #666;
+    display: table;
+    width: 100%;
+    border-bottom: 1px solid #d2d2d2;
+}
+.collapse-panel > div {
+    display: table-cell;
+    padding: 9px 12px;
+    vertical-align: middle;
+}
+.collapse-panel.credit-list > div:nth-child(1){width: 40px;}
+.collapse-panel.credit-list > div:nth-child(2){width: 40px}
+.collapse-panel.credit-list > div:nth-child(3){width: 20%}
+.collapse-panel.credit-list > div:nth-child(4){width: 20%}
+.collapse-panel.credit-list > div:nth-child(5){width: 15%}
+.collapse-panel.credit-list >div:nth-child(6) {width: 15%}
+.collapse-panel.credit-list >div:nth-child(7) {width: 15%}
+.collapse-panel.credit-list >div:nth-child(8) {width: 15%}
+
+.collapse-panel:not(.credit-list)>div:nth-child(1) {width: 40px;}
+.collapse-panel:not(.credit-list)>div:nth-child(2) {width: 40px}
+.collapse-panel:not(.credit-list)>div:nth-child(3) {width: 20%}
+.collapse-panel:not(.credit-list)>div:nth-child(4) {width: 20%}
+.collapse-panel:not(.credit-list)>div:nth-child(5) {width: 20%}
+
+.collapse-panel span {
+    font-weight: 600;
+}
+.collapse-panel .checkbox-col {
+    width: 25px;
+}
+.patient-statements-list-body .checkbox-col {
+    width: 58px !important;
+}
+.quick-nav-slider-content ul li ul li a span {
+    position: absolute;
+    top: 10px;
+    left: 41px;
+    min-width: 80px;
+}
+.collapse-btn {
+    background: url('../../../../assets/images/arrow_down.png') no-repeat;
+    font-size: 0;
+    width: 16px;
+    height: 16px;
+    display: block;
+    background-size: 100%;
+    -ms-transform: rotate(180deg); /* IE 9 */
+    -webkit-transform: rotate(180deg); /* Safari 3-8 */
+    transform: rotate(180deg);
+    -webkit-transition: all .2s ease;
+	-o-transition: all .2s ease;
+	transition: all .2s ease;
+}
+.collapse-btn.active {
+
+    -ms-transform: rotate(0deg); /* IE 9 */
+    -webkit-transform: rotate(0deg); /* Safari 3-8 */
+    transform: rotate(0deg);
+}
+.extra-action-btn {
+    float: left;
+    padding: 8px 0;
+    padding-left: 11px;
+}
+.settings_ic {
+    background: url('../../../../assets/images/gear.svg') no-repeat;
+    width: 21px;
+    height: 21px;
+    display: inline-block;
+    background-size: 100%;
+}
+.left-action {
+    right: 86px;   
+}
+.quick-nav-slider {
+    float: left;
+}
+.statement-navigration-modal .nav {
+    position: fixed;
+    top: 50%;
+    z-index: 99999;
+    font-size: 17px;
+    color: #fff;
+    padding: 16px 20px 0;
+    background: #333;
+    border-radius: 70px;
+    height: 50px;
+    width: 50px;
+    text-align: center;
+}
+.statement-navigration-modal .nav:hover {
+    text-decoration: none;
+    background: #14BD7D;
+}
+.statement-navigration-modal .nav.prev {
+    left: 0;
+}
+.statement-navigration-modal .nav.next {
+    right: 20px;
+}
+.statement-pager-wrap {
+    position: fixed;
+    bottom: 15px;
+    z-index: 99999;
+    width: 100%;
+    left: 0;
+    text-align: center;
+}
+.statement-pager {
+    background: rgba(0,0,0,0.7);
+    display: inline-block;
+    padding: 4px 23px;
+    color: #fff;
+    border-radius: 5px;
+    font-size: 13px;
+}
+.print-btn {
+    background:none;
+    border: none;
+    color: #fff;
+    cursor: pointer;
+}
+.dunning-message-fix {
+    position: -webkit-sticky;
+    position: sticky;
+    bottom: 0;
+    width: 100%;
+    padding-left: 5px;
+    padding-right: 5px;
+    z-index: 11;
+    background: #fff;
+    padding-bottom: 14px;
+}
+.dunning-message-fix .form-row {
+    background: #fff;
+    padding: 18px 24px 0;
+    box-shadow: 0 0 14px 0 rgba(0,0,0,0.12);
+    position: relative;
+}
+.dunning_message_text {
+    height:60px !important;
+}
+.dunning-message-space {
+    height: 100px;
+}
+.action-position{
+    position: relative;
+}
+.status-alert{
+    background: #ffe0e0;
+    border-radius: 4px;
+    padding: 16px 20px;
+}
+
+.status-alert ul{
+    margin-bottom: 0px;
+}
+.view-log-list > ul li:nth-child(1), .view-log-list-body a div:nth-child(1){width: 33.3%;}
+.view-log-list > ul li:nth-child(2), .view-log-list-body a div:nth-child(2){width: 33.3%;}
+.view-log-list > ul li:nth-child(3), .view-log-list-body a div:nth-child(3){width: 33.3%;}
+.pagination-statement-listing{
+    position: relative;
+    display: flex;
+    justify-content: center;
+}
+.pagination-statement-listing .pagination{
+    margin-right: 50px;
+}
+.pagination-statement-listing .pagination-number{
+    position: absolute;
+    right: 0;
+    top: 40px;
+    font-size: 12px;
+    color: #434343;
+  }
+.pagination-statement-listing .pagination-limit{
+    margin-top: 10px;
+    font-size: 12px;
+    width: 100px;
+    color: #434343;
+    margin-left: 200px;
+}
+.pagination-statement-listing .pagination-input{
+    position: absolute;
+    right: 760px;
+    top: 33px;
+    font-size: 12px;
+    width: 80px;
+    color: #434343;
+  }
+.eye_{
+    padding-left: 5px;
+}

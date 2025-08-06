@@ -1,0 +1,45 @@
+.rebill-required-list > ul li:nth-child(1), .rebill-required-list-body a > div:nth-child(1){ width: 20%;}
+.rebill-required-list > ul li:nth-child(2), .rebill-required-list-body a > div:nth-child(2){ width: 17%;}
+.rebill-required-list > ul li:nth-child(3), .rebill-required-list-body a > div:nth-child(3){ width: 13%;}
+.rebill-required-list > ul li:nth-child(4), .rebill-required-list-body a > div:nth-child(4){ width: 15%;}
+.rebill-required-list > ul li:nth-child(5), .rebill-required-list-body a > div:nth-child(5){ width: 15%;}
+.rebill-required-list > ul li:nth-child(6), .rebill-required-list-body a > div:nth-child(6){ width: 10%;}
+.rebill-required-list > ul li:nth-child(7), .rebill-required-list-body a > div:nth-child(7){ width: 12%;}
+.rebill-required-list > ul li:nth-child(8), .rebill-required-list-body a > div:nth-child(8){ width: 15%;}
+
+
+.rebill-required-list.isDentalEnabled > ul li:nth-child(2), .rebill-required-list-body.isDentalEnabled a div:nth-child(2){width: 15%;}
+.rebill-required-list.isDentalEnabled > ul li:nth-child(6), .rebill-required-list-body.isDentalEnabled a div:nth-child(6){width: 11%;}
+.rebill-required-list.isDentalEnabled > ul li:nth-child(4), .rebill-required-list-body.isDentalEnabled a div:nth-child(4){width: 16%;}
+.rebill-required-list.isDentalEnabled > ul li:nth-child(7), .rebill-required-list-body.isDentalEnabled a div:nth-child(7){width: 12%;}
+.rebill-required-list.isDentalEnabled > ul li:nth-child(8), .rebill-required-list-body.isDentalEnabled a div:nth-child(8){width: 15%;}
+.eye_{
+    padding-left: 5px;
+}
+.info-icon {
+    color: orange;
+    padding-left: 10px;
+    font-size: 16px;
+}
+
+.pagination-rebill-listing{
+    position: relative;
+    display: flex;
+    justify-content: center;
+}
+.pagination-rebill-listing .pagination{
+    margin-right: 44px;
+}
+.pagination-rebill-listing .pagination-number{
+    position: absolute;
+    right: 0;
+    top: 40px;
+    font-size: 12px;
+    color: #434343;
+  }
+.pagination-rebill-listing .pagination-limit{
+    margin-top: 10px;
+    font-size: 12px;
+    width: 100px;
+    color: #434343;
+}

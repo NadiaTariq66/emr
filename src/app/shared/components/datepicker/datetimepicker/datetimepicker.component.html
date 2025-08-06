@@ -1,0 +1,38 @@
+<div class="form-group clearable-cross">
+  <label [for]="label">{{label}}</label>
+  <span *ngIf="isRequired" class="fieldRequired">*</span>
+  <!-- (dateSelect)="selectedDate($event)" -->
+  <!-- [ngClass]="{ 'is-invalid': formSubmitted && datepickerCtrl?.status=='INVALID' }" -->
+<!-- [(ngModel)]="dateString" -->
+  <div [formGroup]="datepickerForm">
+    <input (focusout)="onFocusOutDatepicker()" autocomplete="off" [mask]="dateTimeMask"  [specialCharacters]="[ '/' ,' ' , ':' ]" [dropSpecialCharacters]="false" [clearIfNotMatch]="true" [ngbPopover]="calendarContent" #popoverRef="ngbPopover" 
+    formControlName="dateString"  [autoClose]="'outside'" (input)="datePickerChange($event)" [placement]="'bottom-left'" name="datepicker"  type="text"  class="form-control" [id]="label" [placeholder]="customPlaceholder" 
+    [attr.disabled]="disabled ? '' : null"
+    [ngClass]="{'is-invalid' : formSubmitted && controlID?.status=='INVALID'}"
+    >
+    <div class="invalid-feedback">
+      <span *ngIf="controlID?.errors?.required">{{label}} is required.</span>
+      <span *ngIf="controlID?.errors?.ngbDate">{{label}} Date is invalid.</span>
+    </div>
+  </div>
+  <button *ngIf="disabled == false && this.form.dateString.value && (this.form.dateString.value!=null||this.form.dateString.value!='')" (click)="clearDateTimePicker()"  type="button" class="close-gray clear-input-popup-search" aria-label="Close">
+      <span aria-hidden="true"></span>
+  </button>
+  <ng-template #calendarContent>
+    <!-- (ngModelChange)="onDateChange($event)" -->
+  <ngb-datepicker (select)="dateSelected($event,popoverRef);" [footerTemplate]="isTimePicker?footerTemplate : null" #dpRef name="datepicker" [(ngModel)]="dateModel"  [minDate]="hasMindate?minDate:null" ></ngb-datepicker>
+  <ng-template #footerTemplate>
+    <hr class="my-0">
+    <div class="inner-timepicker">
+      <ngb-timepicker [(ngModel)]="timeModel" #timePicker (ngModelChange)="onTimeChange($event)" [meridian]="isMeridian" [size]="small"  ></ngb-timepicker>
+    </div>
+  </ng-template>
+</ng-template>
+  <!-- <button *ngIf="datepickerCtrl?.value && (datepickerCtrl?.value!=null||datepickerCtrl?.value!='')" (click)="clearDatePicker()"  type="button" class="close-gray clear-input-popup-search" aria-label="Close">
+    <span aria-hidden="true"></span>
+  </button>
+  <div class="invalid-feedback">
+    <span *ngIf="datepickerCtrl?.errors?.required">{{label}} Date is required.</span>
+    <span *ngIf="datepickerCtrl?.errors?.ngbDate">{{label}} Date is invalid.</span>
+  </div> -->
+</div>

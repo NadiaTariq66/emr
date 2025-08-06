@@ -1,0 +1,57 @@
+
+.plan-list > ul li:nth-child(1), .plan-list-body a div:nth-child(1){width: 18%;}
+.plan-list > ul li:nth-child(2), .plan-list-body a div:nth-child(2){width: 17%;}
+.plan-list > ul li:nth-child(3), .plan-list-body a div:nth-child(3){width: 15%;}
+.plan-list > ul li:nth-child(4), .plan-list-body a div:nth-child(4){width: 20%;}
+.plan-list > ul li:nth-child(5), .plan-list-body a div:nth-child(5){width: 15%;}
+.plan-list > ul li:nth-child(6), .plan-list-body a div:nth-child(6){width: 15%;}
+
+.plan-list.is-open-from-fee-schedule > ul li:nth-child(1), .plan-list-body.is-open-from-fee-schedule a div:nth-child(1){width: 2% !important;}
+.plan-list.is-open-from-fee-schedule > ul li:nth-child(2), .plan-list-body.is-open-from-fee-schedule a div:nth-child(2){width: 16% !important;}
+.plan-list.is-open-from-fee-schedule > ul li:nth-child(3), .plan-list-body.is-open-from-fee-schedule a div:nth-child(3){width: 17% !important;}
+.plan-list.is-open-from-fee-schedule > ul li:nth-child(4), .plan-list-body.is-open-from-fee-schedule a div:nth-child(4){width: 15% !important;}
+.plan-list.is-open-from-fee-schedule > ul li:nth-child(5), .plan-list-body.is-open-from-fee-schedule a div:nth-child(5){width: 20% !important;}
+.plan-list.is-open-from-fee-schedule > ul li:nth-child(6), .plan-list-body.is-open-from-fee-schedule a div:nth-child(6){width: 15% !important;}
+.plan-list.is-open-from-fee-schedule > ul li:nth-child(7), .plan-list-body.is-open-from-fee-schedule a div:nth-child(7){width: 15% !important;}
+
+
+/* .plan-list.isDentalEnabled > ul li:nth-child(5), .plan-list-body.isDentalEnabled a div:nth-child(5){width: 15%;}
+.plan-list.isDentalEnabled > ul li:nth-child(3), .plan-list-body.isDentalEnabled a div:nth-child(3){width: 10%;}
+.plan-list.isDentalEnabled > ul li:nth-child(6), .plan-list-body.isDentalEnabled a div:nth-child(6){width: 15%;}
+.plan-list.isDentalEnabled > ul li:nth-child(7), .plan-list-body.isDentalEnabled a div:nth-child(7){width: 15%;} */
+
+.plan-list.isFinancialClassEnabled > ul li:nth-child(1), .plan-list-body.isFinancialClassEnabled a div:nth-child(1){width: 16% !important;}
+.plan-list.isFinancialClassEnabled > ul li:nth-child(2), .plan-list-body.isFinancialClassEnabled a div:nth-child(2){width: 15% !important;}
+.plan-list.isFinancialClassEnabled > ul li:nth-child(5), .plan-list-body.isFinancialClassEnabled a div:nth-child(5){width: 14% !important;}
+.plan-list.isFinancialClassEnabled > ul li:nth-child(3), .plan-list-body.isFinancialClassEnabled a div:nth-child(3){width: 10% !important;}
+.plan-list.isFinancialClassEnabled > ul li:nth-child(6), .plan-list-body.isFinancialClassEnabled a div:nth-child(6){width: 15% !important;}
+.plan-list.isFinancialClassEnabled > ul li:nth-child(7), .plan-list-body.isFinancialClassEnabled a div:nth-child(7){width: 10% !important;}
+
+.plan-list.isFinancialClassEnabled.is-open-from-fee-schedule > ul li:nth-child(1), .plan-list-body.isFinancialClassEnabled.is-open-from-fee-schedule a div:nth-child(1){width: 2% !important;}
+.plan-list.isFinancialClassEnabled.is-open-from-fee-schedule > ul li:nth-child(2), .plan-list-body.isFinancialClassEnabled.is-open-from-fee-schedule a div:nth-child(2){width: 14% !important;}
+.plan-list.isFinancialClassEnabled.is-open-from-fee-schedule > ul li:nth-child(3), .plan-list-body.isFinancialClassEnabled.is-open-from-fee-schedule a div:nth-child(3){width: 15% !important;}
+.plan-list.isFinancialClassEnabled.is-open-from-fee-schedule > ul li:nth-child(4), .plan-list-body.isFinancialClassEnabled.is-open-from-fee-schedule a div:nth-child(4){width: 10% !important;}
+.plan-list.isFinancialClassEnabled.is-open-from-fee-schedule > ul li:nth-child(5), .plan-list-body.isFinancialClassEnabled.is-open-from-fee-schedule a div:nth-child(5){width: 20% !important;}
+.plan-list.isFinancialClassEnabled.is-open-from-fee-schedule > ul li:nth-child(6), .plan-list-body.isFinancialClassEnabled.is-open-from-fee-schedule a div:nth-child(6){width: 14% !important;}
+.plan-list.isFinancialClassEnabled.is-open-from-fee-schedule > ul li:nth-child(7), .plan-list-body.isFinancialClassEnabled.is-open-from-fee-schedule a div:nth-child(7){width: 15% !important;}
+.plan-list.isFinancialClassEnabled.is-open-from-fee-schedule > ul li:nth-child(8), .plan-list-body.isFinancialClassEnabled.is-open-from-fee-schedule a div:nth-child(8){width: 10% !important;}
+
+
+.action-view-plan{
+    width: 15px;
+    position: relative;
+    top: 5px;
+}
+
+.apply-plan-icon{
+    margin-top: 6px;
+    font-size: 26px;
+}
+.checkbox-col {
+    width: 42px !important;
+}
+.fee-schedule-plan-list{
+    overflow-x: hidden;
+    overflow-y: auto;
+    max-height: 660px;
+}

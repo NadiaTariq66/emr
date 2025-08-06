@@ -1,0 +1,541 @@
+
+<ng-container *ngFor="let statement of patientAllStatements; let setIndex = index;">
+  <div class="patient-statement-invoice-wrap">
+    <div [ngClass]="{'summit-patient-statement-invoice-head' : (IS_SUMMIT_PRACTICE || current_practice == '102')}" class="patient-statement-invoice-head" style="-webkit-print-color-adjust:exact; color-adjust:exact;"  [ngStyle]="color?{'background': color,'color' : header_font_color} : {'background': '#14BD7D','color' : header_font_color}">
+     <div class="row">
+       <div class="col-6">
+       <div class="invoice-head-left" [style.font-size]="header_font_size" >
+         {{statement?.patient_name}}<br>
+         {{statement?.patient_address1}}
+         <br *ngIf="statement?.patient_address2!=''">
+         <span *ngIf="statement?.patient_address2!=''">{{statement?.patient_address2}}</span><br>
+         {{statement?.patient_city}}, {{statement?.patient_state}} {{statement?.patient_zip}}<br>
+         <span *ngIf="statement?.patient_phone">{{statement?.patient_phone | mask:'(000) 000-0000'}}</span>
+       </div>
+       </div>
+       <div class="col-6">
+      <div [style.font-size]="header_font_size"  [ngClass]="{'summit-practice-table' : (IS_SUMMIT_PRACTICE),'DNG-practice-table' :current_practice == '102' ||  current_practice == '450'}" class="invoice-head-right">
+       <h3>{{statement?.practice_name}}</h3>
+       <span>{{statement?.practice_address1}}</span><br *ngIf="statement?.practice_address2!=''">
+       <span *ngIf="statement?.practice_address2!=''">{{statement?.practice_address2}}</span><br>
+       <span> {{statement?.practice_city}}, </span>{{statement?.practice_state}} <span> {{statement?.practice_zip}}</span>
+     </div>
+       </div>
+     </div>
+    </div>
+    <div class="p-statement-invoice-after-head">
+     <div class="row">
+       <div class="col-6">
+        <div [style.font-size]="table_font_size" class="statement-date-with-ref-no">
+          <span>Statement Date: {{statement?.statement_date | _Date:'MM/dd/yyyy'}}</span><br>
+          <span>Reference No: {{statement?.patient_statement_reference_no}}</span>
+        </div>
+        <!-- <h4 *ngIf="current_practice != '102' && current_practice != '204' && current_practice != '449' && current_practice != '165' && current_practice != '387' && current_practice != '393'" class="statement-date">Statement Date: {{statement?.statement_date | _Date:'MM/dd/yyyy'}}</h4> -->
+   
+   
+         <div class="bill-date-box"  [ngStyle]="color?{'background': color,'border-color':header_font_color,'color': header_font_color} : {'background': '#14BD7D','border-color':'#14BD7D','color': header_font_color}">
+           <div class="row">
+             <div class="col-6" [style.font-size]="table_font_size">Amount Owed</div>
+             <div class="col-6 text-right" [style.font-size]="table_font_size">${{statement?.amount_to_pay}}</div>
+           </div>
+             <ng-container *ngIf="!statement?.due_date_string">
+              <div class="row" [style.font-size]="table_font_size">
+                <div class="col-6">Due Date</div>
+                <div class="col-6 text-right">
+                  <span *ngIf="statement?.is_payment_due">{{statement?.due_date| _Date:'MM/dd/yyyy'}}</span>
+                  <span *ngIf="!statement?.is_payment_due">Immediately</span>
+                </div>
+              </div>
+             </ng-container>
+             <ng-container *ngIf="statement?.due_date_string">
+               <div class="row due-string" [style.font-size]="table_font_size">
+                <div class="col-12">
+                  <span *ngIf="statement?.due_date_string">{{statement?.due_date_string}}</span>
+                </div>
+               </div>
+            </ng-container>
+         </div>
+       </div>
+       <div class="col-6" *ngIf="statement?.is_print_support_contact">
+         <div class="question-about-bill">
+           <h4 [style.font-size]="table_font_size">Questions about your bill?</h4>
+           <div [style.font-size]="table_font_size">Call {{statement?.phone |mask:'(000) 000-0000'}} <span *ngIf="statement?.ext">ext.</span> {{statement?.ext}} <br> Office Hours: M-F {{statement?.office_start_hours}}:{{statement?.office_start_minutes}}{{statement?.office_start_meridiem}} to {{statement?.office_end_hours}}:{{statement?.office_end_minutes}}{{statement?.office_end_meridiem}} <br>
+             <span *ngIf="statement?.support_contact_email!=''">Email: {{statement?.support_contact_email}}</span></div>
+         </div>
+       </div>
+       <img *ngIf="statement?.qr_code_url" class="qr_code" [src]="statement?.qr_code_url" >
+       <span *ngIf="statement?.qr_code_url" class="qr_code_text">Scan QR code for online payment.</span>
+     </div>
+    </div>
+   
+   <div class="detailed-summary-section view-only">
+     <table [ngClass]="{'summit-practice-table' : (IS_SUMMIT_PRACTICE),'DNG-practice-table' :current_practice == '102' ||  current_practice == '450'}" class="ipms-table detailed-summary-table"  style="-webkit-print-color-adjust:exact; color-adjust:exact;">
+         <thead [ngStyle]="color?{'background': color} : {'background': '#14BD7D'}">
+           <tr>
+             <th [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">Date</th>
+             <th [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">CPT <span *ngIf="current_practice == '102' || current_practice == '450'" > / Claim#</span></th>
+             <th *ngIf="current_practice != '102' && current_practice != '450'"  [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">Description</th>
+             <th *ngIf="current_practice == '102' || current_practice == '450'" [ngStyle]="{'color' : header_font_color,'font-weight':'bold', width : '500px'}">Visit Type</th>
+             <th [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}" *ngIf="isLocationColInStatement">Location</th>
+             <th *ngIf="IS_SUMMIT_PRACTICE || current_practice == '102' || current_practice == '450'" [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">Provider</th>
+
+             <th [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">Charge</th>
+             <th [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">Ins-Paid</th>
+             <th *ngIf="current_practice == '102' || current_practice == '450'" [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">Copay</th>
+             <th *ngIf="current_practice == '102' || current_practice == '450'" [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">Co-Ins</th>
+             <th *ngIf="current_practice == '102' || current_practice == '450'" [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">Deductible</th>
+             <th [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">Pat-Paid</th>
+             <th *ngIf="current_practice != '102' && current_practice != '450'" [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">Adjustments</th>
+             <th *ngIf="current_practice == '102' || current_practice == '450'" [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">Ins / Pat Adjustment</th>
+             <th [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">Balance</th>
+           </tr>
+         </thead>
+         <tbody>
+           <tr [ngClass]="{'two-lines-row':isLocationColInStatement}"  *ngFor="let procedure of statement.billingChargeProcedure;let i=index">
+             <td>{{procedure.dos_date | _Date:'MM/dd/yyyy'}}</td>
+             <td >{{procedure.cpt_code}}
+              <span *ngIf="(current_practice == '102' || current_practice == '450') && procedure.claim_no" >/ {{procedure.claim_no}}</span>
+             </td>
+             <td *ngIf="current_practice != '102' && current_practice != '450'">{{trimCPTCodeDescription(procedure.cpt_code_description)}}</td>
+             <td *ngIf="current_practice == '102' || current_practice == '450'" style="word-break: break-word;">{{procedure.visit_type}}</td>
+              <td *ngIf="isLocationColInStatement" placement="top" [ngbTooltip]="procedure.location_name.length > 37 ? procedure.location_name : ''">
+                {{procedure.location_name.length > 37 ? procedure.location_name.substr(0,37) + '...' : procedure.location_name}}</td>
+              <td *ngIf="IS_SUMMIT_PRACTICE || current_practice == '102' || current_practice == '450'" [style.font-size]="table_font_size">{{procedure.provider_name}}<span *ngIf="IS_SUMMIT_PRACTICE && procedure.provider_suffix"> {{procedure.provider_suffix}}</span></td>
+             <td>${{procedure.charge_amount}}</td>
+             <td>${{procedure.insurance_paid}}</td>
+             <td *ngIf="current_practice == '102' || current_practice == '450'">${{procedure.copay}}</td>
+             <td *ngIf="current_practice == '102' || current_practice == '450'">${{procedure.co_insurance}}</td>
+             <td *ngIf="current_practice == '102' || current_practice == '450'">${{procedure.deductables}}</td>
+             <td>${{procedure.patient_paid}}</td>
+             <td *ngIf="current_practice != '102' && current_practice != '450'">${{procedure.Adjustments}}</td>
+             <td *ngIf="current_practice == '102' || current_practice == '450'">${{procedure.insurance_adjustment}} / ${{procedure.patient_adjustment}}</td>
+             <td>${{procedure.balance}}</td>
+           </tr>
+         
+       
+         </tbody>
+     </table>
+    <table class="statement-entry-bottom">
+      <tbody>
+        <tr>
+          <td class="no-padding entry-bottom-col-1">
+            <div [ngClass]="{'summit-practice-table' : (IS_SUMMIT_PRACTICE),'DNG-practice-table' :current_practice == '102' ||  current_practice == '450'}" class="amount-due-section">
+              <table class="ipms-table" *ngIf="statement?.is_aging">
+                <thead [ngStyle]="color?{'background': color} : {'background': '#14BD7D'}">
+                  <tr>
+                    <th [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">0-30 Days</th>
+                    <th [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">31-60 Days</th>
+                    <th [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">61-90 Days</th>
+                    <th [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">91-120 Days</th>
+                    <th [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">Over 120 Days</th>
+                    <th *ngIf="IS_SUMMIT_PRACTICE" [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">Total Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>${{statement?.current}}</td>
+                    <td>${{statement?.days_31_to_60}}</td>
+                    <td>${{statement?.days_61_to_90}}</td>
+                    <td>${{statement?.days_91_to_120}}</td>
+                    <td>${{statement?.days_over_120}}</td>
+                    <td *ngIf="IS_SUMMIT_PRACTICE">${{statement?.amount_to_pay}}</td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+          </td>
+          <td class="no-padding entry-bottom-col-2">
+            <table align="right">
+              <tr>
+                <td class="no-padding" align="center"><div style="-webkit-print-color-adjust:exact; color-adjust:exact;" class="total-amount-label">Amount Due</div>  </td>
+                <td class="no-padding" align="center"><div style="-webkit-print-color-adjust:exact; color-adjust:exact;" class="total-due-amount-value">${{statement?.amount_to_pay_label}}</div></td>
+              </tr>
+              <tr *ngIf="statement?.isFinanceCharges" class="top-border">
+                <td class="no-padding" align="center"><div style="-webkit-print-color-adjust:exact; color-adjust:exact;" class="total-amount-label">Finance Charges</div>  </td>
+                <td class="no-padding" align="center"><div style="-webkit-print-color-adjust:exact; color-adjust:exact;" class="total-due-amount-value">${{statement?.finance_charges}}</div></td>
+              </tr>
+            </table>
+          </td>
+          
+        </tr>
+      
+      </tbody>
+    </table>
+
+  <div class="">
+    <table class="" *ngIf="current_practice == '102' || current_practice == '450'">
+      <tbody>
+        <tr>
+          <td class="no-padding entry-bottom-col-1">
+            <div [ngClass]="{'dng-ins-practice-table' : (current_practice == '102' || current_practice == '450')}" class="amount-due-section">
+              <table class="ipms-table" *ngIf="statement.insuranceList && statement.insuranceList.length>0">
+                <thead [ngStyle]="color?{'background': color} : {'background': '#14BD7D'}">
+                  <tr>
+                    <th [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">Plan</th>
+                    <th [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">Policy#</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let insurance of statement.insuranceList">
+                    <td>{{insurance?.plan_name}}</td>
+                    <td>{{insurance?.policy_number}}</td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+          </td>
+        </tr>
+      
+      </tbody>
+    </table>
+    <!-- <table class="plan-table" *ngIf="current_practice == '102' || current_practice == '450'">
+      <tbody>
+        <tr>
+          <td class="no-padding entry-bottom-col-1">
+            <div [ngClass]="{'dng-ins-practice-table' : (current_practice == '102' || current_practice == '450')}" class="amount-due-section">
+              <table class="ipms-table" *ngIf="statement.insurance_data && statement.insurance_data.length>0">
+                <thead [ngStyle]="color?{'background': color} : {'background': '#14BD7D'}">
+                  <tr>
+                    <th [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">Plan</th>
+                    <th [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">Policy#</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let insurance of statement.insurance_data">
+                    <td>{{insurance?.plan_name}}</td>
+                    <td>{{insurance?.policy_number}}</td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+          </td>
+        </tr>
+      
+      </tbody>
+    </table> -->
+  </div>
+   
+   
+   
+   </div>
+   <!-- 'summit-one-table' : isLocationColInStatement && statement.billingChargeProcedure.length == 17,
+       'summit-table-end-17' : isLocationColInStatement && (statement.billingChargeProcedure.length >17 && proObj.length == 17),
+       'summit-table-end-22' : isLocationColInStatement && statement.procedureArr && statement.procedureArr[page+1] &&
+        statement.procedureArr[page+1].length>0 && proObj.length == 22,
+       'one-table' : !isLocationColInStatement && statement.billingChargeProcedure.length == 25,
+       'table-end-25' : !isLocationColInStatement && statement.billingChargeProcedure.length >25 && proObj.length == 25,
+       'table-end-32' : !isLocationColInStatement && statement.procedureArr && statement.procedureArr[page+1] && statement.procedureArr[page+1].length>0 && proObj.length == 32, -->
+   <div class="detailed-summary-section print-view" [ngClass]="{
+    'first-table-two-lines-height':isLocationColInStatement,
+    'first-table-one-line-height':!isLocationColInStatement && !statement?.is_dunning_message,
+    'first-table-one-line-height-with-dunning':!isLocationColInStatement && statement?.is_dunning_message}">
+     <table class="ipms-table detailed-summary-table" [ngClass]="{
+       'summit-practice-table' : (IS_SUMMIT_PRACTICE)  
+      ,'DNG-practice-table' :current_practice == '102' ||  current_practice == '450'            
+      }" >
+        <thead style="-webkit-print-color-adjust:exact; color-adjust:exact;" [ngStyle]="color?{'background': color} : {'background': '#14BD7D'}">
+           <tr>
+             <th [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}">Date</th>
+             <th [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}">CPT <span *ngIf="current_practice == '102' || current_practice == '450'" > / Claim#</span></th>
+             <th *ngIf="current_practice != '102' && current_practice != '450'" [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}">Description</th>
+             <th *ngIf="current_practice == '102' || current_practice == '450'" [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold', width : '500px'}">Visit Type</th>
+             <th [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}" *ngIf="isLocationColInStatement">Location</th>
+             <th *ngIf="IS_SUMMIT_PRACTICE || current_practice == '102' || current_practice == '450'" [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">Provider</th>
+
+             <th [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}">Charge</th>
+             <th [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}">Ins-Paid</th>
+            
+             <th *ngIf="current_practice == '102' || current_practice == '450'" [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}">Copay</th>
+             <th *ngIf="current_practice == '102' || current_practice == '450'" [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}">Co-Ins</th>
+             <th *ngIf="current_practice == '102' || current_practice == '450'" [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}">Deductible</th>
+            
+             <th [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}">Pat-Paid</th>
+             <th [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}">Ins / Pat Adjustment</th>
+             <th [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}">Balance</th>
+           </tr>
+         </thead>
+         <tbody>
+           <tr [ngClass]="{'two-lines-row':isLocationColInStatement}" *ngFor="let procedure of statement.firstPageProcedures;let page = index">
+             <td [style.font-size]="table_font_size">{{procedure.dos_date | _Date:'MM/dd/yyyy'}}</td>
+             <td [style.font-size]="table_font_size">{{procedure.cpt_code}}
+              <span *ngIf="(current_practice == '102' || current_practice == '450') && procedure.claim_no" >/ {{procedure.claim_no}}</span>
+             </td>
+             <td *ngIf="current_practice != '102' && current_practice != '450'" [style.font-size]="table_font_size">{{trimCPTCodeDescription(procedure.cpt_code_description)}}</td>
+             <td *ngIf="current_practice == '102' || current_practice == '450'" [style.font-size]="table_font_size" style="word-break: break-all;">{{procedure.visit_type}}</td>
+           
+             <td  [style.font-size]="table_font_size" *ngIf="isLocationColInStatement" placement="top" [ngbTooltip]="procedure.location_name.length > 37 ? procedure.location_name : ''">
+              {{procedure.location_name.length > 37 ? procedure.location_name.substr(0,37) + '...' : procedure.location_name}}</td>
+             <td *ngIf="IS_SUMMIT_PRACTICE || current_practice == '102' || current_practice == '450'" [style.font-size]="table_font_size">{{procedure.provider_name}}<span *ngIf="IS_SUMMIT_PRACTICE && procedure.provider_suffix"> {{procedure.provider_suffix}}</span></td>
+             <td [style.font-size]="table_font_size">${{procedure.charge_amount}}</td>
+             <td [style.font-size]="table_font_size">${{procedure.insurance_paid}}</td>
+
+             <td *ngIf="current_practice == '102' || current_practice == '450'" [style.font-size]="table_font_size">${{procedure.copay}}</td>
+             <td *ngIf="current_practice == '102' || current_practice == '450'" [style.font-size]="table_font_size">${{procedure.co_insurance}}</td>
+             <td *ngIf="current_practice == '102' || current_practice == '450'" [style.font-size]="table_font_size">${{procedure.deductables}}</td>
+
+             <td [style.font-size]="table_font_size">${{procedure.patient_paid}}</td>
+             <td [style.font-size]="table_font_size">${{procedure.insurance_adjustment}} / ${{procedure.patient_adjustment}}</td>
+             <td [style.font-size]="table_font_size">${{procedure.balance}}</td>
+           </tr>
+         
+       
+         </tbody>
+     </table>
+
+     <!-- [ngClass]="{
+      'summit-between9-17-first-table' : isLocationColInStatement && (statement.billingChargeProcedure.length <= 17 && statement.procedureArr[statement.procedureArr.length-1].length>9 && statement.procedureArr[statement.procedureArr.length-1].length<18),
+      'summit-between14-31-remaining-tables' : isLocationColInStatement && (statement.billingChargeProcedure.length > 17 && statement.procedureArr[statement.procedureArr.length-1].length>14 && statement.procedureArr[statement.procedureArr.length-1].length<31),
+      'summit-exactly-end-22' : isLocationColInStatement && (((statement.billingChargeProcedure.length-17)%22)==0),
+      'between11-25-first-table' : !isLocationColInStatement && (statement.billingChargeProcedure.length <= 25 && statement.procedureArr[statement.procedureArr.length-1].length>11 && statement.procedureArr[statement.procedureArr.length-1].length<26),
+      'between16-32-remaining-tables' : !isLocationColInStatement && (statement.billingChargeProcedure.length > 25 && statement.procedureArr[statement.procedureArr.length-1].length>16 && statement.procedureArr[statement.procedureArr.length-1].length<32),
+      'exactly-end-32' : !isLocationColInStatement && (((statement.billingChargeProcedure.length-25)%32)==0)
+    }" -->
+     <table class="statement-entry-bottom">
+       <tbody>
+         <tr>
+           <td class="no-padding entry-bottom-col-1">
+             <div [ngClass]="{'summit-practice-table' : (IS_SUMMIT_PRACTICE),'DNG-practice-table' :current_practice == '102' ||  current_practice == '450'}" class="amount-due-section">
+               <table class="ipms-table" *ngIf="statement?.is_aging">
+                 <thead style="-webkit-print-color-adjust:exact; color-adjust:exact;" [ngStyle]="color?{'background': color} : {'background': '#14BD7D'}">
+                   <tr>
+                     <th [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}">Current</th>
+                     <th [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}">31-60 Days</th>
+                     <th [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}">61-90 Days</th>
+                     <th [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}">91-120 Days</th>
+                     <th [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}">Over 120 Days</th>
+                     <th *ngIf="IS_SUMMIT_PRACTICE" [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}">Total Amount</th>
+                   </tr>
+                 </thead>
+                 <tbody>
+                   <tr>
+                     <td [style.font-size]="table_font_size">${{statement?.current}}</td>
+                     <td [style.font-size]="table_font_size">${{statement?.days_31_to_60}}</td>
+                     <td [style.font-size]="table_font_size">${{statement?.days_61_to_90}}</td>
+                     <td [style.font-size]="table_font_size">${{statement?.days_91_to_120}}</td>
+                     <td [style.font-size]="table_font_size">${{statement?.days_over_120}}</td>
+                     <td *ngIf="IS_SUMMIT_PRACTICE" [style.font-size]="table_font_size">${{statement?.amount_to_pay}}</td>
+                 </tr>
+                 </tbody>
+               </table>
+             </div>
+           </td>
+           <td class="no-padding entry-bottom-col-2">
+             <table align="right">
+               <tr>
+                 <td class="no-padding" align="center" [style.font-size]="header_font_size"><div style="-webkit-print-color-adjust:exact; color-adjust:exact;" class="total-amount-label">Amount Due</div>  </td>
+                 <td class="no-padding" align="center" [style.font-size]="table_font_size"><div style="-webkit-print-color-adjust:exact; color-adjust:exact;" class="total-due-amount-value">${{statement?.amount_to_pay_label}}</div></td>
+               </tr>
+               <tr *ngIf="statement?.isFinanceCharges" class="top-border">
+                <td class="no-padding" align="center" [style.font-size]="header_font_size"><div style="-webkit-print-color-adjust:exact; color-adjust:exact;" class="total-amount-label">Finance Charges</div>  </td>
+                <td class="no-padding" align="center" [style.font-size]="table_font_size"><div style="-webkit-print-color-adjust:exact; color-adjust:exact;" class="total-due-amount-value">${{statement?.finance_charges}}</div></td>
+              </tr>
+             </table>
+           </td>
+         
+         </tr>
+       </tbody>
+     </table>
+     <table class="ins-first-table" *ngIf="current_practice == '102' || current_practice == '450'">
+      <tbody>
+        <tr>
+          <td class="no-padding entry-bottom-col-1">
+            <div [ngClass]="{'dng-ins-practice-table' : (current_practice == '102' || current_practice == '450')}" class="amount-due-section">
+              <table class="ipms-table" *ngIf="statement.firstInsuranceList && statement.firstInsuranceList.length>0">
+                <thead [ngStyle]="color?{'background': color} : {'background': '#14BD7D'}">
+                  <tr>
+                    <th [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">Plan</th>
+                    <th [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">Policy#</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let insurance of statement.firstInsuranceList">
+                    <td>{{insurance?.plan_name}}</td>
+                    <td>{{insurance?.policy_number}}</td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+          </td>
+        </tr>
+      
+      </tbody>
+    </table>
+    <table class="" *ngIf="current_practice == '102' || current_practice == '450'">
+      <tbody>
+        <tr>
+          <td class="no-padding entry-bottom-col-1">
+            <div [ngClass]="{'dng-ins-practice-table' : (current_practice == '102' || current_practice == '450')}" class="amount-due-section">
+              <table class="ipms-table" *ngIf="statement.remainingInsuranceList && statement.remainingInsuranceList.length>0">
+                <thead [ngStyle]="color?{'background': color} : {'background': '#14BD7D'}">
+                  <tr>
+                    <th [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">Plan</th>
+                    <th [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">Policy#</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let insurance of statement.remainingInsuranceList">
+                    <td>{{insurance?.plan_name}}</td>
+                    <td>{{insurance?.policy_number}}</td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+          </td>
+        </tr>
+      
+      </tbody>
+    </table>
+   </div>
+   <!-- [ngClass]="{'remaining-table-last-row' : (statement.billingChargeProcedure.length == 57)}" -->
+   <div class="invoice-note-bottom page-break">
+     <div [style.font-size]="table_font_size" *ngIf="statement?.is_dunning_message">
+       <hr>
+       <span >{{statement?.dunning_message}}</span>
+     </div>
+   
+     <div class="despatch-divider" style="-webkit-print-color-adjust:exact; color-adjust:exact;" >
+       <h4>Please dispatch this part and return with your payment</h4>
+     </div>
+     
+     <div class="invoice-payment-details">
+       <div class="row">
+         <div class="col-4">
+           <div class="pay-to-detail">
+             <span class="pay-to-title">Please Make checks Payable to:</span>
+             <h3 class="pay-to-practice-name">{{statement?.payable_name}}</h3>
+             <span class="pay-to-address">{{statement?.payable_address1}}</span><br *ngIf="statement?.payable_address2!=''">
+             <span class="pay-to-address" *ngIf="statement?.payable_address2!=''">{{statement?.payable_address2}}</span><br>
+             <span class="pay-to-address"> {{statement?.payable_city}}, {{statement?.payable_state}}  {{statement?.payable_zip}}</span>
+           </div>
+           <div  [ngClass]="{'DNG-transparent-envelope-format' : current_practice == '450'}" class="invoice-bottom-address">
+             {{statement?.guaranter_name}}<br>
+             <span>{{statement?.guaranter_address1}}</span><br *ngIf="statement?.guaranter_address2!=''">
+             <span *ngIf="statement?.guaranter_address2!=''">{{statement?.guaranter_address2}}</span><br>
+             <span> {{statement?.guaranter_city}}, </span>{{statement?.guaranter_state}} <span> {{statement?.guaranter_zip}}</span>
+           </div>
+             
+   
+         </div>
+         <div class="col-8" *ngIf="statement?.is_display_credit_card">
+           <div [ngClass]="{'summit-practice-table' : (IS_SUMMIT_PRACTICE),'DNG-practice-table' :current_practice == '102' ||  current_practice == '450'}" class="payment-detail-table">
+             <table class="ipms-table" border="1" width="800">
+               <thead>
+                 <tr>
+                   <td  colspan="4" [ngStyle]="color?{'background': color,'color' : header_font_color} : {'background': '#14BD7D', 'color' : header_font_color}">If Paying by Credit/Debit Card</td>
+                 </tr>
+               </thead>
+               <tbody>
+                 <tr>
+                   <td class="no-padding" colspan="4">
+                     <table class="payment-method-table">
+                       <tr>
+                         <td><span class="paper-checkbox"></span> <span class="fs-13">Visa</span></td>
+                         <td><span class="paper-checkbox"></span> <span class="fs-13">Master Card</span></td>
+                         <td><span class="paper-checkbox"></span> <span class="fs-13">American Express</span></td>
+                         <td><span class="paper-checkbox"></span> <span class="fs-13">Discover</span></td>
+                       </tr>
+                       <tr class="border-row">
+                         <td colspan="2"><label>Card Number</label></td>
+                         <td><label>Security Code</label></td>
+                         <td><label>Exp Date</label></td>
+                       </tr>
+                     </table></td>
+                 </tr>
+                 <tr>
+                   <td class="payment-detail-head-cell">Amount To Pay</td>
+                   <td colspan="3" class="payment-detail-head-cell">Show Amount Paid here</td>
+                 </tr>
+                 <tr>
+                   <td class="total-cell" [ngStyle]="color?{'background': color,'color' : header_font_color} : {'background': '#14BD7D','color' : header_font_color}">${{statement?.amount_to_pay}}</td>
+                   <td colspan="3"></td>
+                 </tr>
+                 <tr>
+                   <td colspan="4"><label>Signature</label></td>
+                 </tr>
+                 <tr>
+                   <td class="payment-detail-head-cell">Statement Date</td>
+                   <td class="payment-detail-head-cell">Patient Name</td>
+                   <td class="payment-detail-head-cell">MRN</td>
+                   <td *ngIf="!statement?.due_date_string" class="payment-detail-head-cell">Due Date</td>
+                 </tr>
+                 <tr>
+                   <td>{{statement?.statement_date | _Date:'MM/dd/yyyy'}}</td>
+                   <td>{{statement?.patient_name}}</td>
+                   <td>{{statement?.patient_mrn}} </td>
+                   <td *ngIf="!statement?.due_date_string"><span *ngIf="statement?.is_payment_due">{{statement?.due_date | _Date:'MM/dd/yyyy'}}</span> <span *ngIf="!statement?.is_payment_due">Immediately</span></td>
+                 </tr>
+                 <tr *ngIf="statement?.due_date_string">
+                   <td class="due-string" colspan="4">
+                    <span>{{statement?.due_date_string}}</span>
+                   </td>
+                 </tr>
+               </tbody>
+             </table>
+           </div>
+   
+         </div>
+       </div>
+       
+   
+     
+   
+     </div>
+   </div>
+    <div class="detailed-summary-section print-view">
+      <table class="ipms-table detailed-summary-table second-page-table" *ngIf="statement.procedureArr.length>0" [ngClass]="{
+          'summit-practice-table summit-second-page-table' : (IS_SUMMIT_PRACTICE),
+          'DNG-practice-table DNG-second-page-table' : current_practice == '102' || current_practice == '450'               
+        }" >
+            <thead style="-webkit-print-color-adjust:exact; color-adjust:exact;" [ngStyle]="color?{'background': color} : {'background': '#14BD7D'}">
+              <tr>
+                <th [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}">Date</th>
+                <th [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}">CPT <span *ngIf="current_practice == '102' || current_practice == '450'" > / Claim#</span></th>
+                <th *ngIf="current_practice != '102' && current_practice != '450'" [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}">Description</th>
+                <th *ngIf="current_practice == '102' || current_practice == '450'" [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold', width : '500px'}">Visit Type</th>
+                <th [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}" *ngIf="isLocationColInStatement">Location</th>
+                <th *ngIf="IS_SUMMIT_PRACTICE || current_practice == '102' || current_practice == '450'" [ngStyle]="{'color' : header_font_color,'font-weight':'bold'}">Provider</th>
+
+                <th [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}">Charge</th>
+                <th [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}">Ins-Paid</th>
+                
+                <th *ngIf="current_practice == '102' || current_practice == '450'" [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}">Copay</th>
+                <th *ngIf="current_practice == '102' || current_practice == '450'" [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}">Co-Ins</th>
+                <th *ngIf="current_practice == '102' || current_practice == '450'" [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}">Deductible</th>
+
+                <th [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}">Pat-Paid</th>
+                <th [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}">Ins / Pat Adjustment</th>
+                <th [ngStyle]="{'color' : header_font_color,'font-size' : header_font_size,'font-weight':'bold'}">Balance</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr [ngClass]="{'two-lines-row':isLocationColInStatement}" *ngFor="let procedure of statement.procedureArr;let page = index">
+                <td [style.font-size]="table_font_size">{{procedure.dos_date | _Date:'MM/dd/yyyy'}}</td>
+                <td [style.font-size]="table_font_size">{{procedure.cpt_code}}
+                  <span *ngIf="(current_practice == '102' || current_practice == '450') && procedure.claim_no" >/ {{procedure.claim_no}}</span>
+                </td>
+                <td *ngIf="current_practice != '102' && current_practice != '450'" [style.font-size]="table_font_size">{{trimCPTCodeDescription(procedure.cpt_code_description)}}</td>
+                <td *ngIf="current_practice == '102' || current_practice == '450'" [style.font-size]="table_font_size" style="word-break: break-all;">{{procedure.visit_type}}</td>
+                <td  [style.font-size]="table_font_size" *ngIf="isLocationColInStatement" placement="top" [ngbTooltip]="procedure.location_name.length > 37 ? procedure.location_name : ''">
+                {{procedure.location_name.length > 37 ? procedure.location_name.substr(0,37) + '...' : procedure.location_name}}</td>
+                <td *ngIf="IS_SUMMIT_PRACTICE || current_practice == '102' || current_practice == '450'" [style.font-size]="table_font_size">{{procedure.provider_name}}<span *ngIf="IS_SUMMIT_PRACTICE && procedure.provider_suffix"> {{procedure.provider_suffix}}</span></td>
+
+                <td [style.font-size]="table_font_size">${{procedure.charge_amount}}</td>
+                <td [style.font-size]="table_font_size">${{procedure.insurance_paid}}</td>
+                
+                <td *ngIf="current_practice == '102' || current_practice == '450'" [style.font-size]="table_font_size">${{procedure.copay}}</td>
+                <td *ngIf="current_practice == '102' || current_practice == '450'" [style.font-size]="table_font_size">${{procedure.co_insurance}}</td>
+                <td *ngIf="current_practice == '102' || current_practice == '450'" [style.font-size]="table_font_size">${{procedure.deductables}}</td>
+
+                <td [style.font-size]="table_font_size">${{procedure.patient_paid}}</td>
+                <td [style.font-size]="table_font_size">${{procedure.insurance_adjustment}} / ${{procedure.patient_adjustment}}</td>
+                <td [style.font-size]="table_font_size">${{procedure.balance}}</td>
+              </tr>
+            </tbody>
+      </table>
+    </div>
+   </div>
+   <div style="page-break-after: always;">&nbsp;</div>
+</ng-container>
+
+
+

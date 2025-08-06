@@ -1,0 +1,225 @@
+<form [formGroup]="MedicareForm">
+  <div class="card-widget mb-15">
+    <div class="card-widget-header">
+      <i class="ic_grain"></i> FQHC Procedure(s)
+      <div class="add-patient-dropdown">
+        <a (click)="addMedicareControl()" class="ic_add_large"></a>
+      </div>
+      <div class="pull-right">
+        <div class="patient-search pull-left">
+        </div>
+      </div>
+      <div class="clearfix"></div>
+    </div>
+    <div class="card-widget-body">
+          <div class="list  procedures-charge-list mt-30">
+        <ul>
+          <li>G-Code</li>
+          <li>Default Modifier</li>
+          <li>Effective Start</li>
+          <li>Effective End</li>
+          <li>Price</li>
+          <li>Locations</li>
+          <li>E/M Codes</li>
+          <li></li>
+        </ul>
+           </div>
+        <div [formArrayName]="'g_codes'" *ngIf="MedicareControlArr.length>0;else:noData">
+        <div *ngFor="let cpt of MedicareForm.controls['g_codes']['controls']; let i = index;">
+          <div class="list-body procedures-charge-list-body" [formGroupName]="i" >
+             <div>
+             <div class="row">
+              <div class="collapsibleLink col-md-1">
+                <a class="collapse-link"
+                [ngClass]="{'ic-sm-plus':(medicareFqhcCollapsible[i]==false||!medicareFqhcCollapsible[i]),'ic-sm-minus':medicareFqhcCollapsible[i]==true}"
+                (click)="medicareFqhcCollapsible[i] = !medicareFqhcCollapsible[i]"></a>
+               </div>
+             <div class="procedureWidth ng-select-loader ng-select-wrap" [ngClass]="{ 'is-invalid': (formSubmitted && cpt.controls['g_code'].status=='INVALID') }">
+          <ng-select
+          [ngbTooltip]="procedureTooltip(i)"
+          #cptSearchLookup
+          bindLabel="id"
+          [items]="cptList$[i] | async"
+          [typeahead]="cptLookupArr$[i]"
+          placeholder="Type min. 3 characters" 
+          formControlName="g_code" 
+          [loading]="showCPTCodeLoader[i]"
+          (change)="onChangeCPT($event,i)"
+          (blur)="onFocusOutInput(cptSearchLookup,i)"
+          [ngClass]="{ 'is-invalid': (formSubmitted && cpt.controls['g_code'].status=='INVALID')}"
+        >
+          <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+            {{item.name}}
+          </ng-template>
+        </ng-select>
+        <div class="invalid-feedback">
+          <span *ngIf="cpt.controls['g_code'].status=='INVALID'">Procedure is required</span>
+        </div>
+             </div>
+             </div>
+            </div>
+            <div>
+              <ng-select [maxSelectedItems]="4" [items]="modifierList" [closeOnSelect]="false" [multiple]="true" class="custom mr-2"
+                placeholder="Choose.." [searchable]="true" bindLabel="id" [searchFn]="customSearchFn" [clearSearchOnAdd]="true"
+                formControlName="default_modifier">
+                <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                  <input id="default_modifier-{{index}}" type="checkbox" [(ngModel)]="item$.selected"
+                    [ngModelOptions]="{ standalone : true }" />
+                  {{item.name}}
+                </ng-template>
+              </ng-select>
+            </div>
+            <div>
+              <input formControlName="start_date" (click)="startD.toggle();" 
+                ngbDatepicker #startD="ngbDatepicker" type="text" class="form-control" id="start_date"
+                placeholder="MM/DD/YYYY" [ngClass]="{'is-invalid': formSubmitted && cpt.controls['start_date'].status=='INVALID'}"> 
+            <div class="invalid-feedback">
+                <span>Start Date Required</span>
+          </div>
+            </div>
+            <div>
+              <input formControlName="end_date" type="text" (click)="endD.toggle();"
+                 ngbDatepicker #endD="ngbDatepicker" class="form-control"
+                id="end_date" placeholder="MM/DD/YYYY" [minDate]="cpt.controls['start_date'].value">         
+           </div>
+            <div>
+              <input readonly formControlName="price" type="text" class="form-control">             
+            </div>
+           <div [ngClass]="{'cursor' : cpt.controls['locations'].value.length>1?true:false}" placement="top" [ngbTooltip]="cpt.controls['locations'].value.length>1?locationTooltip(i):''">
+              {{cpt.controls['locations'].value.length>1? cpt.controls['location_names'].value.split(',',1)+' ...':cpt.controls['location_names'].value }}
+           </div>
+           <div [ngClass]="{'cursor' : cpt.controls['e_and_m_codes'].value.length>3?true:false}" placement="top" [ngbTooltip]="cpt.controls['e_and_m_codes'].value.length>3?enmTooltip(i):''">
+            {{cpt.controls['e_and_m_codes'].value.length>3?cpt.controls['enm_codes'].value.split(',',3)+' ...':cpt.controls['enm_codes'].value  }}
+           </div>
+           <div class="flexProperty">
+            <span class="add-row-btn" >
+              <div ngbDropdown class="action-dropdown" *ngIf="(MedicareForm && MedicareForm.get('id').value) || MedicareControlArr.length>1">
+                 <button type="button" class="btn btn-action" ngbDropdownToggle><i class="action-dots"></i></button>
+                 <div ngbDropdownMenu  class="dropdown-menu dropdown-menu-right"> 
+                  <a *ngIf="MedicareForm && MedicareForm.get('id').value" class="dropdown-item" (click)="saveMedicareCharge(i);" ><i class="fa fa-floppy-o"></i> Save</a>
+                  <a *ngIf="MedicareControlArr.length>1" class="dropdown-item" (click)="deleteCPTCharge(deleteCPTChargePopup,i)"><i class="action-remove"></i> Delete</a>
+                 </div>
+              </div>
+            </span> 
+           </div>
+           </div>
+           <ng-container *ngIf="(medicareFqhcCollapsible[i]==true)">
+          <div class="row FQHC_RowTable ">
+        <div class="col-md-6">
+          <div class="scorll-widget-box">
+            <div class="white-panel" [ngClass]="{'box-invalid' : (this.locationsAndENMs[i]['locationValid'] && this.locationsAndENMs[i]['locationValid'] == 'invalid' && this.locationsAndENMs[i]['rowSubmitted'])}">
+              <input  type="hidden" class="form-control" [ngClass]="{'is-invalid' : (this.locationsAndENMs[i]['locationValid'] && this.locationsAndENMs[i]['locationValid'] == 'invalid' && this.locationsAndENMs[i]['rowSubmitted'])}">
+              <div class="invalid-feedback">
+                At least one Location is required.
+              </div>
+              <div class="panel-header">
+                <div class="row">
+                  <div class="col-md-5">
+                    <div class="form-check">
+                      <input (change)="checkAll(i,$event,'location')" [(ngModel)]="checkAllFlag"
+                        [ngModelOptions]="{standalone: true}" class="form-check-input" type="checkbox">
+                      <span class="checkmark"></span>
+                      <label class="form-check-label"> Location </label>
+                    </div>
+                  </div>
+                  <div class="col-md-7">
+                    <!-- (input)="filterLocations(i,$event)"  -->
+                    <input type="text" [(ngModel)]="locationsAndENMs[i].searchLocationKey" [ngModelOptions]="{standalone: true}"
+                      class="form-control" placeholder="Search Location">
+                  </div>
+                </div>
+              </div>
+
+              <div class="panel-scroll-body">
+                <div class="form-check mt-15"
+                  *ngFor="let location of locationListData | Filter : locationsAndENMs[i].searchLocationKey: filterLocationParams, let j=index">
+                  <input id="location-{{location.id}}" [(ngModel)]="locationsAndENMs[i].locationChecked[location.id]"  [ngModelOptions]="{standalone: true}" 
+                    (change)="selectItem(i)" class="form-check-input" type="checkbox" value="location.id"
+                    aria-label="...">
+                  <span class="checkmark"></span>
+                  <label class="form-check-label"  for="location-{{location.id}}">{{location.name}}</label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+        </div>
+        <div class="col-md-6">
+          <div class="scorll-widget-box">
+            <div class="white-panel" [ngClass]="{'box-invalid' : (this.locationsAndENMs[i]['enmValid'] && this.locationsAndENMs[i]['enmValid'] == 'invalid' && this.locationsAndENMs[i]['rowSubmitted'])}">
+              <input type="hidden" class="form-control" [ngClass]="{'is-invalid' : (this.locationsAndENMs[i]['enmValid'] && this.locationsAndENMs[i]['enmValid'] == 'invalid' && this.locationsAndENMs[i]['rowSubmitted'])}" >
+              <div class="invalid-feedback">
+                At least one E/M Codes Group is required.
+              </div>
+              <div class="panel-header">
+                <div class="row">
+                  <!-- <div class="col-md-5">
+                    <div class="form-check">
+                      <input (change)="checkAll(i,$event,'ENM_CODE')" [(ngModel)]="checkAllENMFlag"
+                        [ngModelOptions]="{standalone: true}" class="form-check-input" type="checkbox">
+                      <span class="checkmark"></span>
+                      <label class="form-check-label"> E/M Codes </label>
+                    </div>
+                  </div> -->
+                  <app-procedure-search
+                    class="col-md-5" 
+                    [controlID]="''" 
+                    [isPopup]="true" 
+                    [parentForm]="MedicareForm" 
+                    [controlName]="MedicareForm.controls['procedure_name']"
+                    [clearOnSelect]="true"
+                    (procedureSelected)="procedureSelected($event);">
+                  </app-procedure-search>
+                  <div class="col-md-7">
+                    <!-- (input)="filterENMCodes($event,'ENM_CODE')" -->
+                    <input  [(ngModel)]="locationsAndENMs[i].searchENMKey" [ngModelOptions]="{standalone: true}" type="text"
+                      class="form-control" placeholder="Search E/M Code">
+                  </div>
+                </div>
+              </div>
+              <!-- (change)="isAllSelected(i,$event,ENM_subCodes_Data.CPT_CODE,ENM_subCodes_Data,'ENM_CODE')" -->
+              <div class="panel-scroll-body">
+                  <div class="form-check mt-15"
+                  *ngFor="let ENM_subCodes_Data of filteredData[i]?.length>0 ? filteredData[i] : this.EnmListData | Filter : locationsAndENMs[i].searchENMKey: filterENMParams,let k=index">
+                  <input [ngModelOptions]="{standalone: true}" id="location-{{ENM_subCodes_Data.CPT_CODE}}" [(ngModel)]="locationsAndENMs[i].ENMChecked[ENM_subCodes_Data.CPT_CODE]"
+                  (change)="selectItem(i)" class="form-check-input" type="checkbox" name="location[]"
+                    value="{{ENM_subCodes_Data.CPT_CODE}}" aria-label="...">
+                  <span class="checkmark"></span>
+                  <label class="form-check-label"  for="location-{{ENM_subCodes_Data.CPT_CODE}}">{{ENM_subCodes_Data.CPT_CODE+' '+ENM_subCodes_Data.title}}</label>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+           </div>
+           </ng-container>
+        </div>
+      </div>
+    <ng-template #noData>
+      <div class="emptyData">
+        <span>
+            No data exist.
+        </span>
+    </div>
+    </ng-template>
+    </div>
+  </div>
+
+</form>
+
+<ng-template #deleteCPTChargePopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">Delete FQHC Procedure</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="sm-modal-body">
+    <span>Are you sure you want to remove the selected FQHC Procedure?</span>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+    <button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+  </div>
+</ng-template>

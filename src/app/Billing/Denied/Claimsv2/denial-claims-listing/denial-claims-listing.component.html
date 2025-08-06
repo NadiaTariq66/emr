@@ -1,0 +1,56 @@
+<ng-container *ngIf="popupSettings.view=='template'">
+  <div class="billing-era">
+    <div class="profile-holder">
+      <div class="sub-tabs-content">
+          <ul class="sub-tabs">
+              <li>
+                <a [ngClass]="{'active': this.router.url.indexOf('/billing/denied-claims/professional')>-1 || this.router.url == '/billing/denied-claims'}"  [routerLink]="['/billing','denied-claims']">Professional</a>
+              </li>
+              <li *ngIf="isInstitutional">
+                <a [ngClass]="{'active': this.router.url.indexOf('/billing/denied-claims/institutional')>-1}"  [routerLink]="['/billing','denied-claims', 'institutional']">Institutional</a>
+              </li>
+              <li *ngIf="isDentalEnabled == true">
+                <a [ngClass]="{'active': router.url.indexOf('/billing/denied-claims/dental')>-1}" [routerLink]="['/billing', 'denied-claims', 'dental']">Dental</a>
+              </li>
+              <div class="clearfix"></div>
+          </ul>
+          <router-outlet></router-outlet>
+        </div>
+    </div>
+  </div>
+  <!-- <div *ngIf="isDentalEnabled == false">
+    <router-outlet></router-outlet>
+  </div> -->
+</ng-container>
+<ng-container *ngIf="popupSettings.view=='popup'">
+  <div class="billing-era">
+    <div class="profile-holder">
+      <div class="sub-tabs-content">
+          <ul class="sub-tabs">
+              <li>
+                <a [ngClass]="{'active': current_Tab == 'professional' }" (click)="current_Tab='professional'">Professional</a>
+              </li>
+              <li>
+                <a [ngClass]="{'active': current_Tab == 'institutional' }" (click)="current_Tab='institutional'">Institutional</a>
+              </li>
+              <li *ngIf="isDentalEnabled == true">
+                <a [ngClass]="{'active': current_Tab == 'dental' }" (click)="current_Tab='dental'">Dental</a>
+              </li>
+              <div class="clearfix"></div>
+          </ul>
+          <div *ngIf="current_Tab == 'professional'">
+            <app-denial-professional-claims [patient_id]="patient_id" [popupSettings]="popupSettings"></app-denial-professional-claims>
+          </div>
+          <div *ngIf="current_Tab == 'institutional'">
+            <app-denial-institutional-claim [patient_id]="patient_id" [popupSettings]="popupSettings"></app-denial-institutional-claim>
+          </div>
+          <div *ngIf="current_Tab == 'dental'" >
+            <app-denial-dental-claims [patient_id]="patient_id" [popupSettings]="popupSettings"></app-denial-dental-claims>
+          </div>
+        </div>
+    </div>
+  </div>
+  <!-- <div *ngIf="isDentalEnabled == false">
+    <app-denial-professional-claims [patient_id]="patient_id" [popupSettings]="popupSettings"></app-denial-professional-claims>
+  </div> -->
+</ng-container>

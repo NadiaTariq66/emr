@@ -1,0 +1,27 @@
+.electronicClaims-list > ul li:nth-child(1), .electronicClaims-list-body a div:nth-child(1){width: 25px;}
+.electronicClaims-list > ul li:nth-child(2), .electronicClaims-list-body a div:nth-child(2){width: 20%;}
+.electronicClaims-list > ul li:nth-child(3), .electronicClaims-list-body a div:nth-child(3){width: 20%;}
+.electronicClaims-list > ul li:nth-child(4), .electronicClaims-list-body a div:nth-child(4){width: 20%;}
+.electronicClaims-list > ul li:nth-child(5), .electronicClaims-list-body a div:nth-child(5){width: 20%;}
+.electronicClaims-list > ul li:nth-child(6), .electronicClaims-list-body a div:nth-child(6){width: 20%}
+.pagination-claimFiles-listing{
+    position: relative;
+    display: flex;
+    justify-content: center;
+}
+.pagination-claimFiles-listing .pagination{
+    margin-right: 44px;
+}
+.pagination-claimFiles-listing .pagination-number{
+    position: absolute;
+    right: 0;
+    top: 40px;
+    font-size: 12px;
+    color: #434343;
+  }
+.pagination-claimFiles-listing .pagination-limit{
+    margin-top: 10px;
+    font-size: 12px;
+    width: 100px;
+    color: #434343;
+}

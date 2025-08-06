@@ -1,0 +1,30 @@
+
+.msg-container{
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    padding: 10px;
+    text-align: center;
+}
+.success{
+    font-size: 30px;
+    color: #35d266;
+    margin-bottom: 15px;
+}
+.failed{
+    font-size: 30px;
+    color: #d73c2d;
+    margin-top: 15px;
+}.already-paid{
+    font-size: 30px;
+    color: #e69500;
+    margin-top: 15px;
+}
+::ng-deep body{
+    background-color:transparent !important;
+}
+.header{
+    font-size: 14px;
+    font-weight: 600;
+}

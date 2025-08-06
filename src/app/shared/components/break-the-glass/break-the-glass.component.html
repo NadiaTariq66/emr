@@ -1,0 +1,95 @@
+
+<div class="patient-desktop-view">
+  <div class="patient-details">
+    <form class="needs-validation"  novalidate="" [formGroup]="emergencyAccessForm" (submit)="saveEmergencyForm()">
+    <div class="form-row glass-header">
+      <!-- +patient?.pid -->
+      <div class="form-group col-md-2">
+        <div class="patient-profile-pic">
+          <img  src="../../../assets/images/break-the-Glass.png" alt="" class="patient-large-image" ImgFallback ImgFallback1="assets/images/male_placeholder.svg" ImgFallback2="assets/images/female_placeholder.svg" />
+          
+        </div>  
+        <!--<a (click)="removeActivePatient()" class="close-patient"><i class="fa fa-times"></i></a>-->
+      </div>
+      <div class="form-group col-md-10 glass-description">
+        <p>      
+          The patient you are attempting to access is restricted. If you have a clinical/business need to access the patient, please select a reason, provide your password and you may proceed.
+          <br>
+          <br>
+          INAPPROPRIATE ACCESS MAY RESULT IN TERMINATION.                      
+        </p>
+      </div>
+    </div>
+    <div class="form-row glass-detail">
+      <div class="form-group col-md-1">
+        
+      </div>
+      <div class="form-group col-md-10"> 
+        <div class="form-row">
+          <div class="form-group col-md-3">
+            <strong for="firstName">Patient:  </strong>
+          </div>
+          <div class=" form-group col-md-9">
+            <label style="padding-right: 10px;">{{fullName}},</label>
+            <label for="">MRN# {{mrn}}</label>
+          <br>
+          <label for="firstName">{{gender}}, {{dob |_Date:'MM/dd/yyyy'}} ({{age}})</label>
+          </div>   
+        </div>  
+        <div class="form-row">
+          <div class="form-group col-md-3">
+          <strong for="inputPassword">Reason:</strong>
+          <span class="fieldRequired">*</span>
+          </div>
+          <div class="form-group col-md-9">
+            <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && emergencyAccessForm.controls['reason'].status=='INVALID' }">
+              <ng-select [clearable]="true" autocomplete="off" [searchable]="true" formControlName="reason" [multiple]="true" placeholder="Choose.." [ngClass]="{ 'is-invalid': formSubmitted && emergencyAccessForm.controls['reason'].status=='INVALID' }">
+                <ng-option [value]="acesss.key" *ngFor="let acesss of emergency_access_reason">{{acesss.value}}</ng-option>
+              </ng-select>
+              <small>Select a reason above to explain why you need to access this patient's record.</small>
+              <div class="invalid-feedback">
+                Please select a reason to access this patient record.
+              </div>    
+            </div> 
+        </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group col-md-3">
+          <strong for="inputPassword">Further Explanation:
+          </strong>
+          </div>
+          <div class="form-group col-md-9">
+          <textarea formControlName="further_explanation" rows="5" type="further_explanation" id="further_explanation" class="form-control" placeholder="You may enter any additonal explanation here..." [ngClass]="{ 'is-invalid': formSubmitted && emergencyAccessForm.controls['further_explanation'].status=='INVALID' }"></textarea>
+        </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group col-md-3">
+            <strong for="firstName">User:  </strong>
+          </div>
+          <div class=" form-group col-md-9">
+            <label for="firstName">{{username}} </label>
+          </div>   
+        </div>  
+        <div class="form-row">
+          <div class="form-group col-md-3">
+          <strong for="inputPassword">Password:</strong>
+          <span class="fieldRequired">*</span>
+          </div>
+          <div class="form-group col-md-6">
+          <input formControlName="password" autocomplete="new-password" type="password" id="inputPassword" class="form-control" placeholder="Password" [ngClass]="{ 'is-invalid': formSubmitted && emergencyAccessForm.controls['password'].status=='INVALID' }">
+          <div class="invalid-feedback">
+            Password is required.
+          </div> 
+        </div>
+        <div class="form-group col-md-3"></div>
+        </div>
+      </div>
+      <div class="col-md-1">
+
+      </div>
+      
+    </div>
+    <div class="text-right mt-15"><button class="btn-normal btn-primary" type="submit">Save</button></div>
+  </form>
+  </div>
+</div>

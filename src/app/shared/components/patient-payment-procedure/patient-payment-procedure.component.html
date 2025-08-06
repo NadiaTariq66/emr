@@ -1,0 +1,254 @@
+
+<form class="needs-validation" novalidate="" [formGroup]="paymentForm" (submit)="savePayments()" >
+    <table class="pms-table patient-payment-table" formArrayName="ProcedurePayment">
+        <thead>
+          <tr>
+              <td>Procedure</td>
+              <td>Charge</td>
+              <td>Balance</td>
+              <td>Allowed</td>
+              <td>Paid</td>
+              <td placement="top"  ngbTooltip="CoInsurance" >Co.Ins</td>
+              <td>Copay</td>
+              <td>Deductible</td>
+              <td placement="top"  ngbTooltip="Other Transfers" >Other PR (s)</td>
+              <td placement="top"  ngbTooltip="WriteOff CO-45"  >W/O CO-45</td>
+              <td placement="top"  ngbTooltip="Other WriteOffs" >Other W/O</td>
+              <td>Balance</td>
+              <td>Comments</td>
+          </tr>
+        </thead>
+        <tbody [formGroupName] = "i"  *ngFor="let item of paymentForm.controls.ProcedurePayment['controls']; let i = index;"  >
+              <tr class="entry-row">
+                <td>
+                    <div  class="row">
+                        <div class="col-sm-1" *ngIf="item.get('Payments').value.length > 0">
+                            <a  class="collapse-link" [ngClass]="{'ic-sm-plus':(itemCollapsible[i]==false||!itemCollapsible[i]),'ic-sm-minus':itemCollapsible[i]==true}"  (click)="itemCollapsible[i] = !itemCollapsible[i]"></a>
+                        </div>
+                      <div class="col">
+                        <strong>{{ item.get('cpt_code').value }}</strong><br>
+                        {{ item.get('dos_start').value | _Date:'MM/dd/yyyy' }}
+                      </div>
+                    </div>
+                </td>
+                <td>${{ item.get('charge_amount').value }}</td>
+                <td>${{ item.get('balance').value }}</td>
+                <td><input [dropSpecialCharacters]="false" formControlName="allowed" specialCharacters="['.']" mask="0*.00" class="form-control" placeholder="$" size="6"></td>
+                <td>
+                  <input [dropSpecialCharacters]="false" formControlName="paid" 
+                         [ngClass]="{ 'is-invalid': formSubmitted && (item.controls['paid'].status=='INVALID' || paymentForm.controls.ProcedurePayment.at(i)?.hasError('inValid')) }" 
+                         specialCharacters="['.']" mask="0*.00" class="form-control" placeholder="$" size="6">
+                         <div *ngIf="paymentForm.controls.ProcedurePayment.at(i)?.hasError('inValid')" class="invalid-feedback">
+                        <span *ngIf="paymentForm.controls.ProcedurePayment.at(i)?.hasError('inValid')" >Should not be greater then allocated amount</span>
+                     </div>
+                </td>
+                <td>
+                   <input [dropSpecialCharacters]="false" formControlName="co_insurance"
+                          [ngClass]="{ 'is-invalid': formSubmitted && item.controls['co_insurance'].status=='INVALID' }" 
+                          specialCharacters="['.']" mask="0*.00" class="form-control" placeholder="$" size="6">
+                </td>
+                <td>
+                   <input [dropSpecialCharacters]="false" formControlName="copay" 
+                          [ngClass]="{ 'is-invalid': formSubmitted && item.controls['copay'].status=='INVALID' }" 
+                          specialCharacters="['.']" mask="0*.00" class="form-control" placeholder="$" size="6">
+                </td>
+                <td>
+                  <input [dropSpecialCharacters]="false" formControlName="deductables" 
+                         [ngClass]="{ 'is-invalid': formSubmitted && item.controls['deductables'].status=='INVALID' }"
+                         specialCharacters="['.']" mask="0*.00" class="form-control" placeholder="$" size="6">
+                </td>
+                <td>
+                  <div class="row">
+                    <div class="col-md-8">${{ item.get('other_transfersArray_sum').value }}</div>
+                    <div class="col"> 
+                     <a (click)="viewOtherTransfer(otherTransferPopup,false, item.get('id').value)">
+                        <i class="fa fa-file-text-o" aria-hidden="true"></i>
+                     </a>
+                    </div>
+                  </div>
+                </td>
+                <td><input type="number" formControlName="write_off_co45_amount" 
+                           [ngClass]="{ 'is-invalid': formSubmitted && item.controls['write_off_co45_amount'].status=='INVALID' }" 
+                           class="form-control" placeholder="$" size="6"></td>
+                <td> 
+                    <div class="row">
+                      <div class="col-8">${{ item.get('other_writeOffsArray_sum').value }}</div>
+                      <div class="col-4"> 
+                      <a (click)="viewOtherTransfer(otherTransferPopup,true, item.get('id').value)">
+                          <i class="fa fa-file-text-o" aria-hidden="true"></i>
+                      </a>
+                      </div>
+                    </div>
+                </td>
+                <td>${{ item.get('remaining_balance').value }}</td>
+                <td class="text-center comment-col">
+                <a (click)="paymentComments(CommentsPopup,item.get('comments').value , item.get('id').value )">
+                  <ng-template [ngIf]="item.get('comments').value!=''" [ngIfElse]="addComment">
+                      <i placement="top"  ngbTooltip="View Comments" class="fa fa-sticky-note has-comment" aria-hidden="true"></i>
+                  </ng-template>
+                  <ng-template #addComment>
+                      <i placement="top"  ngbTooltip="Add Comments" class="fa fa-sticky-note" aria-hidden="true"></i>
+                  </ng-template>
+                </a>
+                </td>
+              </tr>
+              <ng-container *ngFor="let payment of item.get('Payments').value; let j = index;">
+                  <tr class="collapse-panel" *ngIf="(itemCollapsible[i]==true)">
+                      <td colspan="3">
+                          <!-- class="collapse-first-col" -->
+                        <span>{{payment.created | _Date:'MM/dd/yyyy' }} - {{payment.payment_by_name}}
+                                 {{  payment.patient_advance_payment_id && payment.patient_advance_payment_id > 0 ? '-AD' : ''   }}
+                        </span>
+                      </td>
+                      <td>${{payment.allowed}}</td>
+                      <td>${{payment.paid}}</td>
+                      <td>${{payment.co_insurance}}</td>
+                      <td>${{payment.copay}}</td>
+                      <td>${{payment.deductables}}</td>
+                      <td>
+                          <div *ngIf="payment.otherTransfers_codes" placement="top"  ngbTooltip="{{payment.otherTransfers_codes}}">
+                              ${{payment.other_transfersArray_sum}}
+                          </div>
+                          <div *ngIf="!payment.otherTransfers_codes" placement="top"  ngbTooltip="{{payment.otherTransfers_codes}}">
+                              ${{payment.other_transfersArray_sum}}
+                          </div>
+                      </td>
+                      <td>${{payment.write_off_co45_amount}}</td>
+                      <td>
+                          <div *ngIf="payment.otherWriteOff_codes" placement="top"  ngbTooltip="{{payment.otherWriteOff_codes}}">
+                              ${{payment.other_writeOffsArray_sum}}
+                          </div>
+                          <div *ngIf="!payment.otherWriteOff_codes" placement="top"  ngbTooltip="{{payment.otherWriteOff_codes}}">
+                              ${{payment.other_writeOffsArray_sum}}
+                          </div>
+                      </td>
+                      <td>User: {{payment.created_by_name}}</td>
+                      <td  class="text-center">
+                        <a *ngIf="payment.Is_edit==false" (click)="editPaymentWrapper(i,payment)" >
+                            <i placement="top"  ngbTooltip="Edit Payment" class="action-edit"></i>
+                        </a>
+                        <a *ngIf="payment.Is_edit==false" (click)="removePatientPaymentAlert(i,payment.ids_to_remove,j,deletePaymentPopup)" >
+                          <i placement="top"  ngbTooltip="Remove Payment" class="action-remove"></i>
+                        </a>
+                      </td>
+                  </tr>
+              </ng-container>
+        </tbody>
+    </table>
+</form>
+
+  <!-- Templates --->
+<ng-template #otherTransferPopup let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="speciality-modal-basic-title"> {{ IsWriteOff ? 'Other Write Offs' : 'Other Transfers' }}</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <form class="needs-validation" novalidate="" [formGroup]="otherTransfersForm" (submit)="saveOtherTransfers()" >
+      <div class="sm-modal-body" formArrayName="ClaimAdjustments" >
+        <ng-container [formGroupName] = "i"  *ngFor="let transforItem of otherTransfersForm.controls.ClaimAdjustments['controls']; let i = index;" >
+            <div class="row no-gutters">
+                <div class="col-md-10">
+                    <div class="form-row">
+                        <div class="form-group col-md-4 mb-3">
+                              <label>Group Code</label>
+                              <span class="fieldRequired">*</span>
+                              <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': otherTransfersformSubmitted && !transforItem.get('IsNew').value && transforItem.get('group_code').status=='INVALID' }">
+                                  <ng-select  [items]="claimAdjustmentGroupCodes" 
+                                              bindLabel="option_id" 
+                                              bindValue="option_id"
+                                              placeholder="Choose.."
+                                              [ngClass]="{ 'is-invalid': otherTransfersformSubmitted && !transforItem.get('IsNew').value && transforItem.get('group_code').status=='INVALID' }"
+                                              formControlName="group_code">
+                                        <ng-template ng-option-tmp let-item="item">
+                                        <div title="{{item.title}}">{{item.option_id}}</div>
+                                        </ng-template>
+                                    </ng-select>
+                                  <div class="invalid-feedback">
+                                      Group Code is required.
+                                    </div> 
+                              </div>           
+                            </div>
+                            <div class="form-group col-md-4 mb-3">
+                                <label>Reason Code</label>
+                                <span class="fieldRequired">*</span>
+                                <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': otherTransfersformSubmitted  && !transforItem.get('IsNew').value && transforItem.get('reason_code').status=='INVALID' }">
+                                    <ng-select [items]="claimAdjustmentReasonCodes" 
+                                               bindLabel="option_id" 
+                                               bindValue="option_id"
+                                               placeholder="Choose.."
+                                               [ngClass]="{ 'is-invalid': otherTransfersformSubmitted && !transforItem.get('IsNew').value && transforItem.get('reason_code').status=='INVALID' }"
+                                               formControlName="reason_code">
+                                        <ng-template ng-option-tmp let-item="item">
+                                        <div title="{{item.title}}">{{item.option_id}}</div>
+                                        </ng-template>
+                                    </ng-select>
+                                    <div class="invalid-feedback">
+                                        Reason Code is required.
+                                      </div> 
+                                </div>            
+                              </div>
+                              <div class="form-group col-md-4 mb-3">
+                                  <label>Amount</label>
+                                  <span class="fieldRequired">*</span>
+                                  <input formControlName="amount" [dropSpecialCharacters]="false" specialCharacters="['.']" mask="0*.00" class="form-control" placeholder="$" [ngClass]="{ 'is-invalid': otherTransfersformSubmitted && !transforItem.get('IsNew').value && transforItem.get('amount').status=='INVALID' }" >
+                                  <div class="invalid-feedback">
+                                      Amount is required.
+                                    </div> 
+                              </div>
+                      </div>
+                </div>
+                <div class="col-md-2">
+                    <div class="add-remove-row-links mt-35">
+                        <a class="add-row-btn" (click)="addTransferControl()" ><i class="fa fa-plus"></i></a>
+                        <a class="remove-row-btn" [hidden]="i==0" (click)="removeTransferControl(i)" ><i class="fa fa-minus"></i></a>
+                    </div>
+                </div>
+              </div>
+        </ng-container>
+      </div>
+      <div class="modal-footer">
+        <button type="submit" class="btn btn-primary">Save</button>
+        <button type="button" class="btn btn-default" (click)="c('cancel')">Cancel</button>
+      </div>
+  </form>
+</ng-template>
+
+<ng-template #CommentsPopup let-c="close">
+  <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">{{paymentCommentTitle}} Comments</h4>
+        <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+          <span aria-hidden="true"></span>
+        </button>
+    </div>
+    <form class="needs-validation" novalidate="" [formGroup]="paymentCommentsForm" (submit)="savePaymentComments()" >
+        <div class="modal-body">
+            <label>Comments</label>
+            <textarea formControlName="comments" class="form-control" rows="7"  maxlength="255" [ngClass]="{ 'is-invalid': commentsformSubmitted && paymentCommentsForm.controls['comments'].status=='INVALID' }" ></textarea>
+            <div class="invalid-feedback">
+                Comments are required.
+            </div> 
+          </div>
+        <div class="modal-footer">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="button" class="btn btn-default" (click)="c('cancel')">Cancel</button>
+        </div>
+    </form>
+</ng-template>
+
+<ng-template #deletePaymentPopup let-c="close" let-d="dismiss">
+<div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">Remove Payment</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+    </button>
+</div>
+<div class="sm-modal-body">
+    <span>Are you sure you want to remove the selected payment?</span>
+</div>
+<div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+    <button type="button" class="btn btn-default" (click)="c('')">No</button>
+</div>
+</ng-template>

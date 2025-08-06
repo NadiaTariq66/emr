@@ -1,0 +1,118 @@
+
+<div class="card-widget mb-15">
+  <div class="card-widget-body">
+
+      <form class="needs-validation" novalidate="" [formGroup]="shareESuperBillForm" (submit)="shareESuperBill()">
+              
+          <div class="form-section-wrap">
+              <div class="form-row">
+                <div *ngIf="shareESuperBillForm.get('share_type').value == 'fax' || shareESuperBillForm.get('share_type').value == 'direct'" class="form-group mb-3 col-md-6">
+                    <label for="subject">Subject</label>
+                    <input  formControlName="subject" type="text" class="form-control" id="subject" placeholder="Type Here..">
+                </div>
+                <div class="form-group mb-3 col-md-6">
+                    <label>Share via</label>
+                    <div class="ng-select-wrap">
+                      <ng-select [clearable]="false" (change)="selectShareType($event)" placeholder ="Choose.." class="custom mr-2" [searchable]="false" formControlName="share_type">
+                        <ng-option value ="email">Email</ng-option>
+                        <ng-option value ="fax">eFax</ng-option>
+                        <ng-option value ="direct">Direct</ng-option>
+                      </ng-select>
+                    </div>
+                  </div>
+                <div *ngIf="shareESuperBillForm.get('share_type').value == 'fax' || shareESuperBillForm.get('share_type').value == 'direct'" class="form-group mb-3 col-md-12">
+                    <label for="message">Message</label>
+                    <textarea class="form-control" rows="5" formControlName="message"  id="message" placeholder="Type Here.."></textarea>
+                </div>
+              </div>
+              <div class="form-row head-title">{{ shareESuperBillForm.get('share_type').value | titlecase }}</div>
+              <div *ngIf="shareESuperBillForm.get('share_type').value == 'email'" class="form-row mt-3">
+                    <div class="form-group mb-3 col-md-4">
+                        <label for="email">To</label>
+                        <span class="fieldRequired">*</span>
+                        <input  formControlName="email" type="text" class="form-control" id="email" placeholder="Email.." [ngClass]="{ 'is-invalid': formSubmitted &&   shareESuperBillForm.controls['email'].status=='INVALID'}">
+                            <div class="invalid-feedback">
+                                <span *ngIf="(shareESuperBillForm.controls['email']?.errors?.required)">Email is required.</span>
+                                <span *ngIf="(shareESuperBillForm.controls['email']?.errors?.email)">Valid email is required.</span>
+                            </div>
+                   </div>
+                   <div class="form-group mb-3 col-md-4">
+                        <label for="phone">Phone</label>
+                        <span class="fieldRequired">*</span>
+                        <input formControlName="phone" mask="(000) 000-0000" placeholder="(___) ___-____" [clearIfNotMatch]="true" type="text" class="form-control" id="phone" value="" [ngClass]="{ 'is-invalid': formSubmitted &&   shareESuperBillForm.controls['phone'].status=='INVALID'}">
+                            <div class="invalid-feedback">
+                                <span *ngIf="(shareESuperBillForm.controls['phone']?.errors?.required)">Phone is required.</span>
+                            </div>
+                   </div>
+                   <div class="form-group mb-3 col-md-4">
+                        <label for="valid_days">Validity</label>
+                        <span class="fieldRequired">*</span>
+                        <input  formControlName="valid_days" type="number" min="1" class="form-control" id="valid_days" placeholder="Days.." [ngClass]="{ 'is-invalid': formSubmitted &&   shareESuperBillForm.controls['valid_days'].status=='INVALID'}">
+                            <div class="invalid-feedback">
+                                <span *ngIf="(shareESuperBillForm.controls['valid_days']?.errors?.required)">Validity is required.</span>
+                            </div>
+                    </div>
+              </div>
+              <div *ngIf="shareESuperBillForm.get('share_type').value == 'fax'" class="form-row mt-3">
+                    <div class="form-group mb-3 col-md-6">
+                            <label for="valid_days">From</label>
+                            <span class="fieldRequired">*</span>
+                            <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted &&   shareESuperBillForm.controls['account_id'].status=='INVALID'}" >
+                                    <ng-select [clearable]="true" placeholder ="Choose.." class="custom mr-2" [searchable]="false" formControlName="account_id" [ngClass]="{ 'is-invalid': formSubmitted &&   shareESuperBillForm.controls['account_id'].status=='INVALID'}" >
+                                      <ng-option [value]="item.account_id" *ngFor="let item of eFaxAddress">{{item.account_id}}</ng-option>
+                                    </ng-select>
+                                    <div class="invalid-feedback">
+                                         <span *ngIf="(shareESuperBillForm.controls['account_id']?.errors?.required)">From contact is required.</span>
+                                    </div>
+                            </div>
+                        </div>
+                        <div class="form-group mb-3 col-md-6">
+                                <label for="fax">To</label>
+                                <span class="fieldRequired">*</span>
+                                <!-- <input  formControlName="fax" type="text" class="form-control" id="fax" placeholder="Search Contact Here.." [ngClass]="{ 'is-invalid': formSubmitted && shareESuperBillForm.controls['fax'].status=='INVALID'}"> -->
+                                  <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted &&   shareESuperBillForm.controls['fax'].status=='INVALID'}" >
+                                    <ng-select formControlName="fax" [items]="toFaxAddress$ | async"
+                                            bindLabel="fax"
+                                            [loading]="toFaxAddressLoading"
+                                            [typeahead]="toFaxAddressinput$"
+                                            placeholder="Search Contact Here.."
+                                            [ngClass]="{ 'is-invalid': formSubmitted && shareESuperBillForm.controls['fax'].status=='INVALID'}"
+                                            >
+                                    </ng-select>
+                                    <div class="invalid-feedback">
+                                            <span *ngIf="(shareESuperBillForm.controls['fax']?.errors?.required)">To contact is required.</span>
+                                        </div>
+                                  </div>
+                        </div>
+              </div>
+              <div *ngIf="shareESuperBillForm.get('share_type').value == 'direct'" class="form-row mt-3">
+                    <div class="form-group mb-3 col-md-6">
+                            <label for="email">To</label>
+                            <span class="fieldRequired">*</span>
+                            <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted &&   shareESuperBillForm.controls['email_to'].status=='INVALID'}" >
+                                    <ng-select formControlName="email_to" [items]="messageAddress$ | async"
+                                            bindLabel="email"
+                                            [loading]="messageAddressLoading"
+                                            [typeahead]="messageAddressinput$"
+                                            placeholder="Search Contact Here.."
+                                            [ngClass]="{ 'is-invalid': formSubmitted && shareESuperBillForm.controls['email_to'].status=='INVALID'}"
+                                            >
+                                    </ng-select>
+                                    <div class="invalid-feedback">
+                                            <span *ngIf="(shareESuperBillForm.controls['email_to']?.errors?.required)">Email is required.</span>
+                                            <span *ngIf="(shareESuperBillForm.controls['email_to']?.errors?.email)">Valid email is required.</span>
+                                    </div>
+                            </div>
+                       </div>
+              </div>
+
+              <a class="" (click)="viewBills()"><i class="fa fa-eye" aria-hidden="true"></i>View Bill's</a>
+
+          </div>
+
+            
+        <div class="text-right mt-15"><button class="pull-right btn-normal btn-default" (click)="closeShareESuperBill({IsCancel:true})" type="button">Cancel</button></div>
+        <div class="text-right mt-15"><button class="btn-normal btn-primary" type="submit">Send</button></div>
+      </form>
+  </div>
+</div>

@@ -1,0 +1,5 @@
+.batch-list > ul li:nth-child(1), .batch-list-body a div:nth-child(1){width: 20%;}
+.batch-list > ul li:nth-child(2), .batch-list-body a div:nth-child(2){width: 20%;}
+.batch-list > ul li:nth-child(3), .batch-list-body a div:nth-child(3){width: 20%;}
+.batch-list > ul li:nth-child(4), .batch-list-body a div:nth-child(4){width: 20%;}
+.batch-list > ul li:nth-child(5), .batch-list-body a div:nth-child(5){width: 20%;}

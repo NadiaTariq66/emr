@@ -1,0 +1,98 @@
+<div class="card-widget mb-15">
+    <div class="card-widget-header">
+            <span><i class="ic_grain"></i> Statement Invoices Detail</span>
+            <app-search-options [searchOptions]="searchOptions" [defaultOptions]="defaultOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+        <div class="pull-right">
+            <button type="button" class="close-gray ml-20" aria-label="Close" (click)="statementInvoicesDetailClose()">
+                <span aria-hidden="true"></span>
+            </button>
+            <div class="pull-left">
+              <app-statement-invoice-popup [invoice_id]="this.statementInvoiceID" [class]="'filter-icon print-gray'"></app-statement-invoice-popup>
+            </div>
+          <!-- <div class="patient-search pull-left">
+              <form (ngSubmit)="searchKeywordPatientStatementInvoiceDetail(true)">
+                    <input (keyup)="checkKeywordSearch($event)" type="text" class="form-control" name="patientStatementDetailSearch" id="patientStatementDetailSearch" aria-describedby="patientStatementDetailSearch" placeholder="Search by Invoice Number" [(ngModel)]="patientStatementDetailSearchField" />
+                    <button (click)="clearKeywordSearch()" *ngIf="patientStatementDetailSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+                            <span aria-hidden="true"></span>
+                    </button>
+                    <button  class="btn patient-search-btn" type="submit"><i></i></button>
+                    <div class="clearfix"></div>
+              </form>
+            </div> -->
+        </div>
+      <div class="clearfix"></div>
+    </div>
+    <div class="card-widget-body non-sorting-table">
+        <app-search-form [formData]="searchForm"  [defaultSearch]="defaultSearch"  [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" ></app-search-form>
+        <div class="form-row">
+            <div class="form-group col-md-2 mb-2">
+                <label for="count">Count</label>
+                <input type="text" class="form-control" id="count" value="{{statementInvoiceObj.Invoice_Statment_Count}}" readonly>     
+            </div>
+            <div class="form-group col-md-2 mb-2">
+                <label for="no_of_pages">No. of Pages</label>
+                <input type="text" class="form-control" id="no_of_pages" value="{{statementInvoiceObj.Invoice_Page_No}}" readonly>     
+            </div>
+            <div class="form-group col-md-2 mb-2">
+                <label for="amount">Invoice Amount</label>
+                <input type="text" class="form-control" id="amount" value="${{statementInvoiceObj.invoice_amount}}" readonly>     
+            </div>
+        </div>
+        <div class="list patient-statement-invoice-detail mt-10">
+          <ul>
+              <li>Statement Date</li>
+              <li>Statement Count</li>
+              <!-- <li>Amount</li> -->
+          </ul>
+        </div>
+        <div *ngFor="let psInvoiceDetail of patientStatementInvoiceDetailList; let i = index; "  class="list-body patient-statement-invoice-detail-body list-body active">
+          <a (click)="selectedIndex=psInvoiceDetail.id" [ngClass]="{'active':selectedIndex==psInvoiceDetail.id}">
+            <div>
+                <div class="row">
+                  <div class="col-sm-1" >
+                      <a *ngIf="psInvoiceDetail.children && psInvoiceDetail.children.length>0"  class="collapse-link" [ngClass]="{'ic-sm-plus':(collapsible[i]==false||!collapsible[i]),'ic-sm-minus':collapsible[i]==true}"  (click)="collapsible[i] = !collapsible[i]"></a>
+                  </div>
+                  <div class="col">{{ psInvoiceDetail.StatementDate | _Date:'MM/dd/yyyy' }}</div>
+                </div>
+              </div>
+                <div>{{ psInvoiceDetail.Statement_count }}</div>
+                <!-- <div> ${{ psInvoiceDetail.Statement_amount }}</div> -->
+                  <!-- <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                        <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                          <li><a class="dropdown-item" (click)="viewPatientStatementInvoice(psInvoiceDetail);"><i class="fa fa-eye"></i> View Detail</a></li>
+                        </ul>
+                    </li>
+                  </ul> -->
+            </a>
+            <ng-container  *ngIf="(collapsible[i]==true)">
+              <div class="collapse-panel mb-2 mt-2" *ngFor="let psInvoiceDetailChild of psInvoiceDetail.children">
+                <div class="collapse-grid-row">
+                  <div class="collapse-grid-cell">
+                    <span class="pull-left min-70">
+                      Patient: {{psInvoiceDetailChild.patient_name}}
+                  </span>
+                  </div>
+                  <div class="collapse-grid-cell">DOS: {{psInvoiceDetailChild.DOS | _Date:'MM/dd/yyyy hh:mm a'}}</div>
+                  <div class="collapse-grid-cell">Statement Date: {{psInvoiceDetailChild.statment_date | _Date:'MM/dd/yyyy hh:mm a'}}</div>
+                </div>
+              </div>
+            </ng-container>
+        </div>
+  
+    </div>
+  </div>
+  <!-- Begin Pagination -->
+  <!-- <div class="pagination-listing" *ngIf="this.patientStatementInvoiceDetailList.length!=0">
+      <ngb-pagination class="d-flex justify-content-center" (pageChange)=loadPatientStatementInvoiceDetailListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks"   aria-label="Default pagination"></ngb-pagination>
+      <div class="pagination-counter">
+          Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+      </div>
+  </div> -->
+  <!-- End Pagination -->
+  
+  
+  
+  
+  

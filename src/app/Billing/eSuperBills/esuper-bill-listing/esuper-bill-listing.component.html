@@ -1,0 +1,542 @@
+<div class="profile-holder">
+  <div class="sub-tabs-content">
+    <ul class="sub-tabs"  *ngIf="enable_esuperbill_review">
+      <li>
+        <a (click)="openTab('pending')" [ngClass]="{ 'active': current_tab == 'pending'}">Pending</a>
+      </li>
+      <li>
+        <a (click)="openTab('in_progress')" [ngClass]="{ 'active': current_tab == 'in_progress'}">In Progress</a>
+      </li>
+      <li>
+        <a (click)="openTab('review')" [ngClass]="{ 'active': current_tab == 'review'}">In Review</a>
+      </li>
+      <li>
+        <a (click)="openTab('resolved')" [ngClass]="{ 'active': current_tab == 'resolved'}">Approved</a>
+      </li>
+      <li>
+        <a (click)="openTab('charged')" [ngClass]="{ 'active': current_tab == 'charged'}">Charged</a>
+      </li>
+       <li>
+        <a (click)="openTab('ccm')" [ngClass]="{ 'active': current_tab == 'ccm'}">CCM</a>
+      </li>
+       <li>
+        <a (click)="openTab('rpm')" [ngClass]="{ 'active': current_tab == 'rpm'}">RPM</a>
+      </li>
+      <li *ngIf="this.current_practice_id=='102' || this.current_practice_id=='1245'">
+        <a (click)="openTab('tcm')" [ngClass]="{ 'active': current_tab == 'tcm'}">TCM</a>
+      </li>
+      <li *ngIf="this.current_practice_id=='102' || this.current_practice_id=='1245'">
+        <a (click)="openTab('cog')" [ngClass]="{ 'active': current_tab == 'cog'}">COG</a>
+      </li>
+      <li *ngIf="(this.current_practice_id=='102' || this.current_practice_id=='165')">
+        <a (click)="openTab('fast_track')" [ngClass]="{ 'active': current_tab == 'fast_track'}">Fast Track</a>
+      </li>
+      <li *ngIf="(this.current_practice_id=='102' || this.current_practice_id=='165')">
+        <a (click)="openTab('non_billable')" [ngClass]="{ 'active': current_tab == 'non_billable'}">Non-Billables</a>
+      </li>
+      <div class="clearfix"></div>
+    </ul>
+    <ul class="sub-tabs" *ngIf="enable_esuperbill_review && current_tab == 'pending'">
+      <li>
+        <a (click)="openSubTab('signed')" [ngClass]="{ 'active': sub_tab == 'signed'}">Signed</a>
+      </li>
+      <li>
+        <a (click)="openSubTab('draft')" [ngClass]="{ 'active': sub_tab == 'draft'}">UnSigned</a>
+      </li>
+      <div class="clearfix"></div>
+    </ul>
+    <ul class="sub-tabs" *ngIf="enable_esuperbill_review && current_tab == 'resolved'">
+      <li>
+        <a (click)="openSubTab('to_be_charged')" [ngClass]="{ 'active': sub_tab == 'to_be_charged'}">To be Charged</a>
+      </li>
+      <li>
+        <a (click)="openSubTab('errored')" [ngClass]="{ 'active': sub_tab == 'errored'}">Errored</a>
+      </li>
+      <div class="clearfix"></div>
+    </ul>
+     <ul class="sub-tabs" *ngIf="!enable_esuperbill_review">
+      <ng-container *ngIf="this.current_practice_id=='165'">
+      <li>
+        <a (click)="openTab('signed')" [ngClass]="{ 'active': current_tab == 'signed'}">Signed</a>
+      </li>
+      <li>
+        <a (click)="openTab('draft')" [ngClass]="{ 'active': current_tab == 'draft'}">UnSigned</a>
+      </li>
+      <li>
+        <a (click)="openTab('charged')" [ngClass]="{ 'active': current_tab == 'charged'}">Charged</a>
+      </li>
+      </ng-container>
+      <li *ngIf="this.current_practice_id!='165'">
+        <a (click)="openTab('all')" [ngClass]="{ 'active': current_tab == 'all'}">All</a>
+      </li>
+      <li *ngIf="this.current_practice_id=='102' || this.current_practice_id=='1245'">
+        <a (click)="openTab('in_progress')" [ngClass]="{ 'active': current_tab == 'in_progress'}">In Progress</a>
+      </li>
+      <li>
+        <a (click)="openTab('ccm')" [ngClass]="{ 'active': current_tab == 'ccm'}">CCM</a>
+      </li>
+       <li>
+        <a (click)="openTab('rpm')" [ngClass]="{ 'active': current_tab == 'rpm'}">RPM</a>
+      </li>
+      <li *ngIf="this.current_practice_id=='102' || this.current_practice_id=='1245'">
+        <a (click)="openTab('tcm')" [ngClass]="{ 'active': current_tab == 'tcm'}">TCM</a>
+      </li>
+      <li *ngIf="this.current_practice_id=='102' || this.current_practice_id=='1245'">
+        <a (click)="openTab('cog')" [ngClass]="{ 'active': current_tab == 'cog'}">COG</a>
+      </li>
+      <li *ngIf="(this.current_practice_id=='102' || this.current_practice_id=='165')">
+        <a (click)="openTab('fast_track')" [ngClass]="{ 'active': current_tab == 'fast_track'}">Fast Track</a>
+      </li>
+      <li *ngIf="(this.current_practice_id=='102' || this.current_practice_id=='165')">
+        <a (click)="openTab('non_billable')" [ngClass]="{ 'active': current_tab == 'non_billable'}">Non-Billables</a>
+      </li>
+      <li *ngIf="this.current_practice_id=='165'">
+        <a (click)="openTab('all')" [ngClass]="{ 'active': current_tab == 'all'}">All</a>
+      </li>
+      <div class="clearfix"></div>
+    </ul>
+    <ul class="sub-tabs" *ngIf="!enable_esuperbill_review && (this.current_practice_id=='165') && (current_tab == 'signed' || current_tab=='draft')">
+      <li>
+        <a (click)="openSubTab('self_pay')" [ngClass]="{ 'active': sub_tab == 'self_pay'}">Self Pay</a>
+      </li>
+      <li>
+        <a (click)="openSubTab('insurance')" [ngClass]="{ 'active': sub_tab == 'insurance'}">Insurance</a>
+      </li>
+      <li *ngIf="(this.current_practice_id=='165') && (current_tab == 'signed')">
+        <a (click)="openSubTab('errored')" [ngClass]="{ 'active': sub_tab == 'errored'}">Errored</a>
+      </li>
+      <div class="clearfix"></div>
+    </ul>
+    <ul class="sub-tabs" *ngIf="current_tab == 'ccm' || current_tab == 'rpm' || current_tab == 'tcm' || current_tab == 'cog'">
+      <li>
+        <a (click)="openSubTab('signed')" [ngClass]="{ 'active': sub_tab == 'signed'}">Signed</a>
+      </li>
+      <li>
+        <a (click)="openSubTab('draft')" [ngClass]="{ 'active': sub_tab == 'draft'}">UnSigned</a>
+      </li>
+      <li *ngIf="current_tab == 'ccm' || current_tab == 'tcm' || current_tab == 'cog'">
+        <a (click)="openSubTab('charged')" [ngClass]="{ 'active': sub_tab == 'charged'}">Charged</a>
+      </li>
+      <div class="clearfix"></div>
+    </ul>
+    <div class="card-widget mb-15"  [ngClass]="{ 'listing-view': this.pid}">
+      <div class="card-widget-header">
+        <div class="card-widget-heading">
+            <span><i class="ic_grain"></i> eSuperBills</span>
+            <div class="add-patient-dropdown">
+              <div ngbDropdown class="dropdown">
+                  <!-- <button class="btn btn-outline-primary" id="dropdownBasic1" ngbDropdownToggle>Toggle dropdown</button> -->
+                  <a *ngIf="!isDental" (click)="addESuperBill();"  placement="top" ngbTooltip="Add eSuperBills" class="ic_add_large"></a>
+                  <a *ngIf="isDental" placement="top" ngbTooltip="Add eSuperBills" class="ic_add_large" ngbDropdownToggle></a>
+                  <div ngbDropdownMenu aria-labelledby="dropdownBasic1">
+                      <a class="dropdown-item" ngbDropdownItem (click)="addESuperBill(false);">Professional</a>
+                      <a class="dropdown-item" ngbDropdownItem (click)="addESuperBill(true);">Dental</a>
+                  </div>
+                </div>
+          </div>
+          <app-search-options [searchOptions]="searchOptions"  [defaultOptions]="defaultOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+          <div class="pull-right mt-12" *ngIf="enable_esuperbill_review && current_tab!='pending' && current_tab!='resolved' && current_tab!='charged'">
+            <label for="lblfilterwhitch" class="lbl-all pull-left">All</label>
+            <div class="btn-radio pull-left">
+              <label class="switch" [ngClass]="{ 'right' : FilterSwitch, 'left' : !FilterSwitch }" >
+                <input id="lblfilterwhitch" [(ngModel)]="FilterSwitch" (change)="onAssigneUserChange($event)" name="lblfilterwhitch" type="checkbox">
+                <span class="slider round"></span>
+              </label>
+            </div>
+            <label for="lblfilterwhitch" class="lbl-assigne pull-left">Assigned to me</label>
+          </div>
+        </div>
+          <div class="pull-right">
+            <div class="patient-search pull-right">
+                <form (ngSubmit)="searchkeywordESuperBill(true)">
+                      <input (keyup)="checkKeywordSearch($event)" autocomplete="off"  type="text" class="form-control" name="eSuperBillSearch" id="eSuperBillSearch" aria-describedby="eSuperBillSearch" placeholder="Search by Patient, Encounter Date, Provider, Location..." [(ngModel)]="eSuperBillSearchField" />
+                      <button (click)="clearKeywordSearch()" *ngIf="eSuperBillSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+                              <span aria-hidden="true"></span>
+                      </button>
+                      <button  class="btn patient-search-btn" type="submit"><i></i></button>
+                      <div class="clearfix"></div>
+                </form>
+              </div>
+              <div class="quick-nav-slider eSuperBill-qLinks pull-right mt7">
+                  <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+                  <div class="quick-nav-slider-content">
+                    <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+                      <!-- <li><a ngbTooltip="Share Selected Bills" [ngClass]="{'disable_a': !IsAllSignSelected}"  placement="top" class="filter-icon share" (click)="eSuperBillAction('share')"></a></li> -->
+                      <li *ngIf="enable_esuperbill_review && ((current_tab == 'in_progress' && (this.isAllCurrentUserAssignedBillSelected || isPracticeAdmin)) || current_tab == 'review' || (IS_DnG_PRACTICE && current_tab == 'pending' && sub_tab == 'signed'))"><a ngbTooltip="Mark as Approved" [ngClass]="{'disable_a': !IsAllSignOrApprovedSelected}"  placement="top" class="filter-icon mark-as-charged" (click)="eSuperBillAction('markAsApproved','approved')"></a></li>
+                      <li *ngIf="!enable_esuperbill_review && current_tab == 'all' && (this.current_practice_id=='102' || this.current_practice_id=='1245')"><a placement="top" ngbTooltip="Move to In Progress" class="filter-icon restore" (click)="eSuperBillAction('movetoInProgress')"></a></li>
+                      <li *ngIf="enable_esuperbill_review && current_tab != 'pending' && current_tab != 'charged' && current_tab != 'ccm' && current_tab != 'rpm'"><a placement="top" [ngClass]="{'disable_a': !IsAllSignOrApprovedSelected}" ngbTooltip="Move Back" class="filter-icon restore" (click)="eSuperBillAction('moveBack')"></a></li>
+                      <li><a ngbTooltip="Print Selected Bills" [ngClass]="{'disable_a': !IsAnyRecordSelected}"  placement="top" class="filter-icon print-charge" (click)="eSuperBillAction('print')"></a></li>
+                      <li><a *ngIf="(!enable_esuperbill_review || (enable_esuperbill_review && (current_tab == 'pending' || current_tab == 'ccm' || current_tab == 'rpm')))" ngbTooltip="Sign Selected Bills" [ngClass]="{'disable_a': !IsAllDraftSelected}"  placement="top" class="filter-icon bulk-sign" (click)="eSuperBillAction('sign')"></a></li>
+                      <li *ngIf="enable_esuperbill_review  && (((current_tab == 'in_progress' && (this.isAllCurrentUserAssignedBillSelected || isPracticeAdmin )) || current_tab == 'review') || (current_tab == 'pending' && sub_tab == 'signed'))"><app-e-superbill-review-popup [isMultiple]="true" [eSuperbillList]="superBillList" [type]="'quickLinkMenu'" [current_tab]="current_tab"  (reviewedNotesAdded)="reviewedNotesAdded($event)"></app-e-superbill-review-popup></li>
+                      <li *ngIf="this.current_practice_id != '165' && (!enable_esuperbill_review || (enable_esuperbill_review && (current_tab == 'resolved' || current_tab == 'ccm' || current_tab == 'rpm')))"><a ngbTooltip="Mark as Charged" [ngClass]="{'disable_a': (!enable_esuperbill_review && !IsAllSignOrApprovedSelected) || (enable_esuperbill_review && ((current_tab != 'ccm' && current_tab != 'rpm' && !IsAllApprovedSelected) || ((current_tab == 'ccm' || current_tab == 'rpm') && !IsAllSignOrApprovedSelected)))}"  placement="top" class="filter-icon mark-as-charged" (click)="eSuperBillAction('markAsCharged','mark charged')"></a></li>
+                      <li *ngIf="this.current_practice_id != '165' && (!enable_esuperbill_review || (enable_esuperbill_review && (current_tab == 'resolved' || current_tab == 'ccm' || current_tab == 'rpm')))"><a ngbTooltip="No Charge" [ngClass]="{'disable_a': (!enable_esuperbill_review && !IsAllSignOrApprovedSelected) || (enable_esuperbill_review && ((current_tab != 'ccm' && current_tab != 'rpm' && !IsAllApprovedSelected)|| ((current_tab == 'ccm' || current_tab == 'rpm') && !IsAllSignOrApprovedSelected)))}"  placement="top" class="filter-icon no-charged" (click)="eSuperBillAction('markAsCharged','no charged')"></a></li>
+                      <li *ngIf="(!enable_esuperbill_review || (enable_esuperbill_review && (current_tab == 'resolved' || current_tab == 'ccm' || current_tab == 'rpm'))) && !hideCreateProfessionalCharge"><a ngbTooltip="Create Professional Charge" [ngClass]="{'disable_a': ((!enable_esuperbill_review && !IsAllSignOrApprovedSelected) || (enable_esuperbill_review && ((current_tab != 'ccm' && current_tab != 'rpm' && !IsAllApprovedSelected)|| ((current_tab == 'ccm' || current_tab == 'rpm') && !IsAllSignOrApprovedSelected))) || !enableBulkProfessionalChargeForSMC)}"  placement="top" class="filter-icon create-charge" (click)="eSuperBillAction('create','p')"></a></li>
+                      <li *ngIf="(!enable_esuperbill_review || (enable_esuperbill_review && current_tab == 'resolved')) && this.current_practice_id == '165' && !hideCreateInstitutionalCharge"><a
+                        ngbTooltip="Create Institutional Charge"
+                        [ngClass]="{'disable_a': (((!enable_esuperbill_review && !IsAllSignOrApprovedSelected) || (enable_esuperbill_review && !IsAllApprovedSelected)) && !isEnabledCreateBulkEsuperbills)}"
+                        placement="top" class="filter-icon create-chargeInstitutional" (click)="eSuperBillAction('create','i')"></a></li>
+                      <li><a ngbTooltip="Create eSuperbills in Bulk " placement="top" class="filter-icon bulk-creation" (click)="openBulkESuperbill(bulkESuperbill)"></a></li>
+                      <li><a class="filter-icon exportas-excel" (click)="exportESuperbillsAsCSV()" placement="top" ngbTooltip="Export As Excel"></a></li>
+                    </ul>
+                </div>
+              </div>
+          </div>
+        <div class="clearfix"></div>
+      </div>
+      <div class="card-widget-body">
+        <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch"  [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" (getAdvanceSearchFormValue)="getAdvanceSearchFormValue($event)"></app-search-form>
+          <div class="list eSuperBills-list mt-20" [ngClass]="{'enable_esuperbill_review_approved_tab':(enable_esuperbill_review && current_tab == 'resolved' && sub_tab == 'errored') ,'enable_esuperbill_review':enable_esuperbill_review,'fixed-from-patient-list-header':isOpenFromPatient,'fixed-list-header':!isOpenFromPatient ,'esuperbill_errored_tab':(!enable_esuperbill_review && current_tab == 'signed' && sub_tab == 'errored')}" >
+            <ul>
+                <li [style.display]="IsAnyChangeToSelect ? '' : 'none'" class="checkbox-col">
+                  <div class="form-check">
+                    <input class="form-check-input" [checked]="isSelectAll" (click)="selectAll()" type="checkbox" >
+                    <span class="checkmark"></span>
+                    <label class="form-check-label" for=""> </label>
+                  </div>
+                </li> 
+                <li (click)="sortTable('full_name',order['full_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='full_name') , 'asc': (order[path[0]] == 1 && path[0]=='full_name')}" >Patient/DOB</li>
+                <li *ngIf="!isDental" (click)="sortTable('encounter_date',order['encounter_date'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='encounter_date') , 'asc': (order[path[0]] == 1 && path[0]=='encounter_date')}" >Encounter Date</li>
+                <li *ngIf="isDental" (click)="sortTable('encounter_date',order['encounter_date'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='encounter_date') , 'asc': (order[path[0]] == 1 && path[0]=='encounter_date')}" >Encounter/DOS</li>
+                <li (click)="sortTable('serial_number',order['serial_number'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='serial_number') , 'asc': (order[path[0]] == 1 && path[0]=='serial_number')}">Encounter ID</li>
+                <li (click)="sortTable('rendering_provider',order['rendering_provider'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='rendering_provider') , 'asc': (order[path[0]] == 1 && path[0]=='rendering_provider')}" >Rendering Provider</li>
+                <li (click)="sortTable('responsible_party',order['responsible_party'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='responsible_party') , 'asc': (order[path[0]] == 1 && path[0]=='responsible_party')}">Responsible</li>
+                <li (click)="sortTable('location_name',order['location_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='location_name') , 'asc': (order[path[0]] == 1 && path[0]=='location_name')}" >Location</li>
+                <li (click)="sortTable('code',order['code'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='code') , 'asc': (order[path[0]] == 1 && path[0]=='code')}">ICD Codes</li>
+                <li (click)="sortTable('cpt',order['cpt'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='cpt') , 'asc': (order[path[0]] == 1 && path[0]=='cpt')}">CPT Codes</li>
+                <li (click)="sortTable('status',order['status'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='status') , 'asc': (order[path[0]] == 1 && path[0]=='status')}">Encounter Status</li>
+                <!-- <li *ngIf="isDental" (click)="sortTable('appointment_type_name',order['appointment_type_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='appointment_type_name') , 'asc': (order[path[0]] == 1 && path[0]=='appointment_type_name')}">Type</li> -->
+                <li *ngIf="enable_esuperbill_review" (click)="sortTable('assigned_user_name',order['assigned_user_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='assigned_user_name') , 'asc': (order[path[0]] == 1 && path[0]=='assigned_user_name')}">Assigned To</li>
+                <li *ngIf="!enable_esuperbill_review" (click)="sortTable('status',order['status'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='status') , 'asc': (order[path[0]] == 1 && path[0]=='status')}" >Status</li>
+                <li *ngIf="enable_esuperbill_review" (click)="sortTable('encounter_visit_type_name',order['encounter_visit_type_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='encounter_visit_type_name') , 'asc': (order[path[0]] == 1 && path[0]=='encounter_visit_type_name')}" >Visit Type</li>
+                <li *ngIf="(enable_esuperbill_review && this.current_tab == 'resolved' && sub_tab == 'errored')||(!enable_esuperbill_review && this.current_tab == 'signed' && sub_tab == 'errored')" (click)="sortTable('service_message',order['service_message'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='service_message') , 'asc': (order[path[0]] == 1 && path[0]=='service_message')}" >Error Message</li>
+            </ul>
+          </div>
+          <div *ngFor="let bill of superBillList | Sorting:path:order[path[0]]:['full_name'] ; let i = index;" [ngClass]="{'enable_esuperbill_review_approved_tab':(enable_esuperbill_review && current_tab == 'resolved' && sub_tab == 'errored') ,'enable_esuperbill_review':enable_esuperbill_review,'esuperbill_errored_tab':(!enable_esuperbill_review && current_tab == 'signed' && sub_tab == 'errored')}" class="list-body eSuperBills-list-body list-body" >
+              <a (click)="selectedIndex=bill.id" [ngClass]="{'active':selectedIndex==bill.id}">
+                <div [style.display]="IsAnyChangeToSelect ? '' : 'none'" class="checkbox-col">
+                  <div class="form-check">
+                    <input class="form-check-input" [checked]="bill.selected" type="checkbox" (click)="selectBill(bill,$event)" >
+                    <span [style.display]="((bill.status == 'signed' || bill.status == 'draft' || bill.status == 'review' || bill.status == 'approved') && enableInstitutionalCreateCharge(bill)) ? 'block' : 'none'"  class="checkmark"></span>
+                    <label class="form-check-label" for=""> </label>
+                  </div>
+                </div>
+                <div placement="top" [ngbTooltip]="patientTooltipContent"  triggers="mouseenter:mouseleave" (mouseenter)="mouseenter(bill.Patient)"  >
+                  <div class="dot">
+                    <span *ngIf="bill.Patient.is_active==false" class="red-dot"></span>
+                    <span *ngIf="bill.Patient.is_active==true">&nbsp;</span>
+                  </div>
+                  <div class="patient-name" fullNameDirective [fullName]="bill.Patient.full_name">
+                      <!-- {{bill.Patient.fname + ' ' +bill.Patient.lname}} -->
+                      {{bill.full_name}}
+                  </div>
+                  <!-- <div class="patient-dob">
+                      {{bill.Patient.DOB | _Date:'MM/dd/yyyy' }}
+                  </div> -->
+                </div>
+                <div *ngIf="bill.appointment_type_id == '1'"><a class="pull-left" (click)="codeReviewFromDOS(bill)" [ngClass]="{'customLink' : ((this.enable_esuperbill_review && this.current_tab != 'charged') || !this.enable_esuperbill_review)}"><span>{{bill.encounter_date | _Date:'MM/dd/yyyy' }}</span>
+                </a>
+                <a class="pull-right" (click)="openFollowUpNotes(followUpPopup,bill.id)" >
+                  <i placement="top" ngbTooltip="Add Follow-up Notes" class="notes-icon" aria-hidden="true"></i>
+               </a></div>
+                <div *ngIf="bill.appointment_type_id == '2'"><a (click)="codeReviewFromDOS(bill)" [ngClass]="{'customLink' : ((this.enable_esuperbill_review && this.current_tab != 'billd') || !this.enable_esuperbill_review)}">{{bill.appointment_date | _Date:'MM/dd/yyyy' }}
+                </a>
+                <a class="pull-right" (click)="openFollowUpNotes(followUpPopup,bill.id)" >
+                  <i placement="top" ngbTooltip="Add Follow-up Notes" class="notes-icon" aria-hidden="true"></i>
+               </a></div>
+                <div><span *ngIf="bill.FormEncounter && bill.FormEncounter.serial_number">{{bill.FormEncounter.serial_number}}</span></div>
+                <div>{{bill.rendering_provider}}</div>
+                <div>{{bill.plan?(bill.plan.plan_name?bill.plan.plan_name : (bill.plan.plan_id == '-1' ? 'Patient' : '')) : ''}}
+                  <span *ngIf="bill.charge_insurance_count>0 && bill.responsible_party=='PA'"><i class="fa fa-info-circle info-icon" aria-hidden="true" placement="top"  ngbTooltip="Insurance exists in patient demographics but not selected for this DOS."></i></span>
+                </div>
+                <div>{{bill.location_name}}</div>
+                <div>
+                  <span *ngFor="let cpt of bill.icd_10_codes;let cptIndex=index">{{cpt.code}}<span *ngIf="cptIndex != bill.icd_10_codes.length - 1">, </span>
+                  </span>
+                </div>
+                <div>
+                  <span *ngFor="let cpt of bill.ChargeProcedure;let cptIndex=index">{{cpt.pseudo_code?cpt.pseudo_code:cpt.cpt}}<span *ngIf="cptIndex != bill.ChargeProcedure.length - 1">, </span>
+                  </span>
+                </div>
+                <div><span *ngIf="bill.FormEncounter && bill.FormEncounter.status">{{bill.FormEncounter.status}}</span></div>
+                <!-- <div *ngIf="isDental">
+                    <span class="badge badge-primary custom-tag"   [ngClass]="{'professional' : bill.appointment_type_name == 'Professional', 'dental' : bill.appointment_type_name == 'Dental'}" >{{ bill.appointment_type_name }}</span> 
+                </div> -->
+                <div placement="top" [ngbTooltip]="esuperBillTooltip(bill)" *ngIf="enable_esuperbill_review">
+                  <span class="status-icon" [ngClass]="{'unreview-bill' : (enable_esuperbill_review && current_tab == 'in_progress' && bill.charge_review_count == 1),'reviewed-bill' : (enable_esuperbill_review && current_tab == 'in_progress' && bill.charge_review_count>1),'info':bill.status=='signed', 'active': bill.status=='charged', 'draft':bill.status=='draft', 'no-charged':bill.status=='no charged', 'mark-charged':bill.status=='mark charged','approve':bill.status=='approved'}"></span>
+                   {{bill.assigned_user_name}}</div>
+                <div *ngIf="!enable_esuperbill_review ">
+                  <span class="status-icon" [ngClass]="{'info':bill.status=='signed', 'active': bill.status=='charged', 'draft':bill.status=='draft', 'no-charged':bill.status=='no charged', 'mark-charged':bill.status=='mark charged','approve':bill.status=='approved'}"></span> {{ bill.status | titlecase}} 
+                  <span [ngbTooltip]="bill.appointment_type_name" placement="top">{{bill.appointment_type_id == 1? '(P)' : (bill.appointment_type_id == 2? '(D)' : (bill.appointment_type_id == 4? '(I)' : '')) }}</span>
+                </div>
+                <div *ngIf="enable_esuperbill_review">
+                  {{bill.encounter_visit_type_name}}
+                </div>
+                <div placement="top" [ngbTooltip]="serviceMessageDetail(bill)" *ngIf="(enable_esuperbill_review && this.current_tab == 'resolved' && sub_tab == 'errored') || (!enable_esuperbill_review && this.current_tab == 'signed' && sub_tab == 'errored')">
+                  {{bill.service_message | RemoveUnderscoreMakeCapitals:true}}
+                </div>
+            </a>
+        
+            <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+                  <li class="nav-item dropdown">
+                      <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                      <ng-container [ngSwitch]="true" *ngIf="!enable_esuperbill_review">
+                          <ul *ngSwitchCase="bill.status == 'charged' || bill.status == 'no charged' || bill.status == 'mark charged'" ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                              <li><a class="dropdown-item" (click)="printESuperBill([bill.id])"  ><i class="fa fa-print" aria-hidden="true"></i>Print Bill</a></li>
+                              <li><a class="dropdown-item" (click)="copyESuperBill(bill)" ><i class="fa fa-clone" aria-hidden="true"></i> Copy Bill</a></li>
+                              <li><a class="dropdown-item" (click)="viewESuperBill(bill)" ><i class="fa fa-eye" aria-hidden="true"></i> View Bill</a></li>
+                              <li *ngIf="bill['pid']"><a (click)="viewPatientLedger(bill,patientLedgerTemplate)" class="dropdown-item"><i class="action-view-ledger" aria-hidden="true"></i> View Patient Ledger</a></li>
+                            </ul>
+                          <ul *ngSwitchCase="bill.status == 'draft'" ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                              <li><a class="dropdown-item" (click)="editESuperBill(bill)" ><i class="action-edit"></i> Edit</a></li>
+                              <li *ngIf="!enable_esuperbill_review && current_tab == 'all' && (this.current_practice_id=='102' || this.current_practice_id=='1245')"><a class="dropdown-item" (click)="restoreORApprovedESuperbill(bill)" ><i class="fa fa-recycle" aria-hidden="true"></i> Move to In Progress</a></li>
+                              <li><a class="dropdown-item" (click)="signESuperBill(bill)" ><i class="fa fa-check-square-o" aria-hidden="true"></i> Sign Bill</a></li>                            
+                              <li><a class="dropdown-item" (click)="copyESuperBill(bill)" ><i class="fa fa-clone" aria-hidden="true"></i> Copy Bill</a></li>
+                              <li  *ngIf="bill.encounter_id && bill.encounter_id>0"><a class="dropdown-item" (click)="viewNote([bill.encounter_id],viewNoteTemplate)" ><i class="fa fa-eye" aria-hidden="true"></i> View Note</a></li>
+                              <li *ngIf="bill['pid']"><a (click)="viewPatientLedger(bill,patientLedgerTemplate)" class="dropdown-item"><i class="action-view-ledger" aria-hidden="true"></i> View Patient Ledger</a></li>
+                              <li><a class="dropdown-item" (click)="openESuperBillAlert(bill.id,deleteESuperBillPopup)" ><i class="action-remove"></i> Remove</a></li>
+                            </ul>
+                          <ul *ngSwitchCase="bill.status == 'signed' || bill.status == 'approved'" ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                              <li><a class="dropdown-item" (click)="editESuperBill(bill)" ><i class="action-edit"></i> Edit</a></li>
+                              <li *ngIf="!enable_esuperbill_review && current_tab == 'all' && bill.status == 'signed' && (this.current_practice_id=='102' || this.current_practice_id=='1245')"><a class="dropdown-item" (click)="restoreORApprovedESuperbill(bill)" ><i class="fa fa-recycle" aria-hidden="true"></i> Move to In Progress</a></li>
+                              <li *ngIf="bill.appointment_type_id == '2' && !isHideCreateChargeOption(bill)"><a class="dropdown-item" (click)="createCharge([bill.id])" ><i class="create-charged-icon" aria-hidden="true"></i> Create Charge</a></li>
+                              <li *ngIf="bill.appointment_type_id == '1' && isInstitutional && !isHideCreateChargeOption(bill)">
+                                <a class="dropdown-item"> <i class="create-charged-icon" aria-hidden="true"></i> Create Charge <i class="fa fa-angle-double-right"></i></a>
+                                <ul class="dropdown-submenu">
+                                  <li *ngIf="enableProfessionalCreateCharge(bill)"><a class="dropdown-item" (click)="createCharge([bill.id])" > Professional</a></li>
+                                  <li><a class="dropdown-item" (click)="createCharge([bill.id],true)" > Institutional</a></li>
+                                </ul>
+                              </li>
+                              <li *ngIf="bill.appointment_type_id == '1' && !isInstitutional"><a class="dropdown-item" (click)="createCharge([bill.id])" ><i class="create-charged-icon" aria-hidden="true"></i> Create Charge</a></li>
+                              <li><a class="dropdown-item" (click)="printESuperBill([bill.id])"  ><i class="fa fa-print" aria-hidden="true"></i>Print Bill</a></li>
+                              <li><a class="dropdown-item" (click)="copyESuperBill(bill)" ><i class="fa fa-clone" aria-hidden="true"></i> Copy Bill</a></li>
+                              <li><a class="dropdown-item" (click)="shareESuperBill([bill.id])"  ><i class="fa fa-share-alt" aria-hidden="true"></i> Share Bill</a></li>
+                              <li><a class="dropdown-item" (click)="viewESuperBill(bill)" ><i class="fa fa-eye" aria-hidden="true"></i> View Bill</a></li>
+                              <li *ngIf="bill.encounter_id && bill.encounter_id>0"><a class="dropdown-item" (click)="viewNote([bill.encounter_id],viewNoteTemplate)" ><i class="fa fa-eye" aria-hidden="true"></i> View Note</a></li>
+                              <li *ngIf="this.current_practice_id != '165'"><a class="dropdown-item" (click)="updateESuperBillStatus([bill.id],'mark charged')" ><i class="mark-charged-icon" aria-hidden="true"></i> Mark as Charged</a></li> 
+                              <li *ngIf="this.current_practice_id != '165'"><a class="dropdown-item" (click)="updateESuperBillStatus([bill.id],'no charged')" ><i class="no-charge-icon" aria-hidden="true"></i> No Charge</a></li>
+                              <li *ngIf="bill['pid']"><a (click)="viewPatientLedger(bill,patientLedgerTemplate)" class="dropdown-item"><i class="action-view-ledger" aria-hidden="true"></i> View Patient Ledger</a></li>
+                              <li><a class="dropdown-item" (click)="openESuperBillAlert(bill.id,deleteESuperBillPopup)" ><i class="action-remove"></i> Remove</a></li>
+                          </ul>
+                      </ng-container>
+                      <ng-container [ngSwitch]="true" *ngIf="enable_esuperbill_review">
+                        <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown" >
+                          <li *ngIf="bill.status == 'signed' && current_tab == 'pending'"><a class="dropdown-item" (click)="codeReview(bill)" ><i class="mark-charged-icon" aria-hidden="true"></i> Coding Review</a></li>
+                          <li *ngIf="current_tab != 'pending' && current_tab != 'charged' && current_tab != 'ccm' && current_tab != 'rpm' && bill.status != 'charged'"><a class="dropdown-item" (click)="restoreORApprovedESuperbill(bill)" ><i class="fa fa-recycle" aria-hidden="true"></i> Move Back</a></li>
+                          <li *ngIf="(current_tab != 'in_progress' && (bill.status == 'draft' || bill.status == 'signed' || bill.status == 'approved')) || (current_tab == 'in_progress' && (current_user_id == bill.coder_review_assigned_user_id || isPracticeAdmin))"><a class="dropdown-item" (click)="editESuperBill(bill)" ><i class="action-edit"></i> Edit</a></li>
+                          <li *ngIf="bill.status == 'draft'"><a class="dropdown-item" (click)="signESuperBill(bill)" ><i class="fa fa-check-square-o" aria-hidden="true"></i> Sign Bill</a></li>                            
+                          <li *ngIf="bill.status == 'signed' && current_tab != 'ccm' && current_tab != 'rpm' && (current_tab != 'in_progress' || (current_tab == 'in_progress' && (current_user_id == bill.coder_review_assigned_user_id || isPracticeAdmin)))"><app-e-superbill-review-popup [type]="'dropdownMenu'" [dropdownMenuLabel]="current_tab == 'review'?'Assign Back' : 'Assign To'" [is_assigned_to]="true" [current_tab]="current_tab" [chargeID]="bill.id" (reviewedNotesAdded)="reviewedNotesAdded($event)"></app-e-superbill-review-popup></li>
+                          <li *ngIf="bill.status == 'signed' && current_tab == 'in_progress' && (current_user_id == bill.coder_review_assigned_user_id || isPracticeAdmin)"><app-e-superbill-review-popup [dropdownMenuLabel]="'Submit for Review'" [type]="'dropdownMenu'" [current_tab]="current_tab" [chargeID]="bill.id" (reviewedNotesAdded)="reviewedNotesAdded($event)"></app-e-superbill-review-popup></li>
+                          <li *ngIf="(current_tab == 'review') || ( current_tab == 'in_progress' && (current_user_id == bill.coder_review_assigned_user_id || isPracticeAdmin)) || (IS_DnG_PRACTICE && current_tab == 'pending' && sub_tab == 'signed')"><a class="dropdown-item" (click)="updateESuperBillStatus([bill.id],'approved')" ><i class="mark-charged-icon" aria-hidden="true"></i> Mark as Approved</a></li>
+                          
+                          <li *ngIf="bill.appointment_type_id == '2' && (current_tab == 'resolved' || ((current_tab == 'ccm' || current_tab == 'rpm') && (bill.status == 'signed' || bill.status == 'approved')))"><a class="dropdown-item" (click)="createCharge([bill.id])" ><i class="create-charged-icon" aria-hidden="true"></i> Create Charge</a></li>
+                          <li *ngIf="bill.appointment_type_id == '1' && isInstitutional && (current_tab == 'resolved' || ((current_tab == 'ccm' || current_tab == 'rpm') && (bill.status == 'signed' || bill.status == 'approved')))">
+                            <a class="dropdown-item"> <i class="create-charged-icon" aria-hidden="true"></i> Create Charge <i class="fa fa-angle-double-right"></i></a>
+                            <ul class="dropdown-submenu">
+                              <li *ngIf="enableProfessionalCreateCharge(bill)"><a class="dropdown-item" (click)="createCharge([bill.id])" > Professional</a></li>
+                              <li><a class="dropdown-item" (click)="createCharge([bill.id],true)" > Institutional</a></li>
+                            </ul>
+                          </li>
+                          <li *ngIf="bill.appointment_type_id == '1' && !isInstitutional && (current_tab == 'resolved' || ((current_tab == 'ccm' || current_tab == 'rpm') && (bill.status == 'signed' || bill.status == 'approved')))"><a class="dropdown-item" (click)="createCharge([bill.id])" ><i class="create-charged-icon" aria-hidden="true"></i> Create Charge</a></li>
+                          <li *ngIf="this.current_practice_id != '165' && (current_tab == 'resolved' || ((current_tab == 'ccm' || current_tab == 'rpm') && (bill.status == 'signed' || bill.status == 'approved')))"><a class="dropdown-item" (click)="updateESuperBillStatus([bill.id],'mark charged')" ><i class="mark-charged-icon" aria-hidden="true"></i> Mark as Charged</a></li> 
+                          <li *ngIf="this.current_practice_id != '165' && (current_tab == 'resolved' || ((current_tab == 'ccm' || current_tab == 'rpm') && (bill.status == 'signed' || bill.status == 'approved')))"><a class="dropdown-item" (click)="updateESuperBillStatus([bill.id],'no charged')" ><i class="no-charge-icon" aria-hidden="true"></i> No Charge</a></li>
+                          <li><a class="dropdown-item" (click)="printESuperBill([bill.id])"  ><i class="fa fa-print" aria-hidden="true"></i>Print Bill</a></li>
+                          <li><a class="dropdown-item" (click)="copyESuperBill(bill)" ><i class="fa fa-clone" aria-hidden="true"></i> Copy Bill</a></li>
+                          <li><a class="dropdown-item" (click)="viewESuperBill(bill)" ><i class="fa fa-eye" aria-hidden="true"></i> View Bill</a></li>
+                          <li *ngIf="bill['pid']"><a (click)="viewPatientLedger(bill,patientLedgerTemplate)" class="dropdown-item"><i class="action-view-ledger" aria-hidden="true"></i> View Patient Ledger</a></li>
+                        </ul>
+                      </ng-container>
+                  </li>
+              </ul>
+          </div>
+          <!-- Begin Pagination -->
+          <div class="clearfix"></div>
+              <div class="pagination-listing" *ngIf="superBillList.length > 0">
+              <ngb-pagination class="d-flex justify-content-center" (pageChange)=eSuperBillListingPage($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+              <div class="pagination-counter">Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}</div>
+            </div>
+          <!-- End Pagination -->
+           <!-- Workaround: Adds extra space to prevent scrollbar jump when few records and pid is set -->
+           <div *ngIf="this.pid" style="margin-top: 70px;"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Begin Templates -->
+
+<ng-template #deleteESuperBillPopup let-c="close" let-d="dismiss">
+    <div class="modal-header">
+        <h4 class="modal-title" id="specialty-modal-basic-title">Remove eSuperBill</h4>
+        <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+             <span aria-hidden="true"></span>
+        </button>
+    </div>
+    <form class="needs-validation" novalidate="" [formGroup]="remove_eSuperBillForm" (submit)="deleteESuperBill()">
+        <div class="sm-modal-body">
+            <div class="normal-font modal-body-des">Please enter reason to remove this eSuperBill</div>
+                    <div class="form-group">
+                        <label for="delete_reason">Reason</label>
+                        <span class="fieldRequired">*</span>
+                        <textarea  formControlName="delete_reason" placeholder="Please enter reason"  class="form-control" [ngClass]="{ 'is-invalid': IsformSubmitted && remove_eSuperBillForm.controls['delete_reason']?.status=='INVALID'}" rows="5" maxlength="500" required ></textarea>
+                        <small class="form-text text-muted text-right"><span>Input limit is {{ ( 500 - remove_eSuperBillForm.get('delete_reason').value.length) }} characters</span></small>
+                        <div class="invalid-feedback">
+                            <span *ngIf="remove_eSuperBillForm.controls['delete_reason']?.errors?.required">Reason is required.</span>
+                        </div>
+                    </div>
+                    <div class="normal-font text-danger">
+                        <span>If you Remove, the eSuperBill will be removed Permanently!</span>
+                    </div>
+        </div>
+        <div class="modal-footer">
+            <button type="submit" class="btn btn-primary">Delete</button>
+            <button type="button" class="btn btn-default" (click)="c('Cross click')">Cancel</button>
+        </div>
+    </form>
+</ng-template>
+
+<ng-template #shareESuperBillTemplate let-c="close" let-d="dismiss">
+    <div class="modal-header">
+            <h4 class="modal-title" id="modal-basic-title">Share eSuperBill</h4>
+            <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+              <span aria-hidden="true"></span>
+            </button>
+     </div>
+     <div class="modal-body">
+            <app-share-esuper-bill [eSuperBillIds]="eSuperBillIds" [modalRef]="modalRef"  (eSuperBillShared)="eSuperBillShared($event)" ></app-share-esuper-bill>
+     </div>
+</ng-template>
+
+<ng-template #chargeAlertPopup let-c="close" let-d="dismiss">
+        <div class="modal-header">
+            <h4 class="modal-title" id="specialty-modal-basic-title">Confirmation Alert</h4>
+            <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+                <span aria-hidden="true"></span>
+            </button>
+        </div>
+        <div class="sm-modal-body">
+            
+            <ng-container *ngIf="chargesAlreadyCreated.length>0">
+              <div class="status-alert">
+              <div class="mb-2">Charge(s) are already created for following eSuperBill(s)</div>
+      
+              <div class="mt-1 ml-3"  *ngFor="let item of chargesAlreadyCreated; let i = index;">
+                <div class="form-check">
+                      <label class="form-check-label"> 
+                              Patient: {{ item.patient_name }} &nbsp; Encounter Date: {{item.encounter_date | _Date:'MM/dd/yyyy h:mm a'}}
+                      </label>
+                 </div>
+              </div>
+            </div>
+            </ng-container>
+
+            <ng-container *ngIf="primary_insurance_missing.length>0">
+              <div class="status-alert" [ngClass]="{'mt-2':chargesAlreadyCreated.length>0}">
+
+              <div class="mb-2">Primary insurance must exist for following DOS(s)</div>
+      
+              <div class="mt-1 ml-3"  *ngFor="let item of primary_insurance_missing; let i = index;">
+                <div class="form-check">
+                      <label class="form-check-label"> 
+                              Patient: {{ item.patient_name }} &nbsp; Encounter Date: {{item.encounter_date | _Date:'MM/dd/yyyy h:mm a'}}
+                      </label>
+                 </div>
+              </div>
+            </div>
+            </ng-container>
+
+            <ng-container *ngIf="chargesDOSAlreadyCreated.length>0 || date_out_of_range.length>0">
+              <div [ngClass]="{'mt-2':primary_insurance_missing.length>0}">
+              <div *ngIf="chargesDOSAlreadyCreated.length>0" class="mb-2 mt-3">Charge(s) are already created for following DOS(s)</div>
+      
+              <div class="mt-1 ml-3"  *ngFor="let item of chargesDOSAlreadyCreated; let i = index;">
+                <div class="form-check">
+                      <input class="form-check-input" id="chk_{{i}}" type="checkbox" [disabled]="bulkChargeCreateErrorTypeSection=='date_out_of_range'?true:false" (click)="selectESuperBill($event,item,'already_dos_created')" >
+                      <span class="checkmark"></span>
+                      <label class="form-check-label" for="chk_{{i}}"> 
+                              Patient: {{ item.patient_name }} &nbsp; Encounter Date: {{item.encounter_date | _Date:'MM/dd/yyyy h:mm a'}}
+                      </label>
+                 </div>
+              </div>
+           
+              <div *ngIf="date_out_of_range.length>0" class="mb-2 mt-3">Selected Rendering Provider(s) in Charge(s) is not active on the following DOS(s)</div>
+      
+              <div class="mt-1 ml-3"  *ngFor="let item of date_out_of_range; let j = index;">
+                <div class="form-check">
+                      <input class="form-check-input" id="chk2_{{j}}" type="checkbox" [disabled]="bulkChargeCreateErrorTypeSection=='already_dos_created'?true:false" (click)="selectESuperBill($event,item,'date_out_of_range')" >
+                      <span class="checkmark"></span>
+                      <label class="form-check-label" for="chk2_{{j}}"> 
+                              Patient: {{ item.patient_name }} &nbsp; Encounter Date: {{item.encounter_date | _Date:'MM/dd/yyyy h:mm a'}}
+                      </label>
+                 </div>
+              </div>
+             
+            </div>
+              <div class="mt-2" > Are you sure you want to create charge for selected eSuperbill(s)? </div>
+            </ng-container>
+
+        </div>
+        <div class="modal-footer">
+            <button *ngIf="chargesDOSAlreadyCreated.length<0 || date_out_of_range.length<0" type="button" class="btn btn-primary" (click)="c('ok')">OK</button>
+            <button *ngIf="chargesDOSAlreadyCreated.length>0 || date_out_of_range.length>0" type="button" class="btn btn-primary" (click)="c('yes')">Yes</button>
+            <button *ngIf="chargesDOSAlreadyCreated.length>0 || date_out_of_range.length>0" type="button" class="btn btn-default" (click)="c('')">No</button>
+        </div>
+</ng-template>
+
+<ng-template #viewNoteTemplate let-c="close" let-d="dismiss">
+  <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title">View Progress Note</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+   </div>
+   <div class="quick-nav-slider pull-right mt7 btn-print">
+        <button placement="top" [ngbTooltip]="'Print Note'" class="filter-icon print" 
+        ngxPrint  
+        [useExistingCss]="true" printTitle="Print Note"  
+        printSectionId="print-note"></button>
+    </div>
+   <div [innerHTML]="notePreviewContent | SafeUrl:'html'" id="print-note" class="modal-body">
+   </div>
+</ng-template>
+
+<ng-template #bulkESuperbill let-c="close">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Create eSuperBills in Bulk </h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-bulk-creation [type]="'esuperbill'" [view]="'popup'" [popupSettings]="popupSettings" (onClose)="onBlukCreationClose($event)" ></app-bulk-creation>
+  </div>
+</ng-template>
+
+<!-- End Templates -->
+
+
+<ng-template #patientLedgerTemplate let-c="close" let-d="dismiss">
+  <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title">Patient Ledger</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+   </div>
+   <div class="modal-body">
+    <app-patient-ledger [currentPatient]="ledgerPatient" [patient_id]="ledgerPatient['pid']" ></app-patient-ledger>
+   </div>
+</ng-template>
+<ng-template #patientTooltipContent>
+  Status: {{patient_status}} <br/>
+  DOB: {{patient_dob}}
+</ng-template>
+<ng-template #followUpPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title"> Follow up Notes</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+  </div>
+  <div class="modal-body">
+       <app-follow-up-notes [isEsuperbillLevel]="true"  [popupSettings]="popupSettings"  [chargeId]="ChargeId" [pid]="patient_id" ></app-follow-up-notes>
+  </div>
+</ng-template>

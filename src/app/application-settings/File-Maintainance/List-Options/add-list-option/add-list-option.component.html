@@ -1,0 +1,89 @@
+<div class="card-widget mt-15 mb-15" >
+  <div class="card-widget-header"> 
+    <span><i class="ic_grain"></i>Add List Option
+      <div class="add-patient-dropdown">
+          <a (click)="addListOptionControlWraper()" class="ic_add_large"></a>
+      </div>
+  </span>
+    <div class="pull-right" *ngIf="this.view == 'template'">
+      <button type="button" class="close-gray" aria-label="Close" (click)="closeListOption()">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+  <div class="card-widget-body non-sorting-table">
+    <form [formGroup]="listOptionForm" >
+      <div class="list procedures-charge-list mt-20">
+        <ul>
+          <li>List ID</li>
+          <li>Option ID</li>
+          <li>Title</li>
+          <li>Effective Start</li>
+          <li>Effective End</li>
+          <li></li>
+        </ul>
+      </div>
+      <div formArrayName="listOptions">
+        <div *ngFor="let listOpt of listOptionForm.controls['listOptions']['controls']; let i = index;" class="procedures-charge-list-wrap">
+          <div class="list-body procedures-charge-list-body" [formGroupName] = "i">
+            <div class="form-group">
+              <input readonly formControlName="list_id_title" type="text" class="form-control" id="list_id_title" placeholder="List ID">
+            </div>
+            <div class="form-group">
+              <input *ngIf="alphaNumRegexPattern" formControlName="option_id" type="text" [patterns]="alphaNumRegexPattern" mask="L*" [specialCharacters]="['-','_']" [dropSpecialCharacters]="false" class="form-control" id="option_id" [ngClass]="{ 'is-invalid': formSubmitted && listOpt.get('option_id').status=='INVALID'}">
+              <input *ngIf="numericRegexPattern" formControlName="option_id" type="text" [patterns]="numericRegexPattern" mask="X*" [specialCharacters]="['-','_']" [dropSpecialCharacters]="false" class="form-control" id="option_id" [ngClass]="{ 'is-invalid': formSubmitted && listOpt.get('option_id').status=='INVALID'}">
+              <div class="invalid-feedback">
+                <span *ngIf="listOpt.get('option_id').hasError('required')">Option ID is required</span>
+                <span *ngIf="listOpt.get('option_id')?.hasError('maxlength')">Option ID maximum length must be {{this.list_id == 'pos_code' ? '2' : alphaNumRegexPattern ? '150' : '11'}} characters</span>
+                <span *ngIf="listOpt.get('option_id').hasError('unique')">Option ID must be unique.</span>
+                <span *ngIf="listOpt.get('option_id').hasError('alreadyExists')">Option ID already exists.</span>
+                <span *ngIf="listOpt.get('option_id')?.hasError('minlength')">Option ID minimum length must be 2 characters</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <input *ngIf="claimIndicatorRegexPattern" formControlName="title" type="text" [patterns]="claimIndicatorRegexPattern" mask="DD-L*" [specialCharacters]="['-']" [dropSpecialCharacters]="false" class="form-control" id="title" placeholder="Title" [ngClass]="{ 'is-invalid': formSubmitted && listOpt.get('title').status=='INVALID'}">
+              <input *ngIf="!claimIndicatorRegexPattern" formControlName="title" type="text" [patterns]="titleRegExpression" mask="L*" [specialCharacters]="[' ']" [dropSpecialCharacters]="false" class="form-control" id="title" placeholder="Title" [ngClass]="{ 'is-invalid': formSubmitted && listOpt.get('title').status=='INVALID'}">
+              <div class="invalid-feedback">
+                <span *ngIf="listOpt.get('title').hasError('required')">Title is required</span>
+                <span *ngIf="listOpt.get('title').hasError('unique')">Title must be unique.</span> 
+                <span *ngIf="listOpt.get('title').hasError('alreadyExists')">Title already exists.</span> 
+              </div>
+            </div>
+            <div class="form-group">
+              <input formControlName="effective_start_date" (click)="startD.toggle();" ngbDatepicker #startD="ngbDatepicker" type="text" class="form-control" id="effective_start_date" placeholder="MM/DD/YYYY" [ngClass]="{'is-invalid': formSubmitted && listOpt.controls['effective_start_date']?.status=='INVALID'}">
+              <div class="invalid-feedback">
+                <span *ngIf="listOpt.controls['effective_start_date']?.errors?.ngbDate">Invalid start date.</span>
+              </div>
+            </div>
+            <div class="form-group">
+              <input formControlName="effective_end_date" type="text" [minDate]="listOpt.controls['effective_start_date'].value" (click)="endD.toggle();" ngbDatepicker #endD="ngbDatepicker" class="form-control" id="effective_end_date" placeholder="MM/DD/YYYY" [ngClass]="{'is-invalid': formSubmitted && listOpt.controls['effective_end_date']?.status=='INVALID'}">
+              <div class="invalid-feedback">
+                <span *ngIf="listOpt.controls['effective_end_date']?.errors?.ngbDate">Invalid end date.</span>
+              </div>
+            </div>
+            <div><a [hidden]="i==0" (click)="deleteListOption(deleteListOptionPopup,i)"><i class="action-remove"></i></a></div>
+          </div>
+        </div>
+      </div>
+      <div class="text-right mt-20">
+          <button class="btn-normal btn-primary" type="button" (click)="saveListOption()">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<ng-template #deleteListOptionPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">Remove List Option</h4>
+    <button type="button"  class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="lg-modal-body">
+    <span>Are you sure you want to remove the selected List Option?</span>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+    <button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+  </div>
+</ng-template>

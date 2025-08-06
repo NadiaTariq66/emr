@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="20px" height="18px" viewBox="0 0 20 18" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 52.2 (67145) - http://www.bohemiancoding.com/sketch -->
+    <title>Icon</title>
+    <desc>Created with Sketch.</desc>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="patient_profile-scroll-demographics-actions-opend-copy-3" transform="translate(-914.000000, -191.000000)" fill="#14BD7D">
+            <path d="M931,196 L917,196 C915.34,196 914,197.34 914,199 L914,205 L918,205 L918,209 L930,209 L930,205 L934,205 L934,199 C934,197.34 932.66,196 931,196 L931,196 Z M928,207 L920,207 L920,202 L928,202 L928,207 L928,207 Z M931,200 C930.45,200 930,199.55 930,199 C930,198.45 930.45,198 931,198 C931.55,198 932,198.45 932,199 C932,199.55 931.55,200 931,200 L931,200 Z M930,191 L918,191 L918,195 L930,195 L930,191 L930,191 Z" id="Icon"></path>
+        </g>
+    </g>
+</svg>

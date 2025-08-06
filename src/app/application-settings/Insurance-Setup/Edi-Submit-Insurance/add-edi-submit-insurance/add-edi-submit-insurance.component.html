@@ -1,0 +1,111 @@
+<div class="card-widget mb-15">
+  <div class="card-widget-header">
+    <span *ngIf="submitInsuranceID && submitInsuranceID!=''"><i class="ic_grain" ></i> Edit EDI Submit Insurance</span>
+    <span *ngIf="!submitInsuranceID"><i class="ic_grain" ></i> Add EDI Submit Insurance</span>
+    <div class="pull-right" *ngIf="view =='template'">
+      <button type="button" class="close-gray" aria-label="Close" (click)="closeSubmitInsurance()">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+  <div class="card-widget-body">
+    <form class="needs-validation" novalidate="" [formGroup]="submitInsuranceForm" (submit)="saveSubmitInsurance()">
+      <div class="form-row">
+
+        <div class="form-group col-md-3 mb-3">
+          <label>Clearing House</label>
+          <span class="fieldRequired">*</span>
+          <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && submitInsuranceForm.controls['clearing_house_id'].status=='INVALID' }">
+       
+            <ng-select (change)="onChangeClearingHouse($event)" [clearable]="false"  class="custom" placeholder="Choose.." [searchable]="false" formControlName="clearing_house_id" [ngClass]="{ 'is-invalid': formSubmitted && submitInsuranceForm.controls['clearing_house_id'].status=='INVALID' }">
+                <ng-option value="">Choose..</ng-option>
+                <ng-option [value]="clearHouse.id" *ngFor="let clearHouse of clearingHouseList">{{clearHouse.name}}</ng-option>
+              </ng-select> 
+
+              <div class="invalid-feedback">
+                Clearing House is required
+            </div>
+            
+            
+            </div>
+          </div>
+
+        <div class="form-group col-md-3 mb-3">
+          <label>Submit Insurance Name</label>
+          <span class="fieldRequired">*</span>
+          <input [patterns]="alphaNumericPatterns" mask="L*" [specialCharacters]="[' ']" [dropSpecialCharacters]="false" formControlName="submit_insurance_name" placeholder="Enter Submit Insurance Name"  type="text" class="form-control" [ngClass]="{ 'is-invalid': formSubmitted && submitInsuranceForm.controls['submit_insurance_name'].status=='INVALID' }">
+          <div class="invalid-feedback">
+            Submit Insurance name is required.
+          </div>
+        </div>
+
+
+        <div class="form-group col-md-3 mb-3">
+          <label>Payer ID</label>
+          <span *ngIf="!isCPIDRequired" class="fieldRequired">*</span>
+          <input maxlength="10" [patterns]="alphaNumericPatterns" mask="L*" formControlName="payer_id" placeholder="Enter Payer ID"  type="text" class="form-control" [ngClass]="{ 'is-invalid': formSubmitted && submitInsuranceForm.controls['payer_id'].status=='INVALID' }">
+          <div class="invalid-feedback">
+            <span *ngIf="submitInsuranceForm.controls['payer_id']?.errors?.required">Payer ID is required. </span>
+            <span *ngIf="submitInsuranceForm.controls['payer_id']?.errors?.maxlength">Payer ID must be less than {{submitInsuranceForm.controls['payer_id']?.errors?.maxlength?.requiredLength}} characters.</span>
+          </div>
+        </div>
+        <div class="form-group col-md-3 mb-3" *ngIf="isCPIDRequired">
+          <label>CPID</label>
+          <span *ngIf="isCPIDRequired" class="fieldRequired">*</span>
+          <input maxlength="10" [patterns]="alphaNumericPatterns" mask="L*" formControlName="CPID" placeholder="Type Here.."  type="text" class="form-control" [ngClass]="{ 'is-invalid': formSubmitted && submitInsuranceForm.controls['CPID'].status=='INVALID' }">
+          <div class="invalid-feedback">
+            <span *ngIf="submitInsuranceForm.controls['CPID']?.errors?.required">CPID is required. </span>
+            <span *ngIf="submitInsuranceForm.controls['CPID']?.errors?.maxlength">CPID must be less than {{submitInsuranceForm.controls['CPID']?.errors?.maxlength?.requiredLength}} characters.</span>
+          </div>
+        </div>
+        </div>
+      <div class="form-row">
+        <div class="form-group col-md-3 mb-3">
+          <label>Institutional CPID</label>
+          <input maxlength="10" [patterns]="alphaNumericPatterns" mask="L*" formControlName="institutional_cpid" placeholder="Type Here.."  type="text" class="form-control" [ngClass]="{ 'is-invalid': formSubmitted && submitInsuranceForm.controls['institutional_cpid'].status=='INVALID' }">
+          <div class="invalid-feedback">
+            <span *ngIf="submitInsuranceForm.controls['institutional_cpid']?.errors?.maxlength">Institutional CPID must be less than {{submitInsuranceForm.controls['institutional_cpid']?.errors?.maxlength?.requiredLength}} characters.</span>
+          </div>
+        </div>
+
+        <div class="col-md-3 mb-3">
+
+          <div class="form-row">
+            <div class="form-group  col-md-8">
+              <label>Telephone</label>
+              <input formControlName="phone_no" mask="(000) 000-0000"  type="text" class="form-control" placeholder="Work Phone" value="" [ngClass]="{ 'is-invalid': formSubmitted && submitInsuranceForm.controls['phone_no'].status=='INVALID' }">
+            </div>
+            <div class="form-group col-md-4">
+              <label>Ext</label>
+              <input formControlName="phone_ext" type="text" mask="000" class="form-control" placeholder="Ext" value="">
+            </div>
+          </div>
+
+        </div>
+
+        <div class="col-md-6 mb-3 mt-35">
+              <div class="form-check pull-left ">
+                <input formControlName="admission_date_required" id="subscriberRequire" class="form-check-input"  type="checkbox" [ngClass]="{ 'is-invalid': formSubmitted && submitInsuranceForm.controls['admission_date_required'].status=='INVALID' }">
+                <span class="checkmark"></span>
+                <label class="form-check-label" for="subscriberRequire"> Admission Date Required </label>
+              </div>
+
+              <div class="form-check pull-left ml-5">
+                <input formControlName="anesthesia_by_mins" id=" dependentRequire" class="form-check-input"  type="checkbox" [ngClass]="{ 'is-invalid': formSubmitted && submitInsuranceForm.controls['anesthesia_by_mins'].status=='INVALID' }" >
+                <span class="checkmark"></span>
+                <label class="form-check-label" for="dependentRequire"> Anesthesia By Minutes
+                  </label>
+              </div>
+
+          <div class="form-check pull-left ml-5">
+            <input formControlName="is_active"  class="form-check-input"  type="checkbox" [ngClass]="{ 'is-invalid': formSubmitted && submitInsuranceForm.controls['is_active'].status=='INVALID' }">
+            <span class="checkmark"></span>
+            <label class="form-check-label"> Active</label>
+          </div>
+        </div>
+      </div>
+      <div class="text-right mt-15"><button class="btn-normal btn-primary" type="submit">Save</button></div>
+    </form>
+  </div>
+</div>
+

@@ -1,0 +1,69 @@
+
+<div class="card-widget mb-15">
+  <div class="card-widget-header">
+          <i class="ic_grain"></i> Value Codes
+          <div class="add-patient-dropdown">
+              <a (click)="addValueCode();" placement="top" ngbTooltip="Add Value Code" class="ic_add_large"></a>
+   </div>
+          
+   <app-search-options [searchOptions]="searchOptions" [defaultOptions]="defaultOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+
+      <div class="pull-right">
+      <div class="patient-search pull-left">
+          <form (ngSubmit)="searchKeywordValueCodes()">
+                  <input (keyup)="checkKeywordSearch($event)" type="text" class="form-control" name="valueCodeSearch" id="valueCodeSearch" aria-describedby="valueCodeSearch"  [(ngModel)]="valueCodeSearchField"  placeholder="Search your Value Code by Code, Description..." />
+                  <button (click)="clearKeywordSearch()" *ngIf="valueCodeSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+                          <span aria-hidden="true"></span>
+                  </button>
+                  <button  class="btn patient-search-btn" type="submit"><i></i></button>
+                  <div class="clearfix"></div>
+          </form>
+      </div>
+      </div>
+      <div class="clearfix"></div>
+      </div>
+<div class="card-widget-body">
+
+  <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" ></app-search-form>
+
+<div class="list valuecodes-list mt-20">
+    <ul>
+        <li (click)="sortTable('code',order['code'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='code') , 'asc': (order[path[0]] == 1 && path[0]=='code')}">Code</li>
+        <li (click)="sortTable('description',order['description'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='description') , 'asc': (order[path[0]] == 1 && path[0]=='description')}">Description</li>
+        <li (click)="sortTable('amount',order['amount'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='amount') , 'asc': (order[path[0]] == 1 && path[0]=='amount')}">Amount</li>
+        <li (click)="sortTable('is_active',order['is_active'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='is_active') , 'asc': (order[path[0]] == 1 && path[0]=='is_active')}">Status</li>
+    </ul>
+</div>
+
+<div class="list-body valuecodes-list-body list-body active" *ngFor="let valueCode of valueCodesList | Sorting:path:order[path[0]]">
+    <a (dblclick)="selectValueCode(valueCode)" (click)="selectedIndex=valueCode.id" [ngClass]="{'active':selectedIndex==valueCode.id}">
+      <div>{{valueCode.code}}</div>
+      <div>{{valueCode.description}}</div>
+      <div>{{valueCode.amount}}</div>
+
+      <div *ngIf="valueCode.is_active==true"><span class="status-icon active"></span> Active</div>
+      <div *ngIf="valueCode.is_active==false"><span class="status-icon"></span> Inactive</div>
+
+    </a>
+    <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+              <li class="nav-item dropdown">
+                  <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                  <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                          <li *ngIf="view == 'popup'"><a class="dropdown-item" (click)="selectValueCode(valueCode)"><i class="action-select"></i> Select</a></li>
+                          <li><a class="dropdown-item" (click)="editValueCode(valueCode);" ><i class="action-edit"></i> Edit</a></li>
+                          <li *ngIf="valueCode.is_active==true"><a  class="dropdown-item action-deactivate" (click)="changeValueCodeStatus(valueCode)"><i class="action-deactivate"></i> Deactivate</a></li>
+                          <li *ngIf="valueCode.is_active==false"><a  class="dropdown-item action-active" (click)="changeValueCodeStatus(valueCode)"><i class="action-active"></i> Activate</a></li> 
+
+                  </ul>
+              </li>
+          </ul>
+</div>
+
+</div>
+</div>
+<div class="pagination-listing" *ngIf="this.valueCodesList.length!=0">
+    <ngb-pagination class="d-flex justify-content-center" (pageChange)=loadValueCodesListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+    <div class="pagination-counter">
+            Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+    </div>
+    </div>

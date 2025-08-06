@@ -1,0 +1,52 @@
+
+
+<app-search-form 
+[formData]="searchForm" 
+[showClearFilter]="false" 
+[showSearchButton]="false" 
+[showResetButton]="false" 
+[isSearchApplicable]="false"
+[isReportModule]="true"
+(getAdvanceSearchFormValue)="advanceSearchFormValue($event)"
+></app-search-form>
+
+<div class="defaultFilterFooter">
+  <div class="form-row mt-3 mb-3">
+  <div class="col-sm-3 searchFilter">
+    <label for="user_profile">Users</label>
+    <div class="defaultFilters">
+      <a class="customLink label-link mb-0" (click)="openReportFiltersPopup(reportFiltersPopup)"><span>Set Defaults</span></a>
+      &nbsp;|&nbsp;
+      <a class="customLink label-link mb-0" (click)="applyDefaults()"><span>Apply Defaults</span></a>
+    </div>
+    <div class="ng-select-wrap">
+      <ng-select [(ngModel)]="otherUserID" name="otherUserID" (change)="getDefaultReportFilters($event,true)" [clearable]="false" [searchable]="false" class="custom" placeholder="Choose.." [searchable]="false">
+        <ng-option *ngFor="let user of filterUserList" [value]="user.user_id">{{user.fname}} {{user.lname}}</ng-option>
+      </ng-select>
+      <div class="invalid-feedback">
+        User Profile is Required
+      </div>
+    </div>
+  </div>
+  <!-- <div class="okayBtn offset-md-8 col-md-1">
+    <button class="btn btn-primary btn-sm" (click)="close()">Okay</button>
+  </div> -->
+</div>
+<div class="text-right mt-15"><button (click)="applyFilters()" class="btn-normal btn-primary" type="button">Apply</button></div>
+</div>
+
+
+
+
+
+<ng-template #reportFiltersPopup let-c="close">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Report Filters</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-report-filters [view]="'popup'" [report_name]="report_name" (reportFiltersAdded)="reportFiltersAdded($event)"></app-report-filters>
+  </div>
+</ng-template>

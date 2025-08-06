@@ -1,0 +1,479 @@
+<div class="mt-15 mb-15" [ngClass]="{'card-widget': view =='template' }">
+  <div class="card-widget-body">
+    <div class="sub-heading">
+      <i class="ic_grain"></i> Search Criteria 
+    </div>
+      <form  [formGroup]="bulkWriteOffForm">
+          <div class="form-section-wrap">
+            <div class="row">
+                <div class="col-md-12">
+                      <div class="form-row">
+                        <div class="col-md-3 form-group mb-3">
+                          <div id="patient_name" class=""  [ngClass]="{'disable' : bulkWriteOffForm.controls['patient_name'].status=='DISABLED'}">
+                              <label *ngIf="!bulkWriteOffForm.controls['pid'].value || bulkWriteOffForm.controls['pid'].value == ''" for="">Patient</label>
+                              <a class="customLink label-link" *ngIf="bulkWriteOffForm.controls['pid'].value && bulkWriteOffForm.controls['pid']?.value != ''" (click)="openPatientPopup(editPatientContent)">Patient</a>
+                              <!-- <span class="fieldRequired">*</span> -->
+                              <app-patient-search [formSubmitted]="formSubmitted" [patientValueChanges]="patientValueChanges" [isMultiple]="false"  [parentForm]="bulkWriteOffForm" [controlName]="'patient_name'" [controlID]="'pid'" [updatedPatient] = "updatedPatient" (selectedPatient)="selectedPatient($event)"></app-patient-search>
+                            </div>
+                        </div>
+                        <div class="form-group col-md-3">
+                          <div class="form-row">
+                            <div class="col-md-6 mb-3">
+                              <label>DOS From</label>
+                              <input (click)="dos_from.toggle();" autocomplete="off" (focusout)="dosDateSelected()"   [ngClass]="{'is-invalid' : formSubmitted && this.form.dos_from?.status=='INVALID'}" formControlName="dos_from" [maxDate]="getToday()"  ngbDatepicker #dos_from="ngbDatepicker" type="text" class="form-control" id="serviceDateFrom"  placeholder="MM/DD/YYYY">
+                              <div class="invalid-feedback"> 
+                                  <span *ngIf="this.form.dos_from?.errors?.ngbDate">Invalid date of service</span>
+                                  <span *ngIf="this.form.dos_from?.errors?.required">DOS From is required.</span>
+                              </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                              <label>DOS To</label>
+                              <input  type="text" (click)="dos_to.toggle();"
+                              [ngClass]="{'is-invalid' : formSubmitted && this.form.dos_to?.status=='INVALID'}"
+                              formControlName="dos_to" [maxDate]="getToday()" autocomplete="off"  [minDate]="this.form.dos_from.value" ngbDatepicker #dos_to="ngbDatepicker" class="form-control" id="serviceDateTo"  placeholder="MM/DD/YYYY" [ngClass]="{'is-invalid':formSubmitted && this.form.dos_to.status=='INVALID'}">
+                              <div class="invalid-feedback">
+                                  <span *ngIf="this.form.dos_to?.errors?.ngbDate">Invalid date of service</span>
+                                  <span *ngIf="this.form.dos_from?.errors?.required">DOS To is required.</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                          <div id="rendering_provider_name"  class="col-md-3  mb-3 autocomplate-scroller checkbox-label-wrap" [ngClass]="{'disable' : bulkWriteOffForm.controls['rendering_provider_name'].status=='DISABLED'}">
+                            <label *ngIf="!bulkWriteOffForm.controls['rendering_provider_id'].value || bulkWriteOffForm.controls['rendering_provider_id'].value == ''" for="rendering_provider">Rendering Provider</label>
+                            <a *ngIf="bulkWriteOffForm.controls['rendering_provider_id'].value && bulkWriteOffForm.controls['rendering_provider_id'].value != ''" class="customLink label-link" (click)="openEditProvider(editDemographicsProvider,'rendering_provider_id','rendering_provider_name','rendering',bulkWriteOffForm)">Rendering Provider</a>
+                            <!-- <span class="fieldRequired">*</span> -->
+                            <app-provider-search [form]="bulkWriteOffForm" [providerType]="'rendering'" [name]="'rendering_provider_name'"  [formSubmitted]="formSubmitted"></app-provider-search>
+                          </div>
+                          <div class="col-md-3 mb-3">
+                              <label for="location">Location</label>
+                              <!-- <span class="fieldRequired">*</span> -->
+                              <div class="ng-select-wrap"  [ngClass]="{ 'is-invalid': formSubmitted && this.form.location_id.status=='INVALID' }">
+                                <ng-select
+                                  bindLabel="name" 
+                                  id="location_id"
+                                  [items]="locationList"
+                                  [clearable]="false"  class="custom" placeholder="Choose.." 
+                                  [searchable]="false" formControlName="location_id"
+                                  [ngClass]="{ 'is-invalid': formSubmitted && this.form.location_id.status=='INVALID'}">
+                                </ng-select> 
+                                <div class="invalid-feedback">
+                                  Location is required
+                                </div>
+                              </div>
+                            </div>
+                            <div class="form-group col-md-3">
+                              <label for="type">Plan</label>
+                              <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && bulkWriteOffForm.controls['responsible_plan_id'].status=='INVALID' }">
+                                <ng-select [clearable]="true" [searchable]="true" formControlName="responsible_plan_id" [multiple]="false" placeholder="Choose.." [ngClass]="{ 'is-invalid': formSubmitted && bulkWriteOffForm.controls['responsible_plan_id'].status=='INVALID' }">
+                                  <ng-option [value]="plan.id" *ngFor="let plan of planLookupList">{{plan.name}}</ng-option>
+                                </ng-select>
+                                <div class="invalid-feedback">
+                                  Plan is required
+                                </div>    
+                               </div>
+                            </div>
+                            <!-- <app-insurance-search [selectedInsuranceID]="selectedInsuranceID" id="insurance_name" class="col-md-3 col-mb-3" [settings]="insuranceCtrlSettings" (result)="selectedInsurance($event)" ></app-insurance-search> -->
+                            <div class="form-group col-md-3 mb-3">
+                                <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && bulkWriteOffForm.controls['responsible_party'].status=='INVALID' }">
+                                  <label>Responsible <span *ngIf="form.responsible_party.errors?.required" class="fieldRequired">*</span></label>
+                                  <ng-select id="responsible_party" formControlName="responsible_party" placeholder="Choose.."
+                                  class="custom" [searchable]="false" [clearable]="false" [ngClass]="{ 'is-invalid': formSubmitted && bulkWriteOffForm.controls['responsible_party'].status=='INVALID' }">
+                                      <ng-option value="">Choose..</ng-option>
+                                      <ng-option [value]="relation.option_id" *ngFor="let relation of claimInsuranceList">{{relation.title}}</ng-option>
+                                  </ng-select>
+                                  <div class="invalid-feedback">
+                                    <span *ngIf="form.responsible_party.errors?.required">Responsible Insurance is required</span>
+                                    <span *ngIf="form.responsible_party.errors?.pattern">Primary Insurance must exist</span>
+                                  </div>
+                                </div>
+                            </div>
+                          
+                          <div class="col-md-3 mb-3 autocomplate-scroller">
+                            <label *ngIf="!bulkWriteOffForm.controls['referring_provider_id'].value || !bulkWriteOffForm.controls['referring_provider_id'].value" for="referring_provider">Referring Provider</label>
+                            <label *ngIf="bulkWriteOffForm.controls['referring_provider_id'].value && bulkWriteOffForm.controls['referring_provider_id'].value">
+                              <a class="customLink" (click)="openEditRefProvider(editDemographicsRefProvider,'referring_provider_id')">Referring Provider</a>
+                            </label>
+                            <app-referring-provider-search id="referring_provider_name" [form]="bulkWriteOffForm" [name]="'referring_provider_name'" (result)="getReferringProviderResult($event)" [formSubmitted]="formSubmitted"></app-referring-provider-search>
+                          </div>
+                        <div class="form-group col-md-3">
+                          <label for="appointment_type_id">Charge Type</label>
+                          <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && bulkWriteOffForm.controls['appointment_type_id'].status=='INVALID' }">
+                          <ng-select [clearable]="false" [searchable]="false" id="appointment_type_id" formControlName="appointment_type_id" [ngClass]="{ 'is-invalid': formSubmitted && bulkWriteOffForm.controls['appointment_type_id'].status=='INVALID' }">
+                            <ng-option value="">Choose.. </ng-option>
+                            <ng-option value="0">All </ng-option>
+                            <ng-option value="1">Professional</ng-option>
+                            <ng-option value="4">Institutional</ng-option>
+                          </ng-select>
+                          <div class="invalid-feedback">
+                            Charge Type is required
+                          </div>
+                          </div>
+                        </div>
+                        <div class="form-group col-md-3">
+                          <div class="form-row">
+                            <div class="col-md-6 mb-3">
+                              <label>Min. Plan Balance</label>
+                              <input (keyup)="balanceUpdated()"  type="number" [ngClass]="{'is-invalid' : formSubmitted && this.form.min_plan_balance?.status=='INVALID'}"
+                              formControlName="min_plan_balance" class="form-control" id="min_plan_balance"  placeholder="Type here..">
+                              <div class="invalid-feedback">
+                                  <span *ngIf="this.form.min_plan_balance?.errors?.required">Min. Plan Balance is required.</span>
+                                  <span *ngIf="this.form.min_plan_balance?.errors?.min">Min. Plan Balance must be greater than 0.</span>
+                              </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                              <label>Max. Plan Balance</label>
+                              <input (keyup)="balanceUpdated()"  type="number" [ngClass]="{'is-invalid' : formSubmitted && this.form.max_plan_balance?.status=='INVALID'}"
+                              formControlName="max_plan_balance" class="form-control" id="max_plan_balance"  placeholder="Type here..">
+                              <div class="invalid-feedback">
+                                  <span *ngIf="this.form.max_plan_balance?.errors?.required">Max. Plan Balance is required.</span>
+                                  <span *ngIf="this.form.max_plan_balance?.errors?.min">Max. Plan Balance must be greater than 0.</span>
+
+                              </div>
+                            </div>
+                          </div>
+
+                        </div>
+                        <div class="form-group col-md-3">
+                          <div class="form-row">
+                            <div class="col-md-6 mb-3">
+                              <label>Min. Patient Balance</label>
+                              <input (keyup)="balanceUpdated()"  type="number" [ngClass]="{'is-invalid' : formSubmitted && this.form.min_patient_balance?.status=='INVALID'}"
+                              formControlName="min_patient_balance" class="form-control" id="min_patient_balance"  placeholder="Type here..">
+                              <div class="invalid-feedback">
+                                  <span *ngIf="this.form.min_patient_balance?.errors?.required">Min. Patient Balance is required.</span>
+                                  <span *ngIf="this.form.min_patient_balance?.errors?.min">Min. Plan Balance must be greater than 0.</span>
+                              </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                              <label>Max. Patient Balance</label>
+                              <input (keyup)="balanceUpdated()" type="number" [ngClass]="{'is-invalid' : formSubmitted && this.form.max_patient_balance?.status=='INVALID'}"
+                              formControlName="max_patient_balance" class="form-control" id="max_patient_balance"  placeholder="Type here..">
+                              <div class="invalid-feedback">
+                                  <span *ngIf="this.form.max_patient_balance?.errors?.required">Max. Patient Balance is required.</span>
+                                  <span *ngIf="this.form.max_patient_balance?.errors?.min">Max. Plan Balance must be greater than 0.</span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="form-group col-md-3 mb-3">
+                          <label>Visit Type</label>
+                          <div class="ng-select-wrap"
+                          [ngClass]="{ 'is-invalid': formSubmitted && bulkWriteOffForm.controls['encounter_visit_type'].status=='INVALID' }">
+                            <ng-select bindLabel="type" bindValue="slug" [items]="visitTypeList" [clearable]="true"  class="custom" placeholder="Choose.." 
+                                      [searchable]="true" formControlName="encounter_visit_type">
+                              <ng-template ng-option-tmp let-item="item">
+                                <div>{{item.type}}</div>
+                              </ng-template>  
+                            </ng-select>
+                            <div class="invalid-feedback">
+                              Visit Type is required
+                            </div>
+                          </div>
+                        </div>
+                        <div class="form-group col-md-3">
+                          <label for="encounter_type">Encounter Type</label>
+                          <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && bulkWriteOffForm.controls['encounter_type'].status=='INVALID' }">
+                          <ng-select [clearable]="false" [searchable]="false" id="encounter_type" formControlName="encounter_type" [ngClass]="{ 'is-invalid': formSubmitted && bulkWriteOffForm.controls['encounter_type'].status=='INVALID' }">
+                            <ng-option value="">Choose.. </ng-option>
+                            <ng-option value="ccm,ccm_bill">CCM </ng-option>
+                            <ng-option value="rpm">RPM</ng-option>
+                            <ng-option value="awv">Annual wellness</ng-option>
+                          </ng-select>
+                          <div class="invalid-feedback">
+                            Encunter Type is required
+                          </div>
+                          </div>
+                        </div>
+                        <div class="form-group col-md-3 mb-3"> 
+                          <div class="autocomplate-scroller">
+                            <label for="service_type">Claim Status</label>
+                            <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && bulkWriteOffForm.controls['billing_claim_status'].status=='INVALID' }">
+                              <ng-select placeholder="Choose.." class="custom" [searchable]="true" [closeOnSelect]="false" [multiple]="true" formControlName="billing_claim_status" [ngClass]="{ 'is-invalid': formSubmitted && bulkWriteOffForm.controls['billing_claim_status'].status=='INVALID' }">
+                                  <ng-option [value]="claimStatus.option_id" *ngFor="let claimStatus of claimStatusList">{{claimStatus.title}}</ng-option>
+                              </ng-select>
+                              <div class="invalid-feedback">
+                                Claim Status is required
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="form-group col-md-3 mb-3"> 
+                          <label for="service_type">CPT Code</label>
+                          <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && bulkWriteOffForm.controls['cpt_codes'].status=='INVALID' }">
+                            <ng-select 
+                            bindLabel="id"
+                            placeholder="Type min. 3 characters" 
+                            formControlName="cpt_codes" 
+                            #cptSearchLookup 
+                            [items]="CPTs$ | async"
+                            [typeahead]="cptLookup$"
+                            [loading]="cptLookupLoader"
+                            [searchable]="true" 
+                            [closeOnSelect]="true" 
+                            [multiple]="true" 
+                            [ngClass]="{ 'is-invalid': formSubmitted && bulkWriteOffForm.controls['cpt_codes'].status=='INVALID' }"
+                            (blur)="onFocusOutCPT(cptSearchLookup)"
+                            (change)="onChangeCPT()">
+                            <ng-template ng-option-tmp let-cpt="item" let-item$="item$" let-index="index">
+                              {{ cpt.name}}
+                          </ng-template>
+                            </ng-select>
+                            <div class="invalid-feedback">
+                              CPT Code is required
+                            </div>
+                          </div>
+                        </div>
+
+                        <div class="form-group col-md-3 mb-3"> 
+                          <label for="service_type">Encounter ID</label>
+                          <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && bulkWriteOffForm.controls['encounter_ids'].status=='INVALID' }">
+                            <ng-select 
+                            bindLabel="FormEncounter.serial_number"
+                            placeholder="Type min. 3 characters" 
+                            formControlName="encounter_ids" 
+                            #encounterIDLookup 
+                            [items]="encounters$ | async"
+                            [typeahead]="encounterIDLookup$"
+                            [loading]="encounterIDLookupLoader"
+                            [searchable]="true" 
+                            [closeOnSelect]="true" 
+                            [multiple]="true" 
+                            [ngClass]="{ 'is-invalid': formSubmitted && bulkWriteOffForm.controls['encounter_ids'].status=='INVALID' }"
+                            (blur)="onFocusOutEncounterID(encounterIDLookup)"
+                            (change)="onChangeEncounterID()">
+                            <ng-template ng-label-tmp let-enc="item" let-clear="clear">
+                              <div [ngbTooltip]="enc[0].name + ' - ' + enc.FormEncounter.serial_number + ' - ' + (enc.FormEncounter.date | _Date:'MM/dd/yyyy')" placement="top">
+                                  <span class="ng-value-icon left custom-close" (click)="clear(enc);$event.stopPropagation()">×</span>
+                                  <span>{{enc.FormEncounter.serial_number}}</span>
+                              </div>
+                            </ng-template>
+                            <ng-template ng-option-tmp let-enc="item" let-item$="item$" let-index="index">
+                              <div class="patient-search-item">
+                                <div class="patient-search-content">
+                                    <h3>{{ enc[0].name}}</h3>
+                                    <h4><span>Encounter Date: {{ enc.FormEncounter.date | date:'MM/dd/yyyy' }} </span></h4>
+                                    <h4 style="display:inline-block;">Serial No:{{ enc.FormEncounter.serial_number}} </h4>
+                                </div>
+                              </div>
+                            </ng-template>
+                            </ng-select>
+                            <div class="invalid-feedback">
+                              Encounter ID is required
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                </div>
+            </div>
+          </div>
+ 
+        <div class="text-right mt-20">
+          <button class="btn-normal btn-primary" type="button" (click)="saveOtherWOInBulk(true,null)">Preview</button>
+        </div>
+        <div class="sub-heading" *ngIf="writeOffEntries.length>0">
+          <i class="ic_grain"></i> Other Write Offs 
+        </div>
+        <div *ngIf="writeOffEntries.length>0">
+          <div class="form-row">
+            <div class="form-group col-md-3 mb-3">
+                  <label>Group Code</label>
+                  <span class="fieldRequired">*</span>
+                  <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && bulkWriteOffForm.get('group_code').status=='INVALID' }">
+                      <ng-select  [items]="claimAdjustmentGroupCodes" 
+                                  bindLabel="option_id" 
+                                  bindValue="option_id"
+                                  placeholder="Choose.."
+                                  [ngClass]="{ 'is-invalid': formSubmitted && bulkWriteOffForm.get('group_code').status=='INVALID' }"
+                                  formControlName="group_code"
+                                  (change)="onGroupCodeChange($event)"
+                                  >
+                            <ng-template ng-option-tmp let-item="item">
+                            <div title="{{item.title}}">{{item.option_id}}</div>
+                            </ng-template>
+                        </ng-select>
+                      <div class="invalid-feedback">
+                          Group Code is required.
+                        </div> 
+                  </div>           
+                </div>
+                <div class="form-group col-md-3 mb-3">
+                    <label>Reason Code</label>
+                    <span class="fieldRequired">*</span>
+                    <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted  && bulkWriteOffForm.get('reason_code').status=='INVALID' }">
+                        <ng-select [items]="groupWiseReasonCodes" 
+                                  bindLabel="option_id" 
+                                  bindValue="option_id"
+                                  placeholder="Choose.."
+                                  [ngClass]="{ 'is-invalid': formSubmitted && bulkWriteOffForm.get('reason_code').status=='INVALID' }"
+                                  formControlName="reason_code"
+                                  >
+                            <ng-template ng-option-tmp let-item="item">
+                            <div title="{{item.title}}">{{item.option_id}}</div>
+                            </ng-template>
+                        </ng-select>
+                        <div class="invalid-feedback">
+                            Reason Code is required.
+                          </div> 
+                    </div>            
+                  </div>
+                  <div class="form-group col-md-3">
+                    <div class="mt-22">
+                      <button class="btn-normal btn-primary" type="button" (click)="saveOtherWOInBulk(false,confirmationPopup)">Write Off</button>
+                    </div>
+                  </div>
+          </div>
+        </div>
+    </form>
+
+    <div style="height: 400px;overflow-y: auto;" class="non-sorting-table" *ngIf="writeOffEntries.length>0">
+      <div class="list wo-list mt-20">
+          <ul>
+            <li [style.display]="isAnyItemToSelect ? '' : 'none'" class="checkbox-col">
+              <div class="form-check">
+                <input class="form-check-input" [checked]="isSelectAll" (click)="selectAll()" type="checkbox" >
+                <span class="checkmark"></span>
+                <label class="form-check-label" for=""> </label>
+              </div>
+            </li> 
+            <li>Patient</li>
+            <li>DOS</li>
+            <li>Patient Balance</li>
+            <li>Plan Balance</li>
+            <li>Responsible</li>
+          </ul>
+      </div>
+        <div class="list-body wo-list-body list-body active" *ngFor="let data of writeOffEntries">
+            <a>
+              <div [style.display]="isAnyItemToSelect ? '' : 'none'" class="checkbox-col">
+                <div class="form-check">
+                  <input class="form-check-input" [checked]="data.selected" type="checkbox" (click)="selectItem(data,$event)" >
+                  <span [style.display]="(data.BillingCharge.id) ? 'block' : 'none'" class="checkmark"></span>
+                  <label class="form-check-label" for=""> </label>
+                </div>
+              </div>
+              <div>{{data[0].patient_name}}</div>
+              <div>
+                <span class="pull-left"> {{data.BillingCharge.dos_date | _Date:'MM/dd/yyyy'}}</span>
+                <a class="eyeIc" placement="top"  ngbTooltip="View Charge Detail" (click)="openChargeDetail(data.BillingChargeProcedure,chargeDetailTemplate)">
+                  <i class="fa fa-eye"></i>
+                </a>
+              </div>
+              <div>${{data.BillingCharge.patient_balance}}</div>
+              <div>${{data.BillingCharge.plan_balance}}</div>
+              <div>{{data.BillingCharge.responsible_party == 'P'? 'Primary' : data.BillingCharge.responsible_party == 'S'?'Secondary' : data.BillingCharge.responsible_party == 'T'?'Tertiary' : data.BillingCharge.responsible_party}}</div>
+            </a>
+        </div>
+      <!-- <div class="text-right mt-20" *ngIf="writeOffEntries.length>0">
+        <button class="btn-normal btn-primary" type="button" (click)="saveOtherWOInBulk(false)">Save</button>
+      </div> -->
+    </div>
+  </div>
+</div>
+<ng-template #editPatientContent let-c="close">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Edit Patient</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <app-demographics [popupSettings]="popupSettings" (patientAdded)="patientAdded($event);"></app-demographics>
+    </div>
+  </ng-template>
+
+<ng-template #editDemographicsProvider let-c="close" let-d="dismiss">
+  <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Edit Provider</h4>
+      <button type="button"class="close-gray" aria-label="Close" (click)="d('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <app-edit-provider [popupSettings]="popupSettings" (userUpdated)="popupUserAdded($event, true)" (specialtyUpdated)="updateSpecialtyList($event)"></app-edit-provider>
+  </div>
+</ng-template>
+
+<ng-template #editDemographicsRefProvider let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Edit Referring Provider</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-add-referring-provider [popupSettings]="popupSettings" (userAdded)="popupReferringAdded($event)"></app-add-referring-provider>
+  </div>
+</ng-template>
+
+
+
+
+<ng-template #editOrderingProvider let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Edit Ordering Provider</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-add-ordering-provider [popupSettings]="popupSettings" (userAdded)="popupOrderingAdded($event)"></app-add-ordering-provider>
+  </div>
+</ng-template>
+
+<ng-template #chargeDetailTemplate let-c="close" let-d="dismiss">
+  <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title">Charge Detail</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+   </div>
+   <div class="modal-body">
+    <div class="list charge-detail-list mt-20">
+      <ul>
+          <li>CPT</li>
+          <li>Amount</li>
+          <li>Patient Balance</li>
+          <li>Plan Balance</li>
+      </ul>
+    </div>
+    <ng-container *ngIf="selectedChargeProcedures.length>0">
+      <div  style="position: relative; height: 190px;" [perfectScrollbar]="scrollConfig">
+        <div class="list-body charge-detail-body list-body" *ngFor="let procedure of selectedChargeProcedures">
+            <a>
+                <div>{{ procedure.cpt }}</div>
+                <div>${{ procedure.charge_amount }}</div>
+                <div>${{ procedure.patient_balance }}</div>
+                <div>${{ procedure.plan_balance }}</div>
+            </a>
+        </div>
+      </div>
+      <div class="list-body charge-detail-body list-body total_row">
+        <a class="active">
+            <div></div>
+            <div>Total:</div>
+            <div>${{ totalChargeAmount }}</div>
+        </a>
+      </div>
+    </ng-container>
+    <div *ngIf="selectedChargeProcedures.length==0">
+      <div class="list-body charge-detail-body list-body empty_row">No record found.</div>
+    </div>
+   </div>
+</ng-template>
+
+
+<ng-template #confirmationPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+      <h4 class="modal-title" id="speciality-modal-basic-title">Confirm Bulk Write-Offs</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+          <span aria-hidden="true"></span>
+      </button>
+  </div>
+  <div class="sm-modal-body">
+      <span>Are you sure you want to write-off the selected payment(s)?</span>
+  </div>
+  <div class="modal-footer">
+      <button type="button" class="btn btn-primary" (click)="c('yes')">Yes</button>
+      <button type="button" class="btn btn-default" (click)="c('no')">No</button>
+  </div>
+</ng-template>

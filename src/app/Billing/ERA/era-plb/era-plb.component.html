@@ -1,0 +1,187 @@
+<ul class="sub-tabs">
+  <li>
+    <a (click)="openSubTab('is_pending')" [ngClass]="{ 'active': sub_tab == 'is_pending'}">Pending</a>
+  </li>
+  <li>
+    <a (click)="openSubTab('is_posted')" [ngClass]="{ 'active': sub_tab == 'is_posted'}">Posted</a>
+  </li>
+  <div class="clearfix"></div>
+</ul>
+<div class="card-widget-header tabs-view-grid">
+  <app-search-options [defaultOptions]="defaultOptions" [searchOptions]="searchOptions"
+    (dynamicForm)="getFormObject($event)"></app-search-options>
+  <div class="pull-right">
+    <div class="patient-search pull-right">
+      <form (ngSubmit)="searchKeyword(true)">
+        <input (keyup)="checkKeywordSearch($event)" autocomplete="off" type="text" class="form-control" name="SearchField" id="SearchField"
+          aria-describedby="eraSearch" placeholder="Search  by Provider, Plan, Check Number...."
+          [(ngModel)]="SearchField" />
+        <button (click)="clearKeywordSearch()" *ngIf="SearchField!=''" type="button"
+          class="close-gray clear-input-group" aria-label="Close">
+          <span aria-hidden="true"></span>
+        </button>
+        <button class="btn patient-search-btn" type="submit"><i></i></button>
+        <div class="clearfix"></div>
+      </form>
+    </div>
+    <div class="quick-nav-slider pull-right mt7">
+      <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected"
+        (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+      <div class="quick-nav-slider-content bulk-action-menu">
+        <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+        <li *ngIf="this.sub_tab=='is_pending'"><a placement="top" ngbTooltip="Mark as Posted" class="filter-icon mark-as-posted" (click)="markPosted(alertPopup)"></a></li>
+         <li><a placement="top" ngbTooltip="Export As Excel" class="filter-icon exportas-excel" (click)="exportAsCSV()"></a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="clearfix"></div>
+</div>
+<div class="card-widget-body non-sorting-table">
+  <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams"
+    (results)="getAdvancedSearchResults($event)" (getAdvanceSearchFormValue)="getAdvanceSearchFormValue($event)"></app-search-form>
+  <div class="list era-list mt-20">
+    <ul>
+      <li class="checkbox-col">
+        <div class="form-check">
+          <input class="form-check-input" [checked]="isSelectAll" (click)="selectAll()" type="checkbox">
+          <span class="checkmark"></span>
+          <label class="form-check-label" for=""> </label>
+        </div>
+      </li>
+      <li>Adjustment Code</li>
+      <li>Adjustment Identifier</li>
+      <li>Fiscal Period Date</li>
+      <li>Adjustment Amount</li>
+
+    </ul>
+  </div>
+
+  <ng-container *ngFor="let era of ERAList">
+
+    <ng-template *ngIf="era.error_message && era.error_message.length > 0; then withTooltip else noTooltip" >
+    </ng-template>
+
+    <ng-template #withTooltip>
+      <a placement="top" container="body" popoverClass="error-popup" triggers="mouseenter:mouseleave"  [ngbPopover]="popContent" [popoverTitle]="popTitle" >
+        <ng-template  #popContent>
+            <div *ngFor="let error of era.error_message" >
+                <div>
+                  <span style="font-weight: bold">{{ error["field_name"] }} : </span>
+                      {{ error["error_message"]  }}
+                </div>
+            </div>
+        </ng-template>
+        <ng-template #popTitle>
+          <ng-container  *ngIf="era.error_message && era.error_message.length > 0" >
+              <i class="error-icon"></i> <span>Error Message</span> 
+          </ng-container>
+        </ng-template>
+        <ng-container *ngTemplateOutlet="claim_content" ></ng-container>
+      </a>
+    </ng-template>
+    <ng-template #noTooltip>
+      <a>
+        <ng-container *ngTemplateOutlet="claim_content" ></ng-container>
+      </a>
+    </ng-template>
+    <ng-template #claim_content>
+
+      <div class="collapse-panel-wrapper">
+        <div class="collapse-panel">
+          <div class="checkbox-col pd4">
+            <div class="form-check">
+              <input class="form-check-input" [checked]="era.selected" type="checkbox" 
+                (click)="selectClaim(era.trace_no,$event)">
+              <span class="checkmark"></span>
+              <label class="form-check-label" for=""> </label>
+            </div>
+          </div>
+          <div>Plan: {{ era.payer_name }}</div>
+          <div>Check #: <span>{{ era.trace_no }} </span></div>
+          <div>Check Date: <span>{{ era.check_issue_date | _Date:'MM/dd/yyyy' }} </span></div>
+          <div>Provider Payment: <span amountFormat [amount]=era.provider_payment></span></div>
+          <div>Adjustment Amount: <span amountFormat [amount]=era.total_adjustments></span></div>
+          <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" ngbDropdownToggle></a>
+              <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                  <li><a class="dropdown-item" (click)="viewEOBDetail(viewEOBModal,era.trace_id)"><i class="fa fa-eye"></i>View EOB</a></li>
+                  <li><a class="dropdown-item" (click)="viewFile(era.era_file_id,viewFilePopup)" ><i class="action-view-file"></i>View 835</a></li>
+                  <li><a class="dropdown-item" *ngIf="sub_tab=='is_pending'" (click)="PostProviderPayment(providerPaymentModal,era)"><i class="fa fa-usd"></i>Post</a></li>
+                  <li><a *ngIf="sub_tab=='is_pending'" class="dropdown-item" (click)="markPosted(alertPopup,era.trace_no)"><i
+                        class="fa fa-check-circle"></i>Mark as Posted</a></li>
+              </ul>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="list-body era-list-body list-body" *ngFor="let adj of era.provider_adjustments">
+        <a>
+          <div placement="top"  [ngbTooltip]="adj.provider_adjustment_code_text" >{{ adj.provider_adjustment_code }}</div>
+          <div>{{ adj.adjustment_identifier }}</div>
+          <div>{{ adj.fiscal_period_date | _Date:'MM/dd/yyyy' }}</div>
+          <div amountFormat [amount]=adj.adjustment_amount></div>
+        </a>
+      </div>
+
+    </ng-template>
+     
+
+    </ng-container>
+  <!-- Begin Pagination -->
+  <div class="clearfix"></div>
+  <div class="pagination-listing mt-2" *ngIf="this.ERAList.length != 0">
+    <ngb-pagination class="d-flex justify-content-center" (pageChange)=loadERAListing($event)
+      [rotate]="pagination.rotate" [ellipses]="pagination.ellipses" [maxSize]="pagination.maxSize"
+      [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"
+      [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination">
+    </ngb-pagination>
+    <div class="pagination-counter">Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} -
+      {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}}
+      of {{ pagination.collectionSize}}</div>
+  </div>
+  <!-- End Pagination -->
+</div>
+
+<ng-template #viewEOBModal let-c="close">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Explanation of Benefits</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-eob-detail [InputParameters]="eobParameters"></app-eob-detail>
+  </div>
+</ng-template>
+<ng-template #viewFilePopup let-c="close" let-d="dismiss">
+  <app-view-edi-file [popupSettings]="popupSettings"></app-view-edi-file>
+</ng-template>
+<ng-template #providerPaymentModal let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Add Provider Payment</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <app-add-provider-payment [popupSettings]="popupSettings" [view]="'popup'" (onPaymentChange)="onPaymentChange($event)" ></app-add-provider-payment>
+    </div>
+</ng-template>
+<ng-template #alertPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">Alert</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="sm-modal-body">
+    <span>There are errors in some claims whould you like to continue?</span>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="c('yes')">Yes</button>
+    <button type="button" class="btn btn-default" (click)="c('')">No</button>
+  </div>
+</ng-template>

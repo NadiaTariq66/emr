@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg width="12px" height="12px" viewbox="0 0 12 12" version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns="http://www.w3.org/2000/svg">
+  <g id="video">
+    <path d="M0 0L12 0L12 12L0 12L0 0Z" id="Background" fill="#F8A122" fill-rule="evenodd" stroke="none" />
+    <path d="M4.8 0L5.4 1.1875L4.5 1.1875L3.9 0L3.3 0L3.9 1.1875L3 1.1875L2.4 0L1.8 0L2.4 1.1875L1.5 1.1875L0.9 0L0.6 0C0.27 0 0 0.267188 0 0.59375L0 4.15625C0 4.48281 0.27 4.75 0.6 4.75L5.4 4.75C5.73 4.75 6 4.48281 6 4.15625L6 0L4.8 0M2.4 2.07813L2.4 3.85938L3.81429 2.96875" transform="translate(3 3.5)" id="Combined-Shape" fill="#FFFFFF" fill-rule="evenodd" stroke="none" />
+  </g>
+</svg>

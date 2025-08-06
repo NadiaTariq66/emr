@@ -1,0 +1,20 @@
+.type-notes {
+    background: #fff;
+    padding: 15px;
+    box-shadow: 0 0 8px rgba(0,0,0, 0.3);
+    border-radius: 4px;
+    /* position: absolute; */
+    width: 100%;
+    bottom: 0; 
+}
+.type-notes .form-control {
+    border: none;
+    resize: none;
+}
+.type-notes .form-control:focus {
+    border: none !important;
+}
+.type-notes .btn {
+    margin-top: 6px;
+    width: 80px;
+}

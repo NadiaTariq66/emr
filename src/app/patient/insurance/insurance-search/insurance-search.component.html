@@ -1,0 +1,77 @@
+<div class="form-row">
+  <div class="form-group {{settings.class}}">
+    <label *ngIf="insuranceSelected==false || insuranceLookupList.length==0 || showPopupLink==false || settings.inputControl.status=='DISABLED'">{{settings.label}}</label>
+    <!-- && this.settings.inputControl.value?[0].type!='PA' -->
+    <a *ngIf="patient_id!='' && insuranceSelected==true && showPopupLink==true && settings.inputControl.status!='DISABLED'" class="customLink label-link"  (click)="openInsurancePopup(insuranceContent,'edit')">{{settings.label}}</a>
+    <span *ngIf="settings.isRequired" class="fieldRequired">*</span>
+    <div class="ng-select-lookup ng-select-loader" [ngClass]="{'disable' : !this.patient_id || settings.inputControl.status=='DISABLED'}">
+      <div class="input-group" [ngClass]="{ 'is-invalid': (settings.isRequired)&&(settings.formSubmitted && settings.inputControl.status=='INVALID') }">
+          <ng-select class="custom-select" (change)="onInsuranceChange($event,true)" placeholder="Choose.." [items]="insuranceLookupList"
+          #ngSelectRef
+          bindLabel="plan_name"
+          [groupBy]="settings.groupBy"
+          [multiple]="settings.multiple"
+          [hideSelected]="settings.hideSelected"
+          [closeOnSelect]="settings.closeOnSelect"
+          [selectableGroup]="settings.selectableGroup"
+          [formControl]="settings.inputControl"
+          [compareWith]="compareWithFn"
+          (remove)="removeInsurance($event)"
+          (add)="addInsurance($event)"
+          (clear)="clearAllInsurances()"
+          [clearable]="clearable"
+          [ngClass]="{ 'is-invalid': (settings.isRequired)&&(settings.formSubmitted && settings.inputControl.status=='INVALID')}"
+          [attr.disabled]="settings.inputControl.status=='DISABLED'?true:null"
+          >
+          <ng-template ng-label-tmp let-item="item" let-clear="clear">
+            <div [ngbTooltip]="displayInsuranceTooltip(item)" placement="top">
+                <span class="ng-value-icon left custom-close" (click)="clear(item);$event.stopPropagation()">×</span>
+                <span [ngClass]="{'red-text' : item.isExpired}">{{item.plan_name}}</span>
+            </div>
+          </ng-template>
+          <ng-template ng-option-tmp let-item="item">
+              <div class="row" [ngbTooltip]="displayInsuranceTooltip(item)" placement="top">
+                <div class="col-md-10">
+                  <span [ngClass]="{'red-text' : item.isExpired}">{{item.plan_name}}</span>
+                </div>
+                <div class="col-md-2" *ngIf="item.is_default"> 
+                  <i [ngClass]="{'disable-def-ins':item.disabled,'def-ins':!item.disabled}"  class="fa fa-check-circle"> </i>
+                </div>
+              </div>
+          </ng-template>
+          <!-- <ng-template ng-optgroup-tmp let-item="item">
+              {{item.insurance_type}}
+          </ng-template> -->
+          </ng-select>
+          <div class="input-group-append">
+            <a (click)="openInsurancePopup(insuranceContent,'add')" class="lookup-btn" ><i class="search_icon"></i></a>
+          </div>
+          <div class="invalid-feedback">
+              <span *ngIf="settings.inputControl.errors?.required">{{settings.label}} is required</span>
+              <span *ngIf="settings.inputControl.errors?.pattern">{{(settings.inputControl.custom_message)? settings.inputControl.custom_message : ''}}</span>
+          </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<ng-template #insuranceContent let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Edit Insurance</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body"> 
+        <app-insurance [popupSettings]="insurancePopupSettings" [view]="'popup'" [current_patient]="settings['current_patient']" [patientID]="this.patient_id" [selfPayCheck]="patient_self_pay_status" (updatedSelfPayCheckEvent)="updateSelfPayCheck($event)" (updatedInsuranceList)="setUpdatedInsuranceList($event)"></app-insurance>
+    </div>
+</ng-template>
+
+<ng-template #toolTipContent>
+  <div>Priority   : {{insuranceTypeTooltip}}</div>
+  <div *ngIf="groupNameTooltip">Group Name : {{groupNameTooltip}}</div>
+  <div *ngIf="expireDateTooltip">Expiry Date : {{expireDateTooltip | _Date:'MM/dd/yyyy'}}</div>
+  <div *ngIf="insurancePolicyNumber">Policy Number : {{insurancePolicyNumber}}</div>
+  <div>Plan Type : {{plan_type_title}}</div>
+</ng-template>

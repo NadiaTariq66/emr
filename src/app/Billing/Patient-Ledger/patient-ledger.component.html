@@ -1,0 +1,287 @@
+<div class="billing-era">
+  <div class="profile-holder">
+    <div class="sub-tabs-content" >
+        <ul class="sub-tabs">
+          <li>
+            <a (click)="openTab('ledger-accounts')" [ngClass]="{ 'active': current_tab == 'ledger-accounts'}">Accounts</a>
+          </li>
+           <li>
+             <a (click)="openTab('advance')" [ngClass]="{ 'active': current_tab == 'advance'}">{{this.current_practice_id=='165'?'Patient Payments':'Advance Payments'}}</a>
+           </li>
+           <li>
+             <a (click)="openTab('copay')" [ngClass]="{ 'active': current_tab == 'copay'}">Copayments</a>
+           </li>
+           <li>
+            <a (click)="openTab('deductible')" [ngClass]="{ 'active': current_tab == 'deductible'}">Deductibles</a>
+          </li>
+          <li>
+            <a (click)="openTab('finance_charges')" [ngClass]="{ 'active': current_tab == 'finance_charges'}">Finance Charges</a>
+          </li>
+        </ul>
+        <div class="card-widget-header tabs-view-grid" *ngIf="current_tab != 'ledger-accounts'">
+          <div class="clearfix"></div>
+            <div class="quick-nav-slider pull-right mt7">
+              <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected bulk-action-btn" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+              <div class="quick-nav-slider-content bulk-action-menu">
+                <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+                  <li><button placement="top" [ngbTooltip]="'Print'" class="filter-icon print" (click)="openPrintPopup(printPopup)"></button></li>
+              </ul>
+              </div>
+            </div>
+        </div>
+        <div class="card-widget-body">
+             <div *ngIf="current_tab == 'copay' || current_tab == 'advance'">
+
+                  <div class="list allocated-advance-list mt-20">
+                    <ul>
+                        <li>Patient Name</li>
+                        <li>Amount</li>
+                        <li>Balance</li>
+                        <li>Payment Date</li>
+                        <li>Payment Method</li>
+                        <li>Encounter/ Appointment Date</li>
+                        <li>DOS</li>
+                        <li>Status</li>
+                    </ul>
+                  </div>
+                  <div  class="list-body allocated-advance-list-body active" *ngFor="let obj of Payments; let i = index;">
+                            <a>
+                              <div *ngIf="current_tab == 'advance'">
+                                <div class="row">
+                                  <div class="col-sm-1" >
+                                      <a *ngIf="obj.children && obj.children.length>0"  class="collapse-link" [ngClass]="{'ic-sm-plus':(collapsible[i]==false||!collapsible[i]),'ic-sm-minus':collapsible[i]==true}"  (click)="collapsible[i] = !collapsible[i]"></a>
+                                  </div>
+                                  <div class="col" fullNameDirective [fullName]="obj.full_name">{{ obj.patient_name }}</div>
+                                </div>
+                              </div>
+                              <div *ngIf="current_tab == 'copay'" fullNameDirective [fullName]="obj.full_name">{{ obj.patient_name }}</div>
+                              <div>${{ obj.amount }}</div>
+                              <div>${{ obj.balance }}</div>
+                              <div>
+                                <span class="pull-left min-70">
+                                  {{ obj.payment_date | _Date:'MM/dd/yyyy' }}
+                                </span>
+                                <a class="pull-left" *ngIf="obj.comments" (click)="openViewComments(commentsPopup,obj.comments)" >
+                                  <i placement="top"   [ngbTooltip]="obj.comments" class="notes-icon has-notes" aria-hidden="true"></i>
+                                </a>
+                              </div>
+
+                              <div *ngIf="current_tab == 'advance'" [ngSwitch]="obj.payment_method" >
+
+                                <div class="capitalized" *ngSwitchCase="'Check'"  >
+
+                                  {{ obj.payment_method }} {{ obj.check_number }}
+                                
+                                </div>
+
+                                <div class="capitalized" *ngSwitchCase="'Credit Card'"  >
+
+                                  {{ obj.payment_method }} {{ obj.card_number }}
+                                
+                                </div>
+
+
+                                <div class="capitalized" *ngSwitchCase="'ACH'"  >
+
+                                  {{ obj.payment_method }} {{ obj.check_number }}
+                                
+                                </div>
+
+                                <div class="capitalized" *ngSwitchDefault>
+
+                                  {{ obj.payment_method }}
+                                
+                                </div>
+
+                              </div>
+
+                              <div *ngIf="current_tab == 'copay'"  class="capitalized">{{ obj.payment_type_text }}</div>
+
+
+                              <div>{{ obj.appointment_date?obj.appointment_date : obj.encounter_date | _Date:'MM/dd/yyyy' }}</div>
+                              <div [innerHTML]="obj.dos"></div>
+                              <div *ngIf="current_tab == 'advance'" >{{ obj.payment_status }}</div>
+                              <div *ngIf="current_tab == 'copay'" >{{ obj.status }}</div>
+                            </a>
+                            <ng-container  *ngIf="(collapsible[i]==true) && current_tab == 'advance'">
+                              <div class="collapse-panel mb-2 mt-2" *ngFor="let paymentChild of obj.children">
+                                <div class="collapse-grid-row">
+                                  <div class="collapse-grid-cell">
+                                    <span class="pull-left min-70">
+                                      {{paymentChild.created | _Date:'MM/dd/yyyy hh:mm a'}}
+                                    </span>
+                                    <a class="pull-left" *ngIf="paymentChild.comments" (click)="openViewComments(commentsPopup,paymentChild.comments)" >
+                                      <i placement="top"   [ngbTooltip]="paymentChild.comments" class="notes-icon has-notes" aria-hidden="true"></i>
+                                    </a>
+                                  </div>
+                                  <div class="collapse-grid-cell">Credit Amount: ${{paymentChild.amount_paid_credit}}</div>
+                                  <div class="collapse-grid-cell">Ledger Account: {{paymentChild.ledger_account_name | RemoveUnderscoreMakeCapitals}}</div>
+                                </div>
+                              </div>
+                            </ng-container>                          
+                  </div>
+                  <!-- Begin Pagination -->
+                <div class="pagination-listing mt-4" *ngIf="this.Payments.length > 0">
+                  <ngb-pagination class="d-flex justify-content-center" (pageChange)=onPageChange($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks"   aria-label="Default pagination"></ngb-pagination>
+                  <div class="pagination-counter">
+                      Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+                  </div>
+                </div>
+              <!-- End Pagination -->
+             </div> 
+             <div *ngIf="current_tab == 'deductible'">
+              <div class="list deductible-list mt-20">
+                <ul>
+                    <li>Patient Name</li>
+                    <li>Insurance Name</li>
+                    <li>DOS</li>
+                    <li>Payment Date</li>
+                    <li>Paid Amount</li>
+                </ul>
+              </div>
+              <div  class="list-body deductible-list-body active">
+                    <ng-container  *ngFor="let obj of DeductiblePayments; let i = index;"  >
+                        <a *ngIf="!obj.balance"> 
+                          <div  fullNameDirective [fullName]="obj.full_name">{{ obj.patient_name }}</div>
+                          <div>{{ obj.plan_name }}</div>
+                          <div>{{ obj.dos | _Date:'MM/dd/yyyy' }}</div>
+                          <div>{{ obj.payment_date | _Date:'MM/dd/yyyy' }}</div>
+                          <div>${{ obj.paid_amount }}</div>
+                        </a>
+                        <a *ngIf="obj.balance" class="balance">
+                          <div></div>
+                          <div><b>Balance: ${{ obj.balance }}</b></div>
+                        </a>
+                      </ng-container>
+              </div>
+              <!-- Begin Pagination -->
+              <div class="pagination-listing mt-4" *ngIf="this.DeductiblePayments.length > 0">
+                <ngb-pagination class="d-flex justify-content-center" (pageChange)=onPageChange($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks"   aria-label="Default pagination"></ngb-pagination>
+                <div class="pagination-counter">
+                    Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+                </div>
+              </div>
+            <!-- End Pagination -->
+             </div>
+             <div *ngIf="current_tab == 'ledger-accounts'">
+               <app-patient-ledger-accounts [currentPatient]="currentPatient" [patient_id]="patient_id"></app-patient-ledger-accounts>
+             </div>
+             <div *ngIf="current_tab == 'finance_charges'">
+              <div class="list finance-charges-list mt-20">
+                <ul>
+                    <li>Patient Name</li>
+                    <li>Payment Date</li>
+                    <li>Payment Method</li>
+                    <li>Finance Amount</li>
+                    <li>Invoice Number</li>
+                </ul>
+              </div>
+              <div  class="list-body finance-charges-list-body active" *ngFor="let obj of financeChargesList; let i = index;">
+                  <a>
+                    <div>{{obj.patient_name }}</div>
+                    <div>
+                      <span class="pull-left min-70">
+                        {{ obj.payment_date | _Date:'MM/dd/yyyy' }}
+                      </span>
+                    </div>
+                    <div class="capitalized">{{ obj.payment_method }}</div>
+                    <div>${{ obj.amount }}</div>
+                    <div>{{ obj.invoice_number }}</div>
+                  </a>
+                  <ul *ngIf="!obj.billing_charge_id||obj.billing_charge_id=='0'" ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                        <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                          <li><a class="dropdown-item" (click)="linkFinanceCharge(obj,linkFCPopup)"><i class="fa fa-paperclip attachment-filter-ic"></i> Link</a></li>
+                        </ul>
+                    </li>
+                </ul>
+              </div>
+              <!-- Begin Pagination -->
+            <div class="pagination-listing mt-4" *ngIf="this.financeChargesList.length > 0">
+              <ngb-pagination class="d-flex justify-content-center" (pageChange)=onPageChange($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks"   aria-label="Default pagination"></ngb-pagination>
+              <div class="pagination-counter">
+                  Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+              </div>
+            </div>
+          <!-- End Pagination -->
+         </div> 
+        </div>
+  </div>
+</div>
+
+<ng-template #printPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title"> Print {{ Title }} </h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+  </div>
+  <div class="modal-body">
+      <app-ledger-print [patient_id]="patient_id" [ledger_type]="current_tab" ></app-ledger-print>
+  </div>
+</ng-template>
+<ng-template #commentsPopup let-c="close" let-d="dismiss">
+  <app-view-edi-file [popupSettings]="popupSettings"></app-view-edi-file>
+</ng-template>
+
+<ng-template #linkFCPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Link Finance Charges</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <div class="list fc-charge-list mt-20">
+      <ul>
+          <li (click)="sortTable('dos_date',order['dos_date'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='dos_date') , 'asc': (order[path[0]] == 1 && path[0]=='dos_date')}">Date of Service</li>
+          <li (click)="sortTable('patient_balance',order['patient_balance'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='patient_balance') , 'asc': (order[path[0]] == 1 && path[0]=='patient_balance')}">Patient Balance</li>
+          <li (click)="sortTable('plan_balance',order['plan_balance'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='plan_balance') , 'asc': (order[path[0]] == 1 && path[0]=='plan_balance')}">Plan Balance</li>
+      </ul>
+    </div>
+    <div class="list-body fc-charge-list-body list-body active" *ngFor="let financeCharge of financeChargeProcedures | Sorting:path:order[path[0]];let i=index">
+      <a>
+        <div>
+          <div class="row">
+            <div class="col-sm-1" *ngIf="financeCharge.BillingChargeProcedure && financeCharge.BillingChargeProcedure.length>0">
+                <a  class="collapse-link" [ngClass]="{'ic-sm-plus':(fcCollapsible[i]==false||!fcCollapsible[i]),'ic-sm-minus':fcCollapsible[i]==true}"  (click)="fcCollapsible[i] = !fcCollapsible[i]"></a>
+            </div>
+            <div class="col">{{financeCharge.dos_date | _Date:'MM/dd/yyyy'}}</div>
+          </div>
+        </div>
+        <div>{{financeCharge.patient_balance}}</div>
+        <div>{{financeCharge.plan_balance}}</div>
+        
+        </a>
+        <ng-container  *ngIf="(fcCollapsible[i]==true)">
+          <div class="fc-collapse-panel mb-2 mt-2" *ngFor="let fcProcedure of financeCharge.BillingChargeProcedure;let j=index">
+            <div class="fc-collapse-grid-row">
+              <div class="form-check">
+                <input  (change)="onChangeLinkCpt(fcProcedure,$event)" [disabled]="(selectedLinkedCPT && selectedLinkedCPT.id != fcProcedure.id)" class="form-check-input" type="checkbox">
+                <span class="checkmark"></span>
+                <label class="form-check-label" for=""> </label>
+              </div>
+              <div class="fc-collapse-grid-cell">CPT: {{fcProcedure.cpt}}</div>
+              <div class="fc-collapse-grid-cell">DOS: {{fcProcedure.dos_start | _Date:'MM/dd/yyyy'}}</div>
+              <div class="fc-collapse-grid-cell">Patient Balance: {{fcProcedure.patient_balance}}</div>
+              <div class="fc-collapse-grid-cell">Plan Balance: {{fcProcedure.plan_balance}}</div>
+            </div>
+          </div>
+        </ng-container>
+    </div>
+    <div *ngIf="this.financeChargeProcedures.length <= 0" class="no-data">No finance charges exist.</div>
+    <div *ngIf="this.financeChargeProcedures.length > 0" class="text-right mt-15"><button class="btn-normal btn-primary" type="button" (click)="updateFinanceCharge()">Save</button></div>
+    <div class="pagination-listing mt-4" *ngIf="this.financeChargeProcedures.length > 0">
+      <ngb-pagination class="d-flex justify-content-center" (pageChange)=onFinancePageChange($event) [rotate]="financePagination.rotate" [ellipses]="financePagination.ellipses"  [maxSize]="financePagination.maxSize" [collectionSize]="this.financePagination.collectionSize" [pageSize]="this.financePagination.limit"  [(page)]="this.financePagination.page" [boundaryLinks]="financePagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+      <div class="pagination-counter">
+          Displaying {{((financePagination.page * financePagination.limit)-financePagination.limit)+1}} - {{(financePagination.limit*financePagination.page) > financePagination.collectionSize?financePagination.collectionSize:financePagination.limit*financePagination.page}} of {{ financePagination.collectionSize}}
+      </div>
+    </div>
+
+
+
+
+
+  </div>
+</ng-template>

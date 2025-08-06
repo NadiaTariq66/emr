@@ -1,0 +1,283 @@
+<div class="card-widget mb-15" id="print-eob">
+
+  <ng-container *ngFor="let cheque of ChequeList; let i = index;">
+
+     <!-- Payer Name -->
+  <div class="card-widget-header">
+      <div class="card-widget-heading">
+        <h4>{{ cheque.payer_name }}</h4>
+      </div>
+      <div class="pull-right" >
+        <div class="quick-nav-slider pull-left mt7">
+            <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+            <div class="quick-nav-slider-content">
+              <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+                <li *ngIf="cheque.claimList && cheque.claimList.length>0"><a ngbTooltip="EOB Attachments" (click)="viewEOBAttachments(viewEOBAttachmentsRef,cheque)"  placement="top" class="filter-icon"><i class="fa fa-paperclip attachment-filter-ic"></i></a></li> 
+                <li *ngIf="i==0"> <button placement="top" [ngbTooltip]="'Print EOB'" class="filter-icon print" ngxPrint  [useExistingCss]="true" printTitle="Print EOB"  printSectionId="print-eob"></button></li>
+              </ul>
+          </div>
+        </div>
+      </div>
+  </div>
+  <div class="card-widget-body mt-20 non-sorting-table">
+
+        <!-- Header -->
+    <div class="row">
+        <div class="col-md-4">
+          <ng-container *ngIf="cheque.payer_address1" > {{ cheque.payer_address1 }}</ng-container>
+          <ng-container *ngIf="cheque.payer_address2" > <br> {{ cheque.payer_address2 }}</ng-container>
+          <ng-container *ngIf="cheque.payer_city || cheque.payer_state || cheque.payer_country_code" > <br> {{ cheque.payer_city }}, {{ cheque.payer_state }} {{ cheque.payer_country_code }}</ng-container>
+          
+        </div>
+        <div class="col-md-4">
+            <ng-container *ngIf="cheque.payee_name || cheque.payee_address1" > {{ cheque.payee_name }} {{ cheque.payee_address1 }} </ng-container>
+            <ng-container *ngIf="cheque.payee_address2" > <br> {{ cheque.payee_address2 }}</ng-container>
+            <ng-container *ngIf="cheque.payee_city || cheque.payee_state || cheque.payee_country_code" > <br> {{ cheque.payee_city }}, {{ cheque.payee_state }} {{ cheque.payee_country_code }}</ng-container>
+        </div>
+        <div class="col-md-4">
+          <div><strong>Provider Number:</strong> {{ cheque.provider_number }}</div>
+          <div><strong>Check Date: </strong> <ng-container *ngIf="cheque.cheque_date" >{{ cheque.cheque_date | _Date:'MM/dd/yyyy' }}</ng-container> </div>
+          <div><strong>Check/EFT:</strong> {{ cheque.cheque_no }}</div>
+  
+        </div>
+  
+    </div>   
+
+      <!-- Patient List -->
+      <ng-container *ngFor="let item of cheque.claimList; let j = index;" >
+
+          <div class="post-manually-head mt-20">
+              <div>Patient Name<br> <span fullNameDirective [fullName]="item.full_name">{{ item.patient_name }}</span></div>
+              <div *ngIf="item.identification_code_qualifier" >
+                      {{ item.identification_code_qualifier }}<br> <span>{{ item.identification_code }}</span>
+              </div>
+              <div>ACC<br> <span>{{ item.acc }}</span></div>
+              <div>ICN<br> <span>{{ item.icn }}</span></div>
+              <div>AGS<br> <span>{{ item.ags }}</span></div>
+              <div>MOA<br> <span>{{ item.moa }}</span></div>
+              <div *ngIf="InputParameters.era_status == 1 && item.is_enable == true" class="post-manually-action"><a [ngClass]="{'active':Collapsibles[i][j]==true}" (click)="Collapsibles[i][j] = !Collapsibles[i][j]">Post Manually <img src="../../../../assets/images/arrow_down-white.png" width="16" ></a></div>
+              <div *ngIf="item.is_enable == false" class="post-manually-action"><a> Posted </a></div>
+            </div>
+
+         <!-- Claim List -->
+          <div class="list post-manually-list">
+              <ul>
+                  <li>Rendering PROV</li>
+                  <li>DOS</li>
+                  <li>POS</li>
+                  <li>NOS</li>
+                  <li>Procedure</li>
+                  <li>Modifiers</li>
+                  <li>Billed</li>
+                  <li>Allowed</li>
+                  <li>Deduct</li>
+                  <li>COINS</li>
+                  <li>GRP/RC-AMT</li>
+                  <li>PROV PD</li>
+              </ul>
+          </div>
+          <ng-container *ngFor="let procedure of item.procedureList; let k = index;" >
+              <div class="list-body post-manually-list-body list-body active">
+                      <a placement="top"  [ngbTooltip]="procedure.era_errors" >
+                        <div>{{ procedure.rendering_provider_name }}</div>
+                        <div>{{ procedure.dos | _Date:'MM/dd/yyyy' }}</div>
+                        <div> {{ procedure.pos }}</div>
+                        <div> {{ procedure.nos }}</div>
+                        <div> {{ procedure.cpt }}<i class="fa fa-info-circle info-icon" aria-hidden="true" placement="top"  ngbTooltip="Expected Fee: ${{ procedure.expected_fee ? procedure.expected_fee : '0.00' }}"></i></div>
+                        <div> {{ procedure.modifiers }}</div>
+                        <div>${{ procedure.billed }}</div>
+                        <div>${{ procedure.allowed }}</div>
+                        <div>${{ procedure.deductables }}</div>
+                        <div>${{ procedure.co_insurance }}</div>
+                        <div>
+                            <ng-container *ngFor="let wf of procedure.other_writeOffs;" >
+                                  {{ wf.group_code }}-{{ wf.reason_code }} $ <span *ngIf="!wf.is_denied">{{ wf.amount }}</span> <span *ngIf="wf.is_denied">{{ wf.other_amount }}</span>
+                                  <br>
+                            </ng-container>
+                            <ng-container *ngFor="let ot of procedure.other_transfers;" >
+                                  {{ ot.group_code }}-{{ ot.reason_code }} $<span *ngIf="!ot.is_denied">{{ ot.amount }}</span> <span *ngIf="ot.is_denied">{{ ot.other_amount }}</span>
+                                  <br>
+                            </ng-container>
+                        </div>
+                        <div>${{ procedure.provider_paid_amount }}</div>
+                      </a>
+                      <div class="rem-detail" *ngIf="procedure.rem" >
+                        REM:&nbsp; {{ procedure.rem }}
+                      </div>  
+
+                      <ul *ngIf="InputParameters.era_status != 2 && item.is_enable == true && InputParameters.screen!='plb' " ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+                          <li class="nav-item dropdown">
+                             <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                             <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                                 <li ><a class="dropdown-item" (click)="openLinkProcedure(LinkProcedure,procedure,item)"  ><i class="era-link"></i>Link Procedure</a></li>
+                             </ul>
+                          </li>
+                  </ul>
+              </div>
+          </ng-container>
+         
+    
+           <!-- Claim Totals -->
+          <div class="claim-totals-list">
+                  <div><span>Patient RESP: ${{ item.patient_responsibility }}</span></div>
+                  <div><span [ngClass]="{'text-success': !item.is_mark_posted,'text-warning': item.is_mark_posted}">{{ item.is_mark_posted ? 'Marked as posted' : 'Payment Posted' }}</span></div>
+                  <div></div>
+                  <div></div>
+                  <div>Claim Totals:</div>
+                  <div>${{ item.total_billed }}</div>
+                  <div>${{ item.total_allowed }}</div>
+                  <div>${{ item.total_deductables }}</div>
+                  <div>${{ item.total_co_insurance }}</div>
+                  <div>${{ item.total_others }}</div>
+                  <div>${{ item.total_provider_paid }}</div>
+          </div>
+          <div *ngIf="item.cross_over_name" class="claim-totals-list">
+            <div><span>Claim Information Forwarded To: {{ item.cross_over_name  }}</span></div>
+          </div>
+    
+          <!-- Claim Payments -->
+          <div class="post-manually-col-collapse" *ngIf="Collapsibles[i][j]==true">
+              <app-add-patient-payment [paymentsParameters]="{ parentComponent:'eob',  Collapsible : {i:i , j:j} ,  chargeId:item.billing_charge_id, procedureList: item.procedureList, claim: item, cheque:cheque }" [showSaveAndCloseBtn]="false" (paymentSaved)="paymentSaved($event)"></app-add-patient-payment>
+          </div>
+          
+      </ng-container>
+      
+    <!-- Footer -->
+  
+      <div *ngIf="cheque.claimList.length>0" class="all-totals-list">
+          <div>Total</div>
+          <div>Number of Claims <h4>{{ cheque.total_no_claims }}</h4></div>
+          <div>Billed AMT <h4>${{ cheque.total_billed_amt }}</h4></div>
+          <div>Allowed AMT <h4>${{ cheque.total_allowed_amt }}</h4></div>
+          <div>Deduct AMT <h4>${{ cheque.total_deductables_amt }}</h4></div>
+          <div>CO-INS AMT <h4>${{ cheque.total_co_insurance_amt }}</h4></div>
+          <div>Total CARC AMT <h4>${{ cheque.total_others_amt }}</h4></div>
+          <div>PROV PD AMT <h4>${{ cheque.total_provider_paid_amt }}</h4></div>
+          <div>PROV ADJ AMT <h4>${{ cheque.total_provider_amt }}</h4></div>
+          <div>Check <h4>{{ cheque.cheque_no }}</h4></div> 
+      </div>
+
+      <div *ngIf="ProviderPayments" class="row provider-payments mt-3">
+        <div class="col-md-2">
+          <p class="plb-title mt-3">
+            <b>PLB Adjustment Details </b>
+          </p>
+        </div>
+        <div class="col-md-8">
+            <div class="list plb-list">
+              <ul>
+                  <li>Reason</li>
+                  <li>Fiscal Period Date</li>
+                  <li>FCN/Other Identifier</li>
+                  <li>Amount</li>
+              </ul>
+          </div>
+          <ng-container *ngFor="let adj of ProviderPayments['provider_adjustments']; let k = index;" >
+            <div class="list-body plb-list-body list-body active">
+                    <a>
+                        <div placement="top"  [ngbTooltip]="adj.provider_adjustment_code_text" > {{ adj.provider_adjustment_code }} </div>
+                        <div> {{ adj.fiscal_period_date | date:'MM/dd/yyyy' }}</div>
+                        <div> {{ adj.adjustment_identifier }} </div>
+                        <div> {{ adj.adjustment_amount }} </div>
+                    </a>
+            </div>
+          </ng-container>
+        </div>
+        <div class="col-md-2"></div>
+          
+      </div>
+      
+      <div class="glossary-list">
+         <div class="heading"> GLOSSARY: </div>
+         <ng-container *ngFor="let gr of cheque.glossary; let k = index;" >
+              <div class="gr_code">
+                    <span *ngIf="gr.code; else  tcode">{{ gr.code }}</span>
+                    <ng-template #tcode><span>&nbsp;</span></ng-template>
+            </div> 
+            <div class="gr_des" >
+                    <span *ngIf="gr.description; else  tdesc">{{ gr.description }}</span>
+                    <ng-template #tdesc><span>&nbsp;</span></ng-template>
+            </div>
+         </ng-container>
+      </div>
+      
+      <div *ngIf="ChequeList.length>1 &&  ChequeList.length-1 != i" class="modal-header custom-separator"></div>
+    
+    </div>
+   </ng-container>
+</div>
+
+
+<ng-template #LinkProcedure let-c="close">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Link Procedure</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+        
+        <div class="list procedure-list mt-20">
+            <ul>
+                <li>Procedure</li>
+                <li>Date of Service</li>
+                <li>Modifiers</li>
+                <li>ICD Code(s)</li>
+                <li>Unit</li>
+                <li>Charge</li>
+            </ul>
+        </div>
+        <div class="list-body procedure-list-body list-body active" *ngFor="let cpt of ProceduresList">
+            <a  [ngClass]="{ 'active': cpt.isActive }"
+                (dblclick)="linkProcedure(cpt)" >
+              <div>{{cpt.cpt_code}}</div>
+              <div>{{cpt.dos_start | _Date:'MM/dd/yyyy'}} - {{cpt.dos_end | _Date:'MM/dd/yyyy'}}</div>
+              <div>{{cpt.modifiers}}</div>
+              <div>{{cpt.pointers}}</div>
+              <div>{{cpt.unit}} {{cpt.unit_type}}</div>
+              <div>{{cpt.charge_amount}}</div>
+            </a>
+            <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+                <li class="nav-item dropdown">
+                   <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                   <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                       <li><a class="dropdown-item" (click)="linkProcedure(cpt)"  ><i class="era-link"></i>Link Procedure</a></li>
+                   </ul>
+                </li>
+            </ul>
+        </div>
+
+
+    </div>
+  </ng-template>
+
+  
+<ng-template #alertPopup let-c="close" let-d="dismiss">
+    <div class="modal-header">
+        <h4 class="modal-title" id="specialty-modal-basic-title">Confirmation Alert</h4>
+        <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+          <span aria-hidden="true"></span>
+        </button>
+    </div>
+    <div class="sm-modal-body">
+        <span>The selected CPT code is different from the Code received in ERA, Do you want to link?</span>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-primary" (click)="c('yes')">Yes</button>
+        <button type="button" class="btn btn-default" (click)="c('no')">No</button>
+    </div>
+  </ng-template>
+
+
+
+  <ng-template #viewEOBAttachmentsRef let-c="close" let-d="dismiss">
+    <div class="modal-header">
+        <h4 class="modal-title" id="modal-basic-title">EOB Attachments</h4>
+        <button type="button"class="close-gray" aria-label="Close" (click)="d('Cross click')">
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <app-billing-documents-list [claim_id]="eobAttachedClaimID" [billing_charge_id]="this.eobAttachedChargeID" [view]="'popup'"></app-billing-documents-list>
+    </div>
+  </ng-template>

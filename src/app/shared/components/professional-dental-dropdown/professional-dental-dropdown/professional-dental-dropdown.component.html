@@ -1,0 +1,15 @@
+    <div class="form-group {{cssClass}} mb-3" [formGroup]="form">
+      <label>{{label}}</label>
+      <span class="fieldRequired">*</span>
+      <div class="ng-select-wrap" [ngClass]="{'is-invalid':(formSubmitted && form.controls[controlName].status=='INVALID')}">
+        <ng-select (change)="onChange($event)" class="custom" [clearable]="false" placeholder="Choose.." [searchable]="false" [formControlName]="controlName" [ngClass]="{'is-invalid':formSubmitted && form.controls[controlName].status=='INVALID'}" >
+          <ng-option value="">Choose..</ng-option>
+          <ng-option [value]="type.option_id" *ngFor="let type of list">{{type.title}}</ng-option>
+        </ng-select>
+        <div class="invalid-feedback">
+          <span *ngIf="form.controls[controlName].hasError('required')">
+            {{label}} is required.
+          </span>
+        </div>
+      </div>
+    </div>

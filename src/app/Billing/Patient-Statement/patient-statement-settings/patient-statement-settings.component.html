@@ -1,0 +1,383 @@
+<div class="card-widget mt-15 mb-15">
+  <div class="card-widget-header">
+	<i class="ic_grain"></i> Statement Settings
+    <!-- <div class="pull-right" *ngIf="view!='popup'">
+      <button type="button" class="close-gray" aria-label="Close">
+        <span aria-hidden="true"></span>
+      </button>
+    </div> -->
+  </div>
+
+  <div class="card-widget-body">
+      <form scrollToFirstInvalid class="needs-validation" novalidate [formGroup]="statementSettingForm" (submit)="savePatientStatementSetting()">
+        <div class="form-group">
+            <!-- <div class="sub-heading"> <i class="ic_grain"></i>Statement Details </div> -->
+            <div class="form-row">
+                  <div class="form-group payment-due-radio">
+                    <label class="form-radio mt10">Payment Due in
+                      <input formControlName="is_payment_due" type="radio" (change)="changePaymentDueRadio($event)" id="payment_due" value="payment_due" name="is_payment_due">
+                      <span class="checkmark"></span> </label>
+                  </div>
+                  <div class="form-group ml-20">
+                    <!-- [disable]="this.form.is_payment_due.value=='payment_due'" -->
+                    <input formControlName="payment_due_days" mask="0000"  type="text" placeholder="Days" class="form-control days-input"  [ngClass]="{'is-invalid' : formSubmitted && this.form.payment_due_days.status=='INVALID'}"> 
+                    <div class="invalid-feedback">
+                      <span *ngIf="this.form.payment_due_days.hasError('required')">Payment Due Days are required</span>
+                      <span *ngIf="this.form.payment_due_days.hasError('min')">Payment Due Days must be greater than 1</span>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-radio mt10 ml-20">Immediately
+                      <input formControlName="is_payment_due" type="radio" (change)="changePaymentDueRadio($event)" id="immediately" value="immediately"  name="is_payment_due" >
+                      <span class="checkmark"></span> </label>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-radio mt10">Cycle Days:</label>
+                  </div>
+                  <div class="form-group ml-20">
+                    <input formControlName="cycle_days" mask="0000"  type="text" placeholder="Days" class="form-control days-input"> 
+                  </div>
+                  <div class="form-group">
+                    <label class="form-radio mt10">Clearing House:</label>
+                    <!-- <span class="fieldRequired">*</span> -->
+                  </div>
+                  <div class="form-group col-md-3 mb-3 ml-20">
+                    <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && statementSettingForm.controls['clearing_house_id'].status=='INVALID' }">
+                      <ng-select [clearable]="false"  class="custom" placeholder="Choose.." [searchable]="false" formControlName="clearing_house_id" [ngClass]="{ 'is-invalid': formSubmitted && statementSettingForm.controls['clearing_house_id'].status=='INVALID' }">
+                          <ng-option value="">Choose..</ng-option>
+                          <ng-option [value]="clearHouse.id" *ngFor="let clearHouse of clearingHouseList">{{clearHouse.name}}</ng-option>
+                        </ng-select> 
+                        <div class="invalid-feedback">
+                          Clearing House is required
+                        </div>
+                      </div>
+                    </div>
+
+             
+            </div>
+            <div class="form-row">
+              <div class="form-group mt-20">
+                <div class="form-check mt10">
+                  <input formControlName="is_display_credit_card"  class="form-check-input" id="is_display_credit_card" type="checkbox" >
+                  <span class="checkmark"></span>
+                  <label class="form-check-label" for="is_display_credit_card"> Display Credit Card Information </label>
+                </div>
+              </div>
+              <div class="form-group mt-20 ml-20">
+                <div class="form-check mt10">
+                  <input formControlName="split_by_tax_id"  class="form-check-input" id="split_by_tax_id" type="checkbox" >
+                  <span class="checkmark"></span>
+                  <label class="form-check-label" for="split_by_tax_id"> Split By Tax ID </label>
+                </div>
+              </div>
+              <div class="form-group mt-20">
+                <label class="form-radio mt10">Print Count:</label>
+              </div>
+              <div class="form-group ml-20 mt-20">
+                <input  formControlName="print_count" mask="0000"  type="text" placeholder="Print Count" class="form-control print-input"> 
+              </div>
+              <div class="form-group mt-20">
+                <label class="form-radio mt10">Finance Charges:</label>
+              </div>
+              <div class="form-group ml-20 mt-20">
+                <input  formControlName="finance_charges" specialCharacters="['.']" [dropSpecialCharacters]="false"  mask="00*.00"  type="text" placeholder="Finance Charges" class="form-control print-input"> 
+              </div>
+            </div>
+          </div>   
+            <div class="space20"></div>
+          <div>
+            <div class="sub-heading"> <i class="ic_grain"></i> Support Contact 
+              <div class="form-check d-inline-block ml-20">
+                <input formControlName="is_print_support_contact" (change)="changeSupportContact($event)"  class="form-check-input" id="is_print_support_contact" type="checkbox" >
+                <span class="checkmark"></span>
+                <label class="form-check-label" for="is_print_support_contact"> Print Support contact details </label>
+              </div>
+            
+            </div>
+              <div class="form-row">
+                  <div class="form-group col-sm-3">
+                    <label for="work_phone">Phone</label>
+                    <span *ngIf="this.form.is_print_support_contact.value" class="fieldRequired">*</span>
+                    <div class="form-row">
+                      <div class="col-md-8">
+                        <input class="form-control" autocomplete="statement_phone1" name="statement_phone1" formControlName="phone" id="work_phone" mask="(000) 000-0000" placeholder="(___) ___-____" type="text" [ngClass]="{'is-invalid' : formSubmitted && this.form.phone.status=='INVALID'}">
+                        <div class="invalid-feedback"> Phone Number is required </div>
+                      </div>
+                      <div class="col-md-4">
+                        <input class="form-control" autocomplete="off"  formControlName="ext" id="work_phone_ext" mask="000" placeholder="(___)" type="text" value="">
+                      </div>
+                    </div>
+                  </div>
+                  <div class="form-group col-sm-6">
+                    <label>Office Hours</label>
+                    <span *ngIf="this.form.is_print_support_contact.value" class="fieldRequired">*</span>
+                    <div class="form-row">
+                      <div class="form-group col">
+                        <input (focusout)="validateHours('office_start_hours')" placeholder="HH" mask="00" type="text" class="form-control" formControlName="office_start_hours" [ngClass]="{'is-invalid' : formSubmitted && this.form.office_start_hours.status=='INVALID'}">
+                        <div class="invalid-feedback"> Hours are required </div>
+                      </div>
+                      <div class="form-group col">
+                        <input type="text" (focusout)="validateMinutes('office_start_minutes')" placeholder="MM" mask="00" class="form-control" formControlName="office_start_minutes" [ngClass]="{'is-invalid' : formSubmitted && this.form.office_start_minutes.status=='INVALID'}">
+                        <div class="invalid-feedback"> Minutes are required </div>
+                      </div>
+                      <div class="form-group col">
+                        <ng-select formControlName="office_start_meridiem" [clearable]="false" [searchable]="false">
+                          <ng-option value="AM">AM</ng-option>
+                          <ng-option value="PM">PM</ng-option>
+                        </ng-select>
+                      </div>
+                      <div class="form-group col text-center">
+                        <label class="mt10">to</label>
+                      </div>
+                      <div class="form-group col">
+                        <input placeholder="HH" (focusout)="validateHours('office_end_hours')" mask="00" type="text" class="form-control" formControlName="office_end_hours" [ngClass]="{'is-invalid' : formSubmitted && this.form.office_end_hours.status=='INVALID'}">
+                        <div class="invalid-feedback"> Hours are required </div>
+                      </div>
+                      <div class="form-group col">
+                        <input type="text" (focusout)="validateMinutes('office_end_minutes')" placeholder="MM" mask="00" class="form-control" formControlName="office_end_minutes" [ngClass]="{'is-invalid' : formSubmitted && this.form.office_end_minutes.status=='INVALID'}">
+                        <div class="invalid-feedback"> Minutes are required </div>
+                      </div>
+                      <div class="form-group col">
+                        <ng-select formControlName="office_end_meridiem" [clearable]="false" [searchable]="false">
+                          <ng-option value="AM">AM</ng-option>
+                          <ng-option value="PM">PM</ng-option>
+                        </ng-select>
+                      </div>
+                      
+                    </div>
+                  </div>
+                  <div class="form-group col-sm-3">
+                    <div class="form-group col">
+                      <label>Email</label>
+                      <input type="text" autocomplete="statement_eml12" name="statement_eml12"  class="form-control" formControlName="support_contact_email" placeholder="Type Here.." [ngClass]="{'is-invalid' : formSubmitted && this.form.support_contact_email.status=='INVALID'}">
+                      <div class="invalid-feedback"> Valid Email is required </div>
+                    </div>
+        
+                  </div>
+              </div>
+          </div>
+
+          <div>
+            <div class="row">
+                  <div class="col-md-6">
+                    <div class="radio-list-wrap">
+                      <div class="sub-heading"><i class="ic_grain"></i> Statement Header</div>
+                      <div class="settings-list  ml-20">
+                        <div class="form-group" style="width: 204px;">
+                          <label class="form-radio">Practice name and address
+                            <input type="radio" (change)="changeStatementHeader($event)"  name="header_address_type" formControlName="header_address_type" id="practice" value="practice">
+                            <span for="practice" class="checkmark"></span> 
+                          </label>
+                        </div>
+                        <div class="form-group" style="width: 332px;">
+                          <label class="form-radio">Patient Demographic Location name and address
+                            <input type="radio" (change)="changeStatementHeader($event)" name="header_address_type" formControlName="header_address_type" id="location" value="location">
+                            <span class="checkmark"></span> </label>
+                        </div>
+                        <div class="form-group" style="width: 136px;">
+                          <label class="form-radio">Custom address
+                            <input type="radio" (change)="changeStatementHeader($event)" name="header_address_type" formControlName="header_address_type" id="custom" value="custom">
+                            <span class="checkmark"></span> </label>
+                        </div>
+                        <div class="form-group ml-25" *ngIf="this.form.header_address_type.value=='custom'">
+                          <div class="form-group">
+                            <label>Name</label>
+                            <span class="fieldRequired">*</span>
+                            <input placeholder="Type Here.." autocomplete="payable_name0" name="payable_name0" formControlName="header_custom_name" type="text" class="form-control" [ngClass]="{'is-invalid' : formSubmitted && this.form.header_custom_name.status=='INVALID'}">
+                            <div class="invalid-feedback">
+                              Header Custom Name is required
+                            </div>
+                          </div>
+                          
+                          
+                          <div class="form-row">
+                            <div class="form-group col-sm-6">
+                              <label>Address 1</label>
+                              <span class="fieldRequired">*</span>
+                              <input placeholder="Type Here.." autocomplete="statement_adr0" name="statement_adr0" formControlName="header_custom_address1" type="text" class="form-control" [ngClass]="{'is-invalid' : formSubmitted && this.form.header_custom_address1.status=='INVALID'}">
+                              <div class="invalid-feedback">
+                                Address 1 is required
+                              </div>
+                            </div>
+                            <div class="form-group col-sm-6">
+                              <label>Address 2</label>
+                              <input placeholder="Type Here.." autocomplete="statement_adr1" name="statement_adr1" formControlName="header_custom_address2" type="text" class="form-control" [ngClass]="{'is-invalid' : formSubmitted && this.form.header_custom_address2.status=='INVALID'}">
+                              <div class="invalid-feedback">
+                                Address 2 is required
+                              </div>
+                            </div>
+                          </div>
+                          <app-zip [form]="statementSettingForm" [zip]="'header_custom_zip'" [state]="'header_custom_state'" [city]="'header_custom_city'" [formSubmitted]="formSubmitted" [cssClass]="'col-md-4'"></app-zip>
+                          <!-- <textarea  rows="5" class="form-control" formControlName="header_custom_address" [ngClass]="{'is-invalid' : formSubmitted && this.form.header_custom_address.status=='INVALID'}"></textarea>
+                          <div class="invalid-feedback"> Header Custom Address is required </div> -->
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="radio-list-wrap">
+                      <div class="sub-heading"><i class="ic_grain"></i> Checks Payable to</div>
+                      <div class="settings-list  ml-20">
+                        <div class="form-group" style="width: 204px;">
+                          <label class="form-radio">Practice name and address
+                            <input type="radio" (change)="changePayableHeader($event)" checked="checked" name="payable_address_type" formControlName="payable_address_type" id="payable_address_type" value="practice">
+                            <span class="checkmark"></span> </label>
+                        </div>
+                        <div class="form-group" style="width: 332px;">
+                          <label class="form-radio">Patient Demographic Location name and address
+                            <input type="radio" (change)="changePayableHeader($event)" name="payable_address_type" formControlName="payable_address_type" id="payable_address_type" value="location">
+                            <span class="checkmark"></span> </label>
+                        </div>
+                        <div class="form-group" style="width: 136px;">
+                          <label class="form-radio">Custom address
+                            <input type="radio" (change)="changePayableHeader($event)" name="payable_address_type" formControlName="payable_address_type" id="payable_address_type" value="custom">
+                            <span class="checkmark"></span> </label>
+                        </div>
+                        <div class="form-group  ml-25" *ngIf="this.form.payable_address_type.value=='custom'">
+                          <div class="form-group">
+                            <label>Name</label>
+                            <span class="fieldRequired">*</span>
+                            <input placeholder="Type Here.." autocomplete="payable_name1" name="payable_name1" formControlName="payable_custom_name" type="text" class="form-control" [ngClass]="{'is-invalid' : formSubmitted && this.form.payable_custom_name.status=='INVALID'}" >
+                            <div class="invalid-feedback">
+                              Payable Custom Name is required
+                            </div>
+                          </div>
+                          <div class="form-row">
+                              <div class="form-group col-sm-6">
+                                <label>Address 1</label>
+                                <span class="fieldRequired">*</span>
+                                <input placeholder="Type Here.." autocomplete="custom_adr3" name="custom_adr3" formControlName="payable_custom_address1" type="text" class="form-control" [ngClass]="{'is-invalid' : formSubmitted && this.form.payable_custom_address1.status=='INVALID'}">
+                                <div class="invalid-feedback">
+                                  Address 1 is required
+                                </div>
+                              </div>
+                              <div class="form-group col-sm-6">
+                                <label>Address 2</label>
+                                <input placeholder="Type Here.." autocomplete="custom_adr4" name="custom_adr4" formControlName="payable_custom_address2" type="text" class="form-control" [ngClass]="{'is-invalid' : formSubmitted && this.form.payable_custom_address2.status=='INVALID'}">
+                              </div>
+                            </div>
+                            <app-zip [form]="statementSettingForm" [zip]="'payable_custom_zip'" [state]="'payable_custom_state'" [city]="'payable_custom_city'" [formSubmitted]="formSubmitted" [cssClass]="'col-md-4'"></app-zip>
+                          <!-- <textarea formControlName="payable_custom_address" rows="5" class="form-control" [ngClass]="{'is-invalid' : formSubmitted && this.form.payable_custom_address.status=='INVALID'}"></textarea>
+                          <div class="invalid-feedback"> Payable Custom Address is required </div> -->
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+            </div>
+                <div class="sub-heading"><i class="ic_grain"></i> Dunning Message</div>
+                <div class="form-group col-sm-6">
+                  <textarea maxlength="320" formControlName="dunning_message" class="form-control" rows="5"></textarea>
+                </div>
+          </div>
+          <div>
+            <div class="sub-heading"> <i class="ic_grain"></i> Provider Statement Invoices 
+            </div>
+              <div class="form-row">
+                  <div class="form-group col-md-3 mb-3">
+                      <label>Rate per Page</label>
+                      <input  formControlName="rate_per_page" type="text" mask="0*.00" [dropSpecialCharacters]="false" specialCharacters="['.']" placeholder="Rate per Page" id="rate_per_page" class="form-control"> 
+                  </div>
+                  <div class="col-md-1">
+                    <div class="form-check mt33">
+                      <input formControlName="is_rate_apply" (change)="isRateApply($event.target.checked)" class="form-check-input" id="is_rate_apply" type="checkbox" >
+                      <span class="checkmark"></span>
+                    </div>
+                  </div>
+              </div>
+          </div>
+
+          <div>
+            <div class="sub-heading"><i class="ic_grain"></i> {{practice_id == '165'?'Fonts & Colors' : 'Colors'}}</div>
+            <div class="form-row">
+              <ng-container *ngIf="practice_id == '165'">
+                <div class="form-group">
+                  <label class="form-radio mt10">Header Font Size:</label>
+                </div>
+                <div class="form-group col-md-1 mb-3 ml-20">
+                  <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && statementSettingForm.controls['header_font_size'].status=='INVALID' }">
+                    <ng-select [clearable]="false"  class="custom" placeholder="Choose.." [searchable]="false" formControlName="header_font_size" [ngClass]="{ 'is-invalid': formSubmitted && statementSettingForm.controls['header_font_size'].status=='INVALID' }">
+                        <ng-option value="12">12</ng-option>
+                        <ng-option value="13">13</ng-option>
+                        <ng-option value="14">14</ng-option>
+                        <ng-option value="15">15</ng-option>
+                        <ng-option value="16">16</ng-option>
+                        <ng-option value="17">17</ng-option>
+                        <ng-option value="18">18</ng-option>
+                        <ng-option value="19">19</ng-option>
+                        <ng-option value="20">20</ng-option>
+                        <ng-option value="21">21</ng-option>
+                        <ng-option value="22">22</ng-option>
+                        <ng-option value="23">23</ng-option>
+                        <ng-option value="24">24</ng-option>
+                        <ng-option value="25">25</ng-option>
+                        <ng-option value="26">26</ng-option>
+                        <ng-option value="27">27</ng-option>
+                        <ng-option value="28">28</ng-option>
+                        <ng-option value="29">29</ng-option>
+                        <ng-option value="30">30</ng-option>
+                      </ng-select> 
+                      <div class="invalid-feedback">
+                        Header font is required
+                      </div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-radio mt10">Table Font Size:</label>
+                </div>
+                <div class="form-group col-md-1 mb-3 ml-20">
+                  <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && statementSettingForm.controls['font_size'].status=='INVALID' }">
+                    <ng-select [clearable]="false"  class="custom" placeholder="Choose.." [searchable]="false" formControlName="font_size" [ngClass]="{ 'is-invalid': formSubmitted && statementSettingForm.controls['font_size'].status=='INVALID' }">
+                        <ng-option value="12">12</ng-option>
+                        <ng-option value="13">13</ng-option>
+                        <ng-option value="14">14</ng-option>
+                        <ng-option value="15">15</ng-option>
+                        <ng-option value="16">16</ng-option>
+                        <ng-option value="17">17</ng-option>
+                        <ng-option value="18">18</ng-option>
+                        <ng-option value="19">19</ng-option>
+                        <ng-option value="20">20</ng-option>
+                        <ng-option value="21">21</ng-option>
+                        <ng-option value="22">22</ng-option>
+                        <ng-option value="23">23</ng-option>
+                        <ng-option value="24">24</ng-option>
+                        <ng-option value="25">25</ng-option>
+                        <ng-option value="26">26</ng-option>
+                        <ng-option value="27">27</ng-option>
+                        <ng-option value="28">28</ng-option>
+                        <ng-option value="29">29</ng-option>
+                        <ng-option value="30">30</ng-option>
+                      </ng-select> 
+                      <div class="invalid-feedback">
+                        Table is required
+                      </div>
+                  </div>
+                </div>
+              </ng-container>
+              <div class="form-group">
+                <label class="form-radio mt10">Header Background Color:</label>
+              </div>
+              <div class="form-group ml-20">
+                <input [(colorPicker)]="color" [style.background]="color"/>
+              </div>
+
+              <div class="form-group">
+                <label class="form-radio mt10">Header Font Color:</label>
+              </div>
+              <div class="form-group ml-20">
+                <input [(colorPicker)]="header_font_color" [style.background]="header_font_color"/>
+              </div>
+            </div>
+          </div>
+
+          <div class="text-right mt-20 mb-20" *ngIf="showSaveButton">
+              <button class="btn-normal btn-primary" type="submit" >Save</button>
+          </div>
+      </form>
+  </div>
+
+</div>
+
+
+  
+  

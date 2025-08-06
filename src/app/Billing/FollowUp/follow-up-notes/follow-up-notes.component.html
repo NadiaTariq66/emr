@@ -1,0 +1,157 @@
+<div class="follow-up-notes-wrap">
+  <div class="type-notes">
+    <div class="row">
+      <div *ngIf="!isEsuperbillLevel" [ngClass]="{'col-4' : (current_practice == '204' || current_practice == '449' || current_practice == '686'), 'col-3' : (current_practice != '204' && current_practice != '449' && current_practice != '686')}">
+        <label *ngIf="current_practice == '204' || current_practice == '449' || current_practice == '686'" for="note_type">Status</label>
+          <ng-select  [disabled]="IsNoteTypeDisable" (change)="changeNoteType($event)" [clearable]="false" placement="top" ngbTooltip="Notes Type" class="custom" placeholder="Choose.." 
+                [searchable]="true" [(ngModel)]="note_type">
+            <ng-option value="">Choose..</ng-option>
+            <ng-option [value]="item.option_id" *ngFor="let item of FollowUpTypes">{{item.title}}</ng-option>
+          </ng-select> 
+      </div>
+      <div *ngIf="isEsuperbillLevel" [ngClass]="{'col-4' : (current_practice == '204' || current_practice == '449' || current_practice == '686'), 'col-3' : (current_practice != '204' && current_practice != '449'  && current_practice != '686')}">
+        <label *ngIf="current_practice == '204' || current_practice == '449' || current_practice == '686'" for="note_type">Status</label>
+          <ng-select  [disabled]="IsNoteTypeDisable" (change)="changeNoteType($event)" [clearable]="false" placement="top" ngbTooltip="Notes Type" class="custom" placeholder="Choose.." 
+                [searchable]="true" [(ngModel)]="note_type">
+            <ng-option value="">Choose..</ng-option>
+            <ng-option [value]="item.id" *ngFor="let item of FollowUpTypes">{{item.title}}</ng-option>
+          </ng-select> 
+      </div>
+      <div *ngIf="current_practice == '204' || current_practice == '449' || current_practice == '686'" class="col-4">
+        <label for="note_action">Action</label>
+          <ng-select [clearable]="false" placement="top" class="custom" placeholder="Choose.." 
+                [searchable]="false" [(ngModel)]="note_action">
+            <ng-option value="">Choose..</ng-option>
+            <ng-option [value]="item.option_id" *ngFor="let item of filteredFollowUpActions">{{item.title}}</ng-option>
+          </ng-select> 
+      </div>
+
+      <div *ngIf="current_practice == '204' || current_practice == '449' || current_practice == '686'" class="form-group col-4">
+        <label for="next_follow_up_date">Next Follow Up Date</label>
+        <input [(ngModel)]="next_follow_up_date" [minDate]="this.getToday()" (click)="next_followup_date.toggle();" ngbDatepicker #next_followup_date="ngbDatepicker"
+          type="text" class="form-control" id="next_follow_up_date" placeholder="MM/DD/YYYY">
+      </div>
+
+      <div *ngIf="current_practice != '204' && current_practice != '449' && current_practice != '686'" class="col-7 notes-field">  
+    <textarea #followNote maxlength="1000"  class="form-control" [(ngModel)]="Notes" placeholder="type your notes..." (input)="onChange()" ></textarea>
+      </div>
+      <div *ngIf="current_practice != '204' && current_practice != '449' && current_practice != '686'" class="col-2 text-right"><button class="btn btn-primary" [attr.disabled]="Notes && note_type ? null : ''" (click)="SaveNotes()" type="button" >Save</button></div>
+    </div>
+    <div  *ngIf="current_practice == '204' || current_practice == '449' || current_practice == '686'" class="row">
+      <div class="col-9 notes-field">
+        <textarea #followNote maxlength="1000" class="form-control" [(ngModel)]="Notes" placeholder="type your notes..."
+          (input)="onChange()"></textarea>
+      </div>
+      <div class="col-3 text-right"><button class="btn btn-primary" [attr.disabled]="Notes && note_type ? null : ''"
+          (click)="SaveNotes()" type="button">Save</button></div>
+    </div>
+  </div>
+  <div class="follow-up-notes-list"  style="position: relative; max-height: 400px;margin-top: 10px;" [perfectScrollbar]="scrollConfig">
+    
+    <ng-container *ngFor="let note of FollowUpNotes; let i = index;">
+        <div class="follow-up-notes">
+            <div class="media">
+              <div class="media-body">
+                <div class="row cursor" (click)="loadDetailNote(noteDetailModal,note.id)">
+                  <div [ngClass]="{'col-md-4' : (current_practice == '204' || current_practice == '449' || current_practice == '686'), 'col-md-6' : (current_practice != '204' && current_practice != '449' && current_practice != '686')}">
+                    <h5 class="mt-0">{{ note.created_by_name  }}</h5>
+                  </div>
+                  <div class="col-md-3" *ngIf="current_practice == '204' || current_practice == '449' || current_practice == '686'">
+                    <h5 class="mt-0">{{ note.follow_up_note_action }}</h5>
+                  </div>
+                  <div class="col-md-2" *ngIf="current_practice == '204' || current_practice == '449' || current_practice == '686'">
+                    <h5 class="mt-0"><small>{{ note.next_follow_up_date | _Date:'MM/dd/yyyy'}}</small></h5>
+                  </div>
+                  <div [ngClass]="{'col-md-3' : (current_practice == '204' || current_practice == '449' || current_practice == '686'), 'col-md-6' : (current_practice != '204' && current_practice != '449' && current_practice != '686')}">
+                    <h5 class="mt-0">
+                      <small>{{ note.created | _Date:'MM/dd/yyyy hh:mm:ss' }}</small>
+                    </h5>
+                  </div>
+                </div>
+                <div class="row">
+                  <div class="col-md-6">
+                    {{ note.notes }}
+                    <a *ngIf="note.isMore" class="custom-link" (click)="loadDetailNote(noteDetailModal,note.id)">more...</a>
+                  </div>
+                  <div class="col-md-6">
+                    <h5 class="mt-0">
+                      <small>{{note.note_type}}</small>
+                      <!-- <a *ngIf="isEsuperbillLevel" style="margin-left: 10px;"><i (click)="deleteTemplate(note.id,deleteTemplatePopupRef)" placement="top" ngbTooltip="Remove" class="action-remove note_remove"></i></a> -->
+                    </h5>
+                  </div>
+                </div>
+              </div>
+            </div>
+        
+
+          </div>
+    </ng-container>
+
+    <div *ngIf="FollowUpNotes.length == 0" class="follow-up-notes noborder">
+        <div class="media">
+          <div class="media-body center">
+             No record found.
+          </div>
+        </div>
+      </div>
+
+  </div>
+</div>
+
+
+
+<ng-template #noteDetailModal let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Note Detail</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <div class="follow-up-notes-detail">
+      <div class="follow-up-notes noborder">
+        <div class="media">
+          <div class="media-body">
+              <div class="row">
+                <div [ngClass]="{'col-md-4' : (current_practice == '204' || current_practice == '449' || current_practice == '686'), 'col-md-6' : (current_practice != '204' && current_practice != '449' && current_practice != '686')}">
+                  <h5 class="mt-0">{{ SelectedNote.created_by_name }}</h5>
+                </div>
+                <div class="col-md-3" *ngIf="current_practice == '204' || current_practice == '449' || current_practice == '686'">
+                  <h5 class="mt-0">{{ SelectedNote.follow_up_note_action }}</h5>
+                </div>
+                <div class="col-md-2" *ngIf="current_practice == '204' || current_practice == '449' || current_practice == '686'">
+                  <h5 class="mt-0"><small>{{ SelectedNote.next_follow_up_date | _Date:'MM/dd/yyyy'}}</small></h5>
+                </div>
+                <div [ngClass]="{'col-md-3' : (current_practice == '204' || current_practice == '449' || current_practice == '686'), 'col-md-6' : (current_practice != '204' && current_practice != '449' && current_practice != '686')}">
+                  <h5 class="mt-0">
+                    <small>{{ SelectedNote.created | _Date:'MM/dd/yyyy hh:mm:ss' }}</small>
+                  </h5>
+                </div>
+              </div>
+              {{ SelectedNote.fullnotes }}
+          </div>
+        </div>
+      </div>
+    </div>
+
+
+  </div>
+  <div class="modal-footer">
+    <!-- <button type="button" class="btn btn-outline-dark" (click)="c('Save click')">Save</button> -->
+  </div>
+</ng-template>
+<ng-template #deleteTemplatePopupRef let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">Remove Note</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="sm-modal-body">
+    <span>Are you sure you want to remove the selected Note?</span>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+    <button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+  </div>
+</ng-template>

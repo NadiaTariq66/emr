@@ -1,0 +1,239 @@
+/*******************************
+ Payment Integration Form CSS
+*******************************/
+.payment-method-choices{
+    width: 100%;
+    padding-bottom: 1em;
+}
+.payment-method-choices > .payment-method-choice{
+    width: 100%;
+    height: 4em;
+}
+.ui-field{
+    display: flex;
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+    animation: fade-in 0.3s ease-in-out both;
+    flex-basis: 100%;
+    align-content: start;
+}
+.payment-method-choices > .payment-method-choice > .ui-radio-label{
+    height: 100%;
+    display: flex;
+    align-items: center;
+}
+.ui-radio-label {
+    border: 1px solid #d9d9d9;
+    color: #4a6584;
+    background: #f4f5f8;
+    padding: 1ch;
+    border-radius: 3px;
+}
+.ui-radio-label:last-child{
+    margin-right: 0;
+}
+.-full.ui-radio-label{
+    width: 100%;
+}
+.ui-radio-label input[type='radio'] {
+    margin: 3px 0.5ex;
+}
+.ui-radio-label input:checked ~ .checkmark {
+    background-color: #00c27d;
+  }
+.payment-method-choices > .payment-method-choice > .ui-radio-label > .bank-icon, 
+.payment-method-choices > .payment-method-choice > .ui-radio-label .ui-image {
+    overflow: hidden;
+    margin-left: auto;
+    font-size: 2.5em;
+    padding: 4px;
+}
+div#fattjs-number{
+    height: 35px;
+}
+div#fattjs-cvv{
+    height: 45px;
+}
+
+
+
+.viewAttachmentModal embed{
+    width: 100%;
+    min-height: 400px !important;
+
+}
+.viewAttachmentModal iframe{
+    width: 100%;
+    min-height: 400px !important;
+
+}
+.viewAttachmentModal *{
+    max-width: 100%;
+    max-height: 100%;
+}
+.add_icon {
+    margin-top: -16px;
+}
+
+.swipe-popup-body{
+    text-align: center;
+}
+.swipe-popup-body img{
+    height: 295px;
+    margin: auto;
+    display: block;
+}
+.swipe-popup-footer{
+    text-align: center;
+}
+.swipe-amount{
+    text-align: center;
+    font-size: 50px;
+    color: #15C17F;
+}
+.center-align{
+    text-align: center;
+}
+
+/*************************************************************************************************************/
+
+/*************************************************************************************************************
+                                            Patient List CSS
+*************************************************************************************************************/
+
+.list-view{
+	float: left;
+    margin-right: 10px;
+    margin-top: 9px;
+    margin-left: 10px;
+    cursor: pointer;
+}
+
+.grid-view{float: left;margin-top:7px ;cursor: pointer;}
+.grid-view i{
+	background: url(../../../../../../assets/images/grid-gray.svg) no-repeat scroll 0 0 transparent;
+	width: 20px;
+    height: 21px;
+    display: block;
+    background-size: 100%;}
+.grid-view:hover i, .grid-view.active i{background-image: url(../../../../../../assets/images/grid-green.svg) !important;}
+/* .patient-list{} */
+
+.grid-view
+.patient-list > ul:before, .patient-list > ul:after, .patient-list-body a:before, .patient-list-body a:after ,.patient-list-body div:nth-child(5) ul:before, .patient-list-body div:nth-child(5) ul:after, .patient-list-body div:nth-child(6) ul:before, .patient-list-body div:nth-child(6) ul:after{
+    display: table;
+    content: " ";
+}
+
+.patient-list > ul li:nth-child(1), .patient-list-body a div:nth-child(1) {width: 6%;}
+.patient-list > ul li:nth-child(2), .patient-list-body a div:nth-child(2){width: 21%;}
+.patient-list > ul li:nth-child(3), .patient-list-body a div:nth-child(3){width: 16%;}
+.patient-list > ul li:nth-child(4), .patient-list-body a div:nth-child(4){width: 15%;}
+.patient-list > ul li:nth-child(5), .patient-list-body a div:nth-child(5){width: 20%;}
+.patient-list > ul li:nth-child(6), .patient-list-body a div:nth-child(6){width: 12%;}
+.patient-list > ul li:nth-child(7), .patient-list-body a div:nth-child(7){width: 10%;}
+
+.patient-list-body div img {
+    width: 50px !important;
+    height: 50px !important;
+    border-radius: 50%;
+    margin-right: 10px;
+    display: inline-block;
+}
+.patient-list-body label{
+	font-size: 14px;
+	color: #434343;
+	font-weight: 500;
+}
+.contacts-col span {
+    display: inline-block;
+}
+.phone-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+.phone-number {
+    min-width: 125px;
+    display: inline-block;
+}
+.patient-grid-list > ul{display: none;}
+.patient-grid-list .patient-list-body{
+	float: left;
+    border-radius: 8px;
+    box-shadow: 0 0 20px 0 rgba(0, 0, 0, 0.1);
+    background-color: #ffffff;
+    border: solid 1px #d5d5d5;
+    margin-left: 5px;
+    margin-right: 5px;
+    width: 20%;
+    margin-bottom: 10px; 
+}
+.patient-grid-list .patient-list-body a{
+    text-align: center;
+    padding: 10px;
+    border-radius: 7px;
+    display: inline-block;
+}
+.patient-grid-list .patient-list-body a div {
+    display: block;
+    width: 100%;
+    padding-bottom: 0;
+    padding-top: 0px;
+}
+.patient-grid-list .patient-list-body a div:nth-child(1){ display: none;}
+.patient-grid-list .patient-list-body a div:nth-child(2){
+    width: 100%;
+    text-align: center;
+}
+.patient-grid-list .patient-list-body a div label {
+    width: 100%;
+    margin-top: 15px; 
+}
+.patient-grid-list .list-body a > div:last-child{
+    padding: 0;
+}
+.patient-grid-list .dropdown-menu li a{ 
+    text-align: left;
+    border-radius: 0;
+}
+.patient-search{position: relative} 
+
+.patient-list-icons {
+    float: right;
+    margin-top: 9px;
+    margin-right: 5px;
+    width: 80px;
+}
+.fw-600{font-weight: 600;}
+
+/**************************************************************************************************/
+
+.total-amount-label, .total-due-amount-value {
+    font-size: 16px;
+    font-weight: 600;
+    padding: 16px 12px;
+}
+.total-amount-label {
+    /* background-color: #ccc; */
+    background: linear-gradient(45deg, #15C17F 0%,#1FB5CE 100%);
+    min-width: 105px;
+}
+.total-due-amount-value {
+    /* background-color: #feff85; */
+    background: linear-gradient(45deg, #feff85 0%,#f4ff49 100%);
+    min-width: 85px;
+    padding-left: 35px;
+    padding-right: 35px;
+}
+.mt-30{
+    margin-top: 30px;
+}
+.stmt-blnce{
+    margin-bottom: 0px !important;
+}
+.provider-payment-amt-field{
+    position: relative;
+    top: 27px;
+}

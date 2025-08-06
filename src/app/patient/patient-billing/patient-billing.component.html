@@ -1,0 +1,25 @@
+<div class="sub-tabs-content mb-20">
+
+  <ul class="sub-tabs">
+  <!-- <li>
+    <a [ngClass]="{'active': (this.router.url.indexOf('/patient/')>-1 && this.router.url.indexOf('uncharged-appointment') >-1) || this.router.url == '/patient/'+pid+'/billing'}" [routerLink]="['/patient',pid,'billing','uncharged-appointments']">Uncharged Appointments</a>
+  </li> -->
+  <li>
+    <a [ngClass]="{'active': (this.router.url.indexOf('/patient/')>-1 && this.router.url.indexOf('esuperbill') >-1) || this.router.url == '/patient/'+pid+'/billing'}" [routerLink]="['/patient',pid,'billing','esuperbills']">eSuperBills</a>
+  </li>
+  <li>
+    <a [ngClass]="{'active': (this.router.url.indexOf('/patient/')>-1 && this.router.url.indexOf('charge') >-1  && this.router.url.indexOf('patient-payment') < 0 && this.router.url.indexOf('uncharged-appointment') < 0 )}" [routerLink]="['/patient',pid,'billing','charges']">Charges</a>
+  </li>
+  <li>
+    <a [ngClass]="{'active': checkPaymentURL()}" [routerLink]="['/patient',pid,'billing','payments']">Payments</a>
+  </li>
+  <li>
+      <a [ngClass]="{'active': this.router.url.indexOf('/patient/')>-1 && this.router.url.indexOf('statements') > -1 }" [routerLink]="['/patient',pid,'billing','statements']">Statements</a>
+  </li>
+  <li>
+    <a [ngClass]="{'active': this.router.url.indexOf('/patient/')>-1 && this.router.url.indexOf('online-payment-logs') > -1 }" [routerLink]="['/patient',pid,'billing','online-payment-logs']">Online Payment Logs</a>
+  </li>
+  <div class="clearfix"></div>
+</ul>
+  <router-outlet></router-outlet>
+</div>

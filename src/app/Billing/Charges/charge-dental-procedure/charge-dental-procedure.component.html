@@ -1,0 +1,666 @@
+<form [formGroup]="chargeForm" >
+
+  <table class="pms-table dental-procedure-table"  formArrayName="ChargeProcedure">
+    <thead>
+      <tr>
+        <td>Category <span class="required">*</span></td>
+        <td>Procedure <span class="required">*</span></td>
+        <td>Modifier</td>
+        <td>Tooth <span class="required">*</span></td>
+        <td>Surface <span class="required">*</span></td>
+        <td>ICD Pointer <span class="required">*</span></td>
+        <td>DOS <span class="required">*</span></td>
+        <td>Oral Cavity <span class="required">*</span></td>
+        <td>Units <span class="required">*</span></td>
+        <td>Charge/unit <span class="required">*</span></td>
+        <td colspan="2">Total Charge</td>
+        <!-- <td></td> -->
+      </tr>
+    </thead>
+    <tbody [formGroupName] = "i"  *ngFor="let cpt of chargeForm.controls.ChargeProcedure['controls']; let i = index;" class="procedures-charge-list-wrap">
+      <tr class="entry-row">
+        <td>
+            <div class="row">
+                <div class="col-sm-1">
+                    <a  class="collapse-link" [ngClass]="{'ic-sm-plus':(cptCollapsible[i]==false||!cptCollapsible[i]),'ic-sm-minus':cptCollapsible[i]==true}"  (click)="cptCollapsible[i] = !cptCollapsible[i]"></a>
+                </div>
+              <div class="col category-col">
+                  <div class="form-group">
+                      <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': (formSubmitted || rowSubmitted[i]) && cpt.get('dental_category_id')?.status=='INVALID' }">
+                          <ng-select class="custom" [clearable]="false" placeholder="Choose.." [searchable]="false" formControlName="dental_category_id" (change)="changeCategory($event,i)">
+                              <ng-option [value]="category.category_code_id" *ngFor="let category of dentalCategoryList">{{category.description}}</ng-option>
+                          </ng-select>
+                          <div class="invalid-feedback">
+                            <span *ngIf="cpt.get('dental_category_id')?.hasError('required')" > Category is required. </span>
+                          </div>
+                      </div>
+                   </div>
+              </div>
+          </div>
+        </td>
+        <td>
+          <div class="row">
+            <div class="col procedureSearchCol">
+              <div id ="procedure_name"  class="providerSearchInput  typeAhead-Scroll custom-typeAhead-Scroll">
+                    <!-- ---------------------------------------------------------
+                     The following are not mandatry options these are used here 
+                     to fulfill the condition.
+   
+                     'arrayName' , 'groupName', 'formType' 
+                   
+                   --------------------------------------------------------------->
+                
+                   <app-dental-procedure-search 
+                        (procedureSelected)="procedureSelected($event)"
+                        [arrayName]="'ChargeProcedure'" 
+                        [controlID]="'cpt_code'"
+                        [groupName] = "i"
+                        [formType]="'array'" 
+                        [isPopup]="true"
+                        [categoryId]="cpt.get('dental_category_id').value" 
+                        [formSubmitted]="formSubmitted"   
+                        [rowSubmitted]="rowSubmitted"   
+                        [parentForm]="chargeForm" 
+                        [controlName]="'procedure_name'"  
+                        >
+                    </app-dental-procedure-search>
+
+                   </div>
+  
+            </div>
+  
+          </div>
+  
+  
+      
+        
+        </td>
+        <td>
+          <div class="form-group modifiers-select">
+              <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': (formSubmitted || rowSubmitted[i]) && cpt.get('modifiers').status=='INVALID' }">
+                  <ng-select
+                  [maxSelectedItems]="4" 
+                  [items]="modifierList"
+                  [closeOnSelect]="false" 
+                  [multiple]="true"  
+                  class="custom" 
+                  placeholder="Choose.." 
+                  [searchable]="true"
+                  bindLabel="id"
+                  bindValue="id"
+                  [searchFn]="customSearchFn"
+                  formControlName="modifiers"
+                  [clearSearchOnAdd]="true"
+                  [ngClass]="{ 'is-invalid': (formSubmitted || rowSubmitted[i]) && cpt.get('modifiers').status=='INVALID' }"
+                  (change)="cptChargeChangeDetection({index : i,chargeProcedure : cpt},false,true)"
+                  >
+                  <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                      <!-- <input id="default_modifier-{{index}}" type="checkbox" [(ngModel)]="item$.selected" [ngModelOptions]="{ standalone : true }"/>  -->
+                      {{item.name}}
+                  </ng-template>
+  
+                </ng-select>
+                  <div class="invalid-feedback">
+                    <span *ngIf="cpt.get('modifiers').hasError('required')" > Default Modifier is required. </span>
+                    <span *ngIf="cpt.get('modifiers').hasError('pattern')"> {{ cpt.get('modifiers')?.custom_message }}</span>
+                  </div>
+              </div>
+           </div>
+        </td>
+        <td>
+         <div class="select-tooth">
+          <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': (formSubmitted || rowSubmitted[i]) && cpt.get('tooth_number')?.status=='INVALID' }">
+            <ng-select
+              [items]="cpt.get('tooth_array').value"
+              [closeOnSelect]="true"
+              [clearable]="false" 
+              [multiple]="false"  
+              class="custom mr-2" 
+              [searchable]="false"
+              bindValue="option_id"
+              bindLabel="title"
+              [searchFn]="customSearchFn"
+              [compareWith]="compareWithFn"
+              formControlName="tooth_number"
+              [ngClass]="{ 'is-invalid': (formSubmitted || rowSubmitted[i]) && cpt.get('tooth_number').status=='INVALID' }">
+              <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                <span
+                [ngClass]="{ 'selected_tooth': item['is_selected'] == true }"
+                >{{item.title}}</span> 
+              </ng-template>
+          </ng-select>
+
+            <!-- <ng-select class="custom" [clearable]="false"  
+                [searchable]="false" formControlName="tooth_number">
+                <ng-option 
+                [ngClass]="{ 'selected_tooth': tooth['is_selected'] == true }"
+                [value]="tooth.option_id"
+                *ngFor="let tooth of ToothList">{{tooth.title}}</ng-option>
+              </ng-select> -->
+            <div class="invalid-feedback">
+              <span *ngIf="cpt.get('tooth_number')?.hasError('required')" > Tooth is required. </span>
+            </div>
+        </div>
+
+         </div>
+         
+        
+        </td>
+        <td>
+          <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': (formSubmitted || rowSubmitted[i]) && cpt.get('surface').status=='INVALID' }">
+            <ng-select
+                [items]="cpt.get('surface_array').value"
+                [maxSelectedItems]="5" 
+                [closeOnSelect]="false" 
+                [multiple]="true"  
+                class="custom" 
+                [searchable]="true"
+                bindLabel="title"
+                [searchFn]="customSearchFn"
+                [compareWith]="compareWithFn"
+                formControlName="surface"
+                [ngClass]="{ 'is-invalid': (formSubmitted || rowSubmitted[i]) && cpt.get('surface').status=='INVALID' }">
+                <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                  <span>{{item.title}}</span> 
+                </ng-template>
+
+          </ng-select>
+            <div class="invalid-feedback">
+              Surface's are required.
+            </div>
+          </div>
+
+        </td>
+        <td>
+            <div class="form-group">
+              <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': (formSubmitted || rowSubmitted[i]) && cpt.get('diagnosis_pointer').status=='INVALID' }">
+                  <ng-select
+                      [items]="dxPointerList"
+                      [closeOnSelect]="false" 
+                      [multiple]="true"  
+                      class="custom" 
+                      placeholder="Choose.." 
+                      [searchable]="true"
+                      bindLabel="pointer"
+                      [searchFn]="customSearchFn"
+                      [compareWith]="compareDxPointerWithFn"
+                      formControlName="diagnosis_pointer"
+                      [ngClass]="{ 'is-invalid': (formSubmitted || rowSubmitted[i]) && cpt.get('diagnosis_pointer').status=='INVALID' }"
+                      (change)="onDxPointerChange($event,cpt)"
+                      >
+                      <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                        <span>{{item.pointer}} : {{item.icd10_code}}</span> 
+                      </ng-template>
+      
+                </ng-select>
+                  <div class="invalid-feedback">
+                    <span *ngIf="cpt.get('diagnosis_pointer').hasError('required')" >Dx Pointers are required. </span>
+                    <!-- <span *ngIf="cpt.get('diagnosis_pointer').hasError('minlength')"> {{ cpt.get('diagnosis_pointer')?.custom_message }}</span>
+                    <span *ngIf="cpt.get('diagnosis_pointer').hasError('maxlength')"> {{ cpt.get('diagnosis_pointer')?.custom_message }}</span> -->
+                  </div>
+                </div>
+              </div>
+            </td>
+            <td>
+                <div class="form-row">
+                    <div class="form-group">
+                      <input
+                        formControlName="dos" (click)="dosD.toggle();" 
+                        [minDate]="cptDOSMinDate" [maxDate]="cptDOSMaxDate"
+                        ngbDatepicker 
+                        #dosD="ngbDatepicker" id="docFrom" type="text" 
+                        class="form-control"  placeholder="MM/DD/YYYY" autocomplete="off"
+                        [ngClass]="{'is-invalid':(formSubmitted || rowSubmitted[i]) && (cpt.get('dos').status=='INVALID')}">
+                      <div class="invalid-feedback">
+                        <span *ngIf="cpt.get('dos')?.hasError('required')">DOS is required</span>
+                        <span *ngIf="cpt.get('dos')?.hasError('ngbDate')">Invalid date</span>
+                      </div>
+                    </div>
+                </div>
+            </td>
+            <td>
+                <div class="form-group OralCavityDesignation">
+                  <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': (formSubmitted || rowSubmitted[i]) && cpt.get('oral_cavity').status=='INVALID' }">
+                      <ng-select
+                          [items]="OralCavityDesignationList"
+                          [maxSelectedItems]="5" 
+                          [closeOnSelect]="false" 
+                          [multiple]="true"  
+                          class="custom" 
+                          placeholder="Choose.." 
+                          [searchable]="true"
+                          bindLabel="title"
+                          [searchFn]="customSearchFn"
+                          [compareWith]="compareOralCavityWithFn"
+                          formControlName="oral_cavity"
+                          [ngClass]="{ 'is-invalid': (formSubmitted || rowSubmitted[i]) && cpt.get('oral_cavity').status=='INVALID' }">
+                          <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                            <span>{{item.title}}</span> 
+                          </ng-template>
+                    </ng-select>
+                      <div class="invalid-feedback">
+                        <span *ngIf="cpt.get('oral_cavity')?.hasError('required')">Oral Cavity Designation is required.</span>
+                        <!-- <span *ngIf="cpt.get('oral_cavity')?.hasError('minlength')">Oral Cavity Designation min. length must be 1.</span>
+                        <span *ngIf="cpt.get('oral_cavity')?.hasError('maxlength')">Oral Cavity Designation max. length must be 5.</span> -->
+                      </div>
+                    </div>
+                  </div>
+              </td>
+        <td>
+          <div class="form-group">
+            <input  mask="000"   formControlName="unit" type="text" class="form-control" [ngClass]="{'is-invalid':(formSubmitted || rowSubmitted[i]) && cpt.get('unit').status=='INVALID'  }">
+            <div class="invalid-feedback">
+                <span *ngIf="cpt.get('unit')?.hasError('required')">Unit is required</span>
+                <span *ngIf="cpt.get('unit')?.hasError('pattern')">Unit must be greater than zero</span>
+            </div>
+          </div>
+        </td>
+        <td>
+             <div class="form-row">
+                    <div class="col-sm-8 form-group">
+                      <input placeholder="Type Here.." (keyup)="addNewLine(cpt,$event,i)" formControlName="charge_amount" type="text" [dropSpecialCharacters]="false" specialCharacters="['.']" mask="0*.00" maxlength="10" class="form-control" [ngClass]="{'is-invalid':(formSubmitted || rowSubmitted[i]) && cpt.get('charge_amount').status=='INVALID'  }">
+                      <div class="invalid-feedback">
+                        Charge is required
+                      </div>
+                    </div>
+                    <div class="col-sm-4 form-group pl-0 mt10 text-primary"> <a [ngClass]="{'disable-anchor': IsViewOnly}"  (click)="openFeeSchedulePopup(feeSchedulePopup,i)">FS </a> </div>
+                  </div>
+        </td>
+        <td>
+            <div class="form-group">
+                <input [value]="cpt.get('unit').value * cpt.get('charge_amount').value " type="text" readonly class="form-control">
+            </div>
+        </td>
+        <td>
+          <div class="remove-procedures-row">
+            <div class="pull-left" *ngIf="chargeForm.controls.ChargeProcedure['controls'].length>1">
+              <a *ngIf="!IsViewOnly && i!=0" ngbTooltip="Up"  placement="top" (click)="moveCPT(i,true)"><i class="action-arrow-up"></i></a>
+              <a *ngIf="!IsViewOnly && i!=this.CPTControlsArr.controls.length-1" ngbTooltip="Down"  placement="top" (click)="moveCPT(i,false)"><i class="action-arrow-down"></i></a>
+            </div>
+            <div class="pull-left"><a [hidden]="i==0" *ngIf="!IsViewOnly"  (click)="deleteChargeProcedure(deleteCPTChargePopup,i)"><i class="action-remove"></i></a></div>
+          </div>
+        </td>
+      </tr>
+      <tr class="collapsed-row" *ngIf="(cptCollapsible[i]==true)">
+        <td colspan="12" class="no-padding no-border">
+          <div  class="collapse-body show-body  mt-20" [ngClass]="{'collapsed':cptCollapsible[i]==true,'':cptCollapsible[i]==false}">
+                <div class="form-row">
+                    <div class="form-group col-md-3">
+                      <label>Prosthesis, Crown or Inlay Code</label>
+                      <div class="ng-select-wrap">
+                          <ng-select class="custom" [clearable]="true" placeholder="Choose.."
+                          (change)="changeProsthesis($event,i)"
+                          [searchable]="false" formControlName="placement_status">
+                              <ng-option [value]="placement.option_id" *ngFor="let placement of PlacementStatusList">{{placement.title}}</ng-option>
+                            </ng-select>
+                      </div>
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label>
+                          <span *ngIf="cpt.get('placement_status').value=='R'" >Replacement</span>
+                          <span *ngIf="cpt.get('placement_status').value=='I' || !cpt.get('placement_status').value" >Placement</span>
+                           Date</label>
+                           <span *ngIf="cpt.get('placement_date')?.errors?.required" class="fieldRequired">*</span>
+                        <input (click)="placement_date.toggle();"  formControlName="placement_date" 
+                        [ngClass]="{'is-invalid':(formSubmitted || rowSubmitted[i]) && cpt.get('placement_date').status=='INVALID'  }"
+                        [maxDate]="getToday()"  ngbDatepicker #placement_date="ngbDatepicker" type="text" class="form-control" id="placement_date"  placeholder="MM/DD/YYYY" [ngClass]="{'is-invalid':formSubmitted && cpt.get('placement_date').status=='INVALID'}">
+                        <div class="invalid-feedback">
+                            <span *ngIf="cpt.get('placement_date')?.errors?.ngbDate">Invalid placement date</span>
+                            <span *ngIf="cpt.get('placement_date')?.errors?.required">Placement date is required</span>
+                        </div>
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label>Prior Placement</label>
+                        <span *ngIf="cpt.get('prior_placement')?.errors?.required" class="fieldRequired">*</span>
+                        <div class="ng-select-wrap" [ngClass]="{'is-invalid':(formSubmitted || rowSubmitted[i]) && cpt.get('prior_placement').status=='INVALID'  }" >
+                            <ng-select class="custom" [clearable]="true" placeholder="Choose.."
+                             (change)="changePriorPlacement($event,i)"
+                             [ngClass]="{'is-invalid':(formSubmitted || rowSubmitted[i]) && cpt.get('prior_placement').status=='INVALID'  }"
+                             [searchable]="false" formControlName="prior_placement">
+                                <ng-option [value]="op.option_id" *ngFor="let op of PriorPlacementList">{{op.title}}</ng-option>
+                              </ng-select>
+                              <div class="invalid-feedback">
+                                  <span *ngIf="cpt.get('prior_placement')?.errors?.required">Proir placement is required</span>
+                              </div>
+                        </div>
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label>Proir Placement Date</label>
+                        <span *ngIf="cpt.get('prior_placement_date')?.errors?.required" class="fieldRequired">*</span>
+                        <input (click)="prior_placement_date.toggle();"  formControlName="prior_placement_date"  ngbDatepicker #prior_placement_date="ngbDatepicker" type="text" class="form-control" id="prior_placement_date"  placeholder="MM/DD/YYYY" [ngClass]="{'is-invalid':formSubmitted && cpt.get('prior_placement_date').status=='INVALID'}">
+                        <div class="invalid-feedback">
+                            <span *ngIf="cpt.get('treatment_start_date')?.errors?.ngbDate">Invalid proir placement date</span>
+                            <span *ngIf="cpt.get('prior_placement_date')?.errors?.required">Proir placement date is required</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group col-md-3">
+                        <label>Treatment Start Date</label>
+                        <input (click)="treatment_start_date.toggle();"  formControlName="treatment_start_date" [maxDate]="getToday()"  ngbDatepicker #treatment_start_date="ngbDatepicker" type="text" class="form-control" id="TreatmentStartDate"  placeholder="MM/DD/YYYY" [ngClass]="{'is-invalid':formSubmitted && cpt.get('treatment_start_date').status=='INVALID'}">
+                        <div class="invalid-feedback">
+                            <span *ngIf="cpt.get('treatment_start_date')?.errors?.ngbDate">Invalid start date</span>
+                        </div>
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label>Treatment Completion Date</label>
+                        <input  type="text" (click)="treatment_completion_date.toggle();"  formControlName="treatment_completion_date" [minDate]="cpt.get('treatment_start_date').value ? cpt.get('treatment_start_date').value  : null" ngbDatepicker #treatment_completion_date="ngbDatepicker" class="form-control" id="TreatmentCompleteDate"  placeholder="MM/DD/YYYY" [ngClass]="{'is-invalid':formSubmitted && cpt.get('treatment_completion_date').status=='INVALID'}">
+                        <div class="invalid-feedback">
+                            <span *ngIf="cpt.get('treatment_completion_date')?.errors?.ngbDate">Invalid completion date</span>
+                        </div>
+                    </div>
+                    <div class="form-group col-md-3">
+                      <label for="service_type">Additional Tooth</label>
+                      <div class="ng-select-wrap">
+                          <ng-select
+                            [items]="cpt.get('additional_tooths').value"
+                            [closeOnSelect]="true"
+                            [clearable]="true" 
+                            [multiple]="false"  
+                            class="custom mr-2" 
+                            [searchable]="false"
+                            bindValue="option_id"
+                            bindLabel="title"
+                            [searchFn]="customSearchFn"
+                            [compareWith]="compareWithFn"
+                            (clear)="changeAdditionalTooth(null,i)"
+                            formControlName="additional_tooth_number">
+                            <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                              <span
+                              [ngClass]="{ 'selected_tooth': item['is_selected'] == true }"
+                              >{{item.title}}</span> 
+                            </ng-template>
+                        </ng-select>
+                          <!-- <ng-select class="custom" [clearable]="true" placeholder="Choose.."
+                           (change)="changeAdditionalTooth($event,i)"
+                           [searchable]="false" formControlName="additional_tooth_number">
+                              <ng-option 
+                              [ngClass]="{ 'selected_tooth': tooth['is_selected'] == true }"
+                              [value]="tooth.option_id" 
+                              *ngFor="let tooth of AdditionalToothList">{{tooth.title}}</ng-option>
+                            </ng-select> -->
+                      </div>
+                  </div>
+                  <div class="form-group col-md-3 surface-select">
+                      <label for="service_type">Surface</label>
+                      <span *ngIf="cpt.get('additional_surface_number')?.errors?.required" class="fieldRequired">*</span>
+                      <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': (formSubmitted || rowSubmitted[i]) && cpt.get('additional_surface_number').status=='INVALID' }">
+                          <ng-select
+                              [items]="cpt.get('additional_surfaces').value"
+                              [closeOnSelect]="false" 
+                              [multiple]="true"  
+                              class="custom" 
+                              placeholder="Choose.." 
+                              [searchable]="true"
+                              bindLabel="title"
+                              [searchFn]="customSearchFn"
+                              [compareWith]="compareWithFn"
+                              formControlName="additional_surface_number"
+                              [ngClass]="{ 'is-invalid': (formSubmitted || rowSubmitted[i]) && cpt.get('additional_surface_number').status=='INVALID' }">
+                              <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                                <span>{{item.title}}</span> 
+                              </ng-template>
+                        </ng-select>
+                          <div class="invalid-feedback">
+                            Surface's are required.
+                          </div>
+                      </div>
+                      <div class="add-btn" [ngClass]="{ 'bt-disable':  !cpt.get('additional_tooth_number').value || !cpt.get('additional_surface_number')?.value }">
+                        <a placement="top" ngbTooltip="Add" (click)="AddTooths(i)" ngbTooltip="Add" class="ic_add_large"></a>
+                    </div>
+                  </div>
+                 
+                </div>
+                <div class="form-row">
+                  <div class="form-group self-pay-col col-md-3 mb-3">
+                    <label>Non Specific Procedure Description</label>
+                    <span class="fieldRequired" *ngIf="cpt.get('non_specific_desc')?.errors?.required" >*</span>
+                    <input placeholder="Type Here.." formControlName="non_specific_desc" 
+                           [ngClass]="{'is-invalid':formSubmitted && cpt.get('non_specific_desc').status=='INVALID'}"
+                           maxlength="80"   type="text" class="form-control">
+                    <div class="invalid-feedback">
+                      <span *ngIf="cpt.get('non_specific_desc')?.errors?.required">Non Specific Procedure Description is required</span>
+                    </div>
+                  </div>
+                  <div class="form-group col-md-2 mb-3">             
+                      <label>Clinical Trial Number</label>
+                      <input placeholder="Type Here.." formControlName="ctn" mask="00000000" type="text" class="form-control">
+                  </div>
+                  <div class="form-group col-md-2 mb-3">
+                    <label>Expected Fee</label>
+                    <input  formControlName="expected_fee" type="text" class="form-control" readonly>
+                  </div>
+                  <div class="form-group col-md-5 mt-35 pl-0 mb-3">             
+                    <div class="form-check form-inline-custom is_self_pay" >
+                      <input formControlName="is_self_pay" class="form-check-input" id="is_self_pay" type="checkbox" >
+                      <span class="checkmark"></span>
+                      <label class="form-check-label" for="is_self_pay"> Self Pay </label>
+                  </div>
+                  <div class="form-check form-inline-custom is_exclude_edi">
+                    <input formControlName="is_exclude_edi" class="form-check-input" id="is_exclude_edi" type="checkbox" >
+                    <span class="checkmark"></span>
+                    <label class="form-check-label" for="is_exclude_edi"> Exclude EDI/HCFA </label>
+                  </div>
+                  <div class="form-check form-inline-custom adjust_balance" *ngIf="componentName!='eSuperBill'">
+                    <input formControlName="adjust_balance" class="form-check-input" id="adjust_balance" type="checkbox" >
+                    <span class="checkmark"></span>
+                    <label class="form-check-label" for="adjust_balance"> Adjust Balance </label>
+                  </div>
+                  <div class="form-check form-inline-custom family_planning" *ngIf="componentName!='eSuperBill'">
+                    <input formControlName="family_planning" class="form-check-input" id="family_planning" type="checkbox" >
+                    <span class="checkmark"></span>
+                    <label class="form-check-label" for="family_planning"> Family Planning </label>
+                  </div>
+                </div>
+                    
+                </div>
+                <div class="form-row">
+                  <div class="form-group col-md-3 mb-3">
+                    <label>HIPAA Referral Codes</label>
+                    <div class="ng-select-wrap" >
+                      <ng-select placeholder="Choose.." bindLabel="title" bindValue="key" [items]="hippaReferralCodes" [clearable]="true" formControlName="hipaa_referral_code">
+                      </ng-select>
+                      <div class="invalid-feedback">
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group col-md-6 mb-3" *ngIf="cpt.get('additional_tooth_array').value.length>0" >
+                    <table class="tooth-Surface-table">
+                      <thead>
+                        <tr>
+                          <th>Tooth Number</th>
+                          <th colspan="2">Surface</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr *ngFor="let add of cpt.get('additional_tooth_array').value;">
+                          <td>{{ add.tooth_number }}</td>
+                          <td>
+                            <span class="badge badge-secondary" *ngFor="let sur of add.surfaces;">
+                              {{ sur.title }}</span>
+                          </td>
+                          <td class="text-right"><a [ngClass]="{'bt-disable': IsViewOnly}"  (click)="removeAdditionalTooth(add,i)"><i class="action-remove"></i></a></td>
+                        </tr>
+                      </tbody>
+                    </table>
+
+                  </div>
+                </div>
+
+                <!-- <div class="form-row">
+                    <div class="form-group col-md-3">
+                        <label for="service_type">Additional Tooth</label>
+                        <div class="ng-select-wrap">
+                            <ng-select class="custom" [clearable]="true" placeholder="Choose.."
+                             (change)="changeAdditionalTooth($event,i)"
+                             [searchable]="false" formControlName="additional_tooth_number">
+                                <ng-option [value]="tooth.option_id" *ngFor="let tooth of AdditionalToothList">{{tooth.title}}</ng-option>
+                              </ng-select>
+                        </div>
+                    </div>
+                    <div class="form-group col-md-3">
+                        <label for="service_type">Surface</label>
+                        <span *ngIf="cpt.get('additional_surface_number')?.errors?.required" class="fieldRequired">*</span>
+                        <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': (formSubmitted || rowSubmitted[i]) && cpt.get('additional_surface_number').status=='INVALID' }">
+                            <ng-select
+                                [items]="AdditionalSurfaceList"
+                                [maxSelectedItems]="5" 
+                                [closeOnSelect]="false" 
+                                [multiple]="true"  
+                                class="custom mr-2" 
+                                placeholder="Choose.." 
+                                [searchable]="true"
+                                bindLabel="title"
+                                [searchFn]="customSearchFn"
+                                [compareWith]="compareSurfaceWithFn"
+                                formControlName="additional_surface_number"
+                                [ngClass]="{ 'is-invalid': (formSubmitted || rowSubmitted[i]) && cpt.get('additional_surface_number').status=='INVALID' }">
+                                <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                                  <span>{{item.title}}</span> 
+                                </ng-template>
+                          </ng-select>
+                            <div class="invalid-feedback">
+                              Surface's are required.
+                            </div>
+                          </div>
+                    </div>
+                    <div class="form-group add-btn">
+                        <a  placement="top" ngbTooltip="Add" (click)="AddTooths(i)" class="ic_add_large"></a>
+                    </div>
+                    <div class="form-group col-md-5 addi-field">
+                        <input readonly formControlName="additional_info"  maxlength="80" type="text" class="form-control">
+                      </div>
+                </div> -->
+
+              </div>
+        </td>
+      </tr>
+    </tbody>
+  
+    <tr>
+        <td colspan="10" class="totalChargeProcedureField"><label class="mt10">Total Charge</label> </td>
+          <td> <input type="text" class="form-control" [value]="this.totalChargeAmount" readonly></td>
+          <td></td>
+         </tr>
+  </table>
+
+</form>
+
+<ng-template #feeSchedulePopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Dental Fee Schedule</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('close')">
+        <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="lg-modal-body">
+    <div class="profile-holder">
+      <div class="sub-tabs-content" >
+          <ul class="sub-tabs">
+            <li>
+              <a (click)="openTab('stndrd_fee_schedule')" [ngClass]="{ 'active': current_tab == 'stndrd_fee_schedule'}">Standard</a>
+            </li>
+             <li>
+               <a (click)="openTab('tier_fee_schedule')" [ngClass]="{ 'active': current_tab == 'tier_fee_schedule'}">Tier</a>
+             </li>
+             <div class="clearfix"></div>
+          </ul>
+          <div class="card-widget-header">
+                  <i class="ic_grain"></i> Dental Fee Schedules
+                  <!-- <div class="add-patient-dropdown">
+                      <a (click)="addCharges();"  class="ic_add_large"></a>
+                  </div> -->
+              <div class="pull-right">
+              <div class="patient-search pull-left">
+                  <!-- <form (ngSubmit)="searchkeywordModifiers()">
+                          <input (keyup)="checkKeywordSearch($event)" type="text" class="form-control" name="modifiersSearch" id="drugSearch" aria-describedby="modifiersSearch"  placeholder="Search your Modifier, Description..." />
+                          <button (click)="clearKeywordSearch()" type="button" class="close-gray clear-input-group" aria-label="Close">
+                                  <span aria-hidden="true"></span>
+                          </button>
+                          <button  class="btn patient-search-btn" type="submit"><i></i></button>
+                          <div class="clearfix"></div>
+                  </form> -->
+              </div>
+              </div>
+              <div class="clearfix"></div>
+              </div>
+              <div class="procedure-row">
+              <div class="row">
+                <div class="col-md-2">
+                  <span *ngIf="this.currentFeeScheduleList.length!=0">Procedure:</span> <strong>{{current_tab == 'tier_fee_schedule' ? tier_CptCodes : this.currentFeeScheduleList[0]?.procedure_code}}</strong>
+                </div>
+                <div class="col-md-10">
+                    <div class="row">
+                      <div class="col" *ngFor="let mod of this.currentFeeScheduleList[0]?.modifier;let i = index;">
+                        <span *ngIf="mod"> Modifier {{(i+1)}}: <strong>{{mod}}</strong>&nbsp;&nbsp;
+                          <a (click)="ignoreCptChargeModifier(this.currentFeeScheduleIndex,this.currentFeeScheduleList[0]?.modifier,i)" class="text-primary">
+                            <!-- *ngIf="(ignoredArr.length>0 && ignoredArr[this.currentFeeScheduleIndex][i]==false ||!ignoredArr[this.currentFeeScheduleIndex][i])" -->
+                            <span *ngIf="(ignoredArr.length>0 && ignoredArr[this.currentFeeScheduleIndex] && ignoredArr[this.currentFeeScheduleIndex][i]==false) || (ignoredArr.length==0)">Ignore Modifier</span>
+                            <span *ngIf="(ignoredArr.length>0 && ignoredArr[this.currentFeeScheduleIndex] && ignoredArr[this.currentFeeScheduleIndex][i]==true)">Include Modifier</span>
+                          </a>
+                        </span>
+                      </div>
+                    </div>
+                </div>
+              </div>
+            </div>
+          <div class="card-widget-body">
+        
+        
+        <div class="list fee-schedule-list mt-20" [ngClass]="{'isTier' : current_tab == 'tier_fee_schedule'}">
+            <ul>
+                <li>FS Name</li>
+                <li *ngIf="current_tab == 'tier_fee_schedule'">Tier Name</li>
+                <li>Location</li>
+                <li>Plan</li>
+                <li>Provider</li>
+                <li>Effective Dates</li>
+                <li>Charge</li>
+            </ul>
+        </div>
+        <div class="list-body fee-schedule-list-body list-body active" [ngClass]="{'isTier' : current_tab == 'tier_fee_schedule'}" *ngFor="let fs of currentFeeScheduleList">
+          <!-- [ngClass]="{'active':(!selectedFS[fs.procedure_code] && fs.is_default==true)||(selectedFS[fs.procedure_code]?.id==fs.id && selectedFS[fs.procedure_code]?.charge==fs.charge)}" || (selectedFS?.currentFeeScheduleIndex[fs.id]==true)-->
+            <a *ngIf="(fs?.procedure_code!='' && (fs?.name && fs?.name!=''))" (dblclick)="selectFeeSchedule(fs,current_tab)"  [ngClass]="{'active':(!selectedFS[currentFeeScheduleIndex] && fs.is_default==true) || selectedFS[currentFeeScheduleIndex]?.hasOwnProperty(fs.id) }" >
+              <div>{{fs.name}}</div>
+              <div *ngIf="current_tab == 'tier_fee_schedule'">{{fs.tier}}</div>
+              <div>{{fs.location_name}}</div>
+              <div>{{fs.plan_name}}</div>
+              <div>{{fs.provider_name}}</div>
+              <div><span *ngIf="fs.cpt_effective_start_date && fs.cpt_effective_start_date!='0000-00-00'">{{fs.cpt_effective_start_date | date:'MM/dd/yyyy'}}</span>
+                <span *ngIf="fs.cpt_effective_end_date && fs.cpt_effective_end_date!='0000-00-00'"> - {{fs.cpt_effective_end_date | date:'MM/dd/yyyy' }}</span>
+              </div>
+              <div>{{fs.charge}}</div>
+            </a>
+            
+          <ul *ngIf="fs?.name && fs?.name!=''" ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+              <li class="nav-item dropdown">
+                <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                  <li><a class="dropdown-item" (click)="selectFeeSchedule(fs,current_tab)"><i class="action-select"></i> Select</a></li>
+                </ul>
+              </li>
+            </ul>
+        </div>
+        
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>
+<ng-template #deleteCPTChargePopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">Remove Charge Procedure</h4>
+    <button type="button"  class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="lg-modal-body">
+    <span>Are you sure you want to remove the selected Charge's Procedure?</span>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+    <button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+  </div>
+</ng-template>

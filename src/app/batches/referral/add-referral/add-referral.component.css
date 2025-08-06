@@ -1,0 +1,151 @@
+
+.referral-list > ul li:nth-child(1), 
+.referral-list > ul li:nth-child(2), 
+.referral-list > ul li:nth-child(3), 
+.referral-list > ul li:nth-child(4), 
+.referral-list-body a div:nth-child(1), 
+.referral-list-body a div:nth-child(2), 
+.referral-list-body a div:nth-child(3), 
+.referral-list-body a div:nth-child(4){
+    width: 33.33%;
+}
+
+.procedures-list-body a > div  {
+    vertical-align: top;
+}
+.procedures-list > ul li:nth-child(1),.procedures-list-body a > div:nth-child(1){
+    width: 20%;
+}
+.procedures-list > ul li:nth-child(2), .procedures-list-body a > div:nth-child(2){
+    width: 20%;
+}
+.procedures-list > ul li:nth-child(3),.procedures-list-body a > div:nth-child(3){
+    width: 15%;
+}
+.procedures-list > ul li:nth-child(4), .procedures-list-body a > div:nth-child(4){
+    width: 12%;
+}
+.procedures-list > ul li:nth-child(5), .procedures-list-body a > div:nth-child(5){
+    width: 13%;
+}
+.procedures-list > ul li:nth-child(6), .procedures-list-body a > div:nth-child(6){
+    width: 10%;
+}
+.procedures-list > ul li:nth-child(7), .procedures-list-body a > div:nth-child(7){
+    width: 10%;
+}
+.procedures-list > ul li:nth-child(8), .procedures-list-body a > div:nth-child(8){
+    width: 5%;
+}
+.procedures-list-body a > div:nth-child(1) .ic-sm-plus{
+    display: inline-block;
+    margin-top: 11px;
+    margin-right: 10px;
+}
+.procedures-list-body a > div:nth-child(1) .ic_search_autocomplete {
+    position: relative;
+    width: 86%;
+    display: inline-block;
+}
+.toggle-content .procedures-list-body a > div:nth-child(1) .ic-sm-plus{
+    display: inline-block;
+    margin-top: 11px;
+    margin-right: 10px;
+}
+.toggle-content .ic_search_autocomplete {
+    position: relative;
+    width: 83%;
+    display: inline-block;
+}
+
+.ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-value {
+    font-size: 0.8em;
+    margin-right: 5px;
+}
+.ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-value .ng-value-icon {
+    padding: 0 2px;
+}
+.ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-value .ng-value-label {
+    padding: 0 2px 0 2px;
+}
+
+.procedures-list-body a > div {
+    padding: 10px 5px;
+}
+
+.procedures-list-body .actionLinks {
+    top: 25px;
+}
+.collapse-body {
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    background-color: #FAFAFA;
+    padding: 23px 26px 4px;
+    margin-left: 33px;
+}
+
+/* .actionLinks li a {
+    width: 24px !important;
+    height: 12px;
+} */
+.bulk-action-btn {
+    margin-right: 45px;  
+}
+.ng-select .ng-clear-wrapper {
+    width: 10px;
+}
+.diagnosis-wraper {
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    background-color: #FAFAFA;
+    display: table;
+    width: 100%;
+    margin-bottom: 20px;
+}
+.diagnosis-icd-code-row {
+    display: table-cell;
+    padding: 18px 20px 0;
+}
+.diagnosis-row-remove {
+    width: 55px;
+    display: table-cell;
+    border-left: 1px solid #ddd;
+    text-align: center;
+    vertical-align: middle;
+}
+.diagnosis-row-remove .action-remove {
+    width: 18px;
+    height: 22px;
+    margin: 0;
+    cursor: pointer;
+}
+.viewAttachmentModal embed{
+    width: 100%;
+    min-height: 400px !important;
+
+}
+.viewAttachmentModal iframe{
+    width: 100%;
+    min-height: 400px !important;
+
+}
+.viewAttachmentModal *{
+    max-width: 100%;
+    max-height: 100%;
+}
+@media(max-width:1140px) {
+
+    .procedures-list {
+        min-width: 1700px;
+    }
+    .procedures-list-body > a {
+        min-width: 1700px;
+    }
+.scroll-table {
+    max-width: 99%;
+    overflow-y: scroll;
+
+}
+}
+
+

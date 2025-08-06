@@ -1,0 +1,15 @@
+.user-group > ul li:nth-child(1), .user-group-body a div:nth-child(1){width: 50%;}
+.user-group > ul li:nth-child(2), .user-group-body a div:nth-child(2){width: 50%;}
+
+.ic_add_large{
+    float: none;
+    position: relative;
+    bottom: -4px;
+}
+.fieldRequired {
+    display: inline-block;
+}
+.user-group-container{
+    max-height: 200px;
+    overflow-y: auto;
+}

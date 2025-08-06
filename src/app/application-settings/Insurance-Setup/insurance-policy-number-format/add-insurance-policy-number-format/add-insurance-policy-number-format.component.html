@@ -1,0 +1,55 @@
+<div class="card-widget mt-15 mb-15">
+  <div class="card-widget-header">
+    <span *ngIf="insurancePolicyFormatID && insurancePolicyFormatID!=''"><i class="ic_grain"></i> Edit Insurance Policy ID Format</span>
+    <span *ngIf="!insurancePolicyFormatID"><i class="ic_grain"></i> Add Insurance Policy ID Format</span>
+    <div class="pull-right">
+      <button type="button" class="close-gray" aria-label="Close" (click)="closeInsurancePolicyIDFormat()">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+  <div class="card-widget-body">
+    <form class="needs-validation" novalidate="" [formGroup]="insurancePolicyIDFormatForm" (submit)="saveInsurancePolicyIDFormat()">
+      <div class="form-row">
+        <div class="form-group col-md-3 mb-3">
+          <label>Name</label>
+          <span class="fieldRequired">*</span>
+          <input formControlName="name" autocomplete="off" [patterns]="alphaNumericPatterns" [specialCharacters]="[' ']" [dropSpecialCharacters]="false" mask="L*" type="text" class="form-control" id="name" placeholder="Enter Name" [ngClass]="{ 'is-invalid': formSubmitted && insurancePolicyIDFormatForm.controls['name'].status=='INVALID' }">
+
+          <div class="invalid-feedback">
+            <span *ngIf="insurancePolicyIDFormatForm.controls['name']?.errors?.required">Name is required.</span>
+          </div>
+        </div>
+        <div class="form-group col-md-3 mb-3">
+          <label>Format</label>
+          <span class="fieldRequired">*</span>
+          <input formControlName="format" type="text" maxlength="20" [patterns]="formatPatterns" mask="X*" class="form-control" id="format" placeholder="Enter Format" [ngClass]="{ 'is-invalid': formSubmitted && insurancePolicyIDFormatForm.controls['format'].status=='INVALID' }">
+          
+          <div class="invalid-feedback">
+            <span *ngIf="insurancePolicyIDFormatForm.controls['format']?.errors?.required">Format is required.</span>
+            <span *ngIf="insurancePolicyIDFormatForm.controls['format']?.errors?.maxlength">Format length is invalid</span>
+          </div>
+        </div>
+        <div class="col-md-1">
+          <div class="form-check mt33">
+            <input formControlName="is_active" class="form-check-input" id="" type="checkbox">
+            <span class="checkmark"></span>
+            <label class="form-check-label" for=""> Active </label>
+          </div>
+        </div>
+        <div class="col-md-3 format-definitions">
+          <p class="mb-2"><strong>Format Code Definitions</strong></p>
+          <ol>
+            <li><strong>A:</strong> Any character or a space</li>
+            <li><strong>B:</strong> Letter (A to Z)</li>
+            <li><strong>C:</strong> Digit (0 to 9)</li>
+            <li><strong>D:</strong> Letter (A to Z) or Digit (0 to 9)</li>
+          </ol>
+        </div>
+      </div>
+
+      <div class="text-right mt-15"><button class="btn-normal btn-primary" type="submit">Save</button></div>
+
+    </form>
+  </div>
+</div>

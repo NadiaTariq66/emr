@@ -1,0 +1,429 @@
+<div *ngIf="selectedOptions.length > 0" class="dynamicSearchFields">  
+    <form [formGroup]="form" autocomplete="off">
+      <div class="form-row">
+        <ng-container *ngFor="let s of selectedOptions;let i=index;">
+          <div class="searchFilter " [ngClass]="[s.class ? s.class : '',s.custom_grouping_class ? s.custom_grouping_class : 'col-sm-3']" >
+              <!-- name {{s.name}} - {{s.disabled}} -->
+              <label 
+              *ngIf="(form.controls[s.name] || 
+              s.disabled) && 
+              s.type != 'template' && 
+              s.type != 'combo' && 
+              s.type != 'checkbox' && 
+              !s.radio_label && 
+              !s.hideLabel &&
+              !s.hideField" 
+              for="option-{{s.name}}"
+              >{{s.label}}</label>
+                <div class="label-checkbox"  *ngIf="s.labelCheckBox && s.labelCheckBox.length>0"> 
+                  <ng-container *ngFor="let checkboxItem of s.labelCheckBox;let checkBoxIndex = index">
+                  <div class="custom-control custom-control-inline" *ngIf="checkboxItem.displayCheckbox">
+                    <div class="form-check readonly-checkbox">
+                      <input class="form-check-input"  [id]="checkboxItem.ctrlName" type="checkbox" (change)="onLabelCheckboxChange(s.name,checkboxItem)" [(ngModel)]="checkboxItem.value" [ngModelOptions]="{standalone: true}">
+                      <span class="checkmark"></span>
+                      <label class="form-check-label" [for]="checkboxItem.ctrlName"> {{checkboxItem.title}}</label>
+                    </div>
+                  </div>
+                  </ng-container>
+                </div>
+
+              <ng-container *ngIf="s.radio_label">
+                <div class="custom-control custom-radio custom-control-inline" *ngFor="let radioObj of s.radio_label.fields;let radioIndex = index">
+                  <input [formControlName]="s.radio_label.name" [value]="radioObj.value" [id]="s.radio_label.name+'_'+radioIndex+'_'+reportName" type="radio" class="custom-control-input" >
+                  <label [ngbTooltip]="radioObj.tooltip" placement="top" class="custom-control-label" [for]="s.radio_label.name+'_'+radioIndex+'_'+reportName">{{radioObj.label}}</label>
+                </div>
+              </ng-container>
+              
+              <div [ngClass]="{'ng-select-loader ng-select-lookup':s.type=='lookup'}" [ngSwitch]="s.type" 
+              *ngIf="form.contains(s.name) || 
+              s.type == 'combo' || 
+              form.controls[s.name]?.disabled">
+                <!-- --- Text input --- -->
+                <input 
+                *ngSwitchCase="'text'" 
+                class="form-control" 
+                [id]="s.name" 
+                placeholder="{{s.placeholder || 'Type here'}}" 
+                [formControlName]="s.name" 
+                mask="{{s.mask}}" 
+                autocomplete="test"
+                [name]="uniqueKey" 
+                type="text" 
+                [maxlength]="(s.api && s.api['maxlength'])"
+                (change)="checkCallback(s,$event)" 
+                [dropSpecialCharacters]="(s.api && s.api['dropSpecialCharacters'])"
+                [specialCharacters]="(s.api && s.api['specialCharacters'])?s.api['specialCharacters'] : []"
+                [clearIfNotMatch]="(s.api && s.api['clearIfNotMatch'])"
+                />
+
+
+                <!----- Number input --- --> 
+                <input 
+                *ngSwitchCase="'number'" 
+                class="form-control" 
+                [id]="s.name" 
+                placeholder="{{s.placeholder || 'Type here'}}" 
+                [formControlName]="s.name" 
+                type="number" 
+                (change)="checkCallback(s,$event)" 
+                />
+
+                 <!----- Hidden input --- --> 
+                 <input 
+                 *ngSwitchCase="'hidden'" 
+                 class="form-control" 
+                 [id]="s.name" 
+                 placeholder="{{s.placeholder || 'Type here'}}" 
+                 [formControlName]="s.name" 
+                 type="hidden" 
+                 />
+
+                <!-- --- Select / Options --- -->
+                <ng-select placeholder="Choose.." [clearable]="true" [searchable]="true" *ngSwitchCase="'select'" (change)="checkCallback(s,'change')" (keydown)="restrictInput($event, s.name)"  [id]="s.name" [formControlName]="s.name" >
+                  <ng-option *ngFor="let opt of s.options" value="{{opt.value}}">{{opt.label}}</ng-option>
+                </ng-select>
+
+                <!-- --- Multi Select / Options --- -->
+                <ng-select
+                    *ngSwitchCase="'multiselect'"
+                    [items]="lookupList[s.name]"
+                    [closeOnSelect]="false" 
+                    [multiple]="true"  
+                    class="custom mr-2" 
+                    placeholder="{{ s.placeholder || 'Choose..'}}"
+                    [searchable]="true"
+                    bindLabel="title"
+                    bindValue="option_id"
+                    [searchFn]="customSearchFn"
+                    [formControlName]="s.name"
+                    [clearSearchOnAdd]="true"
+                    (change)="checkCallback(s,'change')"
+                    >
+                <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                    {{item.title}}
+                </ng-template>
+
+              </ng-select>
+
+                <!-- --- Checkbox --- -->
+
+                <div [id]="'option-'+s.name" *ngSwitchCase="'checkbox'"  class="form-check mt-35">
+                  <input class="form-check-input" [id]="s.name"  [formControlName]="s.name" (change)="checkCallback(s,$event)"  type="checkbox" >
+                  <span class="checkmark"></span>
+                  <label class="form-check-label" >{{s.label}}</label>
+                </div>
+                
+
+              <!-- --- Lookup --- -->
+              <div class="input-group">
+              <ng-select
+                *ngSwitchCase="'lookup'"
+                [items]="lookupList[s.name]"
+                bindLabel="name"
+                [virtualScroll]="true"
+                [bindValue]="s.model"
+                placeholder="{{ s.placeholder || 'Choose..'}}"
+                [formControlName]="s.name" 
+                (search)="typecheck(s,$event)"
+                [multiple]="s.api?(s?.api.multiple) : false"  
+                [closeOnSelect]="s.api?(s?.api.closeOnSelect) : true" 
+                [clearSearchOnAdd]="s.api?(s?.api.clearSearchOnAdd) : true" 
+                [loading]="lookupLoader[s.name]"
+                (add)="lookupItemAdded($event,s)"
+                [compareWith]="compareWithFn"
+                class="custom-select"
+                [ngClass]="{ 'is-invalid': (formSubmitted && form.controls[s.name].status=='INVALID') }"
+              >
+                <ng-template *ngIf="s.api?.displayMoreTag" ng-multi-label-tmp let-items="items" let-clear="clear">
+                  <div class="ng-value" *ngFor="let item of items | slice:0:1">
+                      <span class="ng-value-label"> {{item.name}}</span>
+                      <span class="ng-value-icon right" (click)="clear(item)" aria-hidden="true">×</span>
+                  </div>
+                  <div class="ng-value" *ngIf="items.length > 1">
+                      <span class="ng-value-label" [ngbTooltip]="lookupTagsTooltip(items)" placement="top">{{items.length - 1}} more...</span>
+                  </div>
+              </ng-template>
+
+              </ng-select>
+              <div class="invalid-feedback">
+                <span *ngIf="this.form?.get(s.name)?.hasError('required')">{{ this.form?.get(s.name)?.custom_message }}</span>
+              </div>
+              </div>
+              <!-- --- Datepicker --- -->
+              <div *ngSwitchCase="'datepicker'">
+                <input 
+                  [formControlName]="s.name" 
+                  (click)="toggleDatepicker(datepicker,s.name);" 
+                  ngbDatepicker 
+                  #datepicker="ngbDatepicker" 
+                  [minDate]="s.minDate" 
+                  [maxDate]="s.maxDate" 
+                  type="text" 
+                  autocomplete="off"
+                  class="form-control" 
+                  [id]="s.name" 
+                  placeholder="MM/DD/YYYY" 
+                  (focusout)="clearInvalidDatepicker(s.name);"
+                  [ngClass]="{ 'is-invalid': form.controls[s.name].status=='INVALID' }"
+                  >
+                  <div class="invalid-feedback">
+                    <span *ngIf="this.form?.get(s.name)?.hasError('required')">{{ this.form?.get(s.name)?.custom_message }}</span>
+                 </div>
+                </div>
+                
+                <!-- ****************************** Combos ************************* -->
+                <div *ngSwitchCase="'combo'">
+
+                  <!-- --- Tax Type --- -->
+                  <div *ngIf="s.name == 'tax_type'" class="form-row space-sm-panel">
+                    <div class="form-group col-md-4">
+                      <label for="tax_type">{{s.fields.tax_type.label}}</label>
+                      <ng-select [clearable]="false" [searchable]="false" (change)="toggleTaxType(form)" [id]="tax_type" [formControlName]="s.fields.tax_type.name" >
+                        <ng-option value="">Choose.. </ng-option>
+                        <ng-option *ngFor="let op of s.fields.tax_type.options" value="{{op.value}}">{{op.label}}</ng-option>
+                      </ng-select>
+                    </div>
+                    <div *ngIf="form.controls[s.fields.tax_type.name].value == 'SSN'" class="form-group col-md-8">
+                        <label for="ssn">SSN</label>
+                        <input class="form-control" [id]="ssn" placeholder="{{s.fields.ssn.placeholder || 'Type here'}}" [formControlName]="s.fields.ssn.name" mask="000-00-0000" type="text" />
+                    </div>
+                    <div *ngIf="form.controls[s.fields.tax_type.name].value == 'EIN'" class="form-group col-md-8">
+                        <label for="ein">EIN</label>
+                      <input class="form-control" [id]="ein" placeholder="{{s.fields.federaltaxid.placeholder || 'Type here'}}" [formControlName]="s.fields.federaltaxid.name" mask="00-0000000" type="text" />
+                    </div>
+                  </div>
+
+                  <!-- --- Print Count --- -->
+                  <div *ngIf="s.name == 'print_condition'" class="form-row space-sm-panel">
+                    <div class="form-group col-md-4">
+                      <label for="print_condition">{{s.fields.print_condition.label}}</label>
+                      <ng-select placeholder="Choose.." [clearable]="false" [searchable]="false" [id]="print_condition" (change)="togglePrintCondition(form)" [formControlName]="s.fields.print_condition.name" >
+                        <ng-option *ngFor="let op of s.fields.print_condition.options" value="{{op.value}}">{{op.label}}</ng-option>
+                      </ng-select>
+                    </div>
+                    <div *ngIf="form.controls[s.fields.print_condition.name].value && form.controls[s.fields.print_condition.name].value!='range'" class="form-group col-md-8">
+                        <label for="print_count">&nbsp;</label>
+                        <input class="form-control" [id]="print_count" placeholder="{{s.fields.print_count.placeholder || 'Type here'}}" [formControlName]="s.fields.print_count.name" type="text" />
+                    </div>
+                    <div *ngIf="form.controls[s.fields.print_condition.name].value && form.controls[s.fields.print_condition.name].value=='range'" class="form-group col-md-4">
+                      <label [for]="s.fields.min_print_count.name">{{s.fields.min_print_count.label}}</label>
+                      <input class="form-control" [id]="s.fields.min_print_count.name" placeholder="{{s.fields.min_print_count.placeholder || 'Type here'}}" [formControlName]="s.fields.min_print_count.name" [type]="s.fields.min_print_count.type" />
+                    </div>
+                    <div *ngIf="form.controls[s.fields.print_condition.name].value &&form.controls[s.fields.print_condition.name].value=='range'" class="form-group col-md-4">
+                      <label [for]="s.fields.max_print_count.name">{{s.fields.max_print_count.label}}</label>
+                      <input class="form-control" [id]="s.fields.max_print_count.name" placeholder="{{s.fields.max_print_count.placeholder || 'Type here'}}" [formControlName]="s.fields.max_print_count.name" [type]="s.fields.max_print_count.type" />
+                    </div>
+                  </div>
+
+                  <!-- --- Phone Type --- -->
+                  <div *ngIf="s.name == 'phone_type'" class="form-row space-sm-panel">
+                    <div class="col-sm-6">
+                      <label for="phone_type">{{s.fields.phone_type.label}}</label>
+                      <ng-select [clearable]="false" [searchable]="false" [id]="phone_type" [formControlName]="s.fields.phone_type.name" >
+                        <ng-option value="">Choose.. </ng-option>
+                        <ng-option *ngFor="let op of s.fields.phone_type.options" value="{{op.value}}">
+                          {{op.label}}
+                        </ng-option>
+                      </ng-select>
+                    </div>
+                    <div class="col-sm-6">
+                        <label for="number">{{s.fields.phone.label}}</label>
+                        <input class="form-control"  autocomplete="off" [id]="number" placeholder="{{s.fields.phone.placeholder || 'Type here'}}" [formControlName]="s.fields.phone.name" mask="(000) 000-0000" type="text" />
+                    </div>
+                  </div>
+
+                    <!-- --- Specialty --- -->
+                    <div *ngIf="s.name == 'specialty_id'">
+                      <label for="specialitySearch">{{s.fields.specialty.label}}</label>
+                      <app-speciality-lookup [form]="form" [inputFormControl]="form.controls[s.fields.specialty.name]" ></app-speciality-lookup>
+                    </div>
+
+                    <!-- --- Dates --- -->
+                    <div *ngIf="s.name == 'dates'" class="form-row space-sm-panel">
+                    <ng-container *ngIf="s.fields.from_date.type=='datepicker'">
+                      <div class="col-sm-6">
+                        <label for="phone_type">{{s.fields.from_date.label}}</label>
+                        <input 
+                        (dateSelect)="compareDates(s,'from_date')" 
+                        (change)="compareDates(s,'from_date')" 
+                        [formControlName]="s.fields.from_date.name" 
+                        (click)="toggleDatepicker(datepicker1,s.name);" 
+                        ngbDatepicker 
+                        #datepicker1="ngbDatepicker" 
+                        type="text" 
+                        autocomplete="off"
+                        [minDate]="s.fields.from_date.minDate" 
+                        [maxDate]="s.fields.from_date.maxDate" 
+                        class="form-control" 
+                        [id]="s.name" 
+                        placeholder="{{s.fields.from_date.placeholder || 'MM/DD/YYYY'}}"  
+                        [ngClass]="{ 'is-invalid': form.controls[s.fields.from_date.name].status=='INVALID' }"
+                        (focusout)="clearInvalidDatepicker(s);"
+                        >
+                        <!--  || this.form?.get(s.fields.from_date.name)?.status=='INVALID' -->
+                        <div class="invalid-feedback">
+                          <span *ngIf="this.form?.get(s.fields.from_date.name)?.hasError('required') && !this.form?.get(s.fields.from_date.name)?.custom_message">From Date is required.</span>
+                          <span *ngIf="this.form?.get(s.fields.from_date.name)?.hasError('required') && this.form?.get(s.fields.from_date.name)?.custom_message"> {{ this.form?.get(s.fields.from_date.name)?.custom_message }}</span>
+                          <span *ngIf="!this.form?.get(s.fields.from_date.name)?.hasError('required') && this.form?.get(s.fields.from_date.name)?.hasError('pattern')"> {{ this.form?.get(s.fields.from_date.name)?.custom_message }}</span>
+                          <span *ngIf="s.dateError" >From date must be earlier than to date.</span>
+                        </div>
+                      </div>
+                      <div class="col-sm-6">
+                        <label for="number">{{s.fields.to_date.label}}</label>
+                        <!-- [disabled]="!form.controls[s.fields.from_date.name].value || form.controls[s.fields.from_date.name].value == ''"  -->
+                        <input 
+                        
+                        (dateSelect)="compareDates(s,'to_date')" 
+                        [formControlName]="s.fields.to_date.name" 
+                        (click)="toggleDatepicker(datepicker2,s.name);" 
+                        ngbDatepicker 
+                        #datepicker2="ngbDatepicker" 
+                        type="text" 
+                        [minDate]="s.fields.to_date.minDate" 
+                        [maxDate]="s.fields.to_date.maxDate" 
+                        class="form-control" 
+                        autocomplete="off"
+                        [id]="s.name" 
+                        placeholder="{{s.fields.to_date.placeholder || 'MM/DD/YYYY'}}"  
+                        [ngClass]="{ 'is-invalid': form.controls[s.fields.to_date.name].status=='INVALID' }"
+                        (focusout)="clearInvalidDatepicker(s)"
+                        >
+                        <div class="invalid-feedback">
+                          <span *ngIf="this.form?.get(s.fields.to_date.name)?.hasError('required')">To Date is required.</span>
+                          <span *ngIf="!this.form?.get(s.fields.to_date.name)?.hasError('required') && this.form?.get(s.fields.to_date.name)?.hasError('pattern')"> {{ this.form?.get(s.fields.to_date.name)?.custom_message }}</span>
+
+                          <span *ngIf="s.dateError" >To date must be greater than From date.</span>
+                       </div>
+                      </div>
+                    </ng-container>
+                    <ng-container *ngIf="s.fields.from_date.type=='dateTimePicker'">
+                     <div class="col-md-6">                    
+                          <app-datetimepicker [label]="s.fields.from_date.label"
+                          [formControlID]="this.form.controls[s.fields['from_date'].name]"
+                          [formControlValue]="this.form.controls[s.fields['from_date'].name].value"
+                          [isTimePicker]="true" [isMeridian]="true"
+                          [fromAuditSearch]="true"
+                          (date_selected)="compareDates(s,'from_date')"
+                          autocomplete="off" 
+                          [formSubmitted]="formSubmitted"></app-datetimepicker>
+                     </div>
+                     <div class="col-md-6">
+                          <app-datetimepicker [label]="s.fields.to_date.label"
+                          [hasMindate]="true"
+                          [minDate]="getMinDate()" 
+                          autocomplete="off"
+                          [formControlID]="this.form.controls[s.fields['to_date'].name]"
+                          [formControlValue]="this.form.controls[s.fields['to_date'].name].value"
+                          [isTimePicker]="true" [isMeridian]="true"
+                          [fromAuditSearch]="true"
+                          [disabled]="this.form.controls[s.fields['from_date'].name].value?false:true"
+                          (date_selected)="compareDates(s,'to_date')" 
+                          [formSubmitted]="formSubmitted"></app-datetimepicker>
+                     </div>
+                    </ng-container>
+                    </div>
+                    <div *ngIf="s.name == 'balance'" class="form-row space-sm-panel">
+                      <div class="col-sm-6">
+                        <label for="{{s.fields.min_balance.name}}">{{s.fields.min_balance.label}}</label>
+                        <ng-container *ngIf="s['allow_negative']==true; else positive_min_balance">
+                          <input specialCharacters="['.','-']"  mask="09*.99" [patterns]="allowNegativeNumbersPatterns" [dropSpecialCharacters]="false"  (keyup)="compareBalance(s.fields.min_balance.name,s.fields.max_balance.name);" placeholder="{{s.fields.min_balance.placeholder || 'Type Here'}}"  class="form-control"  [formControlName]="s.fields.min_balance.name" type="text" >
+                        </ng-container>
+                        <ng-template #positive_min_balance>
+                          <input mask="0*.00" [dropSpecialCharacters]="false" specialCharacters="['.']" (keyup)="compareBalance(s.fields.min_balance.name,s.fields.max_balance.name);" placeholder="{{s.fields.min_balance.placeholder || 'Type Here'}}"  class="form-control"  [formControlName]="s.fields.min_balance.name" type="text" >
+                        </ng-template>
+                        
+                      </div>
+                      <div class="col-sm-6">
+                          <label for="{{s.fields.max_balance.name}}">{{s.fields.max_balance.label}}</label>
+                          <ng-container *ngIf="s['allow_negative']==true; else positive_max_balance">
+                            <input specialCharacters="['.','-']"  mask="09*.99" [patterns]="allowNegativeNumbersPatterns" [dropSpecialCharacters]="false"  (keyup)="compareBalance(s.fields.min_balance.name,s.fields.max_balance.name);" placeholder="{{s.fields.max_balance.placeholder || 'Type Here'}}"  class="form-control"  [formControlName]="s.fields.max_balance.name" type="text"  [ngClass]="{ 'is-invalid': this.form?.get(s.fields.max_balance.name)?.status=='INVALID'}">
+                          </ng-container>
+                          <ng-template #positive_max_balance>
+                            <input mask="0*.00" [dropSpecialCharacters]="false" specialCharacters="['.']" (keyup)="compareBalance(s.fields.min_balance.name,s.fields.max_balance.name);" placeholder="{{s.fields.max_balance.placeholder || 'Type Here'}}"  class="form-control"  [formControlName]="s.fields.max_balance.name" type="text"  [ngClass]="{ 'is-invalid': this.form?.get(s.fields.max_balance.name)?.status=='INVALID'}">
+                          </ng-template>
+                          
+                         <!--  -->
+                          <div class="invalid-feedback">
+                            {{ s.fields.max_balance.label }} must be greater than {{ s.fields.min_balance.label }}
+                          </div>
+                        </div>
+                    </div>
+                    <app-zip *ngIf="s.name == 'city_state_zip'" [form]="form"   [cssClass]="'col-md-4'" [IsZip5to9]="true" [zip]="'zip'" [state]="'state'" [city]="'city'" [zipRequired]="false"></app-zip>
+                </div>
+                <!-- *********************** End Combos *********************** -->
+                <div *ngSwitchCase="'template'">
+                    <ng-container *ngIf="s.template" >
+                      <ng-container *ngTemplateOutlet="s.template"></ng-container>
+                    </ng-container>
+                </div>
+                <div *ngSwitchCase="'radio'">
+                  <!--  d-inline-block mr-10 -->
+                  <div class="custom-control custom-radio custom-control-inline mt6" *ngFor="let radioObj of s.fields;let radioIndex = index">
+                    <input [formControlName]="radioObj.name" [value]="radioObj.value" [id]="radioObj.value+'_'+reportName" type="radio" class="custom-control-input" >
+                    <label class="custom-control-label" [for]="radioObj.value+'_'+reportName">{{radioObj.label}}</label>
+                  </div>
+                  <ng-container *ngIf="s.is_cpt_analysis">
+                      <div *ngIf="form.controls[s.name].value == 'single'">
+                      <app-cpt-ayalysis-report-filter [type]="'single'" [parent_form]="form" [control_name]="s.name" [hidden_key_name]="s.hidden_key_name"></app-cpt-ayalysis-report-filter>
+                      </div>
+                      <div *ngIf="form.controls[s.name].value == 'list'">
+                        <app-cpt-ayalysis-report-filter [type]="'list'" [parent_form]="form" [control_name]="s.name" [hidden_key_name]="s.hidden_key_name"></app-cpt-ayalysis-report-filter>
+                      </div>
+                      <div *ngIf="form.controls[s.name].value == 'range'">
+                        <app-cpt-ayalysis-report-filter [type]="'range'" [parent_form]="form" [control_name]="s.name" [hidden_key_name]="s.hidden_key_name"></app-cpt-ayalysis-report-filter>
+                      </div>
+                  </ng-container>
+                </div>
+                <div *ngSwitchCase="'multicheckbox'">
+                  <ng-container *ngIf="!s.hideField">
+                  <div class="custom-control custom-control-inline mt6 custom-checkbox" *ngFor="let checkBoxObj of s.fields;let checkBoxIndex = index">
+                    <input [formControlName]="checkBoxObj.name" id="{{checkBoxObj.name}}_{{reportName}}" type="checkbox" class="custom-control-input" (change)="checkCallback(s,$event,checkBoxObj.name)">
+                    <label class="custom-control-label" for="{{checkBoxObj.name}}_{{reportName}}">{{checkBoxObj.label}}</label>
+                  </div>
+                </ng-container>
+                </div>
+              </div>
+              <!-- --- End Switch Case --- -->
+
+              <!-- <ng-container  *ngFor="let t of templateControls;let i=index;" 
+                    class="col-sm-3 searchFilter"> -->
+                  <!-- --- Templates --- -->
+                  
+              <!-- </ng-container > -->
+
+          </div>
+        
+        </ng-container>
+        <!-- --- End ngFor --- -->
+
+      </div>
+      
+      <div class="searchFormFooter clearfix">
+        <div class="pull-left clearSearchForm" *ngIf="showClearFilter">
+          <a class="text-primary" (click)="clearForm(true)">Clear filter</a>
+        </div>
+        <div class="pull-right">
+          <ng-container  *ngFor="let button of additionalButtons">
+            <button type="button" class="btn btn-sm" [disabled]="this.isExportToExcelDisabled" [ngClass]="{'btn-default' : this.isExportToExcelDisabled,'btn-primary' : !this.isExportToExcelDisabled}" (click)="submitSearch(true,button.key,false,true)"> {{ button.label }} </button>
+          </ng-container>
+          <button *ngIf="showSearchButton" class="btn btn-sm" [disabled]="isPreviewBtnDisabled" [ngClass]="{'btn-default' : isPreviewBtnDisabled,'btn-primary' : !isPreviewBtnDisabled}" (click)="submitSearch(true)" type="submit">{{ submitButtonLabel }}</button>
+          <button *ngIf="showResetButton" class="btn btn-default btn-sm" (click)="clearForm(false,true)">Reset</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <ng-template #alertPopup let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="specialty-modal-basic-title">Date Range Alert</h4>
+      <button type="button"  class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="lg-modal-body">
+      <span>Please select any date range for a 6 months period to Preview, or you can get the report in spreadsheet by clicking "Export to Excel".</span>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-primary" (click)="submitSearch(true,'export-to-excel',true)">Export to Excel</button>
+    </div>
+  </ng-template>

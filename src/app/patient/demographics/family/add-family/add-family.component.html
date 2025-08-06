@@ -1,0 +1,160 @@
+<form scrollToFirstInvalid [formGroup]="demoForm" >
+  <div class="row">
+      <div class="col-md-12">
+            <div>
+              <div class="topForm">
+                      <div class="sub-heading">
+                        <i _ngcontent-c6="" class="ic_grain"></i> Basic Information
+                      </div>
+                      <div class="clearfix"></div>
+
+                      <div class="form-row">
+                        <div class="col-md-3 mb-3">
+                          <label for="suffix">Relationship</label>
+                          <span class="fieldRequired">*</span>
+                          <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && this.form.family_relation.status=='INVALID' }">  
+                              <ng-select [clearable]="false"  class="custom" placeholder="Choose.." [searchable]="false" formControlName="family_relation" [ngClass]="{ 'is-invalid': formSubmitted && this.form.family_relation.status=='INVALID' }">
+                                  <ng-option value="">Choose..</ng-option>
+                                  <ng-option [value]="relation.key" *ngFor="let relation of demographicsForm['relations']">{{relation.value}}</ng-option>
+                                </ng-select> 
+                                <div class="invalid-feedback">
+                                  Relationship is required.
+                                </div>
+                          </div>
+                        </div>
+                      </div>
+                        <div class="form-row">
+                            <app-list-options-dropdown class="col-md-3" [bindValueKey]="'title'" [form]="demoForm" [formSubmitted]="formSubmitted" [isSearchable]="false" [isClearable]="false" [label]="'Title'" [controlName]="'title'" [list_option_id]="'titles'"></app-list-options-dropdown>
+                            <div class="col-md-3 mb-3">
+                              <label for="firstName">First Name</label>
+                              <span class="fieldRequired">*</span>
+                              <input formControlName="fname" type="text" class="form-control" id="firstName" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && this.form.fname.status=='INVALID' }">
+                              <div class="invalid-feedback"z>
+                                First Name is required
+                              </div>
+                            </div>
+                            <div class="col-md-3 mb-3">
+                              <div class="form-row">
+                                  <div class="col-md-6 mb-3">
+                                    <label for="middleName">Middle Name</label>
+                                    <input formControlName="mname" type="text" class="form-control" id="middleName" placeholder="Type Here.." value="" [ngClass]="{ 'is-invalid': formSubmitted && this.form.mname.status=='INVALID' }">
+                                    <div class="invalid-feedback">
+                                      Valid middle name is required.
+                                    </div>
+                                  </div>
+                                  <div class="col-md-6 mb-3">
+                                      <label for="lastName">Last Name</label>
+                                      <span class="fieldRequired">*</span>
+                                      <input formControlName="lname" type="text" class="form-control" id="lastName" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && this.form.lname.status=='INVALID'}" value="">
+                                      <div class="invalid-feedback">
+                                        Last Name is required
+                                      </div>
+                                  </div>
+                              </div>
+                            </div>
+                            <app-list-options-dropdown class="col-md-3" [bindValueKey]="'title'" [form]="demoForm" [formSubmitted]="formSubmitted" [isSearchable]="false" [isClearable]="false" [label]="'Suffix'" [controlName]="'suffix'" [list_option_id]="'suffix'"></app-list-options-dropdown>
+                          </div>
+                          <div class="form-row">
+                            <div class="col-md-3 mb-3">
+                              <label for="dob">DOB</label>
+                              <span class="fieldRequired">*</span>
+                              <input type="text" [maxDate]="getToday()" (dateSelect)="onDateSelect($event)" name="DOB" formControlName="DOB" class="form-control" (click)="dp.toggle();" ngbDatepicker #dp="ngbDatepicker" id="dob" placeholder="MM/DD/YYYY" [ngClass]="{ 'is-invalid': formSubmitted && this.form.DOB.status=='INVALID' }">
+                              <div class="invalid-feedback">
+                                <span *ngIf="demoForm.controls['DOB']?.errors?.required">Date of birth is required.</span>
+                                <span *ngIf="demoForm.controls['DOB']?.errors?.ngbDate">Date of birth is invalid.</span>
+                              </div>
+                            </div>
+                          <app-list-options-dropdown class="col-md-3" [isRequired]="true" [bindValueKey]="'title'" [form]="demoForm" [formSubmitted]="formSubmitted" [isSearchable]="false" [isClearable]="false" [label]="'Gender'" [controlName]="'sex'" [list_option_id]="'sex'" (listOptionEmittedValue)="onChangeGender($event)"></app-list-options-dropdown>
+                            <div class="col-md-3 mb-3" *ngIf="this.form.sex.value && this.form.sex.value.toLowerCase() == 'unknown'">
+                              <label for="sex_assigned_at_birth">Sex Assigned at Birth</label>
+                              <span class="fieldRequired" >*</span>
+                              <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && this.form.sex_assigned_at_birth.status=='INVALID'}">
+                              <ng-select [clearable]="false"  class="custom" placeholder="Choose.." [searchable]="false" formControlName="sex_assigned_at_birth" [ngClass]="{ 'is-invalid': formSubmitted && this.form.sex_assigned_at_birth.status=='INVALID'}">
+                                  <ng-option value="">Choose..</ng-option>
+                                  <ng-option value="male">Male</ng-option>
+                                  <ng-option value="female">Female</ng-option>
+                              </ng-select> 
+                              <div class="invalid-feedback">
+                                Sex assigned at birth is required
+                              </div>
+                            </div>
+                            </div>
+                          </div>
+                          <div class="form-row" [formGroup]="this.form.phoneNumbers">
+                              <div class="col-md-3 mb-3">
+                                <label for="home_phone">Home Phone</label>
+                                <input formControlName="phone_home" mask="(000) 000-0000" placeholder="(___) ___-____" [clearIfNotMatch]="true" type="text" class="form-control" id="home_phone" value="" [ngClass]="{ 'is-invalid': formSubmitted && this.form.phoneNumbers.status=='INVALID'}">
+                                <div class="invalid-feedback">
+                                  Atleast 1 phone number is required Home/Work/Mobile
+                                </div>
+                              </div>
+                              <div class="col-md-2 mb-3">
+                                <label for="work_phone">Work Phone</label>
+                                <input  formControlName="phone_biz" mask="(000) 000-0000" [clearIfNotMatch]="true" type="text" class="form-control" id="work_phone" placeholder="(___) ___-____" value="" [ngClass]="{ 'is-invalid': formSubmitted && this.form.phoneNumbers.status=='INVALID'}">
+                                <div class="invalid-feedback">
+                                  Atleast 1 phone number is required Home/Work/Mobile
+                                </div>
+                              </div>
+                              <div class="col-md-1 mb-3">
+                                <label for="work_phone_ext">Ext.</label>
+                                <input  [formControl]="this.form.phone_biz_ext" type="text" mask="000" class="form-control" id="work_phone_ext" placeholder="(___)" value="">
+                              </div>
+                              <div class="col-md-3 mb-3">
+                                <label for="mobile_number">Mobile Number</label>
+                                <input  formControlName="phone_cell" type="text" mask="(000) 000-0000" [clearIfNotMatch]="true" class="form-control" id="mobile_number" placeholder="(___) ___-____" value="" [ngClass]="{ 'is-invalid': formSubmitted && this.form.phoneNumbers.status=='INVALID'}">
+                                <div class="invalid-feedback">
+                                  Atleast 1 phone number is required Home/Work/Mobile
+                                </div>
+                              </div>
+                              <div class="col-md-3 mb-3">
+                                <label for="fax">Fax</label>
+                                <input  [formControl]="this.form.fax" mask="(000) 000-0000" [clearIfNotMatch]="true" type="text" class="form-control" id="fax" placeholder="(___) ___-____" value="">
+                              </div>
+                            </div>
+                          <div class="form-row">
+                              <div class="col-md-3 mb-3">
+                                <label for="preferred_language">Preferred Language</label>
+                                <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && this.form.language.status=='INVALID'}">
+                                  <ng-select placeholder="Choose..." formControlName="language" id="language"  class="custom d-block w-100" [items]="languageFilteredList" bindLabel="title" bindValue="id" [ngClass]="{ 'is-invalid': formSubmitted && this.form.language.status=='INVALID'}"></ng-select>
+                                  <div  class="invalid-feedback">
+                                    Language is required
+                                  </div>
+                                </div>
+                              </div>
+                              <div class="col-md-3 mb-3">
+                                <label for="email">Email</label>
+                                <input formControlName="email" type="text" class="form-control" id="email" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && this.form.email.status=='INVALID'}">
+                                <div class="invalid-feedback">
+                                  Valid email is required.
+                                </div>
+                              </div>
+                            </div>
+                        
+                        <div class="sub-heading"><i _ngcontent-c6="" class="ic_grain"></i> Address</div>
+                          <div class="form-row">
+                            <div class="col-md-6 mb-3">
+                              <label for="address1">Address</label>
+                              <span class="fieldRequired">*</span>
+                              <input [patterns]="addressPatterns" mask="L*" [specialCharacters]="[' ']" [dropSpecialCharacters]="false" formControlName="street" type="text" class="form-control" id="address1" placeholder="Line 1" [ngClass]="{ 'is-invalid': formSubmitted && this.form.street.status=='INVALID'}">
+                              <div class="invalid-feedback">
+                              Address is required
+                              </div>
+                            </div>
+                              <div class="col-md-6 mb-3">
+                                <label for="address2">&nbsp;</label>
+                                <input [patterns]="addressPatterns" mask="L*" [specialCharacters]="[' ']" [dropSpecialCharacters]="false" formControlName="street2" type="text" class="form-control" id="address2" placeholder="Line 2" value="">
+                                <!-- <div class="invalid-feedback">
+                                  Valid address2 is required.
+                                </div> -->
+                              </div>
+                            </div>
+                              <app-zip [form]="demoForm" [zip]="'postal_code'" [state]="'state'" [city]="'city'" [IsZip5to9]="true" [formSubmitted]="formSubmitted" ></app-zip>
+                            <!-- </div> -->
+              </div>
+              <div class="text-right mt-20">
+                  <button class="btn-normal btn-primary" type="button" (click)="saveDemographics();">Save</button>
+              </div>
+          </div>
+      </div>
+  </div>
+</form>

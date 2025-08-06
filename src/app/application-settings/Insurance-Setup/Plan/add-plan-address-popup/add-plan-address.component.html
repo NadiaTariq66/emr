@@ -1,0 +1,22 @@
+<ng-template #addAddressPopup let-c="close" let-d="dismiss">
+	<div class="modal-header">
+		<h4 *ngIf="planAddressType=='add'" class="modal-title" id="specialty-modal-basic-title">Add Plan Address</h4>
+        <h4 *ngIf="previousAddress=='add'" class="modal-title" id="specialty-modal-basic-title">Add Previous Address</h4>
+        <h4 *ngIf="previousAddress=='edit'" class="modal-title" id="specialty-modal-basic-title">Edit Previous Address</h4>
+		<h4 *ngIf="planAddressType=='edit'||planAddressType=='insurance-edit'" class="modal-title" id="specialty-modal-basic-title">Edit Plan Address</h4>
+	  <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+		<span aria-hidden="true"></span>
+	  </button>
+	</div>
+
+	<div class="sm-modal-body">
+		<app-add-address  [popupSettings]="popupSettings" [isFromDemographics]="isFromDemographics" (previousAddress)="previousAddressAdded($event)"   (addressAdded)="addressAddedWrapper($event)"></app-add-address>
+	</div>
+
+</ng-template>
+
+<a *ngIf="planAddressType=='add'" class="ic_add_large" ngbTooltip="Add Address" placement="top" (click)="openAddressPopup()"></a>
+<a *ngIf="previousAddress=='add'" class="ic_add_large" ngbTooltip="Add Address" placement="top"  (click)="openAddressPopup()"></a>
+<a *ngIf="previousAddress=='edit'" class="dropdown-item"  (click)="openAddressPopup()"><i class="action-edit"></i> Edit</a>
+<a *ngIf="planAddressType=='edit'" class="dropdown-item" (click)="openAddressPopup()"><i class="action-edit"></i> Edit</a>
+<a *ngIf="planAddressType=='insurance-edit' && (parentForm.controls['address_id'].value && parentForm.controls['address_id'].value != '' && parentForm.controls['address_id'].value != -1)" class="customLink label-link" (click)="openAddressPopup()">Address</a>

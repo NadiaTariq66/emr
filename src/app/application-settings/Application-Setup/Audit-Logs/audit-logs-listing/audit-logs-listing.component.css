@@ -1,0 +1,176 @@
+.audit-logs-listing>ul li:nth-child(1) { width: 16%;}
+.audit-logs-listing>ul li:nth-child(2) { width: 15%;}
+.audit-logs-listing>ul li:nth-child(3) { width: 15%;}
+.audit-logs-listing>ul li:nth-child(4) { width: 12%;}
+.audit-logs-listing>ul li:nth-child(5) { width: 18%;}
+.audit-logs-listing>ul li:nth-child(6) { width: 12%;}
+.audit-logs-listing>ul li:nth-child(7) { width: 12%;}
+
+
+.audit-logs-listing-body a div:nth-child(1) { width: 16%;}
+.audit-logs-listing-body a div:nth-child(2) { width: 15%;}
+.audit-logs-listing-body a div:nth-child(3) { width: 15%;}
+.audit-logs-listing-body a div:nth-child(4) { width: 12%;}
+.audit-logs-listing-body a div:nth-child(5) { width: 18%;}
+.audit-logs-listing-body a div:nth-child(6) { width: 12%;}
+.audit-logs-listing-body a div:nth-child(7) { width: 12%;}
+
+.collapse-panel {
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    background-color: #FAFAFA;
+    font-size: 13px;
+    font-weight: 300;
+    padding: 10px 14px;
+    margin-left: 41px;
+    position: relative;
+}
+
+.collapse-grid-row {
+    display: table;
+    width: 100%;
+}
+
+.collapse-grid-cell {
+    display: table-cell;
+}
+
+.collapse-grid-row .collapse-grid-cell:nth-child(1) {
+    width: 25%;
+}
+
+.collapse-grid-row .collapse-grid-cell:nth-child(2) {
+    width: 25%;
+}
+
+.collapse-grid-row .collapse-grid-cell:nth-child(3) {
+    width: 25%;
+}
+
+.collapse-grid-row .collapse-grid-cell:nth-child(4) {
+    width: 25%;
+}
+
+.auditLogParentClass {
+    width: max-content !important;
+}
+
+.audit-sub-panel {
+    padding: 0 0 0 20px;
+    font-size: 12px !important;
+}
+.audit-sub-panel-heading{
+    background: #fbfbfb;
+    box-shadow: 1px 1px 0px 1px rgb(0 0 0 / 10%);
+    padding: 5px 0px;
+    margin: 0px 5px 0px -2px !important;
+}
+/* .audit-sub-panel-body:nth-child(even),
+.audit-sub-tree-box-content:nth-child(even) {
+    background: #f2f4f2;
+} */
+.audit-sub-panel-body {
+    padding: 3px 10px;
+    margin-top: 2px;
+}
+.clearfix::after {
+    content: '';
+    clear: both;
+    display: table;
+}
+.bold{
+    font-weight: bold;
+}
+.ic-sm-plus, .ic-sm-minus{
+    margin-right: 5px !important;
+}
+.audit-sub-tree {
+    /* border-top: 1px solid #ccc; */
+    padding: 5px;
+    margin: -5px -17px;
+}
+.audit-sub-tree-box-content {
+    background: #fff;
+    padding-bottom: 3px;
+    padding-top: 3px;
+    padding-left: 20px;
+}
+
+
+/* .audit-sub-panel-body:nth-child(even),
+.audit-sub-tree-box-content:nth-child(even) {
+    background: #f2f4f2;
+} */
+.empty_row {
+    text-align: center;
+    padding: 10px;
+}
+.bttn {
+    font-weight: 400;
+    font-size: 12px;
+    cursor: pointer;
+    -webkit-border-radius: 3px;
+    -moz-border-radius: 3px;
+    border-radius: 3px;
+    border: 1px solid transparent;
+    -webkit-box-shadow: inset 0px -2px 0px 0px rgb(0 0 0 / 9%);
+    -moz-box-shadow: inset 0px -2px 0px 0px rgba(0, 0, 0, 0.09);
+    box-shadow: inset 0px -1px 0px 0px rgb(0 0 0 / 9%);
+}
+.capital::first-letter {
+    text-transform: capitalize;
+}
+.audit-type-legends {
+    width: 60px !important;
+}
+.btn-grey {
+    color: #000;
+    background-color: #ececec;
+    border-color: #ececec;
+}
+.btn-success {
+    border-radius: 3px;
+    background: linear-gradient(45deg, #15c17f 0, #1fb5ce 100%);
+    filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='#15C17F', endColorstr='#1FB5CE', GradientType=1);
+    color: #fff;
+}
+.btn-warning {
+    background-color: #f39c12;
+    border-color: #e08e0b;
+}
+.btn-info {
+    background-color: #00c0ef;
+    border-color: #00acd6;
+}
+.btn-danger {
+    background-color: #f56954;
+    border-color: #f4543c;
+}
+.btn-purple {
+    color: #fff;
+    background-color: #563d7c;
+    border-color: #563d7c;
+}
+
+.audit-child-1{
+    padding: 0px 21px !important;
+    background: LightCyan;
+    margin-left: 10px;
+    margin-bottom: 5px;
+    max-height: 300px;
+    overflow-x: hidden;
+    overflow-y: auto;
+}
+.audit-child-4 {
+    padding: 10px 19px !important;
+    background: antiquewhite;
+}
+.audit-child-2{
+    padding-top: 10px !important;
+    line-height: 1.5rem;
+}
+.audit-child-3{
+    max-height: 270px;
+    overflow-x: hidden;
+    overflow-y: auto;
+}

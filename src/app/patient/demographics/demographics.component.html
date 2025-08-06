@@ -1,0 +1,891 @@
+<form scrollToFirstInvalid [formGroup]="demoForm" (ngSubmit)="saveDemographics();">
+  <div class="row">
+    <div *ngIf="modeParams=='add'"  class="col-md-3">
+      <div class="card-widget">
+        <div class="card-widget-body">
+          <div class="patient-upload-image">
+            <label for="profilePic">
+              <img *ngIf="currentFile==''" src="../../../assets/images/upload-img.svg" alt="" />
+              <img class="rounded-circle" *ngIf="currentFile!=''" [src]="currentFile"  alt="" />
+              <p>Upload Image</p>
+              
+            </label>
+            <br>
+            <label for="scanPic" *ngIf="isInsuranceScanCardEnabled">
+             <a class="customLink">Upload & Scan</a>
+            </label>
+            
+            <input (change)="updateProfilePicture($event)" type="file" id="profilePic" name="" />
+            <input *ngIf="isInsuranceScanCardEnabled" (change)="uploadAndScan($event)" type="file" id="scanPic" name="" />
+          </div>
+        </div> 
+      </div>
+      <div class="card-widget mt-20">
+        <h6 class="mini-heading">Care Provider</h6>
+        <div class="card-widget-body" [formGroup]="careProviderForm">
+            <div class="form-group custom-label autocomplate-scroller">
+                <label *ngIf="!careProviderForm.controls['primary_care'].value || careProviderForm.controls['primary_care'].value == ''" for="">Primary Care</label>
+                <label *ngIf="careProviderForm.controls['primary_care'].value && careProviderForm.controls['primary_care'].value != ''">
+                  <a class="customLink" (click)="openEditProvider(editDemographicsRefProvider,'primary_care')">Primary Care</a>
+                </label>
+                <div class="row">
+                  <div class="col-md-12">
+                    <app-referring-provider-search [form]="careProviderForm" [name]="'primary_care_name'"></app-referring-provider-search>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group custom-label autocomplate-scroller">
+                <label *ngIf="!careProviderForm.controls['referring_care_name'].value || !careProviderForm.controls['referring_care'].value" for="referring_provider">Referring</label>
+                <label *ngIf="careProviderForm.controls['referring_care_name'].value && careProviderForm.controls['referring_care'].value">
+                  <a class="customLink" (click)="openEditProvider(editDemographicsRefProvider,'referring_care')">Referring</a>
+                </label>
+                <div class="row">
+                  <div class="col-md-12">
+                    <app-referring-provider-search [form]="careProviderForm" [name]="'referring_care_name'"></app-referring-provider-search>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group custom-label autocomplate-scroller">
+                <label *ngIf="!careProviderForm.controls['rendering_care'].value || careProviderForm.controls['rendering_care'].value == ''" for="rendering_provider">Rendering</label>
+                <label *ngIf="careProviderForm.controls['rendering_care'].value && careProviderForm.controls['rendering_care'].value != ''">
+                  <a class="customLink" (click)="openEditProvider(editDemographicsProvider,'rendering_care')">Rendering</a>
+                </label>
+                <div class="row">
+                  <div class="col-md-12">
+                    <app-provider-search [form]="careProviderForm" [providerType]="'rendering'" [name]="'rendering_care_name'"></app-provider-search>
+                  </div>
+                </div>
+              </div>
+            <!-- <div class="form-group custom-label mt-20 autocomplate-scroller">
+              <label for="exampleFormControlSelect1" >Primary Care</label>
+              <input formControlName="primary_care_name"  type="text" [ngbTypeahead]="searchProvider" [inputFormatter]="formatter" [resultTemplate]="searchProviderList" class="form-control" id="primary_care_provider" placeholder="Type min. 3 characters" value="">
+            </div>
+            <div class="form-group custom-label autocomplate-scroller">
+              <label for="exampleFormControlSelect1">Referring</label>
+              <input formControlName="referring_care_name"  type="text" [ngbTypeahead]="searchReferringProvider" [inputFormatter]="formatter" [resultTemplate]="searchReferringProviderList" class="form-control" id="referring_provider" placeholder="Type min. 3 characters" value="">
+              
+            </div>
+            <div class="form-group custom-label autocomplate-scroller">
+              <label for="exampleFormControlSelect1">Rendering</label>
+              <input formControlName="rendering_care_name" [ngbTypeahead]="searchProvider" [inputFormatter]="formatter" [resultTemplate]="searchProviderList" type="text" class="form-control" id="rendering_provider" placeholder="Type min. 3 characters" value="">
+            </div> -->
+            
+        </div>
+      </div>
+    </div>
+    <div [ngClass]="{'col-md-12':modeParams!='add' , 'col-md-9':modeParams=='add' }">
+      <div [ngClass]="{'card-widget':modeParams=='add' }">
+        <div [ngClass]="{'card-widget-body':modeParams=='add'}">
+          <div class="topForm">
+            <div class="sub-heading">
+              <i _ngcontent-c6="" class="ic_grain"></i> Basic Information 
+              
+              <div class="pull-right" *ngIf="modeParams =='add' && view!='popup'">
+                  <button type="button" (click)="closePatient();" class="close-gray" aria-label="Close">
+                    <span aria-hidden="true"></span>
+                  </button>
+                </div>
+                <div class="pull-right mr-20" *ngIf="modeParams !='add' && isAuditLogEnabled">
+                  <a (click)="openAuditLog(auditLogContent)" ngbTooltip="Audit Log " placement="top" class="filter-icon audit-log"></a>
+                </div>
+            </div>
+            <div class="clearfix"></div>
+            <div class="form-row">
+                <app-list-options-dropdown class="col-md-3" [bindValueKey]="'title'" [form]="demoForm" [formSubmitted]="formSubmitted" [isSearchable]="false" [isClearable]="false" [label]="'Title'" [controlName]="'title'" [list_option_id]="'titles'"></app-list-options-dropdown>
+                <div class="col-md-3 mb-3">
+                  <label for="firstName">First Name</label>
+                  <span class="fieldRequired">*</span>
+                  <input formControlName="fname" (input)="formatProperCase('fname')" [patterns]="alphabetPatterns" mask="L*" [dropSpecialCharacters]="false" [specialCharacters]="[' ']" type="text" autocomplete="nope" class="form-control" id="firstName" name="firstName" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && this.form.fname.status=='INVALID' }">
+                  <div class="invalid-feedback">
+                    First Name is required
+                  </div>
+                </div>
+                <div class="col-md-3 mb-3">
+                  <div class="form-row">
+                      <div class="col-md-6 mb-3">
+                        <label for="middleName">Middle Name</label>
+                        <input formControlName="mname" (input)="formatProperCase('mname')" [patterns]="alphabetPatterns" mask="L*" [dropSpecialCharacters]="false" [specialCharacters]="[' ']" type="text" autocomplete="mName" class="form-control" id="middleName" placeholder="Type Here.." value="" [ngClass]="{ 'is-invalid': formSubmitted && this.form.mname.status=='INVALID' }">
+                        <div class="invalid-feedback">
+                          Valid middle name is required.
+                        </div>
+                      </div>
+                      <div class="col-md-6 mb-3">
+                          <label for="lastName">Last Name</label>
+                          <span class="fieldRequired">*</span>
+                          <input formControlName="lname" (input)="formatProperCase('lname')" [patterns]="alphabetPatterns" mask="L*" [dropSpecialCharacters]="false" [specialCharacters]="[' ']" type="text" autocomplete="lName" class="form-control" id="lastName" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && this.form.lname.status=='INVALID'}" value="">
+                          <div class="invalid-feedback">
+                            Last Name is required
+                          </div>
+                      </div>
+                  </div>
+                  
+                </div>
+                <div class="col-md-3 mb-3">
+                  <div class="form-row">
+                    <div class="col-md-12 mb-3 mt33" *ngIf="!activePreviousName">
+                        <a class="customLink" (click)="changePreviousNameStatus()" *ngIf="!activePreviousName">Add Previous Name</a>
+                    </div>
+                    <div class="col-md-6 mb-3" *ngIf="activePreviousName">
+                      <label for="middleName">Previous Name
+                        <!-- <a class="customLink pull-right" (click)="changePreviousNameStatus()" *ngIf="activePreviousName"> Remove</a> -->
+                      </label>
+                    
+                      <input formControlName="previous_fname" (input)="formatProperCase('previous_fname')" type="text" autocomplete="pFname" class="form-control" id="middleName" placeholder="Type Here.." value="" [ngClass]="{ 'is-invalid': formSubmitted && this.form.previous_fname.status=='INVALID' }">
+                      <div class="invalid-feedback">
+                        Previous First Name is required.
+                      </div>
+                    </div>
+                    <div class="col-md-6 mb-3 text-right" *ngIf="activePreviousName">
+                      <label for="middleName">
+                          <span class="customLink " (click)="changePreviousNameStatus()" *ngIf="activePreviousName">Remove</span>
+                      </label>
+
+                        
+                        <input formControlName="previous_lname" (input)="formatProperCase('previous_lname')" type="text" autocomplete="pLname" class="form-control" id="previous_lname" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && this.form.previous_lname.status=='INVALID'}" value="">
+                        <div class="invalid-feedback">
+                          Previous Last Name is required
+                        </div>
+                    </div>
+                  </div>
+                </div>
+            </div>
+            <div class="form-row">
+                <div class="col-md-3 mb-3">
+                  <label for="ssn">SSN</label>
+                  <input formControlName="ss" [clearIfNotMatch]="true" [patterns]="ssnRegexPattern" mask="XXX-XX-XXXX" [specialCharacters]="['-']" [dropSpecialCharacters]="false" type="text" autocomplete="sn" class="form-control" id="ssn" placeholder="Type Here.." value="">
+                  <span class="ssn_eye_ic" (click)="changeSSNType()" [ngClass]="showSSNFlag?'fa fa-eye eyeIcon':'fa fa-eye-slash eyeIcon'"></span>
+                </div>
+                <div class="col-md-2 mb-2">
+                  <label for="dob">DOB</label>
+                  <span class="fieldRequired">*</span>
+                  <input type="text" autocomplete="usrDOB" [maxDate]="getToday()" (dateSelect)="onDateSelect($event)" name="DOB" formControlName="DOB" class="form-control" (click)="dp.toggle();" ngbDatepicker #dp="ngbDatepicker" id="dob" placeholder="MM/DD/YYYY" [ngClass]="{ 'is-invalid': formSubmitted && this.form.DOB.status=='INVALID' }">
+                  <div class="invalid-feedback">
+                    <span *ngIf="demoForm.controls['DOB']?.errors?.required">Date of birth is required.</span>
+                    <span *ngIf="demoForm.controls['DOB']?.errors?.ngbDate">Date of birth is invalid.</span>
+                  </div>
+                </div>
+                <div class="col-md-2 mb-2">
+                  <label for="age">Age</label>
+                  <input formControlName="age" type="text" class="form-control" id="age" readonly>
+                </div>
+                <app-list-options-dropdown class="col-md-2" [isRequired]="true" [bindValueKey]="'title'" [form]="demoForm" [formSubmitted]="formSubmitted" [isSearchable]="false" [isClearable]="false" [label]="'Gender'" [controlName]="'sex'" [list_option_id]="'sex'" (listOptionEmittedValue)="onChangeGender($event)"></app-list-options-dropdown>
+                <div class="col-md-3 mb-3" *ngIf="this.form.sex.value && this.form.sex.value.toLowerCase() == 'unknown'">
+                  <label for="sex_assigned_at_birth">Sex Assigned at Birth</label>
+                  <span class="fieldRequired" >*</span>
+                  <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && this.form.sex_assigned_at_birth.status=='INVALID'}">
+                  <ng-select [clearable]="false"  class="custom" placeholder="Choose.." [searchable]="false" formControlName="sex_assigned_at_birth" [ngClass]="{ 'is-invalid': formSubmitted && this.form.sex_assigned_at_birth.status=='INVALID'}">
+                      <ng-option value="">Choose..</ng-option>
+                      <ng-option value="male">Male</ng-option>
+                      <ng-option value="female">Female</ng-option>
+                  </ng-select> 
+                  <div class="invalid-feedback">
+                    Sex assigned at birth is required
+                  </div>
+                </div>
+                </div>
+            </div>
+            <div class="form-row" [formGroup]="this.form.phoneNumbers">
+              <div class="col-md-3 mb-3">
+                <label for="home_phone">Home Phone</label>
+                <input formControlName="phone_home" mask="(000) 000-0000" placeholder="(___) ___-____" [clearIfNotMatch]="true" type="text" autocomplete="hPhone" class="form-control" id="home_phone" value="" [ngClass]="{ 'is-invalid': formSubmitted && this.currentPracticeId != '165' && this.form.phoneNumbers.status=='INVALID'}">
+                <div class="invalid-feedback">
+                  <span *ngIf="this.currentPracticeId != '165'">Atleast 1 phone number is required Home/Work/Mobile</span>
+                  </div>
+              </div>
+              <div class="col-md-2 mb-3">
+                <label for="work_phone">Work Phone</label>
+                <input  formControlName="phone_biz" mask="(000) 000-0000" [clearIfNotMatch]="true" type="text" autocomplete="wPhone" class="form-control" id="work_phone" placeholder="(___) ___-____" value="" [ngClass]="{ 'is-invalid': formSubmitted && this.currentPracticeId != '165' && this.form.phoneNumbers.status=='INVALID'}">
+                <div class="invalid-feedback">
+                  <span *ngIf="this.currentPracticeId != '165'">Atleast 1 phone number is required Home/Work/Mobile</span>
+                </div>
+              </div>
+              <div class="col-md-1 mb-3">
+                <label for="work_phone_ext">Ext.</label>
+                <input  [formControl]="this.form.phone_biz_ext" type="text" autocomplete="off" mask="000" class="form-control" id="work_phone_ext" placeholder="(___)" value="">
+              </div>
+              <div class="col-md-3 mb-3">
+                <label for="mobile_number">Mobile Number</label>
+                <span *ngIf="currentPracticeId == '165'" class="fieldRequired">*</span>
+                <input (focusout)="resetmobileNumberError()"  formControlName="phone_cell" type="text" autocomplete="mblNo" mask="(000) 000-0000" [clearIfNotMatch]="true" class="form-control" id="mobile_number" placeholder="(___) ___-____" value="" [ngClass]="{ 'is-invalid': formSubmitted && ((this.currentPracticeId == '165' && this.form.phoneNumbers.get('phone_cell').status=='INVALID') || (this.currentPracticeId != '165' && this.form.phoneNumbers.status=='INVALID') || (isMobileNumberInValid))}">
+                <div class="invalid-feedback">
+                  <span *ngIf="this.currentPracticeId != '165' && !isMobileNumberInValid"> Atleast 1 phone number is required Home/Work/Mobile </span>
+                  <span *ngIf="this.currentPracticeId == '165' && this.form.phoneNumbers.get('phone_cell')?.errors?.required && !isMobileNumberInValid">Mobile Number is required.</span>
+                  <span *ngIf="isMobileNumberInValid">Invalid mobile number.</span>
+                  </div>
+              </div>
+              <div class="col-md-3 mb-3">
+                <label for="fax">Fax</label>
+                <input  [formControl]="this.form.fax" mask="(000) 000-0000" [clearIfNotMatch]="true" type="text" autocomplete="fx" class="form-control" id="fax" placeholder="(___) ___-____" value="">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="col-md-3 mb-3">
+                <label for="location">Default Location</label>
+                <span *ngIf="(env.name == 'production' && currentPracticeId != '165') || (env.name == 'qa' && currentPracticeId != '102')" class="fieldRequired">*</span>
+                <div class="ng-select-wrap"  [ngClass]="{ 'is-invalid': formSubmitted && this.form.default_location.status=='INVALID' }">
+                  <ng-select (change)="onChangeLocation()" [clearable]="false"  class="custom" placeholder="Choose.." [searchable]="false" formControlName="default_location" [ngClass]="{ 'is-invalid': formSubmitted && this.form.default_location.status=='INVALID'}">
+                    <ng-option value="">Choose..</ng-option>
+                    <ng-option [value]="location.id" *ngFor="let location of demographicsForm['location']">{{location.name}}</ng-option>
+                  </ng-select> 
+                  <div class="invalid-feedback">
+                    Location is required
+                  </div>
+                </div>
+              </div>
+              <!-- <div class="form-group col-md-3 mb-3">
+                <app-pharmacy-attachment-popup [parentForm]="demoForm" [controlName]="'pharmacy_name'" [controlID]="'pharmacy_id'" [formSubmitted]="formSubmitted" (selectedPharmacy)="selectedPharmacy($event)"></app-pharmacy-attachment-popup>
+              </div> -->
+              <div class="col-md-3 mb-3">
+                  <label for="email">External ID</label>
+                  <input formControlName="external_id" type="text" autocomplete="extrnlID" class="form-control" id="external_id" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && this.form.external_id.status=='INVALID'}">
+                  <div class="invalid-feedback">
+                    External ID is required.
+                  </div>
+              </div>
+              <app-list-options-dropdown class="col-md-3" [bindValueKey]="'title'" [form]="demoForm" [formSubmitted]="formSubmitted" [isSearchable]="false" [isClearable]="false" [label]="'Suffix'" [controlName]="'suffix'" [list_option_id]="'suffix'"></app-list-options-dropdown>
+              <div class="col-md-3 mb-3">
+                  <label for="email">Email</label>
+                  <!-- <span *ngIf="currentPracticeId == '165'" class="fieldRequired">*</span> -->
+                  <input formControlName="email" type="text" autocomplete="eml" class="form-control" id="email" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && this.form.email.status=='INVALID'}">
+                  <div class="invalid-feedback">
+                    <span *ngIf="this.form.email?.errors?.email">Valid email is required.</span>
+                    <span *ngIf="this.form.email?.errors?.required">Email is required.</span>
+                  </div>
+              </div>
+            </div>
+            
+            <div class="sub-heading"><i _ngcontent-c6="" class="ic_grain"></i> Other Information</div>
+            <div class="form-row">
+              <div class="col-md-3 mb-3">
+                <label for="martial_status">Marital Status</label>
+                <div class="ng-select-wrap">
+                  <ng-select [clearable]="false"  class="custom" placeholder="Choose.." [searchable]="false" formControlName="marital_status" >
+                      <ng-option value="">Choose..</ng-option>
+                      <ng-option [value]="martial_status.id" *ngFor="let martial_status of demographicsForm['maritalFilteredList']">{{martial_status.title}}</ng-option>
+                    </ng-select> 
+                </div>
+              </div>
+                <div class="col-md-3 mb-3">
+                  <label for="race">Race</label>
+                  <span *ngIf="isRaceAndEthnicRequired" class="fieldRequired">*</span>
+                  <div class="ng-select-wrap"  [ngClass]="{ 'is-invalid': formSubmitted && this.form.races.status=='INVALID'}">
+                    <ng-select placeholder="Choose..." multiple="true" [closeOnSelect]="false" [items]="raceFilteredList"
+                      bindLabel="title" formControlName="races" id="race" class="custom d-block w-100"
+                      [ngClass]="{ 'is-invalid': formSubmitted && this.form.races.status=='INVALID'}">
+                      <!-- <ng-option *ngFor="let race of raceFilteredList">{{race.title}}</ng-option> -->
+                    </ng-select>
+                    <div class="invalid-feedback">
+                      Race is required
+                    </div>
+                  </div>          
+                </div>
+                
+                <div class="col-md-3 mb-3">
+                  <label for="ethnicity">Ethnicity</label>
+                  <span *ngIf="isRaceAndEthnicRequired" class="fieldRequired">*</span>
+                  <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && this.form.ethnicties.status=='INVALID'}">
+                      <ng-select placeholder="Choose..." multiple="true" [closeOnSelect]="false" formControlName="ethnicties" id="ethnicity"  class="custom d-block w-100" [items]="ethnicityFilteredList" bindLabel="title"  [ngClass]="{ 'is-invalid': formSubmitted && this.form.ethnicties.status=='INVALID'}"></ng-select>
+                      <div  class="invalid-feedback">
+                        Ethnicity is required
+                      </div>
+                  </div>
+            
+                </div>
+                <div class="col-md-3 mb-3">
+                  <label for="preferred_language">Preferred Language</label>
+                  <span *ngIf="roleBasedFieldRequired" class="fieldRequired">*</span>
+                  <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && this.form.language.status=='INVALID'}">
+                    <ng-select placeholder="Choose..." formControlName="language" id="language"  class="custom d-block w-100" [items]="languageFilteredList" bindLabel="title" bindValue="id" [ngClass]="{ 'is-invalid': formSubmitted && this.form.language.status=='INVALID'}"></ng-select>
+                    <div  class="invalid-feedback">
+                      Language is required
+                    </div>
+                  </div>
+                </div>
+            </div>
+            <div class="form-row">
+              <div class="col-md-3 mb-3">
+                  <label for="gender_identity">Gender Identity</label>
+                  <span *ngIf="roleBasedFieldRequired" class="fieldRequired">*</span>
+                  <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && this.form.gender_identity.status=='INVALID'}">
+                    <ng-select (change)="onGenderIdentityChange($event)" [clearable]="false"  class="custom" placeholder="Choose.." [searchable]="false" formControlName="gender_identity" >
+                      <ng-option value="">Choose..</ng-option>
+                      <ng-option [value]="gender_identity.id" *ngFor="let gender_identity of demographicsForm['gender_identityFilteredList']">{{gender_identity.title}}</ng-option>
+                    </ng-select>
+                    <div  class="invalid-feedback">
+                      Gender Identity is required
+                    </div>
+                  </div>
+              </div>
+              <div class="col-md-3 mb-3">
+                <label for="gender_identity_displayfield">Other</label>
+                <span class="fieldRequired" *ngIf="this.form.gender_identity_displayfield.status!='DISABLED'">*</span>
+                <input formControlName="gender_identity_displayfield" placeholder="Type Here.." type="text" autocomplete="gndrIdntity" class="form-control" id="gender_identity_displayfield" value="" [ngClass]="{ 'is-invalid': formSubmitted && this.form.gender_identity_displayfield.status=='INVALID'}">
+                <div class="invalid-feedback">
+                  Gender Identity's Other is required 
+                </div>
+              </div>
+              <div class="col-md-3 mb-3">
+                  <label for="sexual_orientation">Sexual Orientation</label>
+                  <span *ngIf="roleBasedFieldRequired" class="fieldRequired">*</span>
+                  <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && this.form.sexual_orientation.status=='INVALID'}">
+                    <ng-select [clearable]="false" (change)="onSexualOrientationChange($event)"  class="custom" placeholder="Choose.." [searchable]="false" formControlName="sexual_orientation" >
+                      <ng-option value="">Choose..</ng-option>
+                      <ng-option [value]="sexual_orientation.id" *ngFor="let sexual_orientation of demographicsForm['sexual_orientationFilteredList']">{{sexual_orientation.title}}</ng-option>
+                    </ng-select>
+                    <div  class="invalid-feedback">
+                      Sexual Orientation is required
+                    </div>
+                  </div>
+              </div>
+              <div class="col-md-3 mb-3">
+                <label for="sexual_orientation_displayfield">Other</label>
+                <span class="fieldRequired" *ngIf="this.form.sexual_orientation_displayfield.status!='DISABLED'">*</span>
+                <input formControlName="sexual_orientation_displayfield" placeholder="Type Here.." type="text" autocomplete="displyFld" class="form-control" id="sexual_orientation_displayfield" value="" [ngClass]="{ 'is-invalid': formSubmitted && this.form.sexual_orientation_displayfield.status=='INVALID'}">
+                <div class="invalid-feedback">
+                    Sexual Orientation's Other is required 
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="col-md-3 mb-3">
+                <label for="referral_source">Referral Source</label>
+                <div class="ng-select-wrap">
+                  <ng-select [clearable]="false"  class="custom" placeholder="Choose.." [searchable]="false" formControlName="referral_source">
+                    <ng-option value="">Choose..</ng-option>
+                    <ng-option [value]="refSource.id" *ngFor="let refSource of demographicsForm['refsourceFilteredList']">{{refSource.title}}</ng-option>
+                  </ng-select> 
+                </div>
+              </div>
+              <div class="col-md-3 mb-3">
+                  <label for="mothersname">Mother's Maiden Name</label>
+                  <input formControlName="mothersname" (input)="formatProperCase('mothersname')" type="text" autocomplete="mSname" class="form-control" id="mothersname" placeholder="Type Here.." value="">
+                </div>
+                <div class="col-md-3 mb-3">
+                  <label for="mother_lname">&nbsp;</label>
+                  <input formControlName="mother_lname" (input)="formatProperCase('mother_lname')" type="text" autocomplete="mLname" class="form-control" id="mother_lname" placeholder="Type Here.." value="">
+                </div>
+                <div class="col-md-3 mb-3">
+                  <label for="patient_occupation">Occupation</label>
+                  <div class="ng-select-wrap">
+                    <ng-select [clearable]="false" class="custom" placeholder="Choose.." [searchable]="false" formControlName="occupation_id">
+                      <ng-option value="">Choose..</ng-option>
+                      <ng-option [value]="occupation.id" *ngFor="let occupation of this.patientOccupationFilteredList">{{occupation.title}}</ng-option>
+                    </ng-select>
+                  </div>
+                </div>
+            </div>
+            <div class="form-row">
+              <div class="col-md-3 mb-3">
+                <label for="sexual_orientation">Education</label>
+                <div class="ng-select-wrap">
+                  <ng-select [clearable]="false" class="custom" placeholder="Choose.." [searchable]="false" formControlName="education_id" >
+                    <ng-option value="">Choose..</ng-option>
+                    <ng-option [value]="education_id.id" *ngFor="let education_id of patientEducationFilteredList">{{education_id.title}}</ng-option>
+                  </ng-select>
+                </div>
+              </div>
+              <div class="col-md-1">
+                <div class="form-check mt33">
+                  <input class="form-check-input" id="is_test_patient" type="checkbox" formControlName="is_test_patient">
+                  <span class="checkmark"></span>
+                  <label class="form-check-label" for="is_test_patient">Test Patient</label>
+                </div>
+              </div>
+              <div class="col-md-1" [formGroup]="this.form.social_demographics">
+                <div class="form-check mt33">
+                  <input class="form-check-input" (change)="acoPatientState($event)" id="is_aco_patient" type="checkbox" formControlName="is_aco_patient">
+                  <span class="checkmark"></span>
+                  <label class="form-check-label"  for="is_aco_patient">ACO Patient</label>
+                </div>
+              </div>
+              <div *ngIf="(currentPracticeId == '204' || currentPracticeId == '449')" class="col-md-1" [formGroup]="this.form.social_demographics">
+                <div class="form-check mt33">
+                  <input class="form-check-input" id="is_qmb_patient" type="checkbox" formControlName="is_qmb_patient">
+                  <span class="checkmark"></span>
+                  <label class="form-check-label"  for="is_qmb_patient">QMB Patient</label>
+                </div>
+              </div>
+              <div class="col-md-2">
+                <div class="form-check mt33">
+                  <input [(ngModel)]="family_planning_only" [ngModelOptions]="{standalone: true}" (change)="onChangeFamilyplanningOnly($event)" class="form-check-input" id="" type="checkbox">
+                  <span class="checkmark"></span>
+                  <label class="form-check-label" for="">Family Planning Only </label>
+                </div>
+              </div>
+            </div>
+          </div>
+            
+          <div class="sub-heading"><i _ngcontent-c6="" class="ic_grain"></i> Address
+            <ng-container *ngIf="this.editFormState==true">
+            <!-- <span class="customLink label-link pl-2">
+              <add-plan-address previousAddress="add" [pid]="this.pid" [isFromDemographics]="isFromDemographics" (savePreviousAddress)="savePreviousAddress()"></add-plan-address>
+            </span> -->
+              <span class="customLink label-link pl-2" (click)="previousListAddress(patientPreviousAddressListing)">Previous Address List</span>
+            </ng-container>
+          </div>
+          <div class="form-row">
+            <div class="col-md-6 mb-3">
+              <label for="address1">Address</label>
+              <span class="fieldRequired">*</span>
+              <input formControlName="street" (input)="formatProperCase('street')" type="text" autocomplete="adrs1" class="form-control" id="address1" placeholder="Line 1" [ngClass]="{ 'is-invalid': formSubmitted && this.form.street.status=='INVALID'}">
+              <div class="invalid-feedback">
+                <span *ngIf="!this.form.street['is_scrubber_error_exist'] && this.form.street.hasError('required')">Address is required</span>
+                <span *ngIf="this.form.street['is_scrubber_error_exist'] && this.form.street.hasError('pattern')">{{this.form.street['custom_message']}}</span>
+              </div>
+            </div>
+              <div class="col-md-3 mb-3">
+                <label for="address2">&nbsp;</label>
+                <input formControlName="street2" (input)="formatProperCase('street2')" type="text" autocomplete="adrs2" class="form-control" id="address2" placeholder="Line 2" value="" [ngClass]="{ 'is-invalid': formSubmitted && this.form.street2.status=='INVALID'}">
+                <div class="invalid-feedback">
+                  <span *ngIf="!this.form.street2['is_scrubber_error_exist'] && this.form.street2.hasError('required')">Address is required</span>
+                  <span *ngIf="this.form.street2['is_scrubber_error_exist'] && this.form.street2.hasError('pattern')">{{this.form.street2['custom_message']}}</span>
+                </div>
+              </div>
+              <div class="col-md-3 mb-3">
+                <label for="country">Country</label>
+                <div class="ng-select-wrap">
+                  <ng-select (change)="onCountryChange($event)" [clearable]="false" class="custom" placeholder="Choose.." [searchable]="false" formControlName="country_code" >
+                    <ng-option value="">Choose..</ng-option>
+                    <ng-option [value]="cn.option_id" *ngFor="let cn of demographicsForm['country']">{{cn.title}}</ng-option>
+                  </ng-select>
+                </div>
+              </div>
+          </div>
+          <app-zip [form]="demoForm" [zip]="'postal_code'" [state]="'state'" [city]="'city'" [IsZip5to9]="true" [county]="'county'" [has_county_field]="true" [formSubmitted]="formSubmitted" [country]="this.demoForm.get('country_code').value" [is_country_manually_changed]="is_country_manually_changed"></app-zip>
+          <div class="form-row">
+            <div class="form-group col-md-3 mb-3">
+              <div class="form-check">
+                <input class="form-check-input" (change)="changeBillingAddress($event)" id="billingAddress" type="checkbox"
+                  formControlName="same_billing_address">
+                <span class="checkmark"></span>
+                <label class="form-check-label" for="billingAddress"> Billing Address (Same as above) </label>
+              </div>
+            </div>
+          </div>
+          <ng-container *ngIf="!this.form.same_billing_address.value">
+          <div class="form-row">
+            <div class="col-md-6 mb-3">
+              <label for="billingAddress1">Billing Address</label>
+              <span class="fieldRequired">*</span>
+              <input [patterns]="addressPatterns" mask="L*" [specialCharacters]="[' ']" [dropSpecialCharacters]="false"
+                formControlName="billing_address1" (input)="formatProperCase('billing_address1')" type="text" autocomplete="blngAddr1" class="form-control" id="billingAddress1" placeholder="Line 1"
+                [ngClass]="{ 'is-invalid': formSubmitted && this.form.billing_address1.status=='INVALID'}">
+              <div class="invalid-feedback">
+                Address is required
+              </div>
+            </div>
+            <div class="col-md-6 mb-3">
+              <label for="billingAddress2">&nbsp;</label>
+              <input [patterns]="addressPatterns" (input)="formatProperCase('billing_address2')" mask="L*" [specialCharacters]="[' ']" [dropSpecialCharacters]="false"
+                formControlName="billing_address2" type="text" autocomplete="blngAddr2" class="form-control" id="billingAddress2" placeholder="Line 2" value="">
+            </div>
+          </div>
+          <app-zip [form]="demoForm" [zip]="'billing_postal_code'" [state]="'billing_state'" [city]="'billing_city'"
+            [IsZip5to9]="true" [has_county_field]="false" [formSubmitted]="formSubmitted" [country]="this.demoForm.get('country_code').value"></app-zip>
+          </ng-container>
+        </div>
+              <!--This FormGroup will be displayed only in edit State-->
+              <!--  *ngIf="modeParams=='edit'" -->
+        <div *ngIf="modeParams!='add'" class="bottomForm">
+          <div  class="sub-heading"><i class="ic_grain"></i> Care Providers</div>
+          <div  class="form-row" [formGroup]="careProviderForm">
+              <div class="col-md-3 mb-3 autocomplate-scroller" [ngClass]="{'disable':careProviderForm.controls['primary_care'].status=='DISABLED'}">
+                <label *ngIf="!careProviderForm.controls['primary_care'].value || careProviderForm.controls['primary_care'].value == ''" for="">Primary Care</label>
+                <label *ngIf="careProviderForm.controls['primary_care'].value && careProviderForm.controls['primary_care'].value != ''">
+                  <a *ngIf="careProviderForm.controls['primary_care_type'].value == 'referring'" class="customLink" (click)="openEditProvider(editDemographicsRefProvider,'primary_care')">Primary Care</a>
+                  <a *ngIf="careProviderForm.controls['primary_care_type'].value == 'provider'" class="customLink" (click)="openEditProvider(editDemographicsProvider,'primary_care')">Primary Care</a>
+                </label>
+                <app-referring-provider-search [form]="careProviderForm" [name]="'primary_care_name'"></app-referring-provider-search>
+
+              </div>
+              <div class="col-md-3 mb-3 autocomplate-scroller" [ngClass]="{'disable':careProviderForm.controls['referring_care'].status=='DISABLED'}">
+                <label *ngIf="!careProviderForm.controls['referring_care_name'].value || !careProviderForm.controls['referring_care'].value" for="referring_provider">Referring</label>
+                <label *ngIf="careProviderForm.controls['referring_care_name'].value && careProviderForm.controls['referring_care'].value">
+                  <a class="customLink" (click)="openEditProvider(editDemographicsRefProvider,'referring_care')">Referring</a>
+                </label>
+                <app-referring-provider-search [form]="careProviderForm" [name]="'referring_care_name'"></app-referring-provider-search>
+
+                
+              </div>
+              <div class="col-md-3 mb-3 autocomplate-scroller" [ngClass]="{'disable':careProviderForm.controls['rendering_care'].status=='DISABLED'}">
+                <label *ngIf="!careProviderForm.controls['rendering_care'].value || careProviderForm.controls['rendering_care'].value == ''" for="rendering_provider">Rendering</label>
+                <label *ngIf="careProviderForm.controls['rendering_care'].value && careProviderForm.controls['rendering_care'].value != ''">
+                  <a class="customLink" (click)="openEditProvider(editDemographicsProvider,'rendering_care')">Rendering</a>
+                </label>
+                <app-provider-search [form]="careProviderForm" [providerType]="'rendering'" [name]="'rendering_care_name'"></app-provider-search>
+
+                    
+            </div>
+          </div>
+          <div *ngIf="isSocialDemographicsEnabled" [formGroup]="this.form.social_demographics">
+            <div  class="sub-heading"><i class="ic_grain"></i>
+              Social Demographics
+              <span *ngIf="modeParams!='add' && this.pid">
+                <a class="scLabel customLink" (click)="openSocialDemographicsHistory(socialDemographicsHistoryPopupRef)">Social Demographics History</a>
+              </span>
+            </div>
+            <div class="form-row">
+              <div class="form-group col-md-3 mb-3">
+                <label for="residential_status">Residential Status</label>
+                <span *ngIf="this.isSocialDemographicsEnabled && this.isSocialDemoOptional == 0" class="fieldRequired">*</span>
+                <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && this.form.social_demographics.get('housing_situation').status=='INVALID'}">       
+                  <ng-select id="residential_status" (change)="residentialStatusChange($event)" [clearable]="false" [loading]="residentialStatusLoader" [compareWith]="compareWithFnMissing"  bindLabel="title" class="custom" placeholder="Choose.." [searchable]="true" formControlName="housing_situation">
+                      <ng-option [value]="resStatus" *ngFor="let resStatus of residentialStatusFilteredList">{{resStatus.title}}</ng-option>
+                  </ng-select>
+                  <div class="invalid-feedback">
+                    Residential status is required
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-3 mb-3">
+                <label for="last_moved_on">Last Moved On</label>
+                <input type="text" autocomplete="lMvdDate" [maxDate]="getToday()" name="last_moved_date" formControlName="last_moved_date" class="form-control" (click)="dp.toggle();" ngbDatepicker #dp="ngbDatepicker" id="dob" placeholder="MM/DD/YYYY" [ngClass]="{ 'is-invalid': formSubmitted && this.form.social_demographics.get('last_moved_date').status=='INVALID' }">
+                <div class="invalid-feedback">
+                  <span *ngIf="this.form.social_demographics.get('last_moved_date')?.errors?.ngbDate">Last moved date is invalid.</span>
+                </div>
+              </div>
+              <div class="col-md-3 mb-3" *ngIf="this.isShowLastStay">
+                <label for="last_stay_location">Where did you last stay?</label>
+                <input  type="text" autocomplete="lStayLoc"  name="last_stay_location" formControlName="last_stay_location" class="form-control"  id="last_stay_location" placeholder="Type Here..">
+                <div class="invalid-feedback">
+                </div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="col-md-6">
+                <label>Patient is currently receiving:</label>
+                <div class="form-row">
+                  <div class="form-group col-md-6 mb-3">
+                    <div class="form-check mt-12">
+                      <input (change)="receivingOtherThanNoneChange($event)" class="form-check-input" id="receiving_food_stamps" type="checkbox" formControlName="receiving_food_stamps">
+                      <span class="checkmark"></span>
+                      <label class="form-check-label" for="receiving_food_stamps">Food stamps</label>
+                    </div>
+                  </div>
+                  <div class="form-group col-md-6 mb-3">
+                    <div class="form-check mt-12">
+                      <input (change)="receivingOtherThanNoneChange($event)" class="form-check-input" id="receiving_disability_support" type="checkbox" formControlName="receiving_disability_support">
+                      <span class="checkmark"></span>
+                      <label class="form-check-label" for="receiving_disability_support">Disability support</label>
+                    </div>
+                  </div>
+                  <div class="form-group col-md-6 mb-3">
+                      <div class="form-check">
+                        <input (change)="receivingOtherThanNoneChange($event)" class="form-check-input" id="receiving_child_support" type="checkbox" formControlName="receiving_child_support">
+                        <span class="checkmark"></span>
+                        <label class="form-check-label" for="receiving_child_support">Child support</label>
+                      </div>
+                  </div>
+                  <div class="form-group col-md-6 mb-3">
+                    <div class="form-check">
+                      <input (change)="receivingOtherThanNoneChange($event)" class="form-check-input" id="receiving_ssi" type="checkbox" formControlName="receiving_ssi">
+                      <span class="checkmark"></span>
+                      <label class="form-check-label" for="receiving_ssi">SSI</label>
+                    </div>
+                  </div>
+                  <div class="form-group col-md-6 mb-3">
+                    <div class="form-check">
+                      <input (change)="receivingNoneChange($event)" class="form-check-input" id="receiving_none" type="checkbox" formControlName="receiving_none">
+                      <span class="checkmark"></span>
+                      <label class="form-check-label" for="receiving_none">None of above</label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-2">
+                <label>Patient is a veteran?.</label>
+                <span *ngIf="this.isSocialDemographicsEnabled && this.isSocialDemoOptional == 0" class="fieldRequired">*</span>
+                <div class="ng-select-wrap"
+                  [ngClass]="{ 'is-invalid': formSubmitted && this.form.social_demographics.get('is_a_veteran').status=='INVALID'}">
+                  <ng-select [clearable]="false" class="custom" placeholder="select" [searchable]="false"
+                    formControlName="is_a_veteran"
+                    [ngClass]="{ 'is-invalid': formSubmitted && this.form.social_demographics.get('is_a_veteran').status=='INVALID'}">
+                    <ng-option value="">select</ng-option>
+                    <ng-option value="1">Yes</ng-option>
+                    <ng-option value="0">No</ng-option>
+                  </ng-select>
+                  <div class="invalid-feedback">
+                    Patient veteran is required
+                  </div>
+                </div>
+              </div>            
+              <div class="col-md-4">
+                <label>Patient has limited English proficiency?</label>
+                <span *ngIf="this.isSocialDemographicsEnabled && this.isSocialDemoOptional == 0" class="fieldRequired">*</span>
+                <div class="ng-select-wrap"
+                [ngClass]="{ 'is-invalid': formSubmitted && this.form.social_demographics.get('has_limited_eng_proficiency').status=='INVALID'}">
+                <ng-select [clearable]="false" class="custom" placeholder="select" [searchable]="false"
+                  formControlName="has_limited_eng_proficiency"
+                  [ngClass]="{ 'is-invalid': formSubmitted && this.form.social_demographics.get('has_limited_eng_proficiency').status=='INVALID'}">
+                  <ng-option value="">select</ng-option>
+                  <ng-option value="1">Yes</ng-option>
+                  <ng-option value="0">No</ng-option>
+                </ng-select>
+                <div class="invalid-feedback">
+                  English proficiency is required
+                </div>
+              </div>          
+              </div>
+            </div> 
+          </div>
+          <div  class="sub-heading"><i _ngcontent-c6="" class="ic_grain"></i> Patient Statement</div>
+          <div  class="form-row">
+            <div class="form-group col-md-3 mb-3">
+              <label for="cityName">Deliver Statement To</label>
+              <!-- [ngClass]="{ 'is-invalid': formSubmitted && this.form.address_type.status=='INVALID'}" -->
+              <div class="ng-select-wrap" >       
+                <ng-select [clearable]="false" [loading]="searchingContactLoader" class="custom" placeholder="Choose.." [searchable]="false" formControlName="deliver_statement_to">
+                    <ng-option value="0">Self</ng-option>
+                    <ng-option [value]="contact.id" *ngFor="let contact of contactList">{{contact.address_type_title}} :{{contact.full_name?contact.full_name:contact.fname+' '+contact.lname}}</ng-option>
+                </ng-select>
+                <div class="invalid-feedback">
+                  Deliver Statement To is required
+                </div>
+              </div>
+            </div>
+            <div class="form-group col-md-3 mb-3">
+              <div class="form-check mt33">
+                <input class="form-check-input" (change)="changeDiscontinueStatement($event)" id="discontinueStatement" type="checkbox" formControlName="discontinue_statement">
+                <span class="checkmark"></span>
+                <label class="form-check-label" for="discontinueStatement"> Discontinue Statement </label>
+              </div>
+            </div>
+            <div class="form-group col-md-3 mb-3">
+              <label>Patient Alert</label>
+              <input formControlName="patient_alert" type="text" autocomplete="pAlrt" class="form-control" id="patient_alert" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && this.form.patient_alert.status=='INVALID' }">
+            </div>
+            <div class="form-group col-md-3 mb-3">
+              <div class="form-check mt33">
+                <input class="form-check-input" (change)="IsPatientAlertChange($event)" id="is_patient_alert" type="checkbox" formControlName="is_patient_alert">
+                <span class="checkmark"></span>
+                <label class="form-check-label" for="is_patient_alert">Show Patient Alert </label>
+              </div>
+            </div>
+          </div>
+          <div class="form-row" *ngIf="this.form.discontinue_statement.value">
+            <div class="form-group col-md-3 mb-3">
+              <label for="cityName">Discontinue Statement Reason</label>
+                <textarea formControlName="discontinue_statement_reason" rows="5" class="form-control"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="text-right mt-20">
+          <button  class="btn-normal btn-primary" type="submit">Save</button>
+          <activate-patient (statusEvent)="updatePatientStatus($event)" type="form" [patientStatus]="demographicsObj.is_active" [mode]="modeParams" [pid]="pid"></activate-patient>
+        </div>
+      </div>
+    </div>
+  </div>
+  </form>
+  
+  <ng-template #searchProviderList let-provider="result['User']" let-t="term" >
+      <!-- <a [routerLink]="['/patient']" style="color: black;text-decoration:none;"> -->
+          {{ provider.name}}
+      <!-- </a> -->
+  </ng-template>
+  <ng-template #searchReferringProviderList let-provider="result" let-t="term" >
+    <!-- <a [routerLink]="['/patient']" style="color: black;text-decoration:none;"> -->
+        {{ provider.label}}
+    <!-- </a> -->
+  </ng-template>
+    <!-- <ng-template #searchUtilityList let-utility="result" let-t="term" >
+          {{ utility.title}}
+  
+    </ng-template> -->
+    <ng-template #editDemographicsProvider let-c="close" let-d="dismiss">
+      <div class="modal-header">
+        <h4 class="modal-title" id="modal-basic-title">Edit Provider</h4>
+        <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="modal-body">
+        <app-edit-provider [popupSettings]="providerPopupSettings" (userUpdated)="popupUserAdded($event, true)"></app-edit-provider>
+      </div>
+    </ng-template>
+    <ng-template #editDemographicsRefProvider let-c="close" let-d="dismiss">
+        <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title">Edit Referring Provider</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <app-add-referring-provider [popupSettings]="providerPopupSettings" (userAdded)="popupUserAdded($event)"></app-add-referring-provider>
+        </div>
+      </ng-template>
+    <ng-template #addPatientPopup let-c="close" let-d="dismiss">
+      <div class="modal-header">
+        <h4 class="modal-title" id="modal-basic-title">Add Patient</h4>
+        <button type="button" class="close-gray" aria-label="Close">
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="sm-modal-body">
+          <span>You can't add this patient. This patient already exist.</span>
+      </div>
+      <div class="modal-footer">
+          <button type="button" (click)="c('close')" class="btn btn-primary">Ok</button>
+      </div>
+    </ng-template>
+    
+      <ng-template #referralsContent let-c="close" let-d="dismiss">
+        <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title">Referrals</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="modal-body">
+            <!-- <app-referral-listing  [selectedPatient]="demographicsObj" popupSettings="popupSettings" ></app-referral-listing> -->
+          </div>
+      </ng-template>
+
+      <ng-template #socialDemographicsHistoryPopupRef let-c="close" let-d="dismiss">
+        <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title">Social Demographics History</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <div class="socialHistoryPopSize">
+            <div class="list history-list mt-20">
+              <ul>
+                  <li (click)="sortTable('housing_situation',order['housing_situation'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='housing_situation') , 'asc': (order[path[0]] == 1 && path[0]=='housing_situation')}">Resdential Status</li>
+                  <li (click)="sortTable('last_moved_date',order['last_moved_date'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='last_moved_date') , 'asc': (order[path[0]] == 1 && path[0]=='last_moved_date')}">Last Moved Date</li>
+                  <li (click)="sortTable('is_a_veteran',order['is_a_veteran'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='is_a_veteran') , 'asc': (order[path[0]] == 1 && path[0]=='is_a_veteran')}">Veteran</li>
+                  <li (click)="sortTable('has_limited_eng_proficiency',order['has_limited_eng_proficiency'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='has_limited_eng_proficiency') , 'asc': (order[path[0]] == 1 && path[0]=='has_limited_eng_proficiency')}">English Proficiency</li>
+                  <li >Patient is receiving</li>
+                  <li (click)="sortTable('is_active',order['is_active'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='is_active') , 'asc': (order[path[0]] == 1 && path[0]=='is_active')}">Updated By</li>
+              </ul>
+            </div>
+            <div class="list-body history-list-body list-body active" *ngFor="let socialHistory of socialHistoryList | Sorting:path:order[path[0]]">
+              <a  (click)="selectedIndex=socialHistory.id" [ngClass]="{'active':selectedIndex==socialHistory.id}">
+                <div>{{socialHistory.housing_situation}}
+                  <span class="mute" *ngIf="socialHistory.last_stay_location">/ {{socialHistory.last_stay_location}}</span>
+                </div>
+                <div>{{socialHistory.last_moved_date | _Date:'MM/dd/yyyy'}}</div>
+                <div>
+                  <span *ngIf="socialHistory.is_a_veteran=='1'" >Yes</span> 
+                  <span *ngIf="socialHistory.is_a_veteran=='0'" >No</span> 
+                </div>
+                <div>
+                  <span *ngIf="socialHistory.has_limited_eng_proficiency=='1'" >Yes</span> 
+                  <span *ngIf="socialHistory.has_limited_eng_proficiency=='0'" >No</span> 
+                </div>
+                <div>
+                  <span *ngIf="socialHistory.receiving_none=='1'" >None of above</span> 
+                  <span *ngIf="socialHistory.receiving_none!='1' && socialHistory.receiving_food_stamps=='1'" >Food stamps
+                    <span *ngIf="socialHistory.receiving_none!='1' && 
+                    (socialHistory.receiving_disability_support=='1'|| socialHistory.receiving_child_support=='1'||socialHistory.receiving_ssi=='1')">, </span>
+                  </span> 
+                  <span *ngIf="socialHistory.receiving_none!='1' && socialHistory.receiving_disability_support=='1'" >Disability support
+                    <span *ngIf="socialHistory.receiving_none!='1' && 
+                    (socialHistory.receiving_child_support=='1'||socialHistory.receiving_ssi=='1')">, 
+                  </span> 
+                  </span> 
+                  <span *ngIf="socialHistory.receiving_none!='1' && socialHistory.receiving_child_support=='1'" >Child support
+                    <span *ngIf="socialHistory.receiving_none!='1' && 
+                    (socialHistory.receiving_ssi=='1')">, 
+                    </span> 
+                  </span> 
+                  <span *ngIf="socialHistory.receiving_none!='1' && socialHistory.receiving_ssi=='1'" >SSI</span> 
+                </div>
+                <div>{{socialHistory.updated_by_name}} <br><span>{{socialHistory.updated | _Date:'MM/dd/yyyy'}}</span></div>
+
+              </a>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+      <ng-template #patientPreviousAddressListing let-c="close" let-d="dismiss">
+        <div class="modal-header">
+          <div class="previousAddressHeader">
+          <h4 class="modal-title" id="modal-basic-title"><i class="ic_grain"></i> Previous Addresses</h4>
+          <div class="add-patient-dropdown">
+                <add-plan-address previousAddress="add" [pid]="this.pid" [isFromDemographics]="isFromDemographics" (savePreviousAddress)="savePreviousAddress()"></add-plan-address>
+          </div>
+          </div>
+          <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="modal-body">
+            <div class="list patient-previous-list mt-20">
+              <ul>
+                  <li (click)="sortTable('street',order['street'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='street') , 'asc': (order[path[0]] == 1 && path[0]=='street')}">Address line 1</li>
+                  <li (click)="sortTable('street2',order['street2'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='street2') , 'asc': (order[path[0]] == 1 && path[0]=='street2')}">Address line 2</li>
+                  <li (click)="sortTable('city',order['city'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='city') , 'asc': (order[path[0]] == 1 && path[0]=='city')}">City</li>
+                  <li (click)="sortTable('state',order['state'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='state') , 'asc': (order[path[0]] == 1 && path[0]=='state')}">State</li>
+                  <li (click)="sortTable('zip_code',order['zip_code'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='zip_code') , 'asc': (order[path[0]] == 1 && path[0]=='zip_code')}">Zip Code</li>
+              </ul>
+            </div>
+            <div  style="position: relative; height: 270px;" [perfectScrollbar]="scrollConfig">
+              <div class="list-body patient-previous-list-body list-body active" *ngFor="let previousAddressList of patientPreviousAddress | Sorting:path:order[path[0]]">
+                <a  (click)="selectedIndex=previousAddressList.id" [ngClass]="{'active':selectedIndex==previousAddressList.id}">
+                  <div>{{previousAddressList.street}}</div>
+                  <div>{{previousAddressList.street2}}</div>
+                  <div>{{previousAddressList.city}}</div>
+                  <div>{{previousAddressList.state}}</div> 
+                  <div>{{previousAddressList.zip_code}}</div>   
+                </a>
+                <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+                  <li class="nav-item dropdown">
+                      <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                      <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                        <li><add-plan-address [isFromDemographics]="isFromDemographics" previousAddress="edit" [previousAddressObject]="previousAddressList"  [address_id]="previousAddressList.id" [pid]="this.pid" (savePreviousAddress)="editPreviousAddress()"></add-plan-address></li>
+                        <li><a class="dropdown-item" (click)="deleteAddress(previousAddressList.id,deletePreviousAddressPopup)"><i class=" action-remove"></i> Remove</a></li>
+                      </ul>
+                  </li>
+                </ul>
+               </div>
+          </div>
+        </div>
+      </ng-template>
+   <ng-template #updateDemographics let-c="close" let-d="dismiss">
+      <div class="modal-header">
+      <h4 class="modal-title" id="specialty-modal-basic-title">Add Previous Address</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+      </div>
+      <div class="sm-modal-body">
+      <span>You have updated patient's address. Would you like to save below address as
+      patient's previous Address</span>
+      <div class="addressDiv">
+         <label class="addressTitle">Address : &nbsp;</label>
+         <span>{{current_address.street+', '+current_address.street2+', '}}{{current_address.city+', '+current_address.state+', '}}{{current_address.postal_code+', '}}{{current_address.county}}</span>
+      </div>
+      </div>
+      <div class="modal-footer">
+      <button type="button" class="btn btn-primary" (click)="c('save')">Yes</button>
+      <button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+      </div>
+</ng-template>
+ <ng-template #deletePreviousAddressPopup let-c="close" let-d="dismiss">
+        <div class="modal-header">
+        <h4 class="modal-title" id="specialty-modal-basic-title">Previous Address</h4>
+        <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+          <span aria-hidden="true"></span>
+        </button>
+        </div>
+        <div class="sm-modal-body">
+        <span>Are you sure you want to remove the selected previous address?</span>
+        </div>
+        <div class="modal-footer">
+        <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+        <button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+        </div>
+    </ng-template>
+
+    <ng-template #auditLogContent let-c="close" let-d="dismiss">
+      <div class="modal-header">
+        <h4 class="modal-title" id="modal-basic-title">Demographics Audit Log</h4>
+        <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')"> <span
+            aria-hidden="true"></span> </button>
+      </div>
+      <div class="modal-body">
+        <app-audit-logs-listing [component]="'patient'" [pid]="this.pid" [view]="'popup'"></app-audit-logs-listing>
+      </div>
+    </ng-template>

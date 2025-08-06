@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="15px" height="15px" viewBox="0 0 15 15" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 51.2 (57519) - http://www.bohemiancoding.com/sketch -->
+    <title>Group 9</title>
+    <desc>Created with Sketch.</desc>
+    <defs></defs>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="Patient-Eligibility-Detail" transform="translate(-106.000000, -832.000000)">
+            <g id="Group-8" transform="translate(82.000000, 598.000000)">
+                <g id="Group-2" transform="translate(24.000000, 234.000000)">
+                    <g id="Group-9">
+                        <rect id="Rectangle-16" fill="#C0C0C0" x="0" y="0" width="15" height="15" rx="2"></rect>
+                        <path d="M10.6523438,6.875 L8.125,6.875 L6.875,6.875 L4.34765625,6.875 C4.01757812,6.875 3.75,7.15429688 3.75,7.5 C3.75,7.84570312 4.01757812,8.125 4.34765625,8.125 L6.875,8.125 L8.125,8.125 L10.6523438,8.125 C10.9824219,8.125 11.25,7.84570312 11.25,7.5 C11.25,7.15429688 10.9824219,6.875 10.6523438,6.875 Z" id="Shape" fill="#FFFFFF" fill-rule="nonzero"></path>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

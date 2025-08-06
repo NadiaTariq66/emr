@@ -1,0 +1,92 @@
+<a class="ml-8" ngbTooltip="Smart Phrase" placement="top" (click)="openSmartPhrasePopup(smartPhraseContent)">
+  <i class="fa fa-bolt phrase_ic"></i>
+</a>
+
+
+
+
+<ng-template #smartPhraseContent let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="speciality-modal-basic-title">Smart Phrases</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body pb-0">
+      <div class="mobel-body-content">
+        <div class="row">
+          <div class="col-4">
+            <div class="specialitiesContainer">
+              <div class="sub-title">
+                <div class="card-widget-header pull-left" style="border: unset;margin-left: 16px;padding-top: 6px;">
+                  <i class="ic_grain"></i> Phrases
+                  <div class="add-patient-dropdown">
+                    <a placement="top" ngbTooltip="Add New Phrase" class="ic_add_large"></a>
+                  </div>
+                  <div class="clearfix"></div>
+                </div>
+                <div class="search-item pull-right">
+                  <i></i>
+                  <input type="text" class="form-control searchField" placeholder="" ([ngModel])="searchText" (keyup)="filterList($event)">
+                </div>
+                <div class="clearfix"></div>
+              </div>
+            <ul class="list-unstyled">
+              <li *ngFor="let s of smartPhrasesList ; let i = index">
+                <div class="row">
+                  <div class="col-12">
+                    <div class="form-check" >
+                      <input   class="form-check-input" type="checkbox"  name="phrases[]" >
+                      <span  class="checkmark"></span>
+                      <label class="form-check-label" for="defaultCheck1">
+                        {{s.SmartPhrase.title? s.SmartPhrase.title : 'Phrase Item'}}
+                      </label>
+                    </div>
+                  </div>
+                </div>
+              </li>
+            </ul>
+          </div>
+          </div>
+          <div class="col-8">
+            <div class="specialitiesContainer">
+            <div class="sub-title">
+              <h5>Selected Specialities</h5>
+            </div>
+            <div class="sub-header">
+              <div class="row">
+                <div class="col-7">
+
+                  <div class="form-check">
+                    <input type="checkbox" />
+                    <span class="checkmark"></span>
+                    <a >Name <i  class="fa fa-arrow-up"></i></a>
+
+                  </div>
+
+                </div>
+                <div class="col-5 pl-0">
+                  <a >Taxonomy Code  <i  class="fa fa-arrow-up"></i></a>
+                </div>
+              </div>
+            </div>
+            <ul class="list-unstyled">
+                <li *ngFor="let s of smartPhrasesList; let i = index">
+                  <div class="form-check">
+                    <input class="form-check-input" type="checkbox"  name="selSpecialities[]" >
+                    <span class="checkmark"></span>
+                      <label class="form-check-label" for="defaultCheck1">
+                        ABC --- {{i}}
+                      </label>
+                    </div>
+                </li>
+              </ul>
+          </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-success" >Save</button>
+    </div>
+  </ng-template>

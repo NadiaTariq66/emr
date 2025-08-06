@@ -1,0 +1,106 @@
+<div class="card-widget mb-15">
+  <div class="card-widget-header">
+    <i class="ic_grain"></i> Claim Submission Log
+    <app-search-options [defaultOptions]="defaultOptions" [searchOptions]="searchOptions" (dynamicForm)="getFormObject($event)"></app-search-options>
+    <div class="pull-right">
+      <div class="patient-search pull-right">
+          <form (ngSubmit)="searchkeywordBatch(1)">
+                <input (keyup)="checkKeywordSearch($event)" autocomplete="off" type="text" class="form-control" name="batchSearchField" id="batchSearchField" aria-describedby="submittedLogClaimsSearch" placeholder="Search by File Name, Location, Amount, Claim Count..." [(ngModel)]="batchSearchField" />
+                <button (click)="clearKeywordSearch()" *ngIf="batchSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+                        <span aria-hidden="true"></span>
+                </button>
+                <button class="btn patient-search-btn" type="submit"><i></i></button>
+                <div class="clearfix"></div>
+          </form>
+        </div>
+        <div class="quick-nav-slider pull-right mt7">
+        <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+        <div class="quick-nav-slider-content bulk-action-menu">
+          <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+            <li placement="top" ngbTooltip="Generate Report" (click)="generateReport(claimSummaryReportPopup);"> <a class="filter-icon generate"></a></li>
+            <li><a class="filter-icon exportas-excel" (click)="exportAsCSV()" placement="top" ngbTooltip="Export As Excel"></a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  <div class="clearfix"></div>
+  </div>
+
+  <div class="card-widget-body">
+    <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" (getAdvanceSearchFormValue)="getAdvanceSearchFormValue($event)"></app-search-form>
+      <div [ngClass]="{'isDentalEnabled' : isDentalEnabled || isInstitutional}" class="list submitted-log-list mt-20">
+        <ul>
+            <li (click)="sortTable('batch_control_no',order['batch_control_no'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='batch_control_no') , 'asc': (order[path[0]] == 1 && path[0]=='batch_control_no')}">File Name</li>
+            <li (click)="sortTable('location_name',order['location_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='location_name') , 'asc': (order[path[0]] == 1 && path[0]=='location_name')}">Location</li>
+            <li (click)="sortTable('billing_provider_name',order['billing_provider_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='billing_provider_name') , 'asc': (order[path[0]] == 1 && path[0]=='billing_provider_name')}">Billing Provider</li>
+            <li (click)="sortTable('claim_amount',order['claim_amount'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='claim_amount') , 'asc': (order[path[0]] == 1 && path[0]=='claim_amount')}">Amount</li>
+            <li (click)="sortTable('no_of_claims',order['no_of_claims'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='no_of_claims') , 'asc': (order[path[0]] == 1 && path[0]=='no_of_claims')}">Claim Count</li>
+            <li (click)="sortTable('responsible_plan_name',order['responsible_plan_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='responsible_plan_name') , 'asc': (order[path[0]] == 1 && path[0]=='responsible_plan_name')}">Insurance</li>
+            <li (click)="sortTable('submitted_by_name',order['submitted_by_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='submitted_by_name') , 'asc': (order[path[0]] == 1 && path[0]=='submitted_by_name')}">Submitted By</li>
+            <li (click)="sortTable('submitted_date',order['submitted_date'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='submitted_date') , 'asc': (order[path[0]] == 1 && path[0]=='submitted_date')}">Submitted On</li>
+            <li (click)="sortTable('batch_type_name',order['batch_type_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='batch_type_name') , 'asc': (order[path[0]] == 1 && path[0]=='batch_type_name')}" *ngIf="isDentalEnabled || isInstitutional">Type</li>
+        </ul>
+      </div>
+      <div class="list-body submitted-log-list-body list-body" [ngClass]="{'isDentalEnabled' : isDentalEnabled || isInstitutional}" *ngFor="let submittedLogClaim of batchList | Sorting:path:order[path[0]]">
+        <a (click)="selectedIndex=submittedLogClaim.id" [ngClass]="{'active':selectedIndex==submittedLogClaim.id}">
+            <div>{{submittedLogClaim.batch_control_no}}</div>
+            <div>{{submittedLogClaim.location_name}}</div>
+            <div>{{submittedLogClaim.billing_provider_name}}</div>
+            <div>${{submittedLogClaim.claim_amount}}</div>
+            <div>{{submittedLogClaim.no_of_claims}}</div>
+            <div>{{submittedLogClaim.responsible_plan_name}}</div>
+            <div> {{submittedLogClaim.submitted_by_name}}</div>
+            <div>{{submittedLogClaim.submitted_date | _Date:'MM/dd/yyyy h:mm a'}} </div>
+            <div *ngIf="isDentalEnabled || isInstitutional">
+              <span  class="badge badge-primary custom-tag"   [ngClass]="{'professional' : submittedLogClaim.batch_type_name == 'Professional', 'dental' : submittedLogClaim.batch_type_name == 'Dental'}" >{{ submittedLogClaim.batch_type_name }}</span>
+            </div>
+        </a>
+          <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+                    <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                        <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                          <li><a class="dropdown-item" (click)="viewSubmittedLogClaim(submittedLogClaim);"><i class="fa fa-eye"></i> View Detail</a></li>
+                          <li *ngIf="submittedLogClaim.submit_type!='P'" ><a class="dropdown-item" (click)="viewFile(submittedLogClaim,viewFilePopup)" ><i class="action-view-file"></i>View 837</a></li>
+                        </ul>
+                    </li>
+            </ul>
+      </div>
+  </div>
+
+   <!-- Begin Pagination -->
+   <div class="clearfix"></div>
+   <div class="pagination-log-listing" *ngIf="this.batchList.length > 0">
+      <ngb-pagination class="d-flex justify-content-center mt-35 pagination" (pageChange)=loadBatchListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+      <div  *ngIf="this.isPaginationCounterEnabled" class="pagination-limit">
+        <label for="appointment_type_id">Rows Per Page</label>
+        <div class="ng-select-wrap">
+        <ng-select [clearable]="false" [searchable]="false" [ngModel]="this.pagination.limit" (change)="manualPageLimit($event)" id="appointment_type_id">
+          <ng-option value="10">10</ng-option>
+          <ng-option value="30">30</ng-option>
+          <ng-option value="50">50</ng-option>
+          <ng-option value="100">100</ng-option>
+        </ng-select>
+        </div>
+      </div>
+      <div class="pagination-number">Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}</div>
+   </div>
+   <!-- End Pagination -->
+   
+</div>
+
+      <ng-template #viewFilePopup let-c="close" let-d="dismiss">
+        <app-view-edi-file [popupSettings]="popupSettings"></app-view-edi-file>
+      </ng-template>
+
+      <!-- Modal Popup for Claim Summary Report -->
+      <ng-template #claimSummaryReportPopup let-c="close" let-d="dismiss">
+        <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title">Claim Summary Report</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click');"> <span
+              aria-hidden="true"></span> </button>
+        </div>
+        <div class="modal-body">
+          <app-generate-claim-summary-report></app-generate-claim-summary-report>
+        </div>
+        <div class="modal-footer"> </div>
+      </ng-template>

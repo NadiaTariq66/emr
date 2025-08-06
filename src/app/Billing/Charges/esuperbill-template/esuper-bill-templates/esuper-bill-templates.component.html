@@ -1,0 +1,42 @@
+<table class="pms-table dental-procedure-table">
+  <thead>
+    <tr>
+      <td>Title</td>
+      <td>Specialty</td>
+      <td>Provider</td>
+    </tr>
+  </thead>
+  <tbody class="procedures-charge-list-wrap">
+     <tr *ngFor="let item of eSuperBillTemplates" >
+       <td>
+           <a class="customLink" (click)="SelectTemplate(item,icds_procedures_Popup)" >
+             {{ item.title }}
+           </a>
+        </td>
+       <td>
+           <div> {{ item.specialty_names }}</div>
+       </td>
+       <td>
+           <div> {{ item.provider_names }}</div>
+       </td>
+     </tr>
+  </tbody>
+</table>
+
+<div class="clearfix"></div>
+  <div class="pagination-listing" *ngIf="eSuperBillTemplates.length > 0">
+  <ngb-pagination class="d-flex justify-content-center" (pageChange)=eSuperBillListingPage($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+  <div class="pagination-counter">Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}</div>
+</div>
+
+<ng-template #icds_procedures_Popup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">{{ eSuperBillTemplateSettings.Title }} Templates</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+    </button>
+</div>
+<div class="sm-modal-body">
+  <app-icds-prodcedures [screen]="eSuperBillTemplateSettings.ScreenType" [data]="this.eSuperBillTemplateSettings.data" (TemplateUpdated)="TemplateUpdated($event)" [parent_form]="parent_form"  ></app-icds-prodcedures>
+</div>
+</ng-template>

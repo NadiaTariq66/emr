@@ -1,0 +1,267 @@
+.procedures-list-body a {
+    border: none
+}
+/* .procedures-list > ul li {
+    border: 1px solid red 
+} */
+.procedures-list-body a > div  {
+    vertical-align: top;
+    /* border: 1px solid red */
+}
+.procedures-list > ul li:nth-child(1),
+.procedures-list-body a > div:nth-child(1){
+    width: 18%;
+
+}
+.procedures-list > ul li:nth-child(2), 
+.procedures-list-body a > div:nth-child(2){
+    width: 15%;
+}
+.procedures-list > ul li:nth-child(3), 
+.procedures-list-body a > div:nth-child(3){
+    width: 16%;
+}
+.procedures-list > ul li:nth-child(4), 
+.procedures-list-body a > div:nth-child(4){
+    width: 10%;
+}
+.procedures-list > ul li:nth-child(5), 
+.procedures-list-body a > div:nth-child(5){
+    width: 14%;
+}
+.procedures-list > ul li:nth-child(6), 
+.procedures-list-body a > div:nth-child(6){
+    width: 12%;
+}
+.procedures-list > ul li:nth-child(7), 
+.procedures-list-body a > div:nth-child(7){
+    width: 10%;
+}
+.procedures-list > ul li:nth-child(8), 
+.procedures-list-body a > div:nth-child(8){
+    width: 5%;
+}
+.procedures-list-body a > div:nth-child(1) .ic-sm-plus,.procedures-list-body a > div:nth-child(1) .ic-sm-minus{
+    float: left;
+    margin-top: 11px;
+    margin-right: 10px;
+}
+.procedures-list-body a > div:nth-child(1) .ic_search_autocomplete {
+    position: relative;
+    width: 85%;
+    float: left;
+}
+.toggle-content .procedures-list-body a > div:nth-child(1) .ic-sm-plus,.toggle-content .procedures-list-body a > div:nth-child(1) .ic-sm-minus{
+    float: left;
+    margin-top: 11px;
+    margin-right: 10px;
+}
+.toggle-content .ic_search_autocomplete {
+    position: relative;
+    width: 83%;
+    display: inline-block;
+}
+
+.ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-value {
+    font-size: 0.8em;
+    margin-right: 5px;
+}
+.ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-value .ng-value-icon {
+    padding: 0 2px;
+}
+.ng-select.ng-select-multiple .ng-select-container .ng-value-container .ng-value .ng-value-label {
+    padding: 0 2px 0 2px;
+}
+
+.procedures-list-body a > div {
+    padding: 10px 5px;
+}
+
+.procedures-list-body .actionLinks {
+    top: 25px;
+}
+.collapse-body {
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    background-color: #FAFAFA;
+    padding: 23px 26px 4px;
+    margin-left: 33px;
+    margin-bottom: 20px;
+}
+.collapse-body.show-body {
+    display: none;
+}
+.collapse-body.show-body.collapsed {
+    display:  block;
+}
+
+/* .actionLinks > li  a {
+    width: 24px  !important;
+    height: 12px;
+} */
+  
+.ng-select .ng-clear-wrapper {
+    width: 10px;
+}
+.diagnosis-wraper {
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    background-color: #FAFAFA;
+    display: table;
+    width: 100%;
+    margin-bottom: 15px;
+}
+.diagnosis-icd-code-row {
+    display: table-cell;
+    padding: 18px 20px 0;
+}
+.diagnosis-row-remove {
+    width: 55px;
+    display: table-cell;
+    border-left: 1px solid #ddd;
+    text-align: center;
+    vertical-align: middle;
+}
+.diagnosis-row-remove .action-remove {
+    width: 18px;
+    height: 22px;
+    margin: 0;
+    cursor: pointer;
+}
+.total-row {
+    border-top: 1px solid #ddd;
+    padding-top: 20px;
+    display: inline-block;
+    width: 100%;
+}
+.total-charge-col {
+    width: 535px;
+    float: right;
+}
+
+.pms-table {
+	width: 100%;
+	max-width: 100%;
+	border-collapse: collapse;
+    border-spacing: 0;
+    font-size: 13px;
+}
+.pms-table thead > tr td {
+	background: -webkit-linear-gradient(45deg, #14BD7D 0%, #0EB179 100%);
+	background: -moz-linear-gradient(45deg, #14BD7D 0%, #0EB179 100%);
+	background: -o-linear-gradient(45deg, #14BD7D 0%, #0EB179 100%);
+	background: linear-gradient(45deg, #14BD7D 0%, #0EB179 100%);
+	padding: 15px 10px;
+    color: #fff;
+    font-size: 13px;
+}
+.pms-table tbody>tr>td, .pms-table tbody>tr>th {
+	padding: 10px 5px;
+	vertical-align: top;
+    border-top: 1px solid #ddd;
+    font-size: 13px;
+}
+
+.pms-table tbody tr.entry-row .form-group {
+    margin-bottom: 0;
+}
+.pms-table tbody tr.entry-row:hover{
+    background-color: #f2fef6;
+}
+.pms-table tbody>tr>td:nth-child(1) {
+	width:15%;
+}
+.pms-table tbody>tr>td:nth-child(2) {
+	width:18%;
+}
+.pms-table tbody>tr>td:nth-child(3) {
+	width:16%;
+}
+.pms-table tbody>tr>td:nth-child(4) {
+	width:15%;
+}
+.pms-table tbody>tr>td:nth-child(5) {
+	width:13%;
+}
+.pms-table tbody>tr>td:nth-child(6) {
+	width:12%;
+}
+.pms-table tbody>tr>td:nth-child(7) {
+	width:8%;
+}
+.pms-table tbody>tr>td:nth-child(8) {
+	width:10%;
+}
+
+.collapse-link {
+    margin-top: 10px;
+}
+.no-padding {
+    padding: 0;
+  }
+  .no-border {
+    border: none;
+  }
+  .inner-timepicker {
+    width: 142px;
+    margin: auto;
+  }
+
+@media(max-width:1140px) {
+
+    .procedures-list {
+        min-width: 1700px;
+    }
+    .procedures-list-body > a {
+        min-width: 1700px;
+    }
+.scroll-table {
+    max-width: 99%;
+    overflow-y: scroll;
+
+}
+}
+.other-date-link{
+    cursor: pointer;
+}
+.fee-schedule-list > ul li:nth-child(1), .fee-schedule-list-body a div:nth-child(1){width: 18%;}
+.fee-schedule-list > ul li:nth-child(2), .fee-schedule-list-body a div:nth-child(2){width: 18%;}
+.fee-schedule-list > ul li:nth-child(3), .fee-schedule-list-body a div:nth-child(3){width: 15%;}
+.fee-schedule-list > ul li:nth-child(4), .fee-schedule-list-body a div:nth-child(4){width: 18%;}
+.fee-schedule-list > ul li:nth-child(5), .fee-schedule-list-body a div:nth-child(5){width: 16%;}
+.fee-schedule-list > ul li:nth-child(6), .fee-schedule-list-body a div:nth-child(6){width: 15%;}
+
+.totalChargeProcedureField{
+    text-align: right;
+}
+.remove-procedures-row {
+    margin-top: 8px;
+    display: inline-block;
+    margin-left: 10px;
+    width: 56px;
+}
+.ng-radio.is-invalid.invalid-feedback {
+    display: block;
+}
+.label-radio {
+    margin-left: 3px;
+}
+@media(max-width:1350px){
+    .label-radio label, .modal-dialog .label-radio label {
+        font-size: 10px;
+    }
+}
+.action-arrow-down{
+    margin-left: -10px;
+}
+.remove-procedures-row a{
+    float: left;
+}
+.fee-schedule-list.isTier > ul li:nth-child(1), .fee-schedule-list-body.isTier a div:nth-child(1){width: 15%;}
+.fee-schedule-list.isTier > ul li:nth-child(2), .fee-schedule-list-body.isTier a div:nth-child(2){width: 14%;}
+.fee-schedule-list.isTier > ul li:nth-child(3), .fee-schedule-list-body.isTier a div:nth-child(3){width: 14%;}
+.fee-schedule-list.isTier > ul li:nth-child(4), .fee-schedule-list-body.isTier a div:nth-child(4){width: 14%;}
+.fee-schedule-list.isTier > ul li:nth-child(5), .fee-schedule-list-body.isTier a div:nth-child(5){width: 14%;}
+.fee-schedule-list.isTier > ul li:nth-child(6), .fee-schedule-list-body.isTier a div:nth-child(6){width: 15%;}
+.fee-schedule-list.isTier > ul li:nth-child(7), .fee-schedule-list-body.isTier a div:nth-child(7){width: 14%;}
+

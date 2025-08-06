@@ -1,0 +1,59 @@
+<div class="card-widget mt-15 mb-15">
+  <div class="card-widget-header">
+    <i class="ic_grain"></i> Invoice Settings
+    <!-- <div class="pull-right" *ngIf="view!='popup'">
+      <button type="button" class="close-gray" aria-label="Close">
+        <span aria-hidden="true"></span>
+      </button>
+    </div> -->
+  </div>
+
+  <div class="card-widget-body">
+    <form
+      class="needs-validation"
+      novalidate=""
+      [formGroup]="invoiceSettingForm"
+      (submit)="saveInvoiceSettingForm()"
+    >
+      <div class="form-row">
+        <div class="col-md-3 mb-3">
+          <div>
+            <label for="">Invoice Logo</label>
+            <div>
+              <div class="upload-panel ng-binding">
+                <label>
+                  <span class="upload-image"></span>
+                  <input (change)="changeInvoiceLogo($event)" type="file" style="display:none;" class="form-control">
+                </label>
+              </div>
+              <div>
+                  <label for="updateInvoiceLogo">
+                    <img *ngIf="imageAttachment" class="invoice-cover-img" [src]="imageAttachment" alt="" />
+                  </label>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="form-group col-md-2 mb-5">
+          <label for="lastName">Invoice Color:</label>
+          <input [(colorPicker)]="color" [style.background]="color" />
+        </div>
+        <div class="form-group col-md-3 mb-3">
+          <div class="form-check mt-23">
+            <input
+              formControlName="active"
+              class="form-check-input"
+              id=""
+              type="checkbox"
+            />
+            <span class="checkmark"></span>
+            <label class="form-check-label" for=""> Active </label>
+          </div>
+        </div>
+      </div>
+      <div class="text-right mt-15">
+        <button class="btn-normal btn-primary" type="submit">Save</button>
+      </div>
+    </form>
+  </div>
+</div>

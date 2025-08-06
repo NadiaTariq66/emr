@@ -1,0 +1,23 @@
+
+.transaction-list > ul li:nth-child(1), .transaction-list-body a div:nth-child(1){width: 15%;}
+.transaction-list > ul li:nth-child(2), .transaction-list-body a div:nth-child(2){width: 15%;}
+.transaction-list > ul li:nth-child(3), .transaction-list-body a div:nth-child(3){width: 15%;}
+.transaction-list > ul li:nth-child(4), .transaction-list-body a div:nth-child(4){width: 15%;}
+.transaction-list > ul li:nth-child(5), .transaction-list-body a div:nth-child(5){width: 10%;}
+.transaction-list > ul li:nth-child(6), .transaction-list-body a div:nth-child(6){width: 10%;}
+.transaction-list > ul li:nth-child(7), .transaction-list-body a div:nth-child(7){width: 10%;}
+.transaction-list > ul li:nth-child(8), .transaction-list-body a div:nth-child(8){width: 10%;}
+.attachment-close {
+    position: relative;
+    bottom: 4px;
+    left: 4px;
+}
+.viewAttachmentModal iframe{
+    width: 100%;
+    min-height: 500px !important;
+
+}
+.viewAttachmentModal *{
+    max-width: 100%;
+    max-height: 100%;
+}

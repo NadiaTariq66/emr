@@ -1,0 +1,10 @@
+<div class="diagnosis-wraper" *ngFor="let set of associated.setCount; let setIndex = index">
+  <div class="diagnosis-icd-code-row">
+    <div class="form-row">
+      <app-diagnosis-search *ngFor="let item of associated.itemCount; let itemIndex = index" class="col-md-6 mb-3" [label]="'DX. '+itemIndex" [form]="form" [input]="input" [showDescription]="true" ></app-diagnosis-search>
+    </div>
+    </div>
+    <div class="diagnosis-row-remove">
+    <a class="row-delete-btn"><i class="action-remove"></i></a>
+  </div>
+</div>

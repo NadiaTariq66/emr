@@ -1,0 +1,77 @@
+
+
+<a *ngIf="type=='dropdownMenu'" class="dropdown-item" (click)="openPopup(popupRef)">
+	<i class="fa fa-eye"></i>
+	{{dropdownMenuLabel}}
+</a>
+<button *ngIf="type=='quickLinkMenu'" placement="top" [ngbTooltip]="'Assign To'" [class]="class"  (click)="openPopup(popupRef)"></button>
+<ng-template #popupRef  let-c="close" let-d="dismiss">
+	<div class="modal-header">
+		<h4 class="modal-title" id="modal-basic-title">
+			<span>{{popupLabel}}</span>
+		</h4>
+		<button type="button" class="close-gray"  aria-label="Close" (click)="c('Cross click')">
+			<span aria-hidden="true"></span>
+		</button>
+	</div>
+	
+	<div [ngClass]="{'pt-0' : !showReviewBillForm }" class="sm-modal-body viewAttachmentModal">
+		<form *ngIf="showReviewBillForm" [formGroup]="reviewBillForm" (submit)="submitReviewBill()">
+      <div class="form-row">
+        <div class="col-md-6 mb-3">
+          <label for="assigned_to">Assign To</label><span class="fieldRequired">*</span>
+          <div class="ng-select-wrap typeAhead-Scroll">
+            <app-provider-search  [isMultiple]="false" [formSubmitted]="formSubmitted" [form]="reviewBillForm" [isUser]="true" [validationLabel]="'Assigned to'" [providerType]="'rendering'" (selectedProvider)="selectedProvider($event)" [name]="'assigned_to_name'"></app-provider-search>
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="col-md-6 mb-3">
+          <label for="comments">Comments</label>
+          <span class="fieldRequired">*</span>
+          <textarea id="comments" formControlName="comments" class="form-control" rows="4" placeholder="Type here" [ngClass]="{'is-invalid':formSubmitted && this.form.comments.status == 'INVALID'}"></textarea>
+          <div class="invalid-feedback">
+            Comments are required
+          </div>
+        </div>
+      </div>
+      <div class="text-right mt-15"><button class="btn-normal btn-primary" type="submit">Save</button></div>
+    </form>
+    <ng-container *ngIf="!this.isMultiple">
+      <div class="list review-list mt-20">
+        <ul>
+            <li (click)="sortTable('assigned_user_name',order['assigned_user_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='assigned_user_name') , 'asc': (order[path[0]] == 1 && path[0]=='assigned_user_name')}">Assigned To</li>
+            <li (click)="sortTable('created_by_name',order['created_by_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='created_by_name') , 'asc': (order[path[0]] == 1 && path[0]=='created_by_name')}">Assigned By</li>
+            <li (click)="sortTable('comments',order['comments'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='comments') , 'asc': (order[path[0]] == 1 && path[0]=='comments')}">Comments</li>
+            <li (click)="sortTable('created',order['created'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='created') , 'asc': (order[path[0]] == 1 && path[0]=='created')}">Created at</li>
+        </ul>
+      </div>
+      <div *ngIf="chargeReviewsData.length>0;else:noData" >
+        <div class="list-body review-list-body list-body active" *ngFor="let notes of chargeReviewsData | Sorting:path:order[path[0]]">
+            <a (click)="selectedIndex=notes.id" [ngClass]="{'active':selectedIndex==notes.id}">
+              <div>{{notes.assigned_user_name}}</div>
+              <div>{{notes.created_by_name}}</div>
+              <div>{{notes.comments}}</div>
+              <div>{{notes.created | _Date:'MM/dd/yyyy h:mm a'}}</div>
+            </a>
+        </div>
+      </div>
+      <ng-template #noData>
+        <div class="emptyData">
+          <span>
+              No data exist.
+          </span>
+      </div>
+      </ng-template>
+      <div class="pagination-listing" *ngIf="this.chargeReviewsData.length!=0">
+        <ngb-pagination class="d-flex justify-content-center" (pageChange)=pageChange($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+        <div class="pagination-counter">
+                Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+        </div>
+      </div>
+    </ng-container>
+	</div>
+	<div class="modal-footer">
+		<!-- <button type="button" class="btn btn-default" (click)="c('Cross click')">Close</button> -->
+	</div>
+</ng-template>

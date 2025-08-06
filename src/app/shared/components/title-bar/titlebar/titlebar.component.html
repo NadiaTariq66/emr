@@ -1,0 +1,26 @@
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center main-heading">
+  <h1 class="h2"><app-breadcrumb></app-breadcrumb></h1>
+  <div class="btn-toolbar mb-2 mb-md-0">
+    <div class="form-group select-group">
+      <label for="">Practice</label>
+      <select  (change)="changingPractice($event)" class="btn btn-sm btn-outline-gray dropdown-toggle mr-2">
+        <option [value]="practice.id" *ngFor="let practice of this.practiceList" [selected]="practice.id==this.currentPracticeId">{{practice.name}}</option>
+      </select>
+    </div>
+
+     <div class="form-group select-group">
+      <label for="">Location</label>
+      <select  (change)="changingLocation($event);" class="btn btn-sm btn-outline-gray dropdown-toggle mr-2">
+        <option [value]="location.id" [selected]="location.id==this.currentLocationId"  *ngFor="let location of this.locationList[currentPracticeId]" [selected]="location.id==this.currentLocationId">{{location.name}}</option>
+    </select>
+    </div>
+  
+    
+    <app-active-patients></app-active-patients>
+    <app-add-patient-btn></app-add-patient-btn>
+    <button routerLink="/user/patients" ngbTooltip="Search Patient" placement="bottom" class="btn-search-patient dropdown-toggle" >
+      <i class=""></i>
+    </button>
+
+  </div>
+</div>

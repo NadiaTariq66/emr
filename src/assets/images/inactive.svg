@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="12px" height="12px" viewBox="0 0 12 12" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 51.2 (57519) - http://www.bohemiancoding.com/sketch -->
+    <title>Group</title>
+    <desc>Created with Sketch.</desc>
+    <defs></defs>
+    <g id="Extras" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="Emails-&amp;-Notifications-Dropdowns" transform="translate(-216.000000, -448.000000)" fill="#B0B0B0">
+            <g id="Group" transform="translate(216.000000, 448.000000)">
+                <path d="M6,10.8 C3.3534,10.8 1.2,8.6466 1.2,6 C1.2,3.3534 3.3534,1.2 6,1.2 C8.6466,1.2 10.8,3.3534 10.8,6 C10.8,8.6466 8.6466,10.8 6,10.8 M6,0 C2.6862,0 0,2.6862 0,6 C0,9.3138 2.6862,12 6,12 C9.3138,12 12,9.3138 12,6 C12,2.6862 9.3138,0 6,0" id="plus_circle-[#1427]"></path>
+                <polygon id="close_mini-[#1522]" points="6.8 6 8 7.2 7.2 8 6 6.8 4.8 8 4 7.2 5.2 6 4 4.8 4.8 4 6 5.2 7.2 4 8 4.8"></polygon>
+            </g>
+        </g>
+    </g>
+</svg>

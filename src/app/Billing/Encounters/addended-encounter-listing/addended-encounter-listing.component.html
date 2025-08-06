@@ -1,0 +1,98 @@
+<div class="card-widget mb-15">
+  <div class="card-widget-header">
+          <i class="ic_grain"></i> Addended Encounters
+          <app-search-options [searchOptions]="searchOptions"  [defaultOptions]="defaultOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+
+          <div class="pull-right">
+            <div class="patient-search pull-right">
+                <form (ngSubmit)="searchkeywordEncounters()">
+                        <input (keyup)="checkKeywordSearch($event)" autocomplete="off" type="text" class="form-control" name="encounterSearch" id="encounterSearch" aria-describedby="encounterSearch" placeholder="Search your Encounter by Patient Name, Provider..." [(ngModel)]="encounterSearchField" />
+                        <button (click)="clearKeywordSearch()" *ngIf="encounterSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+                                <span aria-hidden="true"></span>
+                        </button>
+                        <button  class="btn patient-search-btn" type="submit"><i></i></button>
+                        <div class="clearfix"></div>
+                </form>
+            </div>
+             <!-- <div class="quick-nav-slider pull-right mt7">
+              <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+                <div class="quick-nav-slider-content bulk-action-menu">
+                  <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+                      <li><a class="filter-icon exportas-excel" (click)="exportAsCSV()" placement="top" ngbTooltip="Export As Excel"></a></li>
+                  </ul>
+                </div>
+             </div> -->
+          </div>
+            <div class="clearfix"></div>
+  </div>
+<div class="card-widget-body non-sorting-table">
+  <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" (getAdvanceSearchFormValue)="getAdvanceSearchFormValue($event)"></app-search-form>
+  <div class="list encounters-list mt-20">
+      <ul>
+        <li>Patient</li>
+        <li>Encounter Date</li>
+        <li>Visit Reason</li>
+        <li>Encounter Type/ID</li>
+        <li>Provider</li>
+        <li>Facility</li>
+        <li>Encounter Status</li>
+        <li>eSuperBill Status</li>
+      </ul>
+  </div>
+  <div class="list-body encounters-list-body list-body active"  *ngFor="let encounter of encountersList">
+    <a>
+      <div>{{encounter.p_fname + ' ' + encounter.p_lname}}</div>
+      <div><a (click)="viewNote(encounter.encounter,previewEncounterTemplate)"  class="customLink">{{encounter.date | _Date:'MM/dd/yyyy h:mm a'}}</a></div>
+      <div>{{encounter.reason? encounter.reason : 'N/A'}}</div>
+      <div>{{encounter.encounter_type_formatted}}<br>
+        <span class="green" [ngbTooltip]="'Encounter ID is ' + encounter.encounter_serial_number">{{encounter.encounter_serial_number}}</span>
+      </div>
+      <div>{{encounter.provider_name}}</div>
+      <div>{{encounter.location_name}}</div>
+      <div>{{encounter.status}}
+      </div>
+      <div>
+        <span *ngIf="encounter.encounter_charge_review" class="status-icon active ml-10"></span>
+        {{encounter.esuper_bill_status? encounter.esuper_bill_status : 'Not Created'}}</div>
+      </a>
+
+      <ul #listDropdown="ngbDropdown" ngbDropdown class="navbar-nav actionLinks">
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+            <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+              <li *ngIf="!encounter.is_reviewed"><a class="dropdown-item" (click)="markAsReviewed(encounter.notes_addendum_id)" ><i class="fa fa-check-square-o" aria-hidden="true"></i> Mark As Reviewed</a></li>
+              <li *ngIf="encounter.encounter && encounter.encounter>0"><a class="dropdown-item" (click)="viewNote(encounter.encounter,previewEncounterTemplate)" ><i class="fa fa-eye" aria-hidden="true"></i> Preview Encounter</a></li>
+              <li *ngIf="encounter.charge_id"><app-e-superbill-review-popup [showReviewBillForm]="false" [dropdownMenuLabel]="'Note Reviews'" [popupLabel]="'Note Reviews'" [type]="'dropdownMenu'" [chargeID]="encounter.charge_id" (reviewedNotesAdded)="reviewedNotesAdded($event)"></app-e-superbill-review-popup></li>
+          </ul>
+        </li>
+    </ul>
+  </div>
+</div>
+</div>
+<div class="pagination-listing" *ngIf="this.encountersList.length!=0">
+<ngb-pagination class="d-flex justify-content-center" (pageChange)=loadEncountersListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+<div class="pagination-counter">
+      Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+</div>
+</div>
+
+ 
+<ng-template #previewEncounterTemplate let-c="close" let-d="dismiss">
+  <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title">View Progress Note</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+   </div>
+   <div class="quick-nav-slider pull-right mt7 btn-print">
+        <button placement="top" [ngbTooltip]="'Print Note'" class="filter-icon print" 
+        ngxPrint  
+        [useExistingCss]="true" printTitle="Print Note"  
+        printSectionId="print-note"></button>
+    </div>
+   <div [innerHTML]="notePreviewContent | SafeUrl:'html'" id="print-note" class="modal-body">
+   </div>
+</ng-template>
+
+
+ 

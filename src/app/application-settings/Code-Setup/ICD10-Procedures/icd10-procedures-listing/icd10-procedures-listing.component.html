@@ -1,0 +1,100 @@
+
+<div class="card-widget mb-15">
+    <div class="card-widget-header">
+            <i class="ic_grain"></i> ICD-10 Procedures
+            <div class="add-patient-dropdown">
+
+                <a (click)="addICD10Procedures();" placement="top" ngbTooltip="Add ICD-10 Procedures"  class="ic_add_large"></a>
+            </div>
+            <app-search-options [searchOptions]="searchOptions" [defaultOptions]="defaultOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+            
+            
+        <div class="pull-right">
+        <div class="patient-search pull-left">
+            <form (ngSubmit)="searchkeywordICD10Procedures()">
+                    <input (keyup)="checkKeywordSearch($event)" autocomplete="off"  type="text" class="form-control" name="ICD10ProceduresSearch" id="planSearch" aria-describedby="planSearch" placeholder="Search your ICD-10 PCS code by ICD code, Description..." [(ngModel)]="icd10proceduresSearchField" />
+                    <button (click)="clearKeywordSearch()" *ngIf="icd10proceduresSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+                            <span aria-hidden="true"></span>
+                    </button>
+                    <button  class="btn patient-search-btn" type="submit"><i></i></button>
+                    <div class="clearfix"></div>
+            </form>
+        </div>
+        </div>
+        <div class="clearfix"></div>
+        </div>
+<div class="card-widget-body">
+  <!-- <div class="form-row">
+    <div class="col-2">
+      <select class="custom-select mb-2">
+          <option>ICD Code</option>
+          <option></option>
+          <option></option>
+          <option></option>
+      </select>
+    </div>
+    <div class="col-3">
+      <input type="text" class="form-control" id="" placeholder="Search by ICD Code">
+    </div>
+    <div class="col">
+      <button type="submit" class="btn-inline btn-primary mb-2">Search</button>
+    </div>
+  </div> -->
+    <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" ></app-search-form>
+
+  <div class="list icd10procedure-list mt-20">
+      <ul>
+          <li (click)="sortTable('code',order['code'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='code') , 'asc': (order[path[0]] == 1 && path[0]=='code')}">ICD-10 PCS code</li>
+          <li (click)="sortTable('description',order['description'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='description') , 'asc': (order[path[0]] == 1 && path[0]=='description')}">Description</li>
+          <li (click)="sortTable('effective_start_date',order['effective_start_date'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='effective_start_date') , 'asc': (order[path[0]] == 1 && path[0]=='effective_start_date')}">Effective Dates</li>
+          <li (click)="sortTable('is_active',order['is_active'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='is_active') , 'asc': (order[path[0]] == 1 && path[0]=='is_active')}">Status</li>
+      </ul>
+  </div>
+  <div class="list-body icd10procedure-list-body list-body active" *ngFor="let ICD10Procedures of icd10proceduresList | Sorting:path:order[path[0]]">
+      <a (dblclick)="selectICD10Procedures(ICD10Procedures)" (click)="selectedIndex=ICD10Procedures.id" [ngClass]="{'active':selectedIndex==ICD10Procedures.id}">
+          <div>{{ICD10Procedures.code}}</div>
+          <div>{{ICD10Procedures.description}}</div>
+        <div>{{ICD10Procedures.effective_start_date | date:'MM/dd/yyyy'}}
+            <span *ngIf="ICD10Procedures.effective_end_date && ICD10Procedures.effective_end_date!='0000-00-00'"> - {{ICD10Procedures.effective_end_date | date:'MM/dd/yyyy' }}</span>
+        </div>
+        <div *ngIf="ICD10Procedures.is_active==1"><span class="status-icon active"></span> Active</div>
+        <div *ngIf="ICD10Procedures.is_active==0"><span class="status-icon "></span>Inactive</div>
+      </a>
+      <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                    <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                            <li *ngIf="view == 'popup'"><a (click)="selectICD10Procedures(ICD10Procedures)"><i class="action-select"></i> Select</a></li>
+                            <li><a class="dropdown-item" (click)="editICD10Procedures(ICD10Procedures);" ><i class=" action-edit"></i> Edit</a></li>
+                            <li><a class="dropdown-item"  (click)="deleteIcd10Procedures(ICD10Procedures.id,deleteDiagnosisPopup)"><i class=" action-remove"></i> Remove</a></li>
+                            <li *ngIf="ICD10Procedures.is_active==1"><a  class="dropdown-item action-deactivate" (click)="changeICD10ProceduresIsStatus(ICD10Procedures)"><i class="action-deactivate"></i> Deactivate</a></li>
+                            <li *ngIf="ICD10Procedures.is_active==0"><a  class="dropdown-item action-active" (click)="changeICD10ProceduresIsStatus(ICD10Procedures)"><i class="action-active"></i> Activate</a></li> 
+                    </ul>
+                </li>
+            </ul>
+  </div>
+  
+</div>
+</div>
+<div class="pagination-listing" *ngIf="this.icd10proceduresList.length!=0">
+<ngb-pagination class="d-flex justify-content-center" (pageChange)=loadICD10ProceduresListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+<div class="pagination-counter">
+        Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+</div>
+</div>
+<ng-template #deleteDiagnosisPopup let-c="close" let-d="dismiss">
+<div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">Remove Diagnosis</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+    </button>
+</div>
+<div class="sm-modal-body">
+    <span>Are you sure you want to remove the selected ICD10Procedures?</span>
+</div>
+<div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+    <button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+</div>
+</ng-template>
+

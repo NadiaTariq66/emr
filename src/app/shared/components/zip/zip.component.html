@@ -1,0 +1,54 @@
+<div class="form-row" [formGroup]="form">
+  <div class="form-group {{cssClass}} mb-3">
+    <label for="city">{{ city_label }}</label><span class="fieldRequired" *ngIf="cityControl.validator">*</span>
+    <input id="city" [formControlName]="city" (input)="formatProperCase(this.city)" name="cl-city" type="text" autocomplete="cl-city" class="form-control" placeholder="Type Here.." value=""  [ngClass]="{'is-invalid':formSubmitted && cityControl.status == 'INVALID'}">
+    <div class="invalid-feedback">
+      <span *ngIf="cityControl.hasError('required')">{{ city_label }} is required.</span>
+      <span *ngIf="cityControl.hasError('minlength')">Min. length must be {{cityControl.errors?.minlength?.requiredLength}} characters</span>
+      <span *ngIf="!cityControl.hasError('required') && !cityControl.hasError('minlength')">{{ city_label }} is required.</span>
+    </div>
+  </div>
+  <div class="form-group {{cssClass}} mb-3">
+    <label for="state">{{ state_label }}</label><span class="fieldRequired" *ngIf="stateControl.validator">*</span>
+    <div class="ng-select-wrap" [ngClass]="{'is-invalid':formSubmitted && stateControl.status == 'INVALID'}">
+      <ng-select [id]="state" [searchable]="true" class="custom" placeholder="Choose.." [searchable]="false" [formControlName]="state" [ngClass]="{'is-invalid':formSubmitted && stateControl.status == 'INVALID'}" >
+        <ng-option [value]="''">Choose..</ng-option>
+        <ng-option [value]="state.id" *ngFor="let state of states">{{state.id}} - {{state.title}}</ng-option>
+      </ng-select>
+      <!-- <ng-select placeholder="Choose..." [formControlName]="state" id="statePicker"  class="custom" [items]="states" bindLabel="zone_name" bindValue="zone_code" [ngClass]="{ 'is-invalid': formSubmitted && stateControl.status=='INVALID'}"></ng-select> -->
+      <div class="invalid-feedback">
+        {{ state_label }} is required.
+      </div>
+    </div>
+  </div>
+  <div class="form-group {{cssClass}} mb-3">
+    <label for="zip">{{ zip_label }}</label>
+    <span class="fieldRequired" *ngIf="zipRequired">*</span>
+    <input [id]="zip" name="zl-code1"  [maxlength]="maxlength" [formControlName]="zip" type="text" autocomplete="zl-code1" (keyup)="formatInput($event)" class="form-control" [placeholder]="zipCodePlaceHolder" value="" [ngClass]="{'is-invalid':formSubmitted && zipControl.status == 'INVALID'}">
+    <div class="lookup-loader" *ngIf="showZipLoader" >
+      <img src="../assets/images/input_loader.gif" />
+    </div>
+    <div class="invalid-feedback">
+      <span *ngIf="zipControl?.hasError('required')">ZIP is required</span>
+      <span *ngIf="zipControl?.hasError('minlength') && !zipControl?.custom_message">ZIP code must be atleast 5 digits</span>
+      <span *ngIf="zipControl?.hasError('minlength') && zipControl?.custom_message">ZIP code must be atleast {{ zipControl?.custom_message }} digits</span>
+      <span *ngIf="!zipControl?.hasError('minlength') && zipControl?.hasError('pattern') && maxlength != 15">Invalid ZIP code</span>
+      <span *ngIf="!zipControl?.hasError('minlength') && zipControl?.hasError('pattern') && maxlength == 15 ">Invalid ZIP code, It must be of 5 or 9 digits</span>
+    </div>
+  </div>
+  <div *ngIf="has_county_field" class="form-group {{cssClass}} mb-3">
+    <label for="county">{{ county_label }}</label><span class="fieldRequired" *ngIf="countyControl.validator">*</span>
+    <div class="ng-select-wrap" [ngClass]="{'is-invalid':formSubmitted && countyControl.status == 'INVALID'}">
+      <ng-select [searchable]="true" class="custom" placeholder="Choose.." [searchable]="false" [formControlName]="county" [ngClass]="{'is-invalid':formSubmitted && countyControl.status == 'INVALID'}" >
+        <ng-option [value]="''">Choose..</ng-option>
+        <ng-option [value]="county" *ngFor="let county of counties">{{county.county_name}}</ng-option>
+      </ng-select>
+      <div class="lookup-loader" *ngIf="showCountyLoader" >
+        <img src="../assets/images/input_loader.gif" />
+      </div>
+      <div class="invalid-feedback">
+        {{ county_label }} is required.
+      </div>
+    </div>
+  </div>
+  </div>

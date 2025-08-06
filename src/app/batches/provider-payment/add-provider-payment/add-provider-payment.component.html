@@ -1,0 +1,258 @@
+<div class=" mt-15 mb-15" [ngClass]="{'card-widget': view == 'template' }" >
+  <div *ngIf="view == 'template'" class="card-widget-header">
+      <span *ngIf="providerPaymentID"><i class="ic_grain" ></i> Edit Provider Payment</span>
+      <span *ngIf="!providerPaymentID"><i class="ic_grain" ></i> Add Provider Payment</span>
+  <div class="pull-right">
+      <button type="button" class="close-gray pull-right mt-2" aria-label="Close" (click)="closeProviderPayments()">
+        <span aria-hidden="true"></span>
+      </button>
+      <div class="quick-nav-slider mt7" *ngIf="(providerPaymentForm.get('id').value)">
+        <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+        <div class="quick-nav-slider-content">
+          <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+            <li *ngIf="form.transaction_set_id.value>0">
+              <a class="filter-icon view-eob" placement="top" ngbTooltip="View EOB" (click)="viewEOBDetail(viewEOBModal)" ></a>
+            </li>
+            <li *ngIf="!form.transaction_set_id.value || form.transaction_set_id.value<=0">
+              <app-copay-and-advance-invoice-popup [componentName]="'providerpayments'" [currentPayment]="this.providerPaymentForm.getRawValue()" [type]="'quickLinkMenu'" [invoiceHash]="invoiceHash"></app-copay-and-advance-invoice-popup>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card-widget-body">
+		<form class="needs-validation" novalidate="" [formGroup]="providerPaymentForm" (submit)="saveProviderPayment()">
+            <div class="form-row">
+              <div class="form-group mb-3 col-md-3">
+                <label>Provider Type</label>
+                <span class="fieldRequired">*</span>
+                <div class="ng-select-wrap" [ngClass]="{'is-invalid':formSubmitted && providerPaymentForm.controls['is_provider_individual'].status == 'INVALID'}">
+                  <ng-select [clearable]="false" (change)="onChangeProviderType()" placeholder ="Choose.." class="custom mr-2" [ngClass]="{ 'is-invalid': formSubmitted && providerPaymentForm.controls['is_provider_individual'].status=='INVALID' }" [searchable]="false" formControlName="is_provider_individual">
+                    <ng-option [value]="obj.id" *ngFor="let obj of ProviderTypeList">{{obj.title }}</ng-option>
+                  </ng-select>
+                  <div class="invalid-feedback">
+                    <span *ngIf="providerPaymentForm.controls['is_provider_individual']?.errors?.required">Provider Type is required.</span>
+                  </div>
+                </div>
+              </div>
+
+              <div *ngIf="form.is_provider_individual.value==1" class="form-group mb-3 col-md-3" [ngClass]="{'disable' : providerPaymentForm.controls['provider_name'].status=='DISABLED'}">
+                <label *ngIf="!providerPaymentForm.controls['provider_id'].value || providerPaymentForm.controls['provider_id'].value == '' || this.providerPaymentForm.status=='DISABLED'" for="rendering_provider">Provider</label>
+                <a class="customLink label-link" *ngIf="providerPaymentForm.controls['provider_id'].value && providerPaymentForm.controls['provider_id'].value != '' && this.providerPaymentForm.status!='DISABLED'" (click)="openEditProvider(editProviderPopup,'provider_id')">Provider</a>
+                <span class="fieldRequired">*</span>
+                <app-provider-search [form]="providerPaymentForm" [providerType]="'rendering'" [name]="'provider_name'" [formSubmitted]="formSubmitted"></app-provider-search>
+              </div>
+
+              <app-provider-group-search 
+                  *ngIf="form.is_provider_individual.value==0"
+                  [form]="providerPaymentForm" 
+                  [name]="'provider_name'" 
+                  [id]="'provider_id'" 
+                  [providerGroupType]="'billing'"
+                  [formSubmitted]="formSubmitted"
+                  [validationLabel]="'Billing Provider Group'"
+                  [helpingVerb]="'is'"
+                  [isMultiple]="false"
+                  [fieldRequired]="true"
+                  class="col-md-3">
+              </app-provider-group-search>
+
+              <div class="form-group mb-3 col-md-3" >
+                <label for="firstName">Amount</label>
+                <span class="fieldRequired">*</span>
+                <input *ngIf="!isNegativeAmount" autocomplete="off" specialCharacters="['.','-']"  mask="09*.99" [patterns]="negativeAmountPatterns"  [dropSpecialCharacters]="false" formControlName="amount_paid_debit" maxlength="11" type="text" class="form-control" id="amount_paid_debit" placeholder="Type Here.." [ngClass]="{ 'is-invalid': (formSubmitted && providerPaymentForm.controls['amount_paid_debit'].status=='INVALID')}">
+                <input *ngIf="isNegativeAmount" autocomplete="off" formControlName="amount_paid_credit" maxlength="11" type="text" class="form-control" id="amount_paid_credit" placeholder="Type Here.." [ngClass]="{ 'is-invalid': (formSubmitted && providerPaymentForm.controls['amount_paid_credit'].status=='INVALID')}">
+
+                <div class="invalid-feedback">
+                  <span  *ngIf="!isNegativeAmount && (providerPaymentForm.controls['amount_paid_debit']?.errors?.required)">Paid Amount is required.</span>
+                  <span *ngIf="isNegativeAmount && (providerPaymentForm.controls['amount_paid_credit']?.errors?.required)">Paid Amount is required.</span>
+                </div>
+              </div>
+              <!-- <div class="form-group mb-3" [ngClass]="{'col-md-6': view == 'popup', 'col-md-3': view != 'popup'}">
+                <label>Plan Name</label>
+                <span class="fieldRequired">*</span>
+                <input type="text" class="form-control" formControlName="plan_name" [ngClass]="{ 'is-invalid': formSubmitted && providerPaymentForm.controls['plan_name'].status=='INVALID' }" placeholder="Type Here.." name="plan_name">
+                <div class="invalid-feedback">
+                  <span *ngIf="providerPaymentForm.controls['plan_name']?.errors?.required">Plan name is required.</span>
+                </div>
+              </div> -->
+
+              <div class="form-group col-md-3 autocomplate-scroller" [ngClass]="{'disable' : providerPaymentForm.controls['plan_name'].status=='DISABLED'}"> 
+                <label *ngIf="!providerPaymentForm.controls['plan_id'].value || providerPaymentForm.controls['plan_id'].value == ''" for="">Plan</label>
+							<a class="customLink label-link" *ngIf="providerPaymentForm.controls['plan_id'].value && providerPaymentForm.controls['plan_id'].value != ''" (click)="openEditPlan(editPlanContent)">Plan</a> <span class="fieldRequired">*</span>
+                <app-plan-search [formSubmitted]="formSubmitted"  (selectedPlan)="planSelected($event)" [parentForm]="providerPaymentForm" [planControlName]="'plan_name'" [allowFreeText]="true" [isDentalEnabled]="isDentalEnabled" (modalClosed)="onClosingModal()"></app-plan-search>
+              </div>
+            </div>
+            <div class="form-row">
+               <div class="form-group mb-3 col-md-3">
+                <label>Adjustment Code</label>
+                <span class="fieldRequired">*</span>
+                <div class="ng-select-wrap" [ngClass]="{'is-invalid':formSubmitted && providerPaymentForm.controls['provider_adjustment_code'].status == 'INVALID'}">
+                  <ng-select [clearable]="true" [multiple]="true" [compareWith]="compareWithFnMissing"  bindLabel="option_id" placeholder ="Choose.." class="custom mr-2" [ngClass]="{ 'is-invalid': formSubmitted && providerPaymentForm.controls['provider_adjustment_code'].status=='INVALID' }" [searchable]="true" formControlName="provider_adjustment_code">
+                    <ng-option [value]="code" *ngFor="let code of AdjustmentCodesList">{{code.option_id }}-{{code.title}}</ng-option>
+                  </ng-select>
+                  <div class="invalid-feedback">
+                    <span *ngIf="providerPaymentForm.controls['provider_adjustment_code']?.errors?.required">Adjustment Code is required.</span>
+                  </div>
+                </div>
+              </div>
+              <div class="form-group mb-3 col-md-3">
+                <label>Payment Date</label>
+                <span class="fieldRequired">*</span>
+                <input class="form-control" autocomplete="off" (click)="d.toggle()" [maxDate]="getToday()" formControlName="payment_date" [ngClass]="{ 'is-invalid': formSubmitted && providerPaymentForm.controls['payment_date'].status=='INVALID' }" placeholder="MM/DD/YYYY" name="paymentDate" ngbDatepicker #d="ngbDatepicker">
+                <div class="invalid-feedback">
+                  <span *ngIf="providerPaymentForm.controls['payment_date']?.errors?.required">Payment Date is required.</span>
+                  <span *ngIf="providerPaymentForm.controls['payment_date']?.errors?.ngbDate">Payment Date is invalid.</span>
+                </div>
+              </div>
+              <!-- <div class="form-group mb-3" [ngClass]="{'col-md-6': view == 'popup', 'col-md-3': view != 'popup'}">
+                <label>Payment Method</label>
+                <div class="ng-select-wrap" [ngClass]="{'is-invalid':formSubmitted && providerPaymentForm.controls['payment_type_id'].status == 'INVALID'}">
+                  <ng-select [clearable]="true"  placeholder ="Choose.." class="custom mr-2" [ngClass]="{ 'is-invalid': formSubmitted && providerPaymentForm.controls['payment_type_id'].status=='INVALID' }" [searchable]="false" formControlName="payment_type_id">
+                    <ng-option [value]="paymentMethod.option_id" *ngFor="let paymentMethod of paymentMethodArray">{{paymentMethod.title}}</ng-option>
+                  </ng-select>
+                </div>
+              </div> -->
+              <div class="form-group mb-3 col-md-3">
+                <label>Payment Method</label>
+                <span class="fieldRequired">*</span>
+                <div class="ng-select-wrap" [ngClass]="{'is-invalid':formSubmitted && providerPaymentForm.controls['payment_type_id'].status == 'INVALID'}">
+                  <ng-select [clearable]="true" (change)="selectedPaymentMethod($event)" placeholder ="Choose.." class="custom mr-2" [ngClass]="{ 'is-invalid': formSubmitted && providerPaymentForm.controls['payment_type_id'].status=='INVALID' }" [searchable]="false" formControlName="payment_type_id">
+                    <!-- <ng-option [value]="">Choose</ng-option> -->
+                    <ng-option [value]="paymentMethod.option_id" *ngFor="let paymentMethod of paymentMethodArray">{{paymentMethod.title}}</ng-option>
+                  </ng-select>
+                  <div class="invalid-feedback">
+                      <span *ngIf="providerPaymentForm.controls['payment_type_id']?.errors?.required">Payment Method is required.</span>
+                    </div>
+                </div>
+              </div>
+              <div class="col-md-3 form-group mt-35">
+                <div class="form-check">
+                    <input  formControlName="is_capitation" class="form-check-input"  type="checkbox" >
+                    <span class="checkmark"></span>
+                    <label class="form-check-label" for=""> Is Capitation </label>
+                  </div>
+                </div>
+            </div>
+          
+          
+            <div *ngIf="selectedPayment == '2' || selectedPayment == '3' ">
+              <div class="form-row">
+                <div class="form-group mb-3 col-md-3">
+                  <label>Check Number</label>
+                  <span class="fieldRequired">*</span>
+                  <input formControlName="check_number" autocomplete="off" specialCharacters="['-']" maxlength="20" mask="L*" [patterns]="alphaNumericPatterns" type="text" class="form-control" id="check_number" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && providerPaymentForm.controls['check_number'].status=='INVALID' }">
+  
+  
+                  <div class="invalid-feedback">
+                    <span *ngIf="providerPaymentForm.controls['check_number']?.errors?.required">Check Number required.</span>
+                    <!-- <span>Invalid check number.</span> -->
+                  </div>
+                </div>
+                <div class="form-group mb-3 col-md-3">
+                  <label>Check Date</label>
+                  <span class="fieldRequired">*</span>
+                  <input class="form-control" autocomplete="off" (click)="checkDate.toggle()" formControlName="check_date" [ngClass]="{ 'is-invalid': formSubmitted && providerPaymentForm.controls['check_date'].status=='INVALID' }" placeholder="MM/DD/YYYY" name="paymentDate" ngbDatepicker #checkDate="ngbDatepicker">
+                  <div class="invalid-feedback">
+                    <span *ngIf="providerPaymentForm.controls['check_date']?.errors?.required">Check Date is required.</span>
+                    <span *ngIf="providerPaymentForm.controls['check_date']?.errors?.ngbDate">Check Date is invalid.</span>
+                  </div>
+                </div>
+                <div class="form-group mb-3 col-md-3">
+                  <label>Bank Name</label>
+                  <input formControlName="bank" maxlength="60" type="text" class="form-control" id="bank" placeholder="Type Here..">
+                  <div class="invalid-feedback">
+                    <span>Bank Name required.</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div *ngIf="selectedPayment == '4'">
+              <div class="form-row">
+                <div class="form-group mb-3 col-md-3">
+                  <label>Card Number</label>
+                  <span class="fieldRequired">*</span>
+                  <input formControlName="card_number" autocomplete="off" mask="0*" maxlength="4" type="text" class="form-control" id="card_number" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && providerPaymentForm.controls['card_number'].status=='INVALID' }">
+                  <div class="invalid-feedback">
+                    <span>Card Number required.</span>
+                  </div>
+                </div>
+                <div class="form-group mb-3 col-md-3">
+                  <label>Card Type</label>
+                  <span class="fieldRequired">*</span>
+                  <div class="ng-select-wrap" [ngClass]="{'is-invalid':formSubmitted && providerPaymentForm.controls['card_type_id'].status == 'INVALID'}">
+                    <ng-select placeholder ="Choose.." class="custom mr-2" (change)="selectedCardType($event)" [clearable]="false" [searchable]="false" formControlName="card_type_id" [ngClass]="{ 'is-invalid': formSubmitted && providerPaymentForm.controls['card_type_id'].status=='INVALID' }">
+                      <ng-option value="">Choose</ng-option>
+                      <ng-option [value]="creditCardType.option_id" *ngFor="let creditCardType of getCreditCardTypeList">{{creditCardType.title}}</ng-option>
+                    </ng-select>
+                    <div class="invalid-feedback">
+                      <span>Card Type is required.</span>
+                    </div>
+                  </div>
+                </div>
+            
+                <div class="form-group mb-3 col-md-3">
+                  <label>Expiry Date</label>
+                  <span class="fieldRequired">*</span>
+                  <input placeholder="MM/YYYY" (focusout)="checkExpiryDateValidation()" formControlName="card_expiry_date" mask="00/0000" [specialCharacters]="['/']" [dropSpecialCharacters]="false" [clearIfNotMatch]="true" class="form-control" [ngClass]="{'is-invalid':formSubmitted && this.form.card_expiry_date.status=='INVALID'}">
+                  <div class="invalid-feedback">
+                    Expiry date is required
+                  </div>
+                </div>
+    
+              </div>
+          
+            </div>
+
+
+        <div class="form-row">
+          <div class="form-group mb-3 col-md-3">
+            <label>Comments</label>
+            <textarea class="form-control" rows="3" formControlName="comments" name="Comments" id="comments" placeholder="Type Here.."></textarea>
+          </div>
+        </div>
+
+        <div class="text-right mt-15">
+          <button *ngIf="form.omni_paid.value==false && this.providerPaymentForm.status!='DISABLED' && (!form.transaction_set_id.value || isPLB)"  class="btn-normal btn-primary" type="submit">Save</button>
+        </div>
+
+
+
+      </form>
+	  </div>
+  </div>
+
+  <ng-template #editProviderPopup let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Edit Provider</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <app-edit-provider [popupSettings]="popupSettings" (userUpdated)="popupUserAdded($event, true)"></app-edit-provider>
+    </div>
+  </ng-template>
+  <ng-template #editPlanContent let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Edit Plan</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')"> <span aria-hidden="true"></span> </button>
+    </div>
+    <div class="modal-body"> 
+      <app-add-plan [popupSettings]="popupSettings" (planAdded)="planAdded($event)" (addressAdded)="addressAdded()" [view]="'popup'"></app-add-plan>
+    </div>
+  </ng-template>
+
+  <ng-template #viewEOBModal let-c="close">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Explanation of Benefits</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <app-eob-detail [InputParameters]="eobParameters"></app-eob-detail>
+    </div>
+  </ng-template>

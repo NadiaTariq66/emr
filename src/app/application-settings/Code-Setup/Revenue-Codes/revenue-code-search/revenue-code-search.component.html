@@ -1,0 +1,95 @@
+<div *ngIf="formType==''">
+<div class="form-group {{cssClass}} mb-3">
+  <a (click)="openEditFormPopup()" [ngClass]="{'customLink':(this.parentForm.get(this.controlName) && this.parentForm.get(this.controlName).value && !isMultiple)}" class="label-link">{{validationLabel}}</a>
+  <span *ngIf="fieldRequired" class="fieldRequired">*</span>
+  <div class="ng-select-lookup ng-select-loader" [formGroup]="parentForm">
+    <div class="input-group">
+      <ng-select
+      class="custom-select" 
+      #lookupSearch
+      bindLabel="revenue_code"
+      [items]="list$ | async"
+      [typeahead]="lookupTypeahead$"
+      placeholder="Type min. 3 characters" 
+      [formControlName]="controlName" 
+      [loading]="loader"
+      [ngClass]="{'is-invalid':(formSubmitted && parentForm.get(this.controlName).status=='INVALID')||(searchFailed)}"
+      (blur)="onFocusOutInput(lookupSearch)"
+      (change)="onChangeItem($event)"
+      (clear)="onClear()"
+      [multiple]="isMultiple"
+      >
+      <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+          {{ item.revenue_code}} - {{item.description}}
+      </ng-template>
+      </ng-select>
+ 
+      <div class="input-group-append">
+        <a (click)="openListPopup(listPopupRef)" class="lookup-btn" ><i class="search_icon"></i></a>
+      </div>
+      <div class="invalid-feedback">
+        <span *ngIf="searchFailed">Sorry, suggestions could not be loaded.</span>
+        <span *ngIf="parentForm.get(this.controlName).hasError('required')">{{validationLabel}} {{helpingVerb}} required</span>
+        <span *ngIf="parentForm.get(this.controlName).hasError('minArrayLength')">Select atleast two users</span>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+<div *ngIf="formType=='array'" >
+    <div class="ng-select-lookup ng-select-loader" [formGroup]="parentForm">
+      <div [formArrayName]="arrayName" [ngClass]="{'disable' : this.parentForm.controls[this.arrayName].controls[this.groupName].controls[this.controlName].status=='DISABLED'}" >
+      <div  [formGroupName]="groupName" >
+        <!-- class=" ic_search_autocomplete" -->
+        <ng-select
+        class="custom-select" 
+        #lookupSearch
+        bindLabel="revenue_code"
+        [items]="list$ | async"
+        [ngbTooltip]="revenueCodeTooltip()"
+        [typeahead]="lookupTypeahead$"
+        placeholder="Type min. 3 characters" 
+        [formControlName]="controlName" 
+        [loading]="loader"
+        [ngClass]="{ 'is-invalid': (formSubmitted && this.parentForm.controls[this.arrayName].controls[this.groupName].controls[this.controlName]?.status=='INVALID')|| (rowSubmitted[groupName] && this.parentForm.controls[this.arrayName].controls[this.groupName].controls[this.controlName]?.status=='INVALID')}"
+        (blur)="onFocusOutInput(lookupSearch)"
+        (change)="onChangeItem($event)"
+        (clear)="onClear()"
+        >
+        <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+            {{ item.revenue_code}} - {{item.description}}
+        </ng-template>
+        </ng-select>
+          <a (click)="openListPopup(listPopupRef)" class="lookup-btn" ><i class="search_icon"></i></a>
+        <div class="invalid-feedback">
+          <span *ngIf="this.parentForm.controls[this.arrayName].controls[this.groupName].controls[this.controlName]?.hasError('required')">Revenue Code is required</span>
+          <span *ngIf="this.parentForm.controls[this.arrayName].controls[this.groupName].controls[this.controlName]?.hasError('maxlength')">Revenue Code maximum length must be 4 characters</span>
+      </div>
+      </div>
+    </div>
+    </div>
+</div>
+
+<ng-template #listPopupRef let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Select {{validationLabel}}</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-revenue-code-listing [view]="'popup'" [refreshList]="refreshList" (clickEvent)="clickEventEmit($event)"></app-revenue-code-listing>
+  </div>
+</ng-template>
+
+<ng-template #addEditPopupRef let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Select {{validationLabel}}</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-add-revenue-code [popupSettings]="this.formPopupSettings" (itemUpdated)="itemUpdated($event)"></app-add-revenue-code>
+  </div>
+</ng-template>

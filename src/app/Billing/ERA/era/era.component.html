@@ -1,0 +1,29 @@
+<div class="billing-era">
+  <div class="profile-holder">
+    <div class="sub-tabs-content">
+        <ul class="sub-tabs">
+          <li>
+            <a [ngClass]="{'active': this.router.url == '/billing/era/pending' || this.router.url == '/billing/era'}"  [routerLink]="['/billing','era']">Pending</a>
+          </li>
+          <li *ngIf="current_practice!='165'">
+            <a [ngClass]="{'active': router.url == '/billing/era/posted'}" [routerLink]="['/billing', 'era', 'posted']">Posted</a>
+          </li>
+          <li>
+            <a [ngClass]="{'active': router.url == '/billing/era/problem-list'}" [routerLink]="['/billing', 'era', 'problem-list']">Problem List</a>
+          </li>
+          <li  *ngIf="current_practice!='165' && current_practice!='1237'">
+            <a [ngClass]="{'active': router.url == '/billing/era/denied'}" [routerLink]="['/billing', 'era', 'denied']">Denied</a>
+          </li>
+          <li>
+            <a [ngClass]="{'active': router.url == '/billing/era/plb'}" [routerLink]="['/billing', 'era', 'plb']">PLB</a>
+          </li>
+          <li *ngIf="current_practice=='165'">
+            <a [ngClass]="{'active': router.url == '/billing/era/posted'}" [routerLink]="['/billing', 'era', 'posted']">Posted</a>
+          </li>
+          <div class="clearfix"></div>
+      </ul>
+        <router-outlet></router-outlet>
+      </div>
+  </div>
+</div>
+ 

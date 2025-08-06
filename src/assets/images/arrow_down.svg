@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="10px" height="6px" viewBox="0 0 10 6" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 51.3 (57544) - http://www.bohemiancoding.com/sketch -->
+    <title>arrow_down [#338] copy</title>
+    <desc>Created with Sketch.</desc>
+    <defs></defs>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="add_patient" transform="translate(-495.000000, -262.000000)" fill="#B0B0B0">
+            <g id="appointment" transform="translate(82.000000, 238.000000)">
+                <g id="content" transform="translate(13.000000, 18.000000)">
+                    <g id="date" transform="translate(221.000000, 0.000000)">
+                        <path d="M179.146154,6.18291268 L179.146154,6.18291268 C178.951282,6.38535498 178.951282,6.71309404 179.146154,6.91501858 L183.277937,11.1963366 C183.66818,11.6012211 184.301264,11.6012211 184.691507,11.1963366 L188.85377,6.88395326 C189.046643,6.68358199 189.049141,6.35998497 188.858767,6.15702492 C188.664394,5.94992283 188.344105,5.94733406 188.146735,6.15132962 L184.338239,10.0981777 C184.142868,10.30062 183.826576,10.30062 183.631204,10.0981777 L179.852689,6.18291268 C179.657817,5.98047039 179.341525,5.98047039 179.146154,6.18291268" id="arrow_down-[#338]-copy"></path>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

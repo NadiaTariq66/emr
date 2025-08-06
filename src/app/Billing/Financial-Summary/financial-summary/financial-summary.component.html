@@ -1,0 +1,229 @@
+<div id='print-financial-summary'>
+<div class="card-widget mb-15" [ngClass]="{ 'listing-view': this.pid}">
+  <div  class="card-widget-header on-print">
+      <span *ngIf="popupSettings.view == 'template'"><i class="ic_grain"></i> Financial Summary</span>
+      <div class="pull-right" *ngIf="popupSettings.view == 'template'">
+        <button type="button" class="close-gray" aria-label="Close" (click)="closeFinancialSummary()">
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+      <div class="quick-nav-slider pull-right mt7">
+        <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected bulk-action-btn" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+        <div class="quick-nav-slider-content bulk-action-menu">
+          <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+            <li> <button placement="top" [ngbTooltip]="'Print'" class="filter-icon print" ngxPrint  [useExistingCss]="true" printTitle="Financial Summary"  printSectionId="print-financial-summary"></button></li>
+        </ul>
+        </div>
+      </div>
+      <div class="clearfix"></div>
+
+  </div>
+    <div class="card-widget-body non-sorting-table">
+        <div class="list cpt-detail-list mt-20 ">
+          <ul>
+              <li>CPT</li>
+              <li>Date of Service</li>
+              <li>ICD</li>
+              <li>Charge Amount</li>
+              <li>Patient Balance</li>
+              <li>Plan Balance</li>
+          </ul>
+        </div>
+        <div *ngFor="let cptList of cptCodesList" class="list-body cpt-detail-list-body list-body">
+            <a>
+              <div>{{cptList.cpt_code}}</div>
+              <div>{{cptList.dos | _Date:'MM/dd/yyyy' }}</div>
+              <div>{{cptList.icd}}</div>
+              <div amountFormat [amount]=cptList.charge_amount>${{cptList.charge_amount}}</div>
+              <div amountFormat [amount]=cptList.patient_balance></div>
+              <div amountFormat [amount]=cptList.plan_balance></div>
+          </a>
+  
+        </div>
+    </div>
+
+</div>
+
+<div class="card-widget mb-15" *ngFor="let payment_header of paymentsList ; let i = index;">
+  <div class="according-header">
+
+    <a  class="collapse-link on-print"  (click)="paymentCollapsible[i] = !paymentCollapsible[i]">
+        <span class="according-btn" [ngClass]="{'ic-sm-plus':(paymentCollapsible[i]==false||!paymentCollapsible[i]),'ic-sm-minus':paymentCollapsible[i]==true}"></span>
+    </a>
+
+      <div class="row mb-5">
+          <div class="col-sm-3"><strong>Payment Date:</strong> {{payment_header.payment_date | _Date:'MM/dd/yyyy'}}</div>
+          <div class="col-sm-3"><strong>Payment By:</strong> {{payment_header.payment_by}} {{ payment_header.isCopay ? '- Copay' : '' }}</div>
+          <div class="col-sm-3"><strong>Method:</strong> {{payment_header.method}}</div>
+          <div *ngIf="!payment_header.is_card" class="col-sm-3"><strong>Check #:</strong> {{payment_header.chequeno}}</div>
+          <div *ngIf="payment_header.is_card" class="col-sm-3"><strong>Card #:</strong> {{payment_header.card_number}}</div>
+    </div>
+    <div class="row">
+        <div class="col-sm-3"><strong>Interest Amount:</strong> {{payment_header.interest_amount}}</div>
+        <div class="col-sm-3"><strong>User:</strong> {{payment_header.user}}</div>
+        <div class="col-sm-3"><strong>Transaction Date:</strong>{{payment_header.transaction_date | _Date:'MM/dd/yyyy'}}</div>
+        <div *ngIf="!payment_header.is_card" class="col-sm-3"><strong>Check Date:</strong> {{payment_header.cheque_date | _Date:'MM/dd/yyyy'}}</div>
+        <div *ngIf="payment_header.is_card" class="col-sm-3"><strong>Expiry Date:</strong> {{payment_header.card_expiry_date | _Date:'MM/dd/yyyy'}}</div>
+    </div>
+    <div class="row">
+        <div class="col-sm-3"><strong>Cross Over:</strong> {{payment_header.cross_over}}</div>
+        <div class="col-sm-3"><strong>Claim Control Number:</strong> {{payment_header.claim_control_number}}</div>
+        <div class="col-sm-3"><strong>Payment Posted Method:</strong> {{payment_header.is_era_posted ? 'ERA' : 'Manual'}}</div>
+        <div class="col-sm-3"><strong>Sliding Scale:</strong> {{payment_header.sliding_scale_name}}</div>
+    </div>
+   
+
+  </div>
+ <ng-container  *ngIf="(paymentCollapsible[i]==true)">
+    <div class="according-list-wrap">
+        <div class="card-widget-body non-sorting-table" >
+            <div class="list cpt-according-one-list mt-20 ">
+              <ul>
+                  <li>CPT</li>
+                  <li>Balance</li>
+                  <li>Allowed</li>
+                  <li>Paid</li>
+                  <li>Discount</li>
+                  <!-- <li>Co-Insurance</li>
+                  <li>Copay</li>
+                  <li>Deductible</li> -->
+                  <li>Transfers</li>
+                  <li>Write-Off</li>
+              </ul>
+            </div>
+
+            <div class="list-body cpt-according-one-list-body list-body" *ngFor="let payment_detail of payment_header.payment_details ; let i = index;">
+                <a>
+                  <div>   
+                      <span *ngIf="payment_detail.isTotal == true; else cpt_title">
+                          <label> {{ payment_detail.cpt_code }}</label>
+                      </span>
+                      <ng-template #cpt_title>
+                          {{ payment_detail.cpt_code }}
+                      </ng-template>
+
+                  </div>
+                  <div>   
+                        <span *ngIf="payment_detail.isTotal == true; else balance">
+                            <label amountFormat [amount]=payment_detail.balance></label>
+                        </span>
+                        <ng-template #balance>
+                            <span amountFormat [amount]=payment_detail.balance></span>
+                        </ng-template>
+  
+                    </div>
+                    <div>   
+                            <span *ngIf="payment_detail.isTotal == true; else allowed">
+                                <label amountFormat [amount]=payment_detail.allowed></label>
+                            </span>
+                            <ng-template #allowed>
+                               <span amountFormat [amount]=payment_detail.allowed ></span>
+                            </ng-template>
+      
+                    </div>
+                  <div> 
+                      <span *ngIf="payment_detail.isTotal == true; else paid">
+                          <label amountFormat [amount]=payment_detail.paid > </label>
+                      </span>
+                      <ng-template #paid>
+                         <span amountFormat [amount]=payment_detail.paid ></span>
+                      </ng-template>
+                  </div>
+                  <div> 
+                    <span *ngIf="payment_detail.isTotal == true; else discount">
+                        <label amountFormat [amount]=payment_detail.discount > </label>
+                    </span>
+                    <ng-template #discount>
+                       <span amountFormat [amount]=payment_detail.discount ></span>
+                    </ng-template>
+                   </div>
+                  <!-- <div> 
+                      <span *ngIf="payment_detail.isTotal == true; else coinsurance">
+                          <label>  ${{payment_detail.coinsurance}} </label>
+                      </span>
+                      <ng-template #coinsurance>
+                          ${{payment_detail.coinsurance}}
+                      </ng-template>
+                       
+                  </div>
+                  <div> 
+                      <span *ngIf="payment_detail.isTotal == true; else copay">
+                          <label>  ${{payment_detail.copay}}  </label>
+                      </span>
+                      <ng-template #copay>
+                          ${{payment_detail.copay}} 
+                      </ng-template>
+                      
+                  </div>
+                  <div> 
+                      <span *ngIf="payment_detail.isTotal == true; else deductible">
+                          <label>   ${{payment_detail.deductible}}   </label>
+                      </span>
+                      <ng-template #deductible>
+                          ${{payment_detail.deductible}} 
+                      </ng-template>
+                      
+                  </div> -->
+                  <div>  
+                      <div *ngIf="payment_detail.isTotal == false; else other_trans" class="tras-container" >
+                          <ng-container *ngIf="payment_detail.transfers.length==0">
+                            <div class="ch2">$0.00</div>
+                          </ng-container>
+                          <ng-container *ngFor="let transfer of payment_detail.transfers">
+                              <div class="ch1">{{ transfer.group_code }}-{{ transfer.reason_code }}</div>
+                              <div class="ch2" amountFormat [amount]=transfer.amount></div>
+                              <div *ngIf="payment_detail.is_denied || transfer.is_other_pr_adjustment" class="ch-txt">
+                                (<span *ngIf="payment_detail.is_denied">Denied</span> 
+                                <span *ngIf="!payment_detail.is_denied && transfer.is_other_pr_adjustment">Bal Adj</span>
+                                <span *ngIf="payment_detail.is_denied && transfer.is_other_pr_adjustment">, Bal Adj</span>)
+                            </div>
+                            <br>
+                           </ng-container>
+                      </div>
+                      <ng-template #other_trans>
+                          <span *ngIf="payment_detail.isTotal == true; else transfers">
+                              <label amountFormat [amount]=payment_detail.transfers> </label>
+                          </span>
+                          <ng-template #transfers>
+                             <span amountFormat [amount]=payment_detail.transfers></span> 
+                          </ng-template>
+                      </ng-template>
+                        
+                   </div>
+                  <div>   
+                    <div *ngIf="payment_detail.isTotal == false; else other_writeoff" class="tras-container">
+                        <ng-container *ngIf="payment_detail.writeOffs.length==0">
+                            <div class="ch2">$0.00</div>
+                          </ng-container>
+                        <ng-container *ngFor="let writeoff of payment_detail.writeOffs">
+                            <div class="ch1">{{ writeoff.group_code }}-{{ writeoff.reason_code }}</div>
+                            <div class="ch2" amountFormat [amount]=writeoff.amount></div>
+                            <div *ngIf="writeoff.is_co45 != true && (payment_detail.is_denied || writeoff.is_other_pr_adjustment)" class="ch-txt">
+                                (<span *ngIf="payment_detail.is_denied">Denied</span> 
+                                <span *ngIf="!payment_detail.is_denied && writeoff.is_other_pr_adjustment">Bal Adj</span>
+                                <span *ngIf="payment_detail.is_denied && writeoff.is_other_pr_adjustment">, Bal Adj</span>)
+                            </div>
+                            <br>
+                         </ng-container> 
+                    </div>
+                    <ng-template #other_writeoff>
+                        <ng-container *ngIf="payment_detail.isTotal == true; else writeOffs">
+                            <label amountFormat [amount]=payment_detail.writeOffs></label>
+                        </ng-container>
+                        <ng-template #writeOffs>
+                           <span amountFormat [amount]=payment_detail.writeOffs></span>
+                        </ng-template>
+                    </ng-template>
+                  </div>
+              </a>
+              <div class="comment-box" *ngIf="payment_detail.comments">Comments: {{payment_detail.comments}}</div>
+            </div>
+            <div class="comment-box" *ngIf="payment_header.comments">Comments: {{payment_header.comments}}</div>
+
+        </div>
+      
+    </div>
+ </ng-container>
+
+</div>
+</div>

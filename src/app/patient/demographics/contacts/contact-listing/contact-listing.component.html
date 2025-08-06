@@ -1,0 +1,123 @@
+<div class="card-widget mb-15">
+  <div class="card-widget-header">
+    <i class="ic_grain"></i> Contacts
+    <div class="add-patient-dropdown">
+      <a (click)="addContact(addContactPopup);" placement="top" ngbTooltip="Add Contact"  class="ic_add_large"></a>
+    </div>
+        <!-- <app-search-options [searchOptions]="searchOptions"  [defaultOptions]="defaultOptions"  (dynamicForm)="getFormObject($event)"></app-search-options> -->
+    <div class="pull-right">
+      <div class="patient-search pull-left">
+          <!-- <form (ngSubmit)="searchkeywordDrugs()">
+                  <input (keyup)="checkKeywordSearch($event)" type="text" class="form-control" name="drugSearch" id="drugSearch" aria-describedby="drugSearch" placeholder="Search your Drugs by NDC code, Description..." [(ngModel)]="drugsSearchField" />
+                  <button (click)="clearKeywordSearch()" *ngIf="drugsSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+                          <span aria-hidden="true"></span>
+                  </button>
+                  <button  class="btn patient-search-btn" type="submit"><i></i></button>
+                  <div class="clearfix"></div>
+          </form> -->
+      </div>
+    </div>
+    <div class="clearfix"></div>
+  </div>
+<div class="card-widget-body">
+
+  <!-- <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" ></app-search-form> -->
+
+<div class="list contact-list mt-20">
+  <ul>
+    <li (click)="sortTable('address_type_title',order['address_type_title'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='address_type_title') , 'asc': (order[path[0]] == 1 && path[0]=='address_type_title')}">Relationship Type</li>
+    <li (click)="sortTable('lname',order['lname'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='lname') , 'asc': (order[path[0]] == 1 && path[0]=='lname')}">Contact Name</li>
+    <li (click)="sortTable('address_line1',order['address_line1'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='address_line1') , 'asc': (order[path[0]] == 1 && path[0]=='address_line1')}">Address</li>
+    <li (click)="sortTable('city',order['city'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='city') , 'asc': (order[path[0]] == 1 && path[0]=='city')}">City</li>
+    <li (click)="sortTable('state',order['state'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='state') , 'asc': (order[path[0]] == 1 && path[0]=='state')}">State</li>
+    <!-- (click)="sortTable('User.phone',order['User.phone'])" [ngClass]="{ 'desc': (order[orderByKey] == -1 && orderByKey=='User.phone') , 'asc': (order[orderByKey] == 1 && orderByKey=='User.phone')}" -->
+    <li >Phone</li>
+  </ul>
+</div>
+<div class="list-body contact-list-body active" *ngFor="let contact of this.contactList | Sorting:path:order[path[0]]">
+    <a (click)="selectedIndex=contact.id" [ngClass]="{'active':selectedIndex==contact.id}">
+      <div>{{contact.address_type_title}}</div>
+      <div>{{contact.full_name?contact.full_name:contact.fname+' '+contact.lname}} </div>
+      <div>{{contact.address_line1}}</div>
+      <div>{{contact.city}}</div>
+      <div>{{contact.state}}</div>
+
+      <div class="contacts-col" >
+        <section *ngIf="contact.phone"  class="phone-number" placement="right" container="body" triggers="mouseenter:mouseleave" [ngbPopover]="popContent" [popoverTitle]="popTitle">
+          <ng-container
+           *ngIf="contact.phone.mobile; then mobile; else work_phone">
+          </ng-container>
+          <ng-template #mobile>
+            <span>M: {{contact.phone.mobile |mask:'(000) 000-0000'}}</span>
+          </ng-template>
+          <ng-template #work_phone>
+            <span *ngIf="contact.phone.work">W: {{contact.phone.work |mask:'(000) 000-0000'}}
+              <span *ngIf="contact.phone.work_ext"> Ext: {{contact.phone.work_ext}}</span>
+            </span>
+            <span *ngIf="!contact.phone.work && contact.phone.phone">H: {{contact.phone.phone |mask:'(000) 000-0000'}}</span>
+          </ng-template>
+        </section>
+        <ng-template #popContent>
+          <ul class="phone-list">
+            <li *ngIf="contact.phone.work!=''"> 
+              <span>W: {{contact.phone.work |mask:'(000) 000-0000'}}
+              <span *ngIf="contact.phone.work_ext"> Ext: {{contact.phone.work_ext}}</span>
+            </span></li>
+            <li *ngIf="contact.phone.mobile!=''"><span >M: {{contact.phone.mobile |mask:'(000) 000-0000'}}</span></li>
+            <li *ngIf="contact.phone.phone!=''"><span>H: {{contact.phone.phone |mask:'(000) 000-0000'}}</span> </li>
+          </ul> 
+        </ng-template>
+        <ng-template #popTitle> Phone Numbers</ng-template>
+      </div>
+    </a>
+    <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+      <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+          <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+            <li><a class="dropdown-item" (click)="editContact(contact,addContactPopup)" ><i class=" action-edit"></i> Edit</a></li>
+            <li><a class="dropdown-item"  (click)="deleteContact(contact.id,deleteContactPopup)"><i class=" action-remove"></i> Remove</a></li>
+                  <!-- 
+                  <li *ngIf="contact.is_active==1"><a  class="dropdown-item action-deactivate" (click)="changecontactStatus(contact)"><i class="action-deactivate"></i> Deactivate</a></li>
+                  <li *ngIf="contact.is_active==0"><a  class="dropdown-item action-active" (click)="changecontactStatus(contact)"><i class="action-active"></i> Activate</a></li>  -->
+          </ul>
+      </li>
+    </ul>
+</div>
+
+</div>
+</div>
+<!-- <div class="pagination-listing" *ngIf="this.drugsList.length!=0">
+<ngb-pagination class="d-flex justify-content-center" (pageChange)=loadDrugsListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+<div class="pagination-counter">
+      Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+</div>
+</div> -->
+
+<ng-template #deleteContactPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">Remove Contact</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="sm-modal-body">
+    <span>Are you sure you want to remove the selected contact?</span>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+    <button type="button" class="btn btn-default" (click)="c('no')">No</button>
+  </div>
+</ng-template>
+
+
+ <ng-template #addContactPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+  <h4 class="modal-title" id="specialty-modal-basic-title">{{contactPopupTitle}}</h4>
+  <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+    <span aria-hidden="true"></span>
+  </button>
+  </div>
+  <div class="sm-modal-body">
+    <app-add-contact [pid]="this.pid" (contactAdded)="contactAdded($event)"></app-add-contact>
+  </div>
+</ng-template> 

@@ -1,0 +1,57 @@
+
+<div class="card-widget mt-15 mb-15">
+  <div class="card-widget-header">
+      <span  *ngIf="!eraPlanMappingID" ><i class="ic_grain" ></i> Add ERA Insurance Plan Mapping</span>
+      <span *ngIf="eraPlanMappingID && eraPlanMappingID!=''"><i class="ic_grain" ></i> Edit ERA Insurance Plan Mapping</span>
+      <div class="pull-right">
+      <button type="button" class="close-gray" aria-label="Close" (click)="closeERAMappingSettings()">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+  <div class="card-widget-body">
+		<form class="needs-validation" novalidate="" [formGroup]="eraPlanMappingForm" (submit)="saveERAMappingSetting()">
+            <div class="form-row">
+              <div class="form-group col-md-3 mb-4">
+                <div class="autocomplate-scroller">
+                  <label for="service_type">ERA Plan</label>
+                  <span class="fieldRequired">*</span>
+                  <input formControlName="era_plan" autocomplete="off" type="text" class="form-control" id="lastName" placeholder="Enter ERA Plan"  [ngClass]="{ 'is-invalid': formSubmitted && eraPlanMappingForm.controls['era_plan'].status=='INVALID' }">
+                  <div class="invalid-feedback">
+                    ERA Plan is required.
+                  </div>     
+                </div>
+              </div>
+              <div class="form-group col-md-5">
+                <label for="type">Plan</label>
+                <span class="fieldRequired">*</span>
+                <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && eraPlanMappingForm.controls['app_plan'].status=='INVALID' }">
+                  <ng-select [clearable]="true" [searchable]="true" formControlName="app_plan" [multiple]="true" placeholder="Choose.." [ngClass]="{ 'is-invalid': formSubmitted && eraPlanMappingForm.controls['app_plan'].status=='INVALID' }">
+                    <ng-option [value]="plan.id" *ngFor="let plan of InsurancePlanList">{{plan.name}}</ng-option>
+                  </ng-select>
+                  <div class="invalid-feedback">
+                    Plan is required
+                  </div>    
+                 </div>
+              </div>
+              <!-- <div class="form-group col-md-3">
+                <div class="autocomplate-scroller">
+                  <label for="service_type">Plan</label>
+                  <span class="fieldRequired">*</span>
+                  <app-plan-search [formSubmitted]="formSubmitted" [isFromDentalPlans]="isDental"  [parentForm]="eraPlanMappingForm" [planControlName]="'plan'" [isDentalEnabled]="isDentalEnabled" (selectedPlan)="getSelectedPlan($event)"></app-plan-search>
+                </div>
+              </div> -->
+              <div class="col-md-1">
+	              <div class="form-check mt33">
+	              	<input formControlName="is_active" class="form-check-input" id="" type="checkbox" >
+                  <span class="checkmark"></span>
+	              	<label class="form-check-label" for=""> Active </label>
+	              </div>
+          	  </div>
+            </div>
+            
+            <div class="text-right mt-15"><button class="btn-normal btn-primary" type="submit">Save</button></div>
+
+          </form>
+	  </div>
+	</div>

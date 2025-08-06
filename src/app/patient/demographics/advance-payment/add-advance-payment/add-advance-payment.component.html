@@ -1,0 +1,314 @@
+<div class="card-widget mt-15 mb-15">
+  <div [ngClass]="{'card-widget-custom-header': (view !='template' && advancePaymentForm.get('id').value && parentComponentID),'card-widget-header':view =='template'}">
+    <div>
+      <span *ngIf="((advancePaymentID && advancePaymentID!='')|| (patient_payment_id && patient_payment_id!=null)) && view =='template'"><i class="ic_grain" ></i> Edit {{paymentComponentType == 'copay'?'Copay': advanceTitle}} Payment</span>
+      <span *ngIf="!advancePaymentID && !patient_payment_id && view =='template'"><i class="ic_grain" ></i> Add {{paymentComponentType == 'copay'?'Copay': advanceTitle}} Payment</span>
+      
+      <div class="pull-right">
+        <button *ngIf="view =='template'" type="button" class="close-gray" aria-label="Close" (click)="closeAdvancePayment()">
+          <span aria-hidden="true"></span>
+        </button>
+        <div class="quick-nav-slider mt7 hide_" [ngClass]="{'show_' : invoice_number && (advancePaymentForm.get('id').value && parentComponentID) || (advancePaymentForm.get('id').value && paymentComponentType == 'copay')}">
+          <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+          <div class="quick-nav-slider-content">
+            <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+              <li>
+                <app-copay-and-advance-invoice-popup  [componentName]="componentName" [popup_type]="this.popupSettings['popup_type']"  [type]="'quickLinkMenu'" [currentPayment]="this.advancePaymentForm.getRawValue()" [invoiceHash]="invoiceHash" [paymentComponentType]="paymentComponentType" [isChargeCopay]="isChargeCopay"></app-copay-and-advance-invoice-popup>
+              </li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+  </div>
+  <div class="card-widget-body">
+		<form class="needs-validation" novalidate="" [formGroup]="advancePaymentForm" (submit)="saveAdvancePayment()">
+            <div class="form-row">
+              <div class="form-group mb-3" [ngClass]="{'disable' : advancePaymentForm.controls['patient_name'].status=='DISABLED','col-md-6': view == 'popup', 'col-md-3': view != 'popup'}">
+                <label *ngIf="!advancePaymentForm.controls['patient_id'].value || advancePaymentForm.controls['patient_id'].value == ''" for="">Patient</label>
+                <a class="customLink label-link" *ngIf="advancePaymentForm.controls['patient_id'].value && advancePaymentForm.controls['patient_id'].value != ''" (click)="openPatientPopup(editPatientContent)">Patient</a>
+                <span class="fieldRequired">*</span>
+                <app-patient-search [formSubmitted]="formSubmitted"   [parentForm]="advancePaymentForm" [patientValueChanges]="patientValueChanges" [controlName]="'patient_name'" [controlID]="'patient_id'" [updatedPatient] = "updatedPatient" (selectedPatient)="selectedPatient($event)"></app-patient-search>
+              </div>
+              <div class="form-group mb-3" [ngClass]="{'col-md-6': view == 'popup', 'col-md-3': view != 'popup'}">
+                <label for="firstName">Amount</label>
+                <span class="fieldRequired">*</span>
+                <input mask="0*.00" autocomplete="off" [readonly]="advancePaymentForm.controls['is_paid'].value" [dropSpecialCharacters]="false" specialCharacters="['.']"  formControlName="amount_paid_debit" maxlength="11" type="text" class="form-control" id="amount_paid_debit" placeholder="Type Here.." [ngClass]="{ 'is-invalid': (formSubmitted && advancePaymentForm.controls['amount_paid_debit'].status=='INVALID') || advancePaymentForm.controls['amount'].status=='INVALID'}">
+               
+                <div class="invalid-feedback">
+                  <span *ngIf="(advancePaymentForm.controls['amount_paid_debit']?.errors?.required)">Paid Amount is required.</span>
+                  <span *ngIf="(advancePaymentForm.controls['amount']?.errors?.required)">Please enter the Advance Amount value first.</span>
+
+                  
+                  <span *ngIf="advancePaymentForm.controls['amount_paid_debit']?.errors?.max">Paid Amount should be less than or equals to
+                      <span *ngIf="this.popupSettings['popup_type']==''">Advance</span>
+                      <span *ngIf="this.popupSettings['popup_type']!=''">Copay</span>
+                     Charge Amount.</span>
+                  <span *ngIf="advancePaymentForm.controls['amount_paid_debit']?.errors?.min">Paid Amount should be greater than 0.</span>
+                </div>
+              </div>
+              <div *ngIf="((this.advancePaymentID || this.patient_payment_id || this.popupSettings?.payment?.paid==true) && ((componentName != 'eSuperBill') || (componentName == 'eSuperBill' && paymentComponentType == 'copay')))" class="form-group mb-3" [ngClass]="{'col-md-6': view == 'popup', 'col-md-3': view != 'popup'}">
+                <label for="balance">Balance</label>
+                <input  type="text" class="form-control" id="balance" formControlName="balance" autocomplete="off">
+               
+                <div class="invalid-feedback">
+                  <!-- <span *ngIf="advancePaymentForm.controls['amount_paid_debit']?.errors?.required">Amount is required.</span> -->
+                </div>
+              </div>
+              <div *ngIf="(this.advancePaymentID || this.patient_payment_id)" class="form-group mb-3" [ngClass]="{'col-md-6': view == 'popup', 'col-md-3': view != 'popup'}">
+                <label for="invoice_number">Invoice Number</label>
+                <input  type="text" class="form-control" id="invoice_number" formControlName="invoice_number" autocomplete="off">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group mb-3" [ngClass]="{'col-md-6': view == 'popup', 'col-md-3': view != 'popup'}">
+                <label>Payment Date</label>
+                <span class="fieldRequired">*</span>
+                <input class="form-control" autocomplete="off" (click)="d.toggle()" [maxDate]="getToday()" formControlName="payment_date" [ngClass]="{ 'is-invalid': formSubmitted && advancePaymentForm.controls['payment_date'].status=='INVALID' }" placeholder="MM/DD/YYYY" name="paymentDate" ngbDatepicker #d="ngbDatepicker">
+                <div class="invalid-feedback">
+                  <span *ngIf="advancePaymentForm.controls['payment_date']?.errors?.required">Payment Date is required.</span>
+                  <span *ngIf="advancePaymentForm.controls['payment_date']?.errors?.ngbDate">Payment Date is invalid.</span>
+                </div>
+              </div>
+              <div class="form-group mb-3" [ngClass]="{'col-md-6': view == 'popup', 'col-md-3': view != 'popup'}">
+                <label>Payment Method</label>
+                <span class="fieldRequired">*</span>
+                <div class="ng-select-wrap" [ngClass]="{'is-invalid':formSubmitted && advancePaymentForm.controls['payment_type_id'].status == 'INVALID'}">
+                  <ng-select [clearable]="true" (change)="selectedPaymentMethod($event)" placeholder ="Choose.." class="custom mr-2" [ngClass]="{ 'is-invalid': formSubmitted && advancePaymentForm.controls['payment_type_id'].status=='INVALID' }" [searchable]="false" formControlName="payment_type_id">
+                    <!-- <ng-option [value]="">Choose</ng-option> -->
+                    <ng-option [value]="paymentMethod.option_id" *ngFor="let paymentMethod of paymentMethodArray">{{paymentMethod.title}}</ng-option>
+                  </ng-select>
+                  <div class="invalid-feedback">
+                      <span *ngIf="advancePaymentForm.controls['payment_type_id']?.errors?.required">Payment Method is required.</span>
+                    </div>
+                </div>
+              </div>
+
+            </div>
+       
+            
+            <div *ngIf="selectedPayment == '2' || selectedPayment == '3' ">
+            <div class="form-row">
+              <div class="form-group mb-3" [ngClass]="{'col-md-6': view == 'popup', 'col-md-3': view != 'popup'}">
+                <label>Check Number</label>
+                <span class="fieldRequired">*</span>
+                <input formControlName="check_number" autocomplete="off" maxlength="20" mask="L*" [patterns]="alphaNumericPatterns" type="text" class="form-control" id="check_number" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && advancePaymentForm.controls['check_number'].status=='INVALID' }">
+
+
+                <div class="invalid-feedback">
+                  <span *ngIf="advancePaymentForm.controls['check_number']?.errors?.required">Check Number required.</span>
+                  <!-- <span>Invalid check number.</span> -->
+                </div>
+              </div>
+              <div class="form-group mb-3" [ngClass]="{'col-md-6': view == 'popup', 'col-md-3': view != 'popup'}">
+                <label>Check Date</label>
+                <span class="fieldRequired">*</span>
+                <input class="form-control" autocomplete="off" (click)="checkDate.toggle()" formControlName="check_date" [ngClass]="{ 'is-invalid': formSubmitted && advancePaymentForm.controls['check_date'].status=='INVALID' }" placeholder="MM/DD/YYYY" name="paymentDate" ngbDatepicker #checkDate="ngbDatepicker">
+
+                <div class="invalid-feedback">
+                  <span *ngIf="advancePaymentForm.controls['check_date']?.errors?.required">Check Date is required.</span>
+                  <span *ngIf="advancePaymentForm.controls['check_date']?.errors?.ngbDate">Check Date is invalid.</span>
+                </div>
+                
+              </div>
+           
+           
+
+            </div>
+            <div class="form-row">
+              <div class="form-group mb-3" [ngClass]="{'col-md-6': view == 'popup', 'col-md-3': view != 'popup'}">
+                <label>Bank Name</label>
+                <input formControlName="bank" maxlength="60" type="text" class="form-control" id="bank" placeholder="Type Here.." autocomplete="off">
+
+
+                <div class="invalid-feedback">
+                  <span>Bank Name required.</span>
+              
+                </div>
+              </div>
+
+            </div>
+          
+          </div>
+          
+          <div *ngIf="selectedPayment == '4'">
+          <div class="form-row">
+            <div class="form-group mb-3" [ngClass]="{'col-md-6': view == 'popup', 'col-md-3': view != 'popup'}">
+              <label>Card Number</label>
+              <span class="fieldRequired">*</span>
+              <input formControlName="card_number" autocomplete="off" mask="0*" maxlength="4" type="text" class="form-control" id="card_number" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && advancePaymentForm.controls['card_number'].status=='INVALID' }">
+              <div class="invalid-feedback">
+                <span>Card Number required.</span>
+              </div>
+            </div>
+            <div class="form-group mb-3" [ngClass]="{'col-md-6': view == 'popup', 'col-md-3': view != 'popup'}">
+              <label>Card Type</label>
+              <span class="fieldRequired">*</span>
+              <div class="ng-select-wrap" [ngClass]="{'is-invalid':formSubmitted && advancePaymentForm.controls['card_type_id'].status == 'INVALID'}">
+                <ng-select placeholder ="Choose.." class="custom mr-2" (change)="selectedCardType($event)" [clearable]="false" [searchable]="false" formControlName="card_type_id" [ngClass]="{ 'is-invalid': formSubmitted && advancePaymentForm.controls['card_type_id'].status=='INVALID' }">
+                  <ng-option value="">Choose</ng-option>
+                  <ng-option [value]="creditCardType.option_id" *ngFor="let creditCardType of getCreditCardTypeList">{{creditCardType.title}}</ng-option>
+                </ng-select>
+
+                <div class="invalid-feedback">
+                  <span>Card Type is required.</span>
+                </div>
+              </div>
+            </div>
+        
+
+
+          </div>
+          <div class="form-row">
+            <div class="form-group mb-3" [ngClass]="{'col-md-6': view == 'popup', 'col-md-3': view != 'popup'}">
+              <label>Expiry Date</label>
+              <span class="fieldRequired">*</span>
+              <input placeholder="MM/YYYY" (focusout)="checkExpiryDateValidation()" formControlName="card_expiry_date" mask="00/0000" [specialCharacters]="['/']" [dropSpecialCharacters]="false" [clearIfNotMatch]="true" class="form-control" [ngClass]="{'is-invalid':formSubmitted && this.form.card_expiry_date.status=='INVALID'}">
+              <div class="invalid-feedback">
+                Expiry date is required
+              </div>
+            </div>
+          </div>
+      
+        </div>
+        <div class="form-row">
+          <div class="form-group mb-3" [ngClass]="{'col-md-6': view == 'popup', 'col-md-3': view != 'popup'}">
+            <label for="location">Location</label>
+            <span class="fieldRequired">*</span>
+            <div class="ng-select-wrap"  [ngClass]="{ 'is-invalid': formSubmitted && !location_id }">
+              <!-- (change)="onLocationChange($event,true,true,null,false,true)" -->
+              <ng-select [disabled]="(this.form.id.value || this.advancePaymentForm.status=='DISABLED')?true : false" id="location_id" [(ngModel)]="location_id" [ngModelOptions]="{standalone: true}" [clearable]="false"  class="custom" placeholder="Choose.." [searchable]="false"  [ngClass]="{ 'is-invalid': formSubmitted && !location_id}">
+                <ng-option value="">Choose..</ng-option>
+                <ng-option [value]="location.id" *ngFor="let location of locationList">{{location.name}}</ng-option>
+              </ng-select> 
+              <div class="invalid-feedback">
+                Location is required
+              </div>
+            </div>
+          </div>
+          <div class="form-group mb-3" [ngClass]="{'col-md-6': view == 'popup', 'col-md-3': view != 'popup'}">
+            <label>Comments</label>
+            <textarea class="form-control" rows="3" formControlName="comments" name="Comments" id="comments" placeholder="Type Here.."></textarea>
+          </div>
+
+
+        </div>
+
+
+
+
+
+        <app-online-payment-popup 
+        *ngIf="(selectedPayment == '3' || selectedPayment == '4') && 
+        (parentComponentID || appointment_id || ((componentName=='advance-payment' || paymentComponentType == 'copay') && this.popupSettings && this.popupSettings.patient && this.popupSettings.patient.pid)) && 
+        !advancePaymentForm.get('omni_paid').value && this.advancePaymentForm.status!='DISABLED'"
+        [view]="view" 
+        [paymentMethod]="selectedPayment"
+        [bankName]="advancePaymentForm.get('bank').value"
+        [cardNumber]="advancePaymentForm.get('card_number').value"
+        [amount]="advancePaymentForm.get('amount_paid_debit').value"
+        [pid]="this.popupSettings.patient.pid"
+        [current_patient]="this.popupSettings.patient"
+        [parentComponentID]="parentComponentID"
+        [maxAmountToPay]="advanceAmount"
+        [payment_type]="this.payment_type"
+        [parentComponentName]="componentName"
+        [location_id]="location_id"
+        [card_expiry_date]="advancePaymentForm.get('card_expiry_date').value"
+        [advance_payment_obj]="this.advancePaymentForm.getRawValue()"
+        [responsibleParty]="responsibleParty"
+        [appointment_id]="appointment_id"  
+        [payment_module_type]="'onlinepayment'"
+        (onlinePaidPaymentObject)="onlinePaidPaymentObject($event)"
+        ></app-online-payment-popup>
+
+        <app-online-payment-popup 
+        *ngIf="(selectedPayment == '4') && 
+        (parentComponentID || appointment_id || ((componentName=='advance-payment' || paymentComponentType == 'copay') && this.popupSettings && this.popupSettings.patient && this.popupSettings.patient.pid)) && 
+        !advancePaymentForm.get('omni_paid').value && this.advancePaymentForm.status!='DISABLED'"
+        [view]="view" 
+        [paymentMethod]="selectedPayment"
+        [bankName]="advancePaymentForm.get('bank').value"
+        [cardNumber]="advancePaymentForm.get('card_number').value"
+        [amount]="advancePaymentForm.get('amount_paid_debit').value"
+        [pid]="this.popupSettings.patient.pid"
+        [current_patient]="this.popupSettings.patient"
+        [parentComponentID]="parentComponentID"
+        [maxAmountToPay]="advanceAmount"
+        [payment_type]="this.payment_type"
+        [parentComponentName]="componentName"
+        [location_id]="location_id"
+        [card_expiry_date]="advancePaymentForm.get('card_expiry_date').value"
+        [advance_payment_obj]="this.advancePaymentForm.getRawValue()"
+        [responsibleParty]="responsibleParty"
+        [appointment_id]="appointment_id"  
+        (onlinePaidPaymentObject)="onlinePaidPaymentObject($event)"
+        [payment_module_type]="'swipecardpayment'"
+        ></app-online-payment-popup>
+
+
+        
+        <div *ngIf="(this.popupSettings.type!='charge' && (current_practice_id != '165' || (current_practice_id == '165' && selectedPayment != '4' && selectedPayment != '3')))"  class="text-right mt-15">
+          <!-- just to initialize instance of advance invoice popup for following save and print--->
+          <button *ngIf="!advancePaymentID" [ngClass]="{'disable_a' : (patient_payment_id && patient_payment_id!=null || this.advancePaymentForm.status == 'DISABLED')}" [disabled]="(patient_payment_id && patient_payment_id!=null || this.advancePaymentForm.status == 'DISABLED')"  class="btn-normal btn-primary" (click)="saveAndPrint()" type="button">Save & Print</button>
+          <button [ngClass]="{'disable_a' : (patient_payment_id && patient_payment_id!=null || this.advancePaymentForm.status == 'DISABLED')}" [disabled]="(patient_payment_id && patient_payment_id!=null || this.advancePaymentForm.status == 'DISABLED')" class="btn-normal btn-primary" type="submit">Save</button>
+        </div>
+        <div *ngIf="(this.popupSettings.type=='charge' && !advancePaymentForm.get('omni_paid').value && advancePaymentForm.status!='DISABLED' && (current_practice_id != '165' || (current_practice_id == '165' && selectedPayment != '4' && selectedPayment != '3')))" class="text-right mt-15">
+          <button *ngIf="advancePaymentID || (this.popupSettings.type=='charge' && parentComponentID && advancePaymentForm.status!='DISABLED')" class="btn-normal btn-primary" (click)="saveAndPrint()" type="button">Save & Print</button>
+          <button class="btn-normal btn-primary" type="submit">OK</button>
+        </div>
+      </form>
+      <!-- <div  class="sub-heading"><i class="ic_grain"></i>Payment Logs</div>
+      <div class="list online-pay-log-list mt-20">
+        <ul>
+          <li>Created At</li>
+          <li>Paid Amount</li>
+          <li>Debit Amount</li>
+          <li>Credit Amount</li>
+          <li>Ledger Account</li>
+          <li>Status</li>
+        </ul>
+      </div>
+      <div class="list-body online-pay-log-list-body list-body active" *ngFor="let payment of paymentLogList;let i=index">
+        <a>
+          <div>
+            <div class="row">
+              <div class="col-sm-1" *ngIf="payment.children&&payment.children.length>0">
+                  <a  class="collapse-link" [ngClass]="{'ic-sm-plus':(collapsible[i]==false||!collapsible[i]),'ic-sm-minus':collapsible[i]==true}"  (click)="collapsible[i] = !collapsible[i]"></a>
+              </div>
+              <div class="col">{{payment.created | _Date:'MM/dd/yyyy'}}</div>
+            </div>
+          </div>
+          <div>${{payment.debit_amount}}</div>
+          <div>${{payment.debit_amount}}</div>
+          <div>${{payment.credit_amount}}</div>
+          <div>{{payment.ledger_account_name}}</div>
+          <div>{{payment.status}}</div>
+          </a>
+          <ng-container  *ngIf="(collapsible[i]==true)">
+            <div class="collapse-panel mb-2 mt-2" *ngFor="let paymentChildLog of payment.children">
+              <div class="collapse-grid-row">
+                <div class="collapse-grid-cell">{{paymentChildLog.created | _Date:'MM/dd/yyyy hh:mm a'}}</div>
+                <div class="collapse-grid-cell">Debit Amount: ${{paymentChildLog.debit_amount}}</div>
+                <div class="collapse-grid-cell">Credit Amount: ${{paymentChildLog.credit_amount}}</div>
+                <div class="collapse-grid-cell">Action: {{paymentChildLog.status}}</div>
+              </div>
+            </div>
+          </ng-container>
+      </div>
+      <div class="listWithNoData" *ngIf="!paymentLogList || paymentLogList.length<=0">No payments exist.</div> -->
+	  </div>
+  </div>
+  
+  <ng-template #editPatientContent let-c="close">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Edit Patient</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <app-demographics [popupSettings]="patientPopupSettings" (patientAdded)="patientAdded($event);"></app-demographics>
+    </div>
+  </ng-template>

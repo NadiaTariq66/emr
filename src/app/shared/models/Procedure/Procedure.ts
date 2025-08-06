@@ -1,0 +1,33 @@
+export class Procedure {
+    constructor(
+        public cpt_code: string = "",
+        public created:string = "",
+        public created_by:string = "",
+        public default_modifier:string = "",
+        public effective_end_date: string = null,
+        public effective_start_date:string = null,
+        public id: string = "",
+        public is_active: string = "true",
+        public is_bill_to_patient: string = "",
+        public is_custom_code: string = "",
+        public is_non_specific: string = "",
+        public is_referral_required: string = "",
+        public non_specific_description: string = "",
+        public long_description: string = "",
+        public short_description:string = "",
+        public updated: string = "",
+        public updated_by: string = "",
+        public type_of_service_id:string = null,
+        public revenue_code:string = "",
+        // public revenue_code_description:string = "",
+        public adjust_balance:boolean = false,
+        public family_planning:boolean = false,
+        public pos_code:string = null,
+        public force_paper:boolean = false,
+        public is_exclude_edi:boolean = false,
+        public pseudo_code: string = "",
+        public cpt_code_category_id :string = null,
+        public cpt_code_group_id :string = null,
+    ){}
+
+    }

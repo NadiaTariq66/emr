@@ -1,0 +1,235 @@
+<div class="card-widget mt-15 mb-15">
+  <div class="card-widget-header">
+    <span><i class="ic_grain"></i>Other Dates</span>
+    <div class="pull-right">
+      <!-- <button type="button" class="close-gray" aria-label="Close" (click)="closeDiagnosis()">
+        <span aria-hidden="true"></span>
+      </button> -->
+    </div>
+  </div>
+  <div class="card-widget-body">
+    <form
+      class="needs-validation"
+      novalidate=""
+      [formGroup]="otherDatesForm"
+      (submit)="saveOtherDates()"
+    >
+      <div class="row">
+        <div class="form-group col-md-4 mb-3">
+          <label>Onset of Current Illness</label>
+          <input
+            (click)="illness_date.toggle()"
+            [maxDate]="getToday()"
+            formControlName="current_illness_onset"
+            ngbDatepicker
+            #illness_date="ngbDatepicker"
+            type="text"
+            class="form-control"
+            id="illness_date"
+            placeholder="MM/DD/YYYY"
+            [ngClass]="{
+              'is-invalid':
+                otherDateFormSubmitted &&
+                dateForm.current_illness_onset.status == 'INVALID'
+            }"
+          />
+          <div class="invalid-feedback">
+            Onset of Current Illness Date is invalid
+          </div>
+        </div>
+        <div class="form-group col-md-4 mb-3">
+          <label>Initial Treatment</label>
+          <input
+            (click)="treatment_date.toggle()"
+            [maxDate]="getToday()"
+            formControlName="initial_treatment"
+            ngbDatepicker
+            #treatment_date="ngbDatepicker"
+            type="text"
+            class="form-control"
+            id="treatment_date"
+            placeholder="MM/DD/YYYY"
+            [ngClass]="{
+              'is-invalid':
+                otherDateFormSubmitted &&
+                dateForm.initial_treatment.status == 'INVALID'
+            }"
+          />
+          <div class="invalid-feedback">Initial Treatment Date is invalid</div>
+        </div>
+        <div class="form-group col-md-4 mb-3">
+          <label>Last Seen Date</label>
+          <input
+            (click)="last_seen_date.toggle()"
+            [maxDate]="getToday()"
+            formControlName="last_seen"
+            ngbDatepicker
+            #last_seen_date="ngbDatepicker"
+            type="text"
+            class="form-control"
+            id="last_seen_date"
+            placeholder="MM/DD/YYYY"
+            [ngClass]="{
+              'is-invalid':
+                otherDateFormSubmitted && dateForm.last_seen.status == 'INVALID'
+            }"
+          />
+          <div class="invalid-feedback">Last Seen Date is invalid</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="form-group col-md-4 mb-3">
+          <label>Last X-Ray</label>
+          <input
+            (click)="last_xray_date.toggle()"
+            [maxDate]="getToday()"
+            formControlName="last_xray"
+            ngbDatepicker
+            #last_xray_date="ngbDatepicker"
+            type="text"
+            class="form-control"
+            id="last_xray_date"
+            placeholder="MM/DD/YYYY"
+            [ngClass]="{
+              'is-invalid':
+                otherDateFormSubmitted && dateForm.last_xray.status == 'INVALID'
+            }"
+          />
+          <div class="invalid-feedback">Last X-Ray Date is invalid</div>
+        </div>
+        <div class="form-group col-md-4 mb-3">
+          <label>Last Menstrual Period</label>
+          <input
+            (click)="last_menstrual_date.toggle()"
+            [maxDate]="getToday()"
+            formControlName="last_menstrual_period"
+            ngbDatepicker
+            #last_menstrual_date="ngbDatepicker"
+            type="text"
+            class="form-control"
+            id="last_menstrual_date"
+            placeholder="MM/DD/YYYY"
+            [ngClass]="{
+              'is-invalid':
+                otherDateFormSubmitted &&
+                dateForm.last_menstrual_period.status == 'INVALID'
+            }"
+          />
+          <div class="invalid-feedback">
+            Last Menstrual Period Date is invalid
+          </div>
+        </div>
+        <div class="form-group col-md-4 mb-3">
+          <label>Hearing & Vision Prescription</label>
+          <input
+            (click)="hearing_vision_date.toggle()"
+            [maxDate]="getToday()"
+            formControlName="hearing_vision_prescription"
+            ngbDatepicker
+            #hearing_vision_date="ngbDatepicker"
+            type="text"
+            class="form-control"
+            id="hearing_vision_date"
+            placeholder="MM/DD/YYYY"
+            [ngClass]="{
+              'is-invalid':
+                otherDateFormSubmitted &&
+                dateForm.hearing_vision_prescription.status == 'INVALID'
+            }"
+          />
+          <div class="invalid-feedback">
+            Hearing & Vision Prescription is invalid
+          </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="form-group col-md-4">
+          <label>Accident Date</label>
+          <input
+            (click)="accident_date.toggle()"
+            [maxDate]="getToday()"
+            formControlName="accident_date"
+            ngbDatepicker
+            #accident_date="ngbDatepicker"
+            type="text"
+            class="form-control"
+            id="last_xray_date"
+            placeholder="MM/DD/YYYY"
+            [ngClass]="{
+              'is-invalid':
+                otherDateFormSubmitted &&
+                dateForm.accident_date.status == 'INVALID'
+            }"
+          />
+          <div class="invalid-feedback">Accident Date is invalid</div>
+        </div>
+        <div
+          class="form-group col-md-4"
+          *ngIf="
+            this.dateForm.accident_date.status == 'VALID' &&
+            this.dateForm.accident_date.value != null
+          "
+        >
+          <label>Accident Type</label>
+          <!-- [ngClass]="{ 'is-invalid': otherDateFormSubmitted && this.form.location_id.status=='INVALID'}" -->
+          <ng-select
+            [clearable]="false"
+            class="custom"
+            placeholder="Choose.."
+            [searchable]="false"
+            formControlName="accident_type"
+          >
+            <ng-option value="">Choose..</ng-option>
+            <ng-option
+              [value]="accidentType.option_id"
+              *ngFor="let accidentType of accidentTypeList"
+              >{{ accidentType.title }}</ng-option
+            >
+          </ng-select>
+        </div>
+        <div
+          class="form-group col-md-4"
+          *ngIf="
+            this.dateForm.accident_date.status == 'VALID' &&
+            this.dateForm.accident_date.value != null &&
+            this.dateForm.accident_type.value == 'AA'
+          "
+        >
+          <label>Accident State</label>
+
+          <ng-select
+            [searchable]="true"
+            class="custom"
+            placeholder="Choose.."
+            [searchable]="false"
+            formControlName="accident_state"
+          >
+            <ng-option [value]="''">Choose..</ng-option>
+            <ng-option [value]="state.zone_code" *ngFor="let state of stateList"
+              >{{ state.zone_code }} - {{ state.zone_name }}</ng-option
+            >
+          </ng-select>
+        </div>
+      </div>
+      <div class="row">
+        <div class="form-group col-md-4">
+          <div class="form-check">
+            <input
+              formControlName="is_active"
+              class="form-check-input"
+              id=""
+              type="checkbox"
+            />
+            <span class="checkmark"></span>
+            <label class="form-check-label" for=""> Active </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-right mt-15">
+        <button class="btn-normal btn-primary" type="submit">Save</button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,87 @@
+<div class="form-row">
+    <div *ngIf="showCopayType==true" class="form-group {{copayTypeClass}}" >
+        <label for="inputtext4">Copay Type</label>
+        <span *ngIf="(componentName!='insurance') && copayControl.validator" class="fieldRequired">*</span>
+        <!--  -->
+        <!-- -->
+        <div class="ng-select-wrap" [ngClass]="{'is-invalid':formSubmitted && this.copayControl.status=='INVALID'}" >
+
+            <ng-select [clearable]="false" [ngClass]="{'is-invalid':formSubmitted && this.copayControl.status=='INVALID'}" [formControl]="copayControl" (change)="changeCopay($event)" placeholder="Choose.." [searchable]="false" [items]="copay_options" bindLabel="title" bindValue="option_id">
+                    <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index"> {{item.title}}
+                        <span *ngIf="allowMultipleCopaySelection && (this.copayListControl.controls[item.copay].value && this.copayListControl.controls[item.copay].value!='0')">($ {{this.copayListControl.controls[item.copay].value}} )</span> 
+                    </ng-template>
+            </ng-select>
+            <div class="invalid-feedback"> Copay type is required </div>
+        </div>
+
+    </div>
+    <!-- [ngClass]="{'group-danger' : ((currCopayPayment.amount_paid_debit==''||!currCopayPayment.balance &&(isPaidControl?.value==false)) && componentName==''),'group-success' : (currCopayPayment.amount_paid_debit!=''&& componentName=='' && currCopayPayment.balance=='0')||(isPaidControl?.value==true),'group-black':(currCopayPayment.balance!='0' && componentName=='')}" -->
+    <div class="form-group {{copayAmountClass}}" [ngClass]="{'group-danger' : ((!currCopayPayment.amount_paid_debit || currCopayPayment.amount_paid_debit==''||!currCopayPayment.balance)),'group-success' : (currCopayPayment.amount_paid_debit!='' && currCopayPayment.amount_paid_debit>'0' && currCopayPayment.balance=='0') || this.copayColorStatus==0,'group-warning':(currCopayPayment.balance!='0' && this.copayColorStatus==1)}">
+        <label for="inputtext4">Copay Amount ($)</label>
+        <app-void-refund-payment-popup 
+        *ngIf="enableCopayVoidRefund"
+        [class]="'customLink ml-8'" 
+        [componentName]="(this.billID || isChargeCopay)?'eSuperBill':componentName" 
+        [popup_type]="'copay'"  
+        [copay_and_advance_id]="this.currCopayPayment['id']" 
+        [getPaymentLogData]="getPaymentLogData" 
+        [appointment_id]="appointment_id" 
+        [is_manual_void]="this.currCopayPayment['omni_paid']==false && this.currCopayPayment['id'] && IsAmount" 
+        [transaction_id]="this.currCopayPayment['transaction_id']" 
+        [location_id]="this.location_id" 
+        [payment]="this.currCopayPayment['omni_paid']==false && this.currCopayPayment['id'] && IsAmount ? this.currCopayPayment : null"
+        [copay_advance_charge_balance]="currCopayPayment['balance']"
+        (transactionReverted)="transactionReverted($event)"
+        (getPaymentLogsEvt)="getPaymentLogsEvt($event)">
+    </app-void-refund-payment-popup>
+        <div class="input-group">
+            <div [ngbTooltip]="showCopayPaymentStatus()"  placement="top" class="input-group-prepend" *ngIf="showPopup==true">
+                <!-- [attr.disabled]="IsViewOnly?true:null" -->
+                <button class="btn btn-outline-secondary" type="button"  (click)="openAdvancePaymentPopup(advancePaymentPopup)">$</button>
+            </div>
+            <!-- (keyup)="changeCopayAmount()" -->
+            <input maxlength="11" [formControl]="copayAmountControl" type="text" class="form-control" placeholder="Type Here.." mask="0*.00" [dropSpecialCharacters]="false" specialCharacters="['.']" [ngClass]="{'is-invalid':(this.advancePopupSettings?.patient?.pid!=''&&this.copayAmountControl.status=='INVALID')||(showPatientErrorForCopayPopup&&this.advancePopupSettings?.patient?.pid=='')}" >
+            <div class="invalid-feedback">
+                <span *ngIf="this.advancePopupSettings?.patient?.pid!=''&&this.copayAmountControl?.errors?.required">Enter the copay amount value first</span>
+                <span  *ngIf="this.advancePopupSettings?.patient?.pid==''">Select patient first</span>
+                <span  *ngIf="this.copayAmountControl.hasError('min')">Copay amount is invalid, it cannot be less than paid amount</span>
+            </div>
+        </div>
+        <!-- <input  [dropSpecialCharacters]="false" specialCharacters="['.']" type="text" mask="0*.00" class="form-control" id="inputtext4" placeholder="Type Here..">
+        <div class="invalid-feedback"> Copay amount is required </div> -->
+    </div>
+    <div class="col-md-1" *ngIf="showCheckBox==true">
+            <div class="form-check mt33" [ngClass]="{'readonly-checkbox':isPaidControl.status=='DISABLED'}">
+              <input (change)="changeCopayPaid($event)" class="form-check-input" type="checkbox" [formControl]="isPaidControl">
+              <span class="checkmark"></span>
+              <label class="form-check-label" for=""> Paid</label>
+            </div>
+        </div>
+</div>
+
+<ng-template #advancePaymentPopup let-c="close" let-d="dismiss">
+        <div class="modal-header">
+          <h4 class="modal-title" i d="modal-basic-title">Copay Payment</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('close')">
+              <span aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="sm-modal-body">
+          <app-add-advance-payment 
+          [view]="'popup'" 
+          [isCopay]="true" 
+          [componentName]="componentName" 
+          [parentComponentID]="parentComponentID" 
+          [location_id]="location_id" 
+          [responsibleParty]="responsibleParty" 
+          [popupSettings]="advancePopupSettings" 
+          [appointment_id]="appointment_id"  
+          [invoiceHash]="invoiceHash"
+          [isChargeCopay]="isChargeCopay"
+          (advancePaymentAdded)="copayPaymentAdded($event)"
+          ></app-add-advance-payment>
+        </div>
+        <!-- <div class="modal-footer">
+            <button type="button" (click)="saveMiscForm()" class="btn btn-primary">Ok</button>
+        </div> -->
+    </ng-template>

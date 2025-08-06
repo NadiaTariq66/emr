@@ -1,0 +1,18 @@
+.claim-detail-header
+{
+    padding: 15px 10px;
+    background: linear-gradient(45deg, #14BD7D 0%,#0EB179 100%);
+    margin-bottom: 10px;
+}
+.claim-detail-header h4{
+    color: #fff;
+    font-size: 12px;
+    font-weight: 500;
+    margin: 0;
+}
+.claim-detail-row{
+    padding: 10px 10px;
+}
+.card-widget{
+    padding-top: 0;
+}

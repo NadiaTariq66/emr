@@ -1,0 +1,8 @@
+<div [formGroup]="dateFormGroup">
+  <input [formControlName]="ctrlName" type="text"  [maxDate]="setMaxDate()"  name="DOB"  class="form-control" (click)="dp.toggle();" ngbDatepicker #dp="ngbDatepicker"  placeholder="MM/DD/YYYY" [ngClass]="{ 'is-invalid': dpError!='' }">
+  <div class="invalid-feedback">
+    {{dpError}}
+  </div>
+</div>
+<!--  -->
+<!--   -->

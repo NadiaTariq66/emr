@@ -1,0 +1,17 @@
+
+.document-list > ul li:nth-child(1){width: 30%;}
+.document-list > ul li:nth-child(2){width: 30%;}
+.document-list > ul li:nth-child(3){width: 20%;}
+.document-list > ul li:nth-child(4){width: 20%;}
+
+.document-list-body a div:nth-child(1){width: 30%;}
+.document-list-body a div:nth-child(2){width: 30%;}
+.document-list-body a div:nth-child(3){width: 20%;}
+.document-list-body a div:nth-child(4){width: 20%;}
+.view-modal-body{
+    height: 550px;
+    padding: 20px;
+}
+/* .pagination-counter {
+    top: 0px !important;
+} */

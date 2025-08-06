@@ -1,0 +1,4 @@
+.hold-charge-rule-list > ul li:nth-child(1), .hold-charge-rule-list-body a div:nth-child(1){width: 25%;}
+.hold-charge-rule-list > ul li:nth-child(2), .hold-charge-rule-list-body a div:nth-child(2){width: 25%;}
+.hold-charge-rule-list > ul li:nth-child(3), .hold-charge-rule-list-body a div:nth-child(3){width: 20%;}
+.hold-charge-rule-list > ul li:nth-child(4), .hold-charge-rule-list-body a div:nth-child(4){width: 30%;}

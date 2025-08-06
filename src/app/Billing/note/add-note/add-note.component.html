@@ -1,0 +1,118 @@
+<div class="card-widget mb-15">
+  <div class="card-widget-body">
+    <form class="needs-validation" novalidate="" [formGroup]="noteForm" (submit)="shareNoteForm()">
+            <div class="form-row" *ngIf="this.type!='share'">
+              <div class="form-group col-md-12">
+                <label for="note">Note</label>
+                <span class="fieldRequired">*</span>
+                <textarea  formControlName="note" type="text" class="form-control" id="note" rows="5"  [ngClass]="{ 'is-invalid': formSubmitted && noteForm.controls['note'].status=='INVALID' }"></textarea>
+                <div class="invalid-feedback">
+                  note is required.
+                </div>
+              </div>
+            </div>
+            <div class="form-row" *ngIf="this.type!='share'">
+              <div class="form-group col-md-6 mb-3 ">
+                <div class="form-check">
+                  <input id="share_note" class="form-check-input" (change)="selectShareType()"  formControlName="share_note"  type="checkbox" name="share_note" aria-label="...">
+                  <span class="checkmark"></span>
+                  <label class="form-check-label" for="share_note">Do you want to share this Note?</label>
+                </div>
+              </div>
+            </div>
+            <ng-container *ngIf="this.form.share_note.value || this.type=='share'">
+              <div class="form-row">
+                <div class="form-group col-md-4">
+                  <label for="type">Share Via</label>
+                  <div class="ng-select-wrap">
+                    <ng-select  formControlName="type" (change)="selectShareType()" 
+                          [clearable]="false" class="custom" placeholder="Choose.." 
+                          [searchable]="false">
+                        <ng-option value="email">Email</ng-option>
+                        <ng-option value="fax">Fax</ng-option>
+                    </ng-select> 
+                </div>
+                  <div class="invalid-feedback">
+                    Type is required.
+                </div>
+                </div>
+                <div class="form-group col-md-8" *ngIf="this.form.type.value=='fax'">
+                  <label for="subject">Subject</label>
+                  <input type="text" autocomplete="off"  formControlName="subject" class="form-control" id="subject" placeholder="Subject" [ngClass]="{'is-invalid' : linkFormSubmitted && noteForm.controls['subject'].status=='INVALID'}">
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="form-group col-md-12" *ngIf="this.form.type.value=='fax'">
+                  <label for="message">Message</label>
+                  <textarea  formControlName="message" type="text" class="form-control" id="message" rows="7"  [ngClass]="{ 'is-invalid': formSubmitted && noteForm.controls['message'].status=='INVALID' }"></textarea>
+                </div>
+              </div>
+              <div class="form-row" *ngIf="this.form.type.value">
+                <div class="form-group col-md-12">
+                  <div class="form-row head-title"> {{this.form.type.value=='email'?'Email':'Fax'}}</div>
+                </div>
+              </div>
+              <div class="form-row" *ngIf="this.form.type.value=='email'">
+                <div class="form-group col-sm-4">
+                  <label>Email</label>
+                  <span class="fieldRequired">*</span>
+                  <input type="text" class="form-control"  id="email" name="fake-email" formControlName="email" autocomplete="email1" placeholder="Type Here.." [ngClass]="{'is-invalid' : formSubmitted && noteForm.controls['email'].status=='INVALID'}">
+                  <div class="invalid-feedback">   <span *ngIf="(noteForm.controls['email']?.errors?.required)">Email is required.</span>
+                    <span *ngIf="(noteForm.controls['email']?.errors?.email)">Valid email is required.</span> </div>
+                </div>
+                <div class="form-group col-sm-4">
+                  <label for="work_phone">Phone</label>
+                  <span class="fieldRequired">*</span>
+                  <input class="form-control" autocomplete="off"  formControlName="phone" id="work_phone" mask="(000) 000-0000" placeholder="(___) ___-____" type="text" [ngClass]="{'is-invalid' : formSubmitted && noteForm.controls['phone'].status=='INVALID'}">
+                  <div class="invalid-feedback"> <span *ngIf="(noteForm.controls['phone']?.errors?.required)">Phone is required.</span> </div>
+                </div>
+                <div class="form-group col-md-3 mb-3">
+                  <label>Validity</label>
+                  <span class="fieldRequired">*</span>
+                  <input type="number" min="1" class="form-control" formControlName="days" placeholder="Validity" [ngClass]="{'is-invalid' : formSubmitted && noteForm.controls['days'].status=='INVALID'}">
+                  <div class="invalid-feedback"> <span *ngIf="(noteForm.controls['days']?.errors?.required)">Validity is required.</span>
+                    <span *ngIf="noteForm.controls['days']?.errors?.min">Validity must be at least 1 day.</span> </div>
+                </div>
+                <div class="form-group col-md-1 mb-3 mt33">
+                  Day(s)
+                </div>
+              </div>
+              <div class="form-row" *ngIf="this.form.type.value=='fax'">
+                <div class="form-group mb-3 col-md-6">
+                  <label for="valid_days">From</label>
+                  <span class="fieldRequired">*</span>
+                  <div class="ng-select-wrap" autocomplete="off"  [ngClass]="{ 'is-invalid': formSubmitted &&   noteForm.controls['account_id'].status=='INVALID'}" >
+                          <ng-select [clearable]="true" placeholder ="Choose.." class="custom mr-2" [searchable]="false" formControlName="account_id" [ngClass]="{ 'is-invalid': formSubmitted &&   noteForm.controls['account_id'].status=='INVALID'}" >
+                            <ng-option [value]="item.account_id" *ngFor="let item of eFaxAddress">{{item.account_id}}</ng-option>
+                          </ng-select>
+                          <div class="invalid-feedback">
+                              <span *ngIf="(noteForm.controls['account_id']?.errors?.required)">From contact is required.</span>
+                          </div>
+                  </div>
+              </div>
+              <div class="form-group mb-3 col-md-6">
+                      <label for="fax">To</label>
+                      <span class="fieldRequired">*</span>
+                      <!-- <input  formControlName="fax" type="text" class="form-control" id="fax" placeholder="Search Contact Here.." [ngClass]="{ 'is-invalid': formSubmitted && noteForm.controls['fax'].status=='INVALID'}"> -->
+                        <div class="ng-select-wrap" autocomplete="off"  [ngClass]="{ 'is-invalid': formSubmitted &&   noteForm.controls['fax'].status=='INVALID'}" >
+                          <ng-select formControlName="fax" [items]="toFaxAddress$ | async"
+                                  bindLabel="fax"
+                                  [loading]="toFaxAddressLoading"
+                                  [typeahead]="toFaxAddressinput$"
+                                  placeholder="Search Contact Here.."
+                                  [ngClass]="{ 'is-invalid': formSubmitted && noteForm.controls['fax'].status=='INVALID'}"
+                                  >
+                          </ng-select>
+                          <div class="invalid-feedback">
+                                  <span *ngIf="(noteForm.controls['fax']?.errors?.required)">To contact is required.</span>
+                              </div>
+                        </div>
+              </div>
+              </div>
+            </ng-container>
+            <div class="text-right mt-15"><button class="pull-right btn-normal btn-default" (click)="closeNoteForm(false)" type="button">Cancel</button></div>
+            <div class="text-right mt-15"><button class="btn-normal btn-primary" type="submit">{{this.type=='share'?'Share':(this.type == 'edit' ? 'Edit' + (form.share_note.value ? ' & Share' : '') : 'Add' + (form.share_note.value ? ' & Share' : ''))}}</button></div>
+          
+          </form>
+  </div>
+  </div>

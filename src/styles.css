@@ -1,0 +1,84 @@
+/* You can add global styles to this file, and also import other style files */
+@import "~bootstrap/dist/css/bootstrap.css";
+@import "assets/css/custom.css";
+@import "assets/css/responsive.css";
+@import "~@ng-select/ng-select/themes/default.theme.css";
+ 
+
+/* UI Customization Changes */
+ .ui-client-theme {
+    --form-label-font-color: #212529;
+    --form-label-font-weight: 500;
+    --placeholder-font-color: #aaa;
+    --placeholder-font-weight: 400;
+    --input-font-color: #333;
+    --input-font-weight: 400;
+    --sidebar-font-color: #979797;
+    --table-font-color: #212529;
+    --table-font-weight: 300;
+  }
+  
+  .ui-client-theme label{
+    color: var(--form-label-font-color) !important;
+    font-weight: var(--form-label-font-weight) !important;
+  }
+  .ui-client-theme .list-body>a{
+    font-weight: unset !important;
+  }
+  .ui-client-theme .list-body,
+  .ui-client-theme .pms-table {
+    color: var(--table-font-color) !important;
+    font-weight: var(--table-font-weight) !important;
+  }
+  .ui-client-theme .list-body > a.customLink{
+    font-weight: var(--table-font-weight) !important;
+  }
+  .ui-client-theme .navbar-tree>li a,
+  .ui-client-theme .sidebar .nav-link,
+  .ui-client-theme .breadcrumb li a
+  {
+    color: var(--sidebar-font-color) !important;
+  }
+  .ui-client-theme .navbar-tree>li a:hover{
+    color: unset !important;
+    color: white !important;
+  }
+  .ui-client-theme .sidebar .nav-link.active{
+    color: unset !important;
+    color: white !important;
+  }
+  .ui-client-theme .sidebar .nav-link:hover{
+    color: unset !important;
+    color: white !important;
+  }
+  .ui-client-theme .kpi-text,
+  .ui-client-theme .title-kpi,
+  .ui-client-theme .widget-header,
+  .ui-client-theme .text-muted,
+  .profile-holder .sub-tabs li a{
+    color: var(--form-label-font-color) !important;
+  }
+
+  .ui-client-theme input,
+  .ui-client-theme textarea,
+  .ui-client-theme select,
+  .ui-client-theme ng-select .ng-input input,
+  .ui-client-theme .message-holder,
+  .ui-client-theme .custom-list li,
+  .ui-client-theme .address-text,
+  .ui-client-theme ng-select .ng-value{
+    color: var(--input-font-color) !important;
+    font-weight: var(--input-font-weight) !important;
+  }
+  
+  .ui-client-theme input::placeholder,
+  .ui-client-theme textarea::placeholder,
+  .ui-client-theme ng-select .ng-placeholder {
+    color: var(--placeholder-font-color) !important;
+    font-weight: var(--placeholder-font-weight) !important;
+    opacity: 1;
+  }
+  .ui-client-theme .customLink{
+    color: #007bff !important;
+  }
+  

@@ -1,0 +1,470 @@
+<div class="card-widget-header tabs-view-grid">
+  <app-search-options  [defaultOptions]="defaultOptions" [searchOptions]="searchOptions" (dynamicForm)="getFormObject($event)"></app-search-options>
+  <div class="pull-right">
+    <div class="quick-nav-slider pull-left mt7">
+        <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+        <div class="quick-nav-slider-content bulk-action-menu">
+          <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+            <li *ngIf="component == 'submitted' || component == 'upload'"><a (click)="openOnlinePaymentByReferencePopup(payOnlinePopupRef);" placement="top" [ngbTooltip]="'Pay Online'" class="filter-icon online-reference-payment"></a></li>
+            <li><a (click)="openPatientStatementInvoice(patientStatementInvoice)"  placement="top" [ngbTooltip]="this.component == 'submitted' || this.component == 'upload'?'View Statement' : 'Generate Statement'" class="filter-icon" [ngClass]="{'generate': this.component!='submitted','view-charge': (this.component == 'submitted' || this.component == 'upload')}" ></a></li>
+            <li *ngIf="component == 'submitted' || component == 'upload'"><a (click)="sendPatientStatementEmail();" placement="top" [ngbTooltip]="'Email Statement'" class="filter-icon email"></a></li>
+            <li *ngIf="component == 'submitted' || component == 'upload'"><a (click)="openPatientStatementInvoice(patientStatementInvoice,true)"  placement="top" [ngbTooltip]="'Print All'" class="filter-icon print"></a></li>
+            <li *ngIf="(component=='submitted' || component=='upload') && clearing_house_id"><a (click)="uploadStatements(uploadStatusAlert)"  placement="top" [ngbTooltip]="'Upload Statement'" class="filter-icon upload"></a></li>
+            <li *ngIf="component != 'upload'"><a class="filter-icon exportas-excel" (click)="exportAsCSV()" placement="top" ngbTooltip="Export As Excel"></a></li>
+            <li *ngIf="component == 'upload'"><a class="filter-icon remove" (click)="deleteStatements(deleteStatementAlert,null,false)" placement="top"
+                ngbTooltip="Delete Statement"></a></li>
+          </ul>
+      </div>
+    </div>
+    <div class="patient-search pull-left">
+        <form (ngSubmit)="searchStatement()">
+              <input (keyup)="checkKeywordSearch($event)" autocomplete="off" type="text" class="form-control" name="searchField" id="searchField" aria-describedby="eraSearch" placeholder="Search by Date of Service, Patient, Location...." [(ngModel)]="searchField" />
+              <button (click)="clearKeywordSearch()" *ngIf="searchField!=''" type="button" class="close-gray left-action clear-input-group" aria-label="Close">
+                      <span aria-hidden="true"></span>
+              </button>
+              <button  class="btn patient-search-btn" type="submit"><i></i></button>
+              <div class="clearfix"></div>
+        </form>
+      </div>
+      <!-- <a class="extra-action-btn" placement="left" ngbTooltip="Patient Statement Settings" (click)="openPatientStatementSetting(patientStatementSetting)"><i class="settings_ic"></i></a> -->
+  </div>
+<div class="clearfix"></div>
+</div>
+<div class="card-widget-body">
+  <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" (getAdvanceSearchFormValue)="getAdvanceSearchFormValue($event)"></app-search-form>
+    <div class="list patient-statements-list mt-20" [ngClass]="{ 'submitted-tab': component == 'submitted' , 'upload-tab': component == 'upload', 'is-split-by-tax-id': this.split_by_tax_id  }" >
+      <ul>
+          <li class="checkbox-col">
+
+            <div class="form-check">
+              <input (change)="checkAll($event)" [(ngModel)]="checkAllFlag" class="form-check-input" type="checkbox" >
+              <span class="checkmark"></span>
+              <label class="form-check-label" for=""> </label>
+            </div>
+
+          </li> 
+          <li (click)="sortTable('dos',order['dos'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='dos') , 'asc': (order[path[0]] == 1 && path[0]=='dos')}">DOS</li>
+          <li (click)="sortTable('location_name',order['location_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='location_name') , 'asc': (order[path[0]] == 1 && path[0]=='location_name')}">Location</li>
+          <li (click)="sortTable('provider_name',order['provider_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='provider_name') , 'asc': (order[path[0]] == 1 && path[0]=='provider_name')}">Provider</li>
+          <li (click)="sortTable('print_count',order['print_count'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='print_count') , 'asc': (order[path[0]] == 1 && path[0]=='print_count')}">Print Count</li>
+          <li (click)="sortTable('patient_balance',order['patient_balance'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='patient_balance') , 'asc': (order[path[0]] == 1 && path[0]=='patient_balance')}">Balance</li>
+          <li (click)="sortTable('charge_last_statement_date',order['charge_last_statement_date'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='charge_last_statement_date') , 'asc': (order[path[0]] == 1 && path[0]=='charge_last_statement_date')}">Last Statement</li>
+          <li *ngIf="component != 'submitted'  && component != 'upload'" (click)="sortTable('aging',order['aging'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='aging') , 'asc': (order[path[0]] == 1 && path[0]=='aging')}">Aging</li>
+          <li (click)="sortTable('is_data_import',order['is_data_import'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='is_data_import') , 'asc': (order[path[0]] == 1 && path[0]=='is_data_import')}">Imported Data</li>
+          <li *ngIf="split_by_tax_id" (click)="sortTable('billing_provider_tax_id',order['billing_provider_tax_id'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='billing_provider_tax_id') , 'asc': (order[path[0]] == 1 && path[0]=='billing_provider_tax_id')}">Tax ID</li>
+      </ul>
+    </div>
+    <div *ngFor="let statement of statementList; let i = index">
+      <div class="collapse-panel"  [ngClass]="{'credit-list' : (component!='submitted' && component!='upload')}">
+        <div class="collapse-btn-col">
+          <a (click)="collapsible[i] = !collapsible[i]" [ngClass]="{'active': collapsible[i]}" class="collapse-btn">Collapse Button</a>
+        </div>
+        <div>
+              <div class="form-check">
+                <input (change)="checkHeader($event,i)" [(ngModel)]="headerChecked[i]" class="form-check-input" type="checkbox" >
+                <span class="checkmark"></span>
+                <label class="form-check-label" for=""> </label>
+              </div>
+          </div>     
+            <div><span fullNameDirective [fullName]="statement.full_name">{{statement.patient_name}}</span></div>
+            <div>MRN: <span>{{statement.mrn}} </span></div>
+            <div>DOB: <span>{{statement.dob| _Date:'MM/dd/yyyy'}}</span></div>
+            <div>Last Statement: <span>{{statement.last_statement_date| _Date:'MM/dd/yyyy'}}</span></div>
+            <div *ngIf="(component!='submitted' && component!='upload')">Credit: <span>{{statement.credit}}</span></div>
+            <div *ngIf="(component!='submitted' && component!='upload')">Total Patient Balance: <span>{{statement.total_patient_balance}}</span></div>
+            <div *ngIf="(component=='submitted' || component=='upload')">Sent By E-Mail: <span>{{statement.sent_by_email?'Yes' : 'No'}}</span></div>
+            <div *ngIf="(component=='submitted' || component=='upload')"  class="action-position">
+              <ul  ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+                <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                    <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                      <li *ngIf="clearing_house_id"><a class="dropdown-item"  (click)="uploadStatements(uploadStatusAlert,statement)"><i class="fa fa-upload"></i>Upload Statement</a></li>
+                      <li *ngIf="clearing_house_id"><a class="dropdown-item" (click)="deleteStatements(deleteStatementAlert,statement,true)"><i class="action-remove"></i>Delete
+                          Statement</a></li>
+                      <li><a class="dropdown-item" (click)="viewLogStatements(viewLogPopupRef,statement.patient_statement_id)" ><i class="fa fa-eye" ></i>View Logs</a></li>
+                    </ul>
+                </li>
+              </ul>
+            </div>
+      </div>
+      <!-- (click)="selectedIndex=billing.billing_charge_id" [ngClass]="{'active':selectedIndex==billing.billing_charge_id}"-->
+      <div [ngbCollapse]="collapsible[i]?collapsible[i] : false"> 
+        <div class="list-body patient-statements-list-body list-body" [ngClass]="{ 'submitted-tab-body': component == 'submitted', 'upload-tab-body': component == 'upload', 'is-split-by-tax-id': this.split_by_tax_id }"  *ngFor="let billing of statement['BillingCharge']| Sorting:path:order[path[0]]; let j = index" >
+            <a >
+              <div class="checkbox-col">
+                <div class="form-check" *ngIf="this.component!='submitted' && this.component!='upload'">
+                  <input (change)="checkBillingCharge($event)" [(ngModel)]="billingChargeChecked[i][j]" class="form-check-input" type="checkbox" >
+                  <span class="checkmark"></span>
+                  <label class="form-check-label" for=""> </label>
+                </div>
+              </div> 
+              <div>
+                <a class="customLink pull-left min-70" (click)="openPatientPayment(billing.billing_charge_id)">
+                  {{billing.dos | _Date:'MM/dd/yyyy'}}
+                </a>
+                 <a *ngIf="(component!='submitted' && component!='upload')" class="pull-right eye_ mr-35" placement="top" ngbTooltip="View Charge Detail"
+                  (click)="openChargeDetail(billing,chargeDetailTemplate)">
+                  <i class="fa fa-eye"></i>
+                </a>
+              </div>
+              <div>{{billing.location_name}}</div>
+              <div>{{billing.provider_name}}</div>
+              <div><a class="customLink" (click)="openPatientStatementHistory(billing.print_count,billing.billing_charge_id,statement.patient_statement_id,patientStatementHistory);$event.stopPropagation()" >{{billing.print_count}}</a></div>
+              <div>${{billing.patient_balance}}</div>
+              <div>{{billing.charge_last_statement_date| _Date:'MM/dd/yyyy'}}</div>
+              <div *ngIf="component != 'submitted' && component != 'upload'">{{billing.aging}}</div>
+              <div>{{billing.is_data_import?'Yes' : 'No'}}</div>
+              <div *ngIf="split_by_tax_id">{{billing.billing_provider_tax_id}}</div>
+          </a>
+        </div>
+      </div>
+    </div>
+    <hr>
+    <!-- Begin Pagination -->
+    <div class="clearfix"></div>
+    <div class="pagination-statement-listing" *ngIf="this.statementList.length != 0">
+      <ngb-pagination class="d-flex justify-content-center mt-35 pagination" (pageChange)=loadPatientStatementListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+      <div class="pagination-limit">
+        <label for="appointment_type_id">Rows Per Page</label>
+        <div class="ng-select-wrap">
+        <ng-select [clearable]="false" [searchable]="false" [ngModel]="this.pagination.limit" (change)="manualPageLimit($event)" id="appointment_type_id">
+          <ng-option value="10">10</ng-option>
+          <ng-option value="30">30</ng-option>
+          <ng-option value="50">50</ng-option>
+          <ng-option value="100">100</ng-option>
+        </ng-select>
+        </div>
+      </div>
+      <div class="pagination-input">
+        <input [min]="1" [max]="this.pagination.pages" [ngModel]="this.pagination.page" #pageInp (keyup.enter)="manualPageChange($event,pageInp)" type="number" class="form-control">
+      </div>
+    <div class="pagination-number">Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}</div>
+  </div>
+  <!-- End Pagination -->
+  
+  <div class="dunning-message-fix" *ngIf="this.component!='submitted' && this.component!='upload'">
+    <div class="form-row">
+      <div class="col-6">
+        <div class="row">
+          <div class="form-group col-sm-4">
+            <div class="form-check">
+              <input [(ngModel)]="is_preview" class="form-check-input" id="rebill" type="checkbox" >
+              <span class="checkmark"></span>
+              <label class="form-check-label" for="rebill"> Preview Only (Rebill)</label>
+            </div>
+          </div>
+          <div class="form-group col-sm-4">
+            <div class="form-check">
+              <input [(ngModel)]="is_aging" class="form-check-input" id="displayPatitentAging" type="checkbox" >
+              <span class="checkmark"></span>
+              <label class="form-check-label" for="displayPatitentAging"> Display Patitent Aging </label>
+            </div>
+          </div>
+          <div class="form-group col-sm-4">
+            <div class="form-check">
+              <input [(ngModel)]="is_dunning_message" class="form-check-input" id="dunningMessage" type="checkbox" >
+              <span class="checkmark"></span>
+              <label class="form-check-label" for="dunningMessage"> Dunning Message </label>
+            </div>
+    
+          </div>
+      
+      
+      </div>
+      </div>
+      <div class="col-6">
+        <div class="form-group">
+          <textarea [(ngModel)]="dunning_message" class="form-control dunning_message_text" placeholder="Please enter your message"></textarea>
+        </div>
+      </div>
+
+    </div>
+    
+    
+
+
+  </div>
+  
+
+
+
+    
+</div>
+<!-- <div class="dunning-message-space" *ngIf="this.component!='submitted'"></div> -->
+
+<ng-template #patientStatementSetting let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">Patient Statement Settings</h4>
+    <button type="button"  class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="lg-modal-body">
+    <app-patient-statement-settings (statementUpdated)="statementUpdated($event)"></app-patient-statement-settings>
+  </div>
+</ng-template>
+
+<ng-template #patientStatementInvoice let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">Patient Statement</h4>
+    <button type="button"  class="close-gray" aria-label="Close" (click)="c('close')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="lg-modal-body">
+    <app-patient-statement-invoice  id="print-invoice" [patientAllStatements]="patientAllStatements"></app-patient-statement-invoice>
+  </div>
+</ng-template>
+
+<ng-template #patientStatementHistory let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">Patient Statement Print History</h4>
+    <button type="button"  class="close-gray" aria-label="Close" (click)="c('close')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="lg-modal-body">
+    <app-patient-statement-history   [SelectedObject]="SelectedObject"></app-patient-statement-history>
+  </div>
+</ng-template>
+
+<div class="statement-navigration-modal" *ngIf="patientStatementNavigration">
+  <a (click)="getPrevStatement()" class="nav prev" *ngIf="currStatementIndex > 1"><i class="fa fa-chevron-left" aria-hidden="true"></i></a>
+  <a (click)="getNextStatement()" class="nav next" *ngIf="currStatementIndex < totalStatements"><i class="fa fa-chevron-right" aria-hidden="true"></i></a>
+</div>
+<div class="statement-pager-wrap" *ngIf="patientStatementNavigration || isPrintAll">
+
+  <div class="statement-pager">
+      Statement <span *ngIf="isPrintAll"> {{totalStatements}}  </span> <span *ngIf="isPrintAll == false">{{currStatementIndex}} </span> <span>/</span> {{totalStatements}} <span class="ml-10">|</span>
+      <button
+      class="print-btn"
+      [useExistingCss]="true"
+      printSectionId="print-invoice"
+      (click)="createStatementsLogs()" 
+      ngxPrint><i class="fa fa-print ml-20"></i>
+    </button> 
+      
+  </div>
+</div>
+
+<ng-template #uploadStatusAlert let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">Upload Status Alert</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="sm-modal-body">
+    <div class="mb-2 alert alert-info">Following statements(s) have some issues.</div>
+    <div style="position: relative;" [ngStyle]="{'height': upload_errors_list.length <=1 ? '140px' : upload_errors_list.length == 2 ? '240px' : ' 340px' }" [perfectScrollbar]="scrollConfig" >
+        <div class="mt-1 status-alert" *ngFor="let item of upload_errors_list; let i = index;" >
+            <div class="row">
+                <div class="col-6"><label>MRN: </label> {{ item.mrn_account_number }} </div>
+                <div class="col-6"><label>Statement Date:</label> {{item.statement_date | _Date:'MM/dd/yyyy' }} </div>
+             </div>
+             <div>
+                 {{ item.message }} 
+             </div>
+        </div>
+    </div>
+  </div>
+    
+</ng-template>
+
+<ng-template #sendEmailStatusAlert let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">Send Email Status Alert</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="sm-modal-body">
+    <!-- <div class="mb-2 alert alert-info">Following statements(s) have some issues.</div> -->
+    <div style="position: relative;" >
+        <div class="mt-1 status-alert" *ngFor="let item of send_email_errors_list; let i = index;" >
+            <div class="row">
+                <div class="col-6"><label>MRN: </label> {{ item.mrn }} </div>
+                <div class="col-6"><label>Patient Name:</label> {{item.full_name?item.full_name:item.patient_name}} </div>
+                <div class="col-12"><label>Status:</label> 
+                  <span *ngIf="item.error_type=='email_not_exist' || item.error.toLowerCase().indexOf('email not exist')>-1"> Email address not exists in Patient Demographics.</span>
+                  <span *ngIf="item.error_type=='email_not_sent'  || item.error.toLowerCase().indexOf('email is not sent')>-1"> Email address not send due to some issues.</span>
+                </div>
+             </div>
+             <div>
+                 {{ item.message }} 
+             </div>
+        </div>
+    </div>
+  </div>
+    
+</ng-template>
+<ng-template #patientAlertPopupRef let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">Patient Alert</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="sm-modal-body">
+    <div class="mb-2 alert">Review patient alerts before submitting.</div>
+    
+    <div class="form-check ml-20 mb-2" *ngIf="!only_required_alert_exist">
+      <input id="selectAllPatientAlerts" [(ngModel)]="selectAllPatientAlerts" (change)="checkAllPatientAlerts()" class="form-check-input" type="checkbox" >
+      <span class="checkmark"></span>
+      <label class="form-check-label" for="selectAllPatientAlerts"> Select All </label>
+    </div>
+      <div style="position: relative;" [ngStyle]="{'height': patient_alerts.length <=1 ? '140px' : patient_alerts.length == 2 ? '240px' : ' 340px' }" [perfectScrollbar]="scrollConfig" >
+          <div class="mt-1 status-alert" *ngFor="let item of patient_alerts; let i = index;" >
+              <div class="row">
+                <div class="col-1">
+                  <div class="form-check" *ngIf="!item['is_required']">
+                    <input [id]="'checkbox_' + i" class="form-check-input" [(ngModel)] = "item.is_selected" (change)="checkIfAllPatientAlertsSelected()" type="checkbox" >
+                    <span class="checkmark"></span>
+                    <label class="form-check-label" [for]="'checkbox_' + i"> </label>
+                  </div>
+                </div>
+                <div class="col-11"><label>MRN: </label> {{ item.mrn }} </div>
+              </div>
+              <div class="row">
+                <div class="col-1"></div>
+                <div class="col-11"><label>Patient Name:</label > {{item.patient_name }} </div>
+              </div>
+              <div class="row">
+                <div class="col-1"></div>
+                <div class="col-11">{{ item.patient_alert }}  </div>
+              </div>
+          </div>
+      </div>
+      <div class="mb-2 alert" *ngIf="!only_required_alert_exist">Do you want to continue?</div>
+    </div>
+    <div class="modal-footer">
+      <ng-container *ngIf="!only_required_alert_exist">
+        <button type="button" class="btn btn-primary" (click)="c('yes')">Yes</button>
+        <button type="button" class="btn btn-default" (click)="c('')">No</button>
+      </ng-container>
+      <ng-container *ngIf="only_required_alert_exist">
+        <button type="button" class="btn btn-default" (click)="c('')">OK</button>
+      </ng-container>
+    </div>
+</ng-template>
+
+<ng-template #balanceAlertPopupRef let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="balanceAlertPopupRef">Patient Statement Balance Alert</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="sm-modal-body">
+    <div class="mb-2 alert">
+      <span *ngIf="current_practice_id != '387'">Statement cannot be generated for following patients, as the selected statement has balance less than $3.</span>
+      <span *ngIf="current_practice_id == '387'">Statement cannot be generated for following patients, as the selected statement's balance must be greater than $10.</span>
+    </div>
+      <div style="position: relative;" [ngStyle]="{'height': statement_balance_alerts.length <=1 ? '140px' : statement_balance_alerts.length == 2 ? '240px' : ' 340px' }" [perfectScrollbar]="scrollConfig" >
+          <div class="mt-1 status-alert" *ngFor="let item of statement_balance_alerts; let i = index;" >
+              <div class="row">
+                <div class="col-11"><label>MRN: </label> {{ item.mrn }} </div>
+              </div>
+              <div class="row">
+                <div class="col-11"><label>Patient Name:</label> {{item.patient_name }} </div>
+              </div>
+          </div>
+      </div>
+    </div>
+</ng-template>
+
+<ng-template #paymentAlertPopupRef let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">Payment Alert</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="sm-modal-body">
+    <div *ngIf="!selectedOnlyPendingEraPayments" class="mb-2 alert">Payment for following DOS(s) is pending for posting in ERA bucket.</div>
+    <div *ngIf="selectedOnlyPendingEraPayments" class="mb-2 alert">Payment exist in ERA buckets for following DOS(s), please post the payments first.</div>
+    <div style="position: relative;"
+      [ngStyle]="{'height': pendingEraPayments.length <=1 ? '110px' : pendingEraPayments.length == 2 ? '210px' : ' 310px' }"
+      [perfectScrollbar]="scrollConfig">
+      <div class="mt-1 status-alert" *ngFor="let item of pendingEraPayments; let i = index;">
+        <div class="row">
+          <div class="col-12"><label>Patient Name:</label> {{item.patient_name }} </div>
+        </div>
+        <div class="row">
+          <div class="col-12"><label>DOS:</label> {{ item.dos | _Date:'MM/dd/yyyy' }} </div>
+        </div>
+      </div>
+    </div>
+    <div *ngIf="!selectedOnlyPendingEraPayments" class="mb-2 alert">Do you want to create the statement?</div>
+  </div>
+  <div class="modal-footer">
+    <button *ngIf="!selectedOnlyPendingEraPayments" type="button" class="btn btn-primary" (click)="c('yes')">Yes</button>
+    <button *ngIf="!selectedOnlyPendingEraPayments" type="button" class="btn btn-default" (click)="c('')">No</button>
+    <button *ngIf="selectedOnlyPendingEraPayments" type="button" class="btn btn-primary" (click)="c('')">Ok</button>
+  </div>
+</ng-template>
+<ng-template #deleteStatementAlert let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">Remove Statements</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="sm-modal-body">
+    <span>Are you sure you want to remove the selected statements?</span>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+    <button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+  </div>
+</ng-template>
+<ng-template #viewLogPopupRef let-c="close">
+  <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">View Logs</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+  </div>
+  <div class="modal-body">
+    <div class="card-widget mb-15">
+      <div class="card-widget-header">
+          <div class="card-widget-heading">
+              <span><i class="ic_grain"></i>View Statement Logs</span>
+          </div>
+          <div class="pull-right">
+          </div>
+        <div class="clearfix"></div>
+      </div>
+      <div class="card-widget-body">
+        <div class="list view-log-list mt-20">
+            <ul>
+                <li>Action</li>
+                <li>Created By</li>
+                <li>Created</li>
+            </ul>
+        </div>
+        <div class="list-body view-log-list-body list-body active" *ngFor="let appointment of viewLogList">
+            <a (click)="selectViewLog=appointment.id" [ngClass]="{'active':selectViewLog==appointment.id}">
+              <div>{{appointment.action }}</div>
+              <div>{{appointment.created_by}}</div>
+              <div>{{appointment.created | _Date:'MM/dd/yyyy hh:mm a'}}</div>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</ng-template>
+<ng-template #payOnlinePopupRef let-c="close">
+    <app-online-payment-by-patient [view]="'popup'" (popupClosed)="closePopup()"></app-online-payment-by-patient>
+</ng-template>
+<ng-template #chargeDetailTemplate let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Charge Detail</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-charge-cpt-detail [chargeProcedures]="chargeProcedures"></app-charge-cpt-detail>
+  </div>
+</ng-template>

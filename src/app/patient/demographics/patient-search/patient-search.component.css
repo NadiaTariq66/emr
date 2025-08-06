@@ -1,0 +1,16 @@
+.hospic_ic {
+    float: right !important;
+    margin-top: -5px;
+    
+}
+.clipboard {
+    position: absolute;
+    top: 13px;
+    right: 82px;
+  }
+
+  .disable {
+    position: absolute;
+    top: 13px;
+    right: 62px;
+  }

@@ -1,0 +1,84 @@
+
+<form scrollToFirstInvalid class="needs-validation" novalidate [formGroup]="agingform">
+  <div class="card-widget mt-15 mb-15">
+    <div class="card-widget-header">
+      <i class="ic_grain"></i> Reports Settings
+    </div>
+    <div class="card-widget-body">
+      <div class="row">
+              <div class="col-md-6">
+                <div class="radio-list-wrap">
+                  <div class="sub-heading"><i class="ic_grain"></i> Patient Aging</div>
+                  <div class="settings-list  ml-20">
+                    <div class="form-group">
+                      <label class="form-radio">Statement Date
+                        <input type="radio"   name="patient_aging" formControlName="patient_aging"  value="statementdate">
+                        <span class="checkmark"></span> </label>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-radio">Date of Service
+                        <input type="radio"  name="patient_aging" formControlName="patient_aging"  value="dosdate">
+                        <span class="checkmark"></span> </label>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-radio">Payment Date
+                        <input type="radio"  name="patient_aging" formControlName="patient_aging"  value="paymentdate">
+                        <span class="checkmark"></span> </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="col-md-6">
+                <div class="radio-list-wrap">
+                  <div class="sub-heading"><i class="ic_grain"></i> Plan Aging</div>
+                  <div class="settings-list  ml-20">
+                    <div class="form-group">
+                      <label class="form-radio">Submitted Date
+                        <input type="radio"  checked="checked" name="plan_aging" formControlName="plan_aging"  value="claimdate">
+                        <span class="checkmark"></span> </label>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-radio">Date of Service
+                        <input type="radio"  name="plan_aging" formControlName="plan_aging"  value="dosdate">
+                        <span class="checkmark"></span> </label>
+                    </div>
+                    <div class="form-group">
+                      <label class="form-radio">Payment Date
+                        <input type="radio"  name="plan_aging" formControlName="plan_aging"  value="paymentdate">
+                        <span class="checkmark"></span> </label>
+                    </div>
+                  </div>
+                </div>
+              </div>
+      </div>
+    </div>
+    <div class="card-widget-header mt-34">
+      <i class="ic_grain"></i> Payment Overdue Claim Settings
+    </div>
+    <div class="card-widget-body">
+      <div class="form-inline mt-30">
+        <div class="col-md-3">
+          <div class="custom-control custom-radio custom-control-inline">
+            <input formControlName="days_type"  value="submission_days"  type="radio" class="custom-control-input" id="submission_days">
+            <label class="custom-control-label" for="submission_days">Submission Days</label>
+          </div>
+          <div class="custom-control custom-radio custom-control-inline padding-0">
+            <input formControlName="days_type"  value="follow_up_days"  type="radio" class="custom-control-input" id="follow_up_days">
+            <label class="custom-control-label" for="follow_up_days">Follow up Days</label>
+          </div>
+        </div>
+        <div class="form-group col-md-3">
+          <label for="days" class="mr-12">Days</label>
+          <input type="number" formControlName="days" class="form-control" id="days" placeholder="Type Here..">
+        </div>
+      </div>
+    </div>
+    <div class="text-right mt-20 mb-20">
+        <button class="btn-normal btn-primary" type="button" (click)="savePatientStatementSetting()">Save</button>
+    </div>
+  </div>
+</form>
+
+
+  
+  

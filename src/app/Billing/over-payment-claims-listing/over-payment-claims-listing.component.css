@@ -1,0 +1,229 @@
+.overpayment-list>ul li:nth-child(1),
+.overpayment-list-body a div:nth-child(1) {
+    width: 15%;
+}
+
+.overpayment-list>ul li:nth-child(2),
+.overpayment-list-body a div:nth-child(2) {
+    width: 16%;
+}
+
+.overpayment-list>ul li:nth-child(3),
+.overpayment-list-body a div:nth-child(3) {
+    width: 12%;
+}
+
+.overpayment-list>ul li:nth-child(4),
+.overpayment-list-body a div:nth-child(4) {
+    width: 12%;
+}
+
+.overpayment-list>ul li:nth-child(5),
+.overpayment-list-body a div:nth-child(5) {
+    width: 8%;
+}
+
+.overpayment-list>ul li:nth-child(6),
+.overpayment-list-body a div:nth-child(6) {
+    width: 8%;
+}
+
+.overpayment-list>ul li:nth-child(7),
+.overpayment-list-body a div:nth-child(7) {
+    width: 8%;
+}
+
+.overpayment-list>ul li:nth-child(8),
+.overpayment-list-body a div:nth-child(8) {
+    width: 9%;
+}
+
+.overpayment-list>ul li:nth-child(9),
+.overpayment-list-body a div:nth-child(9) {
+    width: 6%;
+}
+/* 
+.overpayment-list>ul li:nth-child(10),
+.overpayment-list-body a div:nth-child(10) {
+    width: 6%;
+} */
+
+/* 
+.overpayment-list.isDental > ul li:nth-child(2), .overpayment-list-body.isDental a div:nth-child(2){width: 11%;}
+.overpayment-list.isDental > ul li:nth-child(5), .overpayment-list-body.isDental a div:nth-child(5){width: 11%;}
+.overpayment-list.isDental > ul li:nth-child(6), .overpayment-list-body.isDental a div:nth-child(6){width: 10%;}
+.overpayment-list.isDental > ul li:nth-child(7), .overpayment-list-body.isDental a div:nth-child(7){width: 10%;}
+.overpayment-list.isDental > ul li:nth-child(8), .hold-list-body.isDental a div:nth-child(8){width: 20%;} */
+
+.charge-detail-list>ul li:nth-child(1),
+.charge-detail-body a div:nth-child(1) {
+    width: 33.33%;
+}
+
+.charge-detail-list>ul li:nth-child(2),
+.charge-detail-body a div:nth-child(2) {
+    width: 33.33%;
+}
+
+.charge-detail-list>ul li:nth-child(3),
+.charge-detail-body a div:nth-child(3) {
+    width: 33.33%;
+}
+
+.eye_ {
+    padding-left: 5px;
+}
+
+.min-70 {
+    min-width: 70px;
+}
+
+.total_row a div {
+    font-weight: bold;
+}
+
+.total_row a div:nth-child(2) {
+    text-align: right;
+}
+
+.btn-print button {
+    border: none;
+    margin: 10px;
+    float: right;
+}
+
+.disable_a {
+    cursor: not-allowed;
+    pointer-events: none;
+    opacity: .65;
+}
+
+.info-icon {
+    color: orange;
+    padding-left: 5px;
+    font-size: 16px;
+}
+
+.label-radio label {
+    font-size: 12px !important;
+}
+.pagination-overpayment-listing{
+    position: relative;
+    display: flex;
+    justify-content: center;
+}
+.pagination-overpayment-listing .pagination{
+    margin-right: 44px;
+}
+.pagination-overpayment-listing .pagination-number{
+    position: absolute;
+    right: 0;
+    top: 40px;
+    font-size: 12px;
+    color: #434343;
+  }
+.pagination-overpayment-listing .pagination-limit{
+    margin-top: 10px;
+    font-size: 12px;
+    width: 100px;
+    color: #434343;
+}
+/* The switch - the box around the slider */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 34px;
+    height: 21px;
+  }
+  
+  /* Hide default HTML checkbox */
+  .switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+  
+  /* The slider */
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: #ccc;
+    -webkit-transition: .4s;
+    transition: .4s;
+  }
+  
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 15px;
+    width: 15px;
+    left: 2px;
+    bottom: 3px;
+    background-color: white;
+    -webkit-transition: .4s;
+    transition: .4s;
+  }
+  .left .slider:before
+  {
+    left: 2px;
+  }
+  .right .slider:before{
+    left: -9px;
+  }
+  
+  input:checked + .slider {
+    background-color: #14BD7D;
+  }
+  
+  input:focus + .slider {
+    box-shadow: 0 0 1px #14BD7D;
+  }
+  
+  input:checked + .slider:before {
+    -webkit-transform: translateX(26px);
+    -ms-transform: translateX(26px);
+    transform: translateX(26px);
+  }
+  
+  /* Rounded sliders */
+  .slider.round {
+    border-radius: 34px;
+  }
+  
+  .slider.round:before {
+    border-radius: 50%;
+  }
+
+  .lbl-assigne
+  {
+    margin-left: 5px;
+  }
+  .lbl-all{
+    margin-right: 5px;
+  }
+  .btn-radio{
+    margin-top: -3px;
+  }
+  .sm-slider-right{padding: 0;}
+
+.user-list > ul li:nth-child(1), .user-list-body a div:nth-child(1){width: 33.3%;}
+.user-list > ul li:nth-child(2), .user-list-body a div:nth-child(2){width: 33.3%;}
+.user-list > ul li:nth-child(3), .user-list-body a div:nth-child(3){width: 33.3%;}
+
+.sm-modal-body{
+  overflow-x: hidden;
+  overflow-y: auto;
+  max-height: 500px;
+}
+.status-alert>div {
+  display: inline-block;
+  padding: 9px 12px;
+  vertical-align: middle;
+}
+.status-alert>div:nth-child(1) {width: 40%}
+.status-alert>div:nth-child(2) {width: 20%}
+.status-alert>div:nth-child(3) {width: 40%}

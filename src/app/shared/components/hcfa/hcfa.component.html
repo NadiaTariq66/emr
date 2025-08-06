@@ -1,0 +1,31 @@
+<div class="pdf-container" *ngIf="reportURL && reportURL!=''">
+  <div>
+    <span *ngIf="is_preview == 1" [ngClass]="{'para':this.HCFASelectedClaimID || (HCFASelectedCharges && HCFASelectedCharges.length>0)}" class="para">This is for view purpose only. If you want to send it to insurance please click on generate {{appointment_type_id == '4' ? 'UB04' : 'HCFA'}} from actions.</span>
+    <div class="quick-nav-slider pull-right mt7" *ngIf="this.HCFASelectedClaimID || (HCFASelectedCharges && HCFASelectedCharges.length>0)">
+      <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+      <div class="quick-nav-slider-content bulk-action-menu">
+        <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+            <li>
+              <a class="filter-icon"  placement="top" ngbTooltip="Export As PDF" (click)="downloadDocumentAttachment()">
+                <i class="fa fa-file-pdf-o fs-30" aria-hidden="true"></i>
+              </a>
+            </li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <object #pdf_obj type="text/html" target="_parent"  (load)="pdfLoaded($event)" 
+  width="100%" [attr.height]="object_height"  trusted="yes" [data]="this.reportURL | SafeUrl"></object>
+</div>
+
+<ng-template #statusAlertPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+      <h4 class="modal-title" id="specialty-modal-basic-title">{{appointment_type_id == '4' ? 'UB04' : 'HCFA'}} Status Alert</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+          <span aria-hidden="true"></span>
+      </button>
+  </div>
+  <div class="sm-modal-body">
+    <app-hcfa-status-alert [hcfa_errors_list]="hcfa_errors_list"></app-hcfa-status-alert>
+  </div>
+</ng-template>

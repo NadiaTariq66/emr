@@ -1,0 +1,59 @@
+<div class="form-group {{cssClass}} mb-3">
+  <a (click)="openEditFQHCPpsPopup()" [ngClass]="{'customLink':(this.parentForm.get(this.controlID) && this.parentForm.get(this.controlID).value && !isMultiple)}" class="label-link">{{validationLabel}}</a>
+  <span *ngIf="fieldRequired" class="fieldRequired">*</span>
+  <div class="ng-select-lookup ng-select-loader" [formGroup]="parentForm">
+    <div class="input-group">
+      <ng-select
+      class="custom-select" 
+      #fQHCPpsSearchLookup
+      bindLabel="name"
+      [items]="medicareFQHCPps$ | async"
+      [typeahead]="medicareFQHCPpsLookup$"
+      placeholder="Type min. 3 characters" 
+      [formControlName]="controlName" 
+      [loading]="medicareFQHCPpsLoading"
+      [ngClass]="{'is-invalid':(formSubmitted && parentForm.get(this.controlName).status=='INVALID')||(searchFailed)}"
+      (blur)="onFocusOutInput(fQHCPpsSearchLookup)"
+      (change)="onChangeMedicareFQHCPps($event)"
+      (clear)="onClear()"
+      [multiple]="isMultiple"
+      >
+      <ng-template ng-option-tmp let-medicareFqhcPps="item" let-item$="item$" let-index="index">
+          {{ medicareFqhcPps.name}}
+      </ng-template>
+      </ng-select>
+      <!--   -->
+      <div class="input-group-append">
+        <a (click)="openListPopup(medicareFQHCPpsListRef)" class="lookup-btn" ><i class="search_icon"></i></a>
+      </div>
+      <div class="invalid-feedback">
+        <span *ngIf="searchFailed">Sorry, suggestions could not be loaded.</span>
+        <span *ngIf="parentForm.get(this.controlName).hasError('required')">{{validationLabel}} {{helpingVerb}} required</span>
+        <span *ngIf="parentForm.get(this.controlName).hasError('minArrayLength')">Select atleast two users</span>
+      </div>
+    </div>
+  </div>
+</div>
+<ng-template #medicareFQHCPpsListRef let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Select {{validationLabel}}</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-medicare-fqhc-pps-listing [view]="'popup'" [refreshList]="refreshList" (clickEvent)="clickEventEmit($event)"></app-medicare-fqhc-pps-listing>
+  </div>
+</ng-template>
+
+<ng-template #addMedicareFQHCPpsPopupRef let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">{{medicareFQHCPpsPopupSettings.mode=='add'?'Add' : 'Edit'}} FQHC Codes</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-add-medicare-fqhc-pps [popupSettings]="this.medicareFQHCPpsPopupSettings" (medicareFQHCPpsUpdated)="medicareFQHCPpsUpdated($event)"></app-add-medicare-fqhc-pps>
+  </div>
+</ng-template>

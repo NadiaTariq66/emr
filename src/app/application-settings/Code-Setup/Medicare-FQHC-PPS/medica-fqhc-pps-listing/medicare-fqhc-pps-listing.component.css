@@ -1,0 +1,55 @@
+
+.medicare-fqhc-list > ul li:nth-child(1){width: 100%;}
+/* .medicare-fqhc-list > ul li:nth-child(2){width: 33.33%;}
+.medicare-fqhc-list > ul li:nth-child(3){width: 33.33%;} */
+.medicare-fqhc-list-body a div:nth-child(1){width: 100%;}
+/* .medicare-fqhc-list-body a div:nth-child(2){width: 33.33%;}
+.medicare-fqhc-list-body a div:nth-child(3){width: 33.33%;} */
+
+.medicareFqhcName{
+margin-left: 10px;
+}
+.collapse-panel {
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    background-color: #FAFAFA;
+    font-size: 13px;
+    font-weight: 300;
+    padding: 10px 14px;
+    margin-left: 41px;
+    position: relative;
+}
+.collapse-grid-row{
+    display: table;
+    width: 100%;
+}
+.collapse-grid-cell{
+    display: table-cell;
+}
+.collapse-grid-row .collapse-grid-cell:nth-child(1) { width: 20%;}
+.collapse-grid-row .collapse-grid-cell:nth-child(2) { width: 20%;}
+.collapse-grid-row .collapse-grid-cell:nth-child(3) { width: 20%;}
+.collapse-grid-row .collapse-grid-cell:nth-child(4) { width: 20%;}
+.collapse-grid-row .collapse-grid-cell:nth-child(5) { width: 20%;}
+
+/* .eye_{
+    padding-left: 5px;
+} */
+
+/* .list-body a > div{
+word-break: normal;} */
+.medicare-location-list > ul li:nth-child(1), .medicare-location-body a div:nth-child(1){width: 100%;}
+.medicare-enm-list > ul li:nth-child(1), .medicare-enm-body a div:nth-child(1){width: 30%;}
+.medicare-enm-list > ul li:nth-child(2), .medicare-enm-body a div:nth-child(2){width: 70%;}
+
+.empty_row{
+    text-align: center;
+    padding: 10px;
+}
+.eye_{
+    padding-left: 5px;
+    display: inline-block;
+}
+.medicareParentClass{
+width: max-content !important;
+}

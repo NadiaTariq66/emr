@@ -1,0 +1,67 @@
+<ng-template #addNDCPopup let-c="close" let-d="dismiss">
+	<div class="modal-header">
+		<h4 *ngIf="ndcType=='add'" class="modal-title" id="specialty-modal-basic-title">Add NDC</h4>
+		<h4 *ngIf="ndcType=='edit'" class="modal-title" id="specialty-modal-basic-title">Edit NDC</h4>
+	  <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+		<span aria-hidden="true"></span>
+	  </button>
+	</div>
+	<form  [formGroup]="ndcForm" (submit)="saveNDC();">
+	<div class="sm-modal-body">
+			<div class="form-row">
+					<div class="col-md-6 mb-3 autocomplate-scroller">
+						<label for="ndc_code">NDC Code</label>
+						<span class="fieldRequired">*</span>
+						<app-drugs-search [form]="ndcForm" [name]="'ndc_code'" [id]="'ndc_code_id'" [formSubmitted]="ndcFormSubmitted" (selectedDrug)="selectedDrug($event)" > </app-drugs-search>
+					</div>
+					<div class="col-md-6 mb-3">
+							<label for="ndc_code">Proprietary Name</label>
+							<input  formControlName="proprietary_name" type="text" class="form-control" id="proprietary_name" placeholder="Type Here.." [ngClass]="{ 'is-invalid': ndcFormSubmitted && ndcForm.controls['proprietary_name'].status=='INVALID' }">
+							<div class="invalid-feedback">
+								<span>Proprietary Name is required</span>
+							</div>
+					</div>
+					
+				</div>
+			<div class="form-row">
+					<div class="col-md-4 mb-3">
+							<label for="ndc_code">Generic Name</label>
+							<input  formControlName="generic_name" type="text" class="form-control" id="proprietary_name" placeholder="Type Here.." [ngClass]="{ 'is-invalid': ndcFormSubmitted && ndcForm.controls['generic_name'].status=='INVALID' }">
+							<div class="invalid-feedback">
+								<span>Generic Name is required</span>
+							</div>
+					</div>
+					<div class="col-md-4 mb-3">
+							<label for="ndc_code">Default Unit</label>
+							<input  formControlName="ndc_unit" type="text" class="form-control" id="ndc_code" placeholder="Type Here.." [ngClass]="{ 'is-invalid': ndcFormSubmitted && ndcForm.controls['ndc_unit'].status=='INVALID' }">
+							<div class="invalid-feedback">
+								<span>Default Unit is required</span>
+							</div>
+					</div>
+					<div class="col-md-4 mb-3">
+							<div class="ng-select-wrap" [ngClass]="{ 'is-invalid': ndcFormSubmitted && ndcForm.controls['ndc_measurement_id'].status=='INVALID'}">
+								<label for="state">Unit Type</label>
+								<span class="fieldRequired">*</span>
+								<ng-select [searchable]="false" [clearable]="false"  appendTo="body" formControlName="ndc_measurement_id" class="custom modal-dropdown d-block w-100" id="state" [ngClass]="{ 'is-invalid': ndcFormSubmitted && ndcForm.controls['ndc_measurement_id'].status=='INVALID'}">
+									<ng-option value="">Choose...</ng-option>
+									<ng-option *ngFor="let unit of measurementUnitList" [value]="unit.id">{{unit.title}}</ng-option>
+								</ng-select>
+								<div class="invalid-feedback">
+									<span>Unit Type is required</span>
+								</div>
+							</div>
+					</div>
+			</div>
+
+		
+
+	</div>
+	<div class="modal-footer">
+	  <button type="submit" class="btn btn-primary">Save</button>
+	  <button type="button" class="btn btn-default" (click)="c('cancel')">Cancel</button>
+	</div>
+</form>
+
+</ng-template>
+<a *ngIf="ndcType=='add'" class="ic_add_large" ngbTooltip="Add NDC" placement="top" (click)="openNDCPopup(addNDCPopup)"></a>
+<a *ngIf="ndcType=='edit'" class="dropdown-item" (click)="openNDCPopup(addNDCPopup)"><i class="action-edit"></i> Edit</a>

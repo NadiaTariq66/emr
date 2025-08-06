@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="8px" height="9px" viewBox="0 0 8 9" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 51.3 (57544) - http://www.bohemiancoding.com/sketch -->
+    <title>Fill-4</title>
+    <desc>Created with Sketch.</desc>
+    <defs></defs>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="immunization" transform="translate(-1.000000, -14.000000)" fill="#FFFFFF" fill-rule="nonzero">
+            <g id="syringe-7" transform="translate(1.000000, 1.000000)">
+                <path d="M4.60117795,13.2167583 C4.25310377,12.9277472 3.73780031,12.9277472 3.39441533,13.2167583 C2.82481886,13.6943548 0,16.1648571 0,18.1231014 C0,20.2607865 1.79443793,22 4,22 C6.20578805,22 8,20.2607865 8,18.1231014 C7.99559328,16.1648571 5.16614172,13.6898647 4.60117795,13.2167583 Z M4,20 C2.89732704,20 2,19.0808875 2,17.955368 C2,17.2722489 3.05230608,15.9535316 4,15 C4.94748428,15.9535316 6,17.2680069 6,17.955368 C6,19.0808875 5.10267296,20 4,20 Z" id="Fill-4"></path>
+            </g>
+        </g>
+    </g>
+</svg>

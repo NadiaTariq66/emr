@@ -1,0 +1,29 @@
+.insurances-list > ul li:nth-child(1){width: 7%;}
+.insurances-list > ul li:nth-child(2){width: 11%;}
+.insurances-list > ul li:nth-child(3){width: 10%;}
+.insurances-list > ul li:nth-child(4){width: 10%;}
+.insurances-list > ul li:nth-child(5){width: 11%;}
+.insurances-list > ul li:nth-child(6){width: 8%;}
+.insurances-list > ul li:nth-child(7){width: 8%;}
+.insurances-list > ul li:nth-child(8){width: 9%;}
+.insurances-list > ul li:nth-child(9){width: 7%;}  
+.insurances-list > ul li:nth-child(10){width: 8%;}
+.insurances-list > ul li:nth-child(11){width: 11%;}
+
+.insurances-list-body a div:nth-child(1){width: 7%;}
+.insurances-list-body a div:nth-child(2){width: 11%;}
+.insurances-list-body a div:nth-child(3){width: 10%;}
+.insurances-list-body a div:nth-child(4){width: 10%;}
+.insurances-list-body a div:nth-child(5){width: 11%;}
+.insurances-list-body a div:nth-child(6){width: 8%;}
+.insurances-list-body a div:nth-child(7){width: 8%;}
+.insurances-list-body a div:nth-child(8){width: 9%;}
+.insurances-list-body a div:nth-child(9){width: 7%;}
+.insurances-list-body a div:nth-child(10){width: 8%;}
+.insurances-list-body a div:nth-child(11){width: 11%;}
+
+.info-icon{
+    color: orange;
+    padding-left: 5px;
+    font-size: 16px;
+}

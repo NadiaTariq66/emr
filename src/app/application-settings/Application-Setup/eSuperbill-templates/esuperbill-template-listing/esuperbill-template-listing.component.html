@@ -1,0 +1,85 @@
+
+<div class="card-widget mb-15">
+  <div class="card-widget-header">
+    <i class="ic_grain"></i> eSuperbill Templates
+    <div class="add-patient-dropdown">
+        <a (click)="addTemplate();" placement="top" ngbTooltip="Add eSuperbill Template" class="ic_add_large"></a>
+    </div>
+   <app-search-options [searchOptions]="searchOptions" [defaultOptions]="defaultOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+      <div class="pull-right">
+      <div class="patient-search pull-left">
+          <form (ngSubmit)="searchKeywordTemplates()">
+              <input (keyup)="checkKeywordSearch($event)" type="text" class="form-control" name="modifiersSearch" id="drugSearch" aria-describedby="modifiersSearch"  [(ngModel)]="searchField"  placeholder="Search your Title, Specialty..." />
+              <button (click)="clearKeywordSearch()" *ngIf="searchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+                      <span aria-hidden="true"></span>
+              </button>
+              <button  class="btn patient-search-btn" type="submit"><i></i></button>
+              <div class="clearfix"></div>
+          </form>
+      </div>
+      </div>
+      <div class="clearfix"></div>
+      </div>
+<div class="card-widget-body">
+  <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" ></app-search-form>
+  <div class="list template-list mt-20">
+      <ul>
+          <li (click)="sortTable('title',order['title'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='title') , 'asc': (order[path[0]] == 1 && path[0]=='title')}">Title</li>
+          <li (click)="sortTable('specialty_name',order['specialty_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='specialty_name') , 'asc': (order[path[0]] == 1 && path[0]=='specialty_name')}">Specialty</li>
+          <li (click)="sortTable('provider_name',order['provider_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='provider_name') , 'asc': (order[path[0]] == 1 && path[0]=='provider_name')}">Provider</li>
+          <li (click)="sortTable('encounter_type_name',order['encounter_type_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='encounter_type_name') , 'asc': (order[path[0]] == 1 && path[0]=='encounter_type_name')}">Visit Reasons</li>
+          <li (click)="sortTable('updated',order['updated'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='updated') , 'asc': (order[path[0]] == 1 && path[0]=='updated')}">Last Updated</li>
+          <li (click)="sortTable('is_active',order['is_active'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='is_active') , 'asc': (order[path[0]] == 1 && path[0]=='is_active')}">Status</li>
+      </ul>
+  </div>
+<div class="list-body template-list-body list-body active" *ngFor="let template of templateList | Sorting:path:order[path[0]]">
+    <a  (click)="selectedIndex=template.id" [ngClass]="{'active':selectedIndex==template.id}">
+      <div>{{template.title}}</div>
+      <div>{{template.all_specialty? 'All' : template.specialty_name}}</div>
+      <div>{{template.all_provider? 'All' :template.provider_name}}</div>
+      <div>{{template.encounter_type_name}}</div>
+      <div>{{template.updated | _Date:'MM/dd/yyyy'}}</div>
+      <div>
+        <span [ngClass]="{'active':template.is_active==true}" class="status-icon"></span>
+        <span *ngIf="template.is_active==true">Active</span>
+        <span *ngIf="template.is_active==false">Inactive</span>
+      </div>
+    </a>
+    <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+        <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+            <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+              <li><a class="dropdown-item" (click)="editTemplate(template);" ><i class="action-edit"></i> Edit</a></li>
+              <li><a class="dropdown-item"  (click)="deleteTemplate(template.id,deleteTemplatePopupRef)"><i class="action-remove"></i> Remove</a></li>
+              <li><a [ngClass]="{'action-deactivate':template.is_active==true,'action-active':template.is_active==false}"  class="dropdown-item action-deactivate" (click)="changeTemplateStatus(template)"><i [ngClass]="{'action-deactivate':template.is_active==true,'action-active':template.is_active==false}"></i> 
+                <span *ngIf="template.is_active==true">Deactivate</span>
+                <span *ngIf="template.is_active==false">Activate</span>
+              </a>
+              </li>
+            </ul>
+        </li>
+    </ul>
+</div>
+</div>
+</div>
+<div class="pagination-listing" *ngIf="this.templateList.length!=0">
+    <ngb-pagination class="d-flex justify-content-center" (pageChange)=loadTemplateListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+    <div class="pagination-counter">
+            Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+    </div>
+</div>
+<ng-template #deleteTemplatePopupRef let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">Remove eSuperbill Template</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="sm-modal-body">
+    <span>Are you sure you want to remove the selected eSuperbill Template?</span>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+    <button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+  </div>
+</ng-template>

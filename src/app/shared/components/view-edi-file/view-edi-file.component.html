@@ -1,0 +1,14 @@
+<div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">{{ popupSettings.Title }}</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="close()">
+        <span aria-hidden="true"></span>
+    </button>
+</div>
+<div class="sm-modal-body">
+  <textarea readonly="true" [ngClass]="{'open_text':wrap_text==false}" spellcheck="false" class="overflow-break edi-file-textarea" >
+      {{ popupSettings.EDIString }}
+  </textarea>
+</div>
+<div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="copayEDIFile()">Copy</button>
+</div>

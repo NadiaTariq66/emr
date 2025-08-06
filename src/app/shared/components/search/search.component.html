@@ -1,0 +1,38 @@
+<div class="d-inline-block" autoClose="false">
+  <button class="btn btn-default" (click)="showSearchOptions = !showSearchOptions" >Search</button>
+    <div [hidden]="!showSearchOptions" class="searchOptionsContainer">
+        <div class="col-12"><a (click)="toggleSelectAll(!allSelected)"><label>{{allSelected?'Clear':'Select'}} all</label></a></div>
+      <ul class="searchOptionsList list-unstyled clearfix col-12" >
+        <li *ngFor="let o of searchOptions.fields;let i = index">
+            <label>
+                <input (change)="toggleOption(o)" [checked]="o.selected" [(ngModel)]="o.selected" type="checkbox" name="o.name">
+              {{o.label}}
+            </label>
+        </li>
+      </ul>
+      
+<div *ngIf="selectedOptions.length > 0" class="dynamicSearchFields">  
+  <form [formGroup]="form" class="form-inline-custom">
+    <div class="form-row">
+      <div *ngFor="let s of selectedOptions; let i=index" class="col-sm-3 my-1">
+        <label for="option-{{s.name}}">{{s.label}}</label>
+        <div [ngSwitch]="s.type">
+          <input class="form-control" [id]="s.name" placeholder="{{s.label}}" *ngSwitchCase="'text'" [formControlName]="s.name"  type="text" />
+          <select class="custom-select" [id]="s.name" *ngSwitchCase="'select'" [formControlName]="s.name" >
+            <option *ngFor="let opt of s.options" value="{{opt.name}}">{{opt.label}}</option>
+          </select>
+          <div [id]="s.name" *ngSwitchCase="'checkbox'">
+            <input type="checkbox" [id]="s.name" [formControlName]="s.name" /> <span>{{s.label}}</span> 
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="form-row col-12 searchFormFooter">
+        <button class="btn btn-primary btn-sm" (click)="submitSearch(form)" type="submit">Search</button>
+        <button class="btn btn-default btn-sm" (click)="toggleSelectAll(false)">Clear</button>
+    </div>
+  </form>
+</div>
+
+</div>
+</div>

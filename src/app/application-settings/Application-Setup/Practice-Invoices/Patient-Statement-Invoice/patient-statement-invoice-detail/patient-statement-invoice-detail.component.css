@@ -1,0 +1,31 @@
+.patient-statement-invoice-detail > ul li:nth-child(1), .patient-statement-invoice-detail-body a > div:nth-child(1){
+    width: 56%;
+}
+.patient-statement-invoice-detail > ul li:nth-child(2), .patient-statement-invoice-detail-body a > div:nth-child(2){
+    width: 44%;
+}
+/* .patient-statement-invoice-detail > ul li:nth-child(3), .patient-statement-invoice-detail-body a > div:nth-child(3){
+    width: 22%;
+} */
+
+
+.collapse-panel {
+    border: 1px solid #ddd;
+    border-radius: 3px;
+    background-color: #FAFAFA;
+    font-size: 13px;
+    font-weight: 300;
+    padding: 10px 14px;
+    margin-left: 41px;
+    position: relative;
+}
+.collapse-grid-row{
+    display: table;
+    width: 100%;
+}
+.collapse-grid-cell{
+    display: table-cell;
+}
+.collapse-grid-row .collapse-grid-cell:nth-child(1) { width: 33%;}
+.collapse-grid-row .collapse-grid-cell:nth-child(2) { width: 33%;}
+.collapse-grid-row .collapse-grid-cell:nth-child(3) { width: 33%;}

@@ -1,0 +1,69 @@
+.charges-list > ul li:nth-child(1), .charges-list-body a div:nth-child(1){width: 15%;}
+.charges-list > ul li:nth-child(2), .charges-list-body a div:nth-child(2){width: 16%;}
+.charges-list > ul li:nth-child(3), .charges-list-body a div:nth-child(3){width: 12%;}
+.charges-list > ul li:nth-child(4), .charges-list-body a div:nth-child(4){width: 12%;}
+.charges-list > ul li:nth-child(5), .charges-list-body a div:nth-child(5){width: 10%;}
+.charges-list > ul li:nth-child(6), .charges-list-body a div:nth-child(6){width: 9%;}
+.charges-list > ul li:nth-child(7), .charges-list-body a div:nth-child(7){width: 8%;}
+.charges-list > ul li:nth-child(8), .charges-list-body a div:nth-child(8){width: 12%;}
+.charges-list > ul li:nth-child(9), .charges-list-body a div:nth-child(9){width: 6%;}
+
+/* 
+.charges-list.isDental > ul li:nth-child(2), .charges-list-body.isDental a div:nth-child(2){width: 11%;}
+.charges-list.isDental > ul li:nth-child(5), .charges-list-body.isDental a div:nth-child(5){width: 11%;}
+.charges-list.isDental > ul li:nth-child(6), .charges-list-body.isDental a div:nth-child(6){width: 10%;}
+.charges-list.isDental > ul li:nth-child(7), .charges-list-body.isDental a div:nth-child(7){width: 10%;}
+.charges-list.isDental > ul li:nth-child(8), .charges-list-body.isDental a div:nth-child(8){width: 20%;} */
+
+.charge-detail-list > ul li:nth-child(1), .charge-detail-body a div:nth-child(1){width: 33.33%;}
+.charge-detail-list > ul li:nth-child(2), .charge-detail-body a div:nth-child(2){width: 33.33%;}
+.charge-detail-list > ul li:nth-child(3), .charge-detail-body a div:nth-child(3){width: 33.33%;}
+.eye_{
+    padding-left: 5px;
+}
+.min-70{
+    min-width: 70px;
+}
+.total_row a div{
+    font-weight: bold;
+}
+.total_row a div:nth-child(2){text-align: right;}
+.btn-print button{
+    border: none;
+    margin: 10px;
+    float: right;
+}
+.disable_a{
+    cursor: not-allowed;
+    pointer-events: none;
+    opacity: .65;
+}
+.info-icon{
+    color: orange;
+    padding-left: 5px;
+    font-size: 16px;
+}
+.label-radio label {
+    font-size: 12px !important;
+}
+.pagination-charge-listing{
+    position: relative;
+    display: flex;
+    justify-content: center;
+}
+.pagination-charge-listing .pagination{
+    margin-right: 44px;
+}
+.pagination-charge-listing .pagination-number{
+    position: absolute;
+    right: 0;
+    top: 40px;
+    font-size: 12px;
+    color: #434343;
+  }
+.pagination-charge-listing .pagination-limit{
+    margin-top: 10px;
+    font-size: 12px;
+    width: 100px;
+    color: #434343;
+  }

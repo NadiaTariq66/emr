@@ -1,0 +1,105 @@
+<div class="card-widget mb-15">
+  <div class="card-widget-header clearfix">
+		<div class="card-widget-heading">
+			<i class="ic_grain"></i> Referring Provider
+			<!-- <a [routerLink]="['/setting/profile/add-referring-provider']" class="ic_add_large"></a> -->
+			<div class="add-patient-dropdown">
+				<a  (click)="addEditRefProvider('add',addRefForm)" placement="top" ngbTooltip="Add Referring Provider" class="ic_add_large"></a>
+			</div>
+			<app-search-options [searchOptions]="searchOptions" [defaultOptions]="defaultOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+		</div>
+		<div class="pull-right">
+			<div class="patient-search pull-right">
+				<form (ngSubmit)="getAllProviders('referring',true)">
+					<input (keyup)="checkKeywordSearch()" autocomplete="off"  type="text" class="form-control" name="refProviderSearch" id="patientSearch" aria-describedby="patientSearchPanel" placeholder="Search by Name, Speciality, NPI, Tax Number...." [(ngModel)]="refProviderSearchKeyword" />
+					<button (click)="clearKeywordSearch()" *ngIf="refProviderSearchKeyword!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+						<span aria-hidden="true"></span>
+					</button>
+					<button  class="btn patient-search-btn" type="submit"><i></i></button>
+					<div class="clearfix"></div>
+				</form>
+			</div>
+        <div class="quick-nav-slider pull-right mt7">
+        <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+        <div class="quick-nav-slider-content bulk-action-menu">
+          <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+              <li><a class="filter-icon exportas-excel" (click)="exportAsCSV()" placement="top" ngbTooltip="Export As Excel"></a></li>
+          </ul>
+        </div>
+      </div>
+		</div>
+  </div>
+  <div class="card-widget-body">
+		<app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" (getAdvanceSearchFormValue)="getAdvanceSearchFormValue($event)"></app-search-form>
+	  <div class="list referring-provider-list mt-20">
+	  	<ul>
+	  		<li (click)="sortTable('name',order['name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='name') , 'asc': (order[path[0]] == 1 && path[0]=='name')}">Provider </li>
+	  		<li (click)="sortTable('specialty',order['specialty'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='specialty') , 'asc': (order[path[0]] == 1 && path[0]=='specialty')}">Specialty</li>
+	  		<li  (click)="sortTable('npi',order['npi'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='npi') , 'asc': (order[path[0]] == 1 && path[0]=='npi')}">NPI</li>
+			<li (click)="sortTable('tax_type',order['tax_type'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='tax_type') , 'asc': (order[path[0]] == 1 && path[0]=='tax_type')}">SSN / EIN</li>
+			<li (click)="sortTable('active',order['active'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='active') , 'asc': (order[path[0]] == 1 && path[0]=='active')}">Status</li>
+	  	</ul>
+	  </div>
+	  <div class="list-body referring-provider-list-body" *ngFor="let p of providersList | Sorting:path:order[path[0]]">
+	  	<a (dblclick)="selectProvider(p)" (click)="selectedIndex=p.id"  [ngClass]="{'active':selectedIndex==p.id}">
+			<div>{{p.name}}</div>
+			<div>{{p.specialty || "-"}}</div>
+			<div>{{p.npi || "-"}}</div>
+			<div *ngIf="p.tax_type.toLowerCase() == 'ssn'">SSN: {{(p.ssn | mask: '000-00-0000') || '-'}}</div>
+			<div *ngIf="p.tax_type.toLowerCase() == 'ein'">EIN: {{(p.federaltaxid | mask: '00-0000000') || '-'}}</div>
+			<!-- <div>{{p.active?'Active':'Inactive'}}</div> -->
+
+			<div *ngIf="p.active==true"><span class="status-icon active"></span> Active</div>
+			<div *ngIf="p.active==false"><span class="status-icon "></span>Inactive</div>
+
+		</a>
+		  <!-- <a></a> -->
+	  		<ul ngbDropdown class="navbar-nav actionLinks">
+				<li class="nav-item dropdown">
+					<a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+					<ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+						<li *ngIf="view == 'popup'"><a class="dropdown-item" (click)="selectProvider(p)"><i class="action-select"></i> Select</a></li>
+						<li><a class="dropdown-item" (click)="addEditRefProvider('edit',addRefForm,p)"><i class="action-edit"></i> Edit</a></li>
+						<li><a class="dropdown-item" (click)="removeReferringProvider(p.id,deleteProviderPopup)"><i class="action-remove"></i> Remove</a></li>
+						<li><a class="dropdown-item" (click)="toggleActivateReferringProvider(p)"><i [ngClass]="{'action-active':p.active == false,'action-deactivate':p.active != false}"></i> {{p.active == false?'Activate':'Deactivate'}}</a></li>
+					</ul>
+				</li>
+			</ul>
+		</div>
+	</div>
+</div>
+<div class="clearfix"></div>
+<div class="pagination-listing" *ngIf="providersList.total != 0">
+
+<ngb-pagination class="d-flex justify-content-center" (pageChange)=changeRefProviderListingPage($event) [rotate]="refProviderPagination.rotate" [ellipses]="refProviderPagination.ellipses"  [maxSize]="refProviderPagination.maxSize" [collectionSize]="this.refProviderPagination.collectionSize" [pageSize]="this.refProviderPagination.limit"  [(page)]="this.refProviderPagination.page" [boundaryLinks]="refProviderPagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+<div class="pagination-counter">Displaying {{((refProviderPagination.page * refProviderPagination.limit)-refProviderPagination.limit)+1}} - {{(refProviderPagination.limit*refProviderPagination.page) > refProviderPagination.collectionSize?refProviderPagination.collectionSize:refProviderPagination.limit*refProviderPagination.page}} of {{ refProviderPagination.collectionSize}}</div>
+</div>
+<!-- ------------------------------------referring provider modals-------------------------------------- -->
+
+<ng-template #addRefForm let-c="close" let-d="dismiss">
+<div class="modal-header">
+	<h4 class="modal-title" id="modal-basic-title">{{popupSettings.user?'Edit':'Add'}} Referring Provider</h4>
+	<button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+	<span aria-hidden="true"></span>
+	</button>
+</div>
+<div class="modal-body">
+	<app-add-referring-provider [popupSettings]="popupSettings" (userAdded)="popupUserAdded($event)"></app-add-referring-provider>
+</div>
+</ng-template>
+
+<ng-template #deleteProviderPopup let-c="close" let-d="dismiss">
+	<div class="modal-header">
+		<h4 class="modal-title" id="speciality-modal-basic-title">Remove Referring Provider</h4>
+		<button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+			<span aria-hidden="true"></span>
+		</button>
+	</div>
+	<div class="sm-modal-body">
+		<span>Are you sure you want to remove the selected referring provider?</span>
+	</div>
+	<div class="modal-footer">
+		<button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+		<button type="button" class="btn btn-default" (click)="c('Save click')">No</button>
+	</div>
+</ng-template>

@@ -1,0 +1,30 @@
+.ledgerAccount-list > ul li:nth-child(1),
+.ledgerAccount-list-body a > div:nth-child(1) {
+    width: 20%;
+}
+.ledgerAccount-list > ul li:nth-child(2),
+.ledgerAccount-list-body a > div:nth-child(2) {
+    width: 30%;
+}
+.ledgerAccount-list > ul li:nth-child(3),
+.ledgerAccount-list-body a > div:nth-child(3) {
+    width: 10%;
+}
+.ledgerAccount-list > ul li:nth-child(4),
+.ledgerAccount-list-body a > div:nth-child(4) {
+    width: 10%;
+}
+.ledgerAccount-list > ul li:nth-child(5),
+.ledgerAccount-list-body a > div:nth-child(5) {
+    width: 15%;
+}
+.ledgerAccount-list > ul li:nth-child(6),
+.ledgerAccount-list-body a > div:nth-child(6) {
+    width: 15%;
+}
+.ledgerAccount-list > ul li:nth-child(7),
+.ledgerAccount-list-body a > div:nth-child(7) {
+    width: 20%;
+}
+
+

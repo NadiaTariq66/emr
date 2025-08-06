@@ -1,0 +1,17 @@
+<div [formGroup]="form">
+<div class="form-group mb-3">
+  <div class="autocomplate-scroller">
+  <label for="{{label}}">{{label}}</label>
+  <span *ngIf="isRequired" class="fieldRequired">*</span>
+  <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && formControl.status=='INVALID' }">
+  <ng-select (change)="changeListOption($event)" class="custom mr-2" [searchable]="isSearchable" [clearable]="isClearable" [multiple]="isMultiple" [formControlName]="controlName" [ngClass]="{ 'is-invalid': formSubmitted && formControl.status=='INVALID' }">
+    <ng-option value="">Choose..</ng-option>  
+    <ng-option [value]="bindValueKey ? obj[bindValueKey] : obj.option_id" *ngFor="let obj of filteredList">{{obj.title}}</ng-option>
+</ng-select>
+  <div class="invalid-feedback">
+    <span *ngIf="formControl.hasError('required')">{{ label }} is required.</span>
+  </div>
+</div>
+</div>
+</div>
+</div>

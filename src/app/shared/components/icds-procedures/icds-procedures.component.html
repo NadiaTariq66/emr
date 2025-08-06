@@ -1,0 +1,174 @@
+<div class="row">
+  <div [ngClass]="{'col-md-6': this.screen =='template-setting', 'col-md-12': this.screen !='template-setting'}">
+    <div class="sub-heading">
+      <i class="ic_grain"></i> Diagnosis 
+    </div>
+    <div class="row" *ngIf="this.screen=='template-setting'">
+      <app-diagnosis-search 
+      class="col-md-4 mb-3" 
+      [label]="'ICD-10'"
+      [countLabel]="'0'" 
+      [form]="parent_form" 
+      [input]="parent_form.controls[diagnosisControlName]"
+      [showDescription]="false"
+      [clearOnSelect]="true"
+      (result)="diagnosisSelected($event)"
+      >
+      </app-diagnosis-search>
+    </div>
+    <table class="pms-table dental-procedure-table">
+      <thead>
+        <tr>
+          <td class="ist-col">ICD 10 Code</td>
+          <td *ngIf="this.screen =='template-setting'" colspan="2">Description</td>
+          <td *ngIf="this.screen !='template-setting'">Description</td>
+        </tr>
+      </thead>
+      <tbody class="procedures-charge-list-wrap">
+        <tr *ngIf="!Codes.icd_10_codes">
+          <td colspan="2" class="text-center">No Data exist.</td>
+        </tr>
+         <tr *ngFor="let icd of Codes.icd_10_codes;let i = index" >
+           <td *ngIf="this.screen !='template-setting'">
+                <div class="form-check">
+                  <input class="form-check-input" [checked]="icd.selected" (click)="selectICD($event,icd)" type="checkbox" >
+                  <span class="checkmark"></span>
+                  <label class="form-check-label"> 
+                    {{ icd.code }}
+                  </label>
+                </div>
+            </td>
+            <td *ngIf="this.screen =='template-setting'">
+              <div> {{ icd.code }}</div>
+           </td>
+           <td>
+              <div *ngIf="icd.long_desc"> {{ icd.long_desc }}</div>
+              <div *ngIf="icd.short_desc && !icd.long_desc"> {{ icd.short_desc }}</div>
+           </td>
+           <td *ngIf="this.screen =='template-setting'"> 
+            <div class="table-action-dropdown">
+              <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+                <li class="nav-item dropdown">
+                   <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                   <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                    <li><a class="dropdown-item" (click)="removeCptIcdItem('icd_10_codes',i)"><i class="action-remove"></i> Remove</a></li>
+                   </ul>
+               </li>
+            </ul>
+            </div>
+          </td>
+         </tr>
+      </tbody>
+    </table>
+  </div>
+  <div [ngClass]="{'col-md-6': this.screen =='template-setting', 'col-md-12': this.screen !='template-setting'}">
+    <div class="sub-heading">
+      <i class="ic_grain"></i> Procedures
+    </div>
+
+    <div class="row providerSearchInput ic_search_autocomplete typeAhead-Scroll" *ngIf="this.screen=='template-setting'">
+      <app-procedure-search 
+      class="col-md-4 mb-3" 
+      [controlID]="''"
+      [formType]=""
+      [countLabel]="'0'"
+      [isPopup]="true" 
+      [formSubmitted]="formSubmitted"   
+      [parentForm]="parent_form" 
+      [controlName]="parent_form.controls[procedureControlName]"  
+      [showDescription]="false" 
+      [fieldLabel]="'Procedures'"
+      [clearOnSelect]="true"
+      (procedureSelected)="procedureSelected($event);"
+      >
+    </app-procedure-search>
+    </div>
+    <table class="pms-table procedure-table dental-procedure-table">
+      <thead>
+        <tr>
+          <td>CPT</td>
+          <td>Description</td>
+          <td *ngIf="!isMostFrequent">Modifer</td> 
+          <td *ngIf="!isMostFrequent" [attr.colspan]="(this.screen =='template-setting') ? '2' : ''">Units</td>
+        </tr>
+      </thead>
+      <tbody class="procedures-charge-list-wrap">
+        <tr *ngIf="!Codes.ChargeProcedure">
+          <td colspan="4" class="text-center">No Data exist.</td>
+        </tr>
+         <tr *ngFor="let procedure of Codes.ChargeProcedure;let i = index">
+            <td *ngIf="this.screen !='template-setting'">
+                <div class="form-check">
+                  <input class="form-check-input" [checked]="procedure.selected" (click)="selectCPT($event,procedure)" type="checkbox" >
+                  <span class="checkmark"></span>
+                  <label class="form-check-label"> 
+                    {{ procedure.pseudo_code?procedure.pseudo_code: procedure.cpt_code.CPT_CODE }}
+                  </label>
+                </div>
+            </td>
+            <td *ngIf="this.screen =='template-setting'">
+              <div>{{ procedure.pseudo_code?procedure.pseudo_code: procedure.cpt_code.CPT_CODE }}</div>
+            </td>
+           <td>
+             <div *ngIf="(procedure.cpt_code && procedure.cpt_code.CPT_DESC_LONG)"> {{ procedure.cpt_code.CPT_DESC_LONG }} </div>
+             <div *ngIf="procedure.cpt_code && procedure.cpt_code.CPT_DESC_SHORT && !procedure.cpt_code.CPT_DESC_LONG" > {{ procedure.cpt_code.CPT_DESC_SHORT }} </div>
+          </td>
+           <td *ngIf="!isMostFrequent">
+              <div class="form-group modifiers-select">
+                <div class="ng-select-wrap">
+                  <!--  bindValue="id" Not used bcz create diturbance in ehr side they are using array-->
+                    <ng-select
+                    [maxSelectedItems]="4" 
+                    [items]="modifierList"
+                    [closeOnSelect]="false"
+                    [multiple]="true"  
+                    class="custom"
+                    placeholder="Choose.."
+                    [searchable]="true"
+                    [clearable]="true"
+                    bindLabel="id"
+                    [(ngModel)]="procedure.modifiersArr"
+                    [clearSearchOnAdd]="true"
+                    [disabled]="this.screen != 'template-setting'"
+                    >
+                    <ng-template ng-option-tmp let-item="item" let-item$="item$" let-index="index">
+                      {{item.name}}
+                    </ng-template>
+                  </ng-select>
+                </div>
+            </div>
+           </td>
+           <td *ngIf="!isMostFrequent">
+            <div class="form-row">
+              <div class="form-group col-sm-6">
+                <input type="text" [(ngModel)]="procedure.unit"   [disabled]="this.screen != 'template-setting'"  class="form-control txt-units">
+              </div>
+              <div class="form-group col-sm-6">
+                <div class="ng-select-wrap" >
+                  <ng-select [disabled]="this.screen != 'template-setting'" [clearable]="false"  class="custom" placeholder="Choose.." [searchable]="false" [(ngModel)]="procedure.unit_type">
+                      <ng-option [value]="unit.option_id" *ngFor="let unit of cptCodeUnitList">{{unit.title}}</ng-option>
+                  </ng-select> 
+                </div>
+              </div>
+            </div>
+           </td>
+           <td *ngIf="this.screen =='template-setting'"> 
+            <div class="table-action-dropdown procedures-droupdown">
+              <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+                <li class="nav-item dropdown">
+                   <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                   <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                    <li><a class="dropdown-item" (click)="removeCptIcdItem('ChargeProcedure',i)"><i class="action-remove"></i> Remove</a></li>
+                   </ul>
+               </li>
+            </ul>
+            </div>
+          </td>
+         </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+<div *ngIf="iseSuperBillTemplate" class="text-right mt-20 pull-right">
+   <button class="btn-normal btn-default" (click)="back()">Back</button>
+</div>

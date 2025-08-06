@@ -1,0 +1,7 @@
+.clearable-cross{
+    position: relative;
+}
+.clearable-cross .clear-input-popup-search {
+    right: 10px;
+    top: 36px;
+}

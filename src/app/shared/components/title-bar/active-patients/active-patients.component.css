@@ -1,0 +1,84 @@
+.switch_patient {
+    float: right;
+}
+.switch_patient button{
+	background: none;
+    border: 0;
+    margin: 17px 10px 0 0;
+    padding: 0;
+    cursor: pointer;
+    
+}
+.switch_patient button:after{display: none}
+.switch_patient button i{
+	background: url(../../../../../assets/images/switch_patient.svg) no-repeat scroll 0 0 transparent; 
+	width: 33px;
+    height: 33px;
+    float: left;
+    background-size: 100%;
+}
+.ic_search22:hover {
+    outline: 0;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+.switch-patient-dropdown{left: auto !important; right: 10px;
+    border-radius: 2px; 
+    width: 250px;
+    background-color: #FFFFFF;  
+    box-shadow: 0 0 14px 0 rgba(0,0,0,0.19);
+}
+.switch-patient-dropdown ul{
+
+}
+.switch-patient-dropdown ul li{
+    padding:5px 15px;
+}
+.switch-patient-dropdown ul li a{
+    color: #979797; 
+    font-size: 12px;
+    font-weight: 500;
+    float: left;
+    width: 85%;
+}
+.switch-patient-dropdown ul li a:hover{
+    color: #15C17F;
+    text-decoration: none;
+}
+.switch-patient-dropdown ul li span{
+    background: url(../../../../../assets/images/close-gray.svg) no-repeat scroll 0 0 transparent; 
+    width: 8px;
+    height: 8px;
+    float: right;
+    cursor: pointer;
+    margin-top: 8px;
+    background-size: 100%;   
+}
+
+.dropdown-menu.show{top:62px !important;}
+
+.switch-patient-dropdown:before {
+    display: inline-block;
+    width: 0;
+    height: 0;
+    margin-left: .255em;
+    vertical-align: .255em;
+    content: "";
+    border-left: 7px solid transparent;
+    border-right: 7px solid transparent;
+    border-bottom: 7px solid white;
+    top: -7px;
+    right: 10px;
+    position: absolute;
+}
+.selectedPatient{margin-bottom: 0;}
+
+.selectedPatient li.active{background-color: #f2fef6;}
+
+.switch-patient-dropdown ul li span{
+    margin-top: 4px !important;
+}
+
+.scrollable-content{
+    max-height: 153px;
+    overflow-y: auto;
+}

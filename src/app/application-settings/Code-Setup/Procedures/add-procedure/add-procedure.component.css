@@ -1,0 +1,13 @@
+
+.add-ndc-list > ul li:nth-child(1){width: 20%;}
+.add-ndc-list > ul li:nth-child(2){width: 25%;}
+.add-ndc-list > ul li:nth-child(3){width: 25%;}
+.add-ndc-list > ul li:nth-child(4){width: 30%;}
+
+.add-ndc-list-body a div:nth-child(1){width: 20%;}
+.add-ndc-list-body a div:nth-child(2){width: 25%;}
+.add-ndc-list-body a div:nth-child(3){width: 25%;}
+.add-ndc-list-body a div:nth-child(4){width: 30%;}
+.custom_code{
+    font-size: 12px;
+}

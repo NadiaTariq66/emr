@@ -1,0 +1,63 @@
+<div class="form-group {{cssClass}} mb-3" *ngIf="ub04CodeType">
+  <a (click)="openEditUB04CodePopupRef()" [ngClass]="{'customLink':(this.parentForm.get(this.controlID) && this.parentForm.get(this.controlID).value)}" class="label-link">{{validationLabel}}</a>
+  <span *ngIf="fieldRequired" class="fieldRequired">*</span>
+  <div class="ng-select-lookup ng-select-loader" [formGroup]="parentForm">
+    <div class="input-group">
+      <ng-select
+      class="custom-select" 
+      #ub04CodeSearchLookup
+      bindLabel="code"
+      [items]="codesList | async"
+      [typeahead]="ub04CodeLookup$"
+      [placeholder]="customPlaceHolder" 
+      [formControlName]="controlName" 
+      [loading]="codeLoading"
+      [ngClass]="{'is-invalid':(formSubmitted && parentForm.get(this.controlName).status=='INVALID')||(searchFailed)}"
+      (blur)="onFocusOutInput(ub04CodeSearchLookup)"
+      (change)="onChangeUB04Code($event)"
+      (clear)="onClear()"
+      >
+      <ng-template ng-option-tmp let-ub04Code="item" let-item$="item$" let-index="index">
+          {{ ub04Code.code}}
+      </ng-template>
+      </ng-select>
+      <!--   -->
+      <div class="input-group-append">
+        <a (click)="openListPopup(ub04CodesListRef)" class="lookup-btn" ><i class="search_icon"></i></a>
+      </div>
+      <div class="invalid-feedback">
+        <span *ngIf="searchFailed">Sorry, suggestions could not be loaded.</span>
+        <span *ngIf="parentForm.get(this.controlName).hasError('required')">{{validationLabel}} {{helpingVerb}} required</span>
+      </div>
+    </div>
+  </div>
+</div>
+<ng-template #ub04CodesListRef let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Select {{validationLabel}}</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-condition-codes-listing *ngIf="ub04CodeType=='condition_code'" [view]="'popup'" (clickEvent)="clickEventEmit($event)"></app-condition-codes-listing>
+    <app-value-codes-listing *ngIf="ub04CodeType=='value_code'" [view]="'popup'" (clickEvent)="clickEventEmit($event)"></app-value-codes-listing>
+    <app-occurrence-codes-listing *ngIf="ub04CodeType=='occurrence_code'" [view]="'popup'" (clickEvent)="clickEventEmit($event)"></app-occurrence-codes-listing>
+    <app-occurrence-span-codes-listing *ngIf="ub04CodeType=='occurrence_span_code'" [view]="'popup'" (clickEvent)="clickEventEmit($event)"></app-occurrence-span-codes-listing>
+  </div>
+</ng-template>
+
+<ng-template #addUB04CodePopupRef let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">{{isEdit?'Edit':'Add'}} {{validationLabel}}</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-add-condition-code *ngIf="ub04CodeType=='condition_code'" [popupSettings]="this.ub04CodePopupSettings" (codeUpdated)="codeUpdated($event)"></app-add-condition-code>
+    <app-add-value-code *ngIf="ub04CodeType=='value_code'" [popupSettings]="this.ub04CodePopupSettings" (codeUpdated)="codeUpdated($event)"></app-add-value-code>
+    <app-add-occurrence-code *ngIf="ub04CodeType=='occurrence_code'" [popupSettings]="this.ub04CodePopupSettings" (codeUpdated)="codeUpdated($event)"></app-add-occurrence-code>
+    <app-add-occurrence-span-code *ngIf="ub04CodeType=='occurrence_span_code'" [popupSettings]="this.ub04CodePopupSettings" (codeUpdated)="codeUpdated($event)"></app-add-occurrence-span-code>
+  </div>
+</ng-template>

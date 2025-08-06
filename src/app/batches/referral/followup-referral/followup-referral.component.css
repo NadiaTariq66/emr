@@ -1,0 +1,35 @@
+.add-remove-btns .btn {
+    color: #fff;
+    margin: 2px;
+}
+.dialer-modal .btn {
+    margin-bottom: 15px;
+    padding: 10px 15px;
+}
+.dialer-modal .no-gutters > .dialer-modal .col, .dialer-modal .no-gutters > [class*="col-"] {
+    padding-right: 7px;
+    padding-left: 7px;
+}
+.review-list {
+    margin-top: 10px;
+}
+.call-btn {
+    background: none;
+    border: none;
+    color: #15C17F;
+    font-size: 24px;
+    width: 100%; 
+    cursor: pointer;
+}
+.dailer-phone-number .form-control {
+    border: none;
+    border-bottom: 1px solid #ddd;
+    border-radius: 0;
+    font-size: 20px;
+    font-weight: 400;
+}
+.dailer-phone-number .form-control:focus {
+    border: none !important;
+    border-bottom: 1px solid #ddd !important;
+    border-radius: 0;
+}

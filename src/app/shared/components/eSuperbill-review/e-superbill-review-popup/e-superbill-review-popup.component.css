@@ -1,0 +1,16 @@
+.viewAttachmentModal *{
+    max-width: 100%;
+    max-height: 100%;
+}
+
+
+.review-list > ul li:nth-child(1), .review-list-body a div:nth-child(1){ width: 20%;}
+.review-list > ul li:nth-child(2), .review-list-body a div:nth-child(2){ width: 20%;}
+.review-list > ul li:nth-child(3), .review-list-body a div:nth-child(3){ width: 40%;}
+.review-list > ul li:nth-child(4), .review-list-body a div:nth-child(4){ width: 20%;}
+
+
+.emptyData{
+    text-align: center;
+    margin-top: 10px;
+}

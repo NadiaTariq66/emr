@@ -1,0 +1,5 @@
+.code-list > ul li:nth-child(1), .code-list-body a div:nth-child(1){width: 20%;}
+.code-list > ul li:nth-child(2), .code-list-body a div:nth-child(2){width: 30%;}
+.code-list > ul li:nth-child(3), .code-list-body a div:nth-child(3){width: 15%;}
+.code-list > ul li:nth-child(4), .code-list-body a div:nth-child(4){width: 15%;}
+.code-list > ul li:nth-child(5), .code-list-body a div:nth-child(5){width: 20%;}

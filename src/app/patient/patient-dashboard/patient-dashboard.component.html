@@ -1,0 +1,647 @@
+
+<div class="patient-desktop-view">
+<div class="patient-details">
+	<div class="row">
+		<!-- +patient?.pid -->
+		<div class="col-2">
+			<div class="patient-profile-pic">
+				<img  [src]="imageBaseUrl + '&attachment_id='+img_attachment_id" alt="" class="patient-large-image" ImgFallback [is_first]="(patient?.sex=='Male'||patient?.sex=='male')" ImgFallback1="assets/images/male_placeholder.svg" ImgFallback2="assets/images/female_placeholder.svg" />
+				<div class="upload-profile-btn">
+					<label for="patientProfilePic"><i class="fa fa-camera"></i></label>
+					<input (change)="updateProfilePicture($event)" id="patientProfilePic" type="file">
+				</div>
+			</div>
+			
+	
+		
+
+
+
+			<!--<a (click)="removeActivePatient()" class="close-patient"><i class="fa fa-times"></i></a>-->
+		</div>
+		<div class="col-10">
+			<div class="patient-topbar" >
+				<form [formGroup]="patientPortalAccessForm">
+				<div class="patient-topbar-heading">
+					<div class="patient-list-icons" *ngIf="!this.is_patient_restricted">
+					<span [ngbTooltip]="PatientFollowupNote" [ngClass]="{'active-notes' : PatientFollowupNote!='Notes' }" (click)="openNotes(notesPopup)"  placement="top"class="filter-icon notes sm-notes"></span>
+					<span ngbTooltip="Hospice" placement="top" *ngIf="patient && patient.is_hospice && patient.is_hospice!='0' && patient.hospice_organization" class="hospice_status_ic"></span>
+					<span ngbTooltip="Home Health" placement="top" *ngIf="patient && patient.is_homehealth && patient.is_homehealth!='0'" class="homeHealth_status_ic"></span>
+					</div>
+					<h2 fullNameDirective [fullName]="patient?.full_name">{{patient?.name}}</h2>
+					<!-- <a href="javascript:;" *ngIf="!this.is_patient_restricted"><i class="call-icon"></i></a> -->
+					<div class="checkbox" *ngIf="!this.is_patient_restricted">
+						<input  formControlName="portalAccess" (change)="openPatientPortalPopup(patientPortalPopup)" type="checkbox" />
+						<label>Patient Portal Access</label>
+						<span class="patient-alert badge-danger ml-2" *ngIf="patient?.is_active == false || patient?.patient_admission_discharge == 1 || patient?.patient_admission_discharge == '1' || (patient?.discharge_date != '' && patient?.discharge_date != '0000-00-00 00:00:00')">Discharged</span>
+						<span class="patient-alert badge-danger ml-2" *ngIf="deceasedDate">Deceased</span>
+						<span class="patient-alert adm-loc-alert-tag ml-2" *ngIf="this.pccMap && this.pccMap.external_id">PCC</span>
+						<span class="patient-alert adm-loc-alert-tag ml-2" *ngIf="patient?.level_of_care" [ngbTooltip]="'Patient Type is ' + (patient?.level_of_care)">{{patient?.level_of_care}}</span>
+						<span class="patient-alert adm-loc-alert-tag ml-2" *ngIf="patient?.level_of_care == '' && (patient?.patient_admission_discharge == 0 || patient?.patient_admission_discharge == '0') && patient?.admission_location_type" [ngbTooltip]="'Patient Type is ' + (patient?.admission_location_type)">{{patient?.admission_location_type}}</span>
+						<span class="patient-alert pregnant-alert-tag ml-2" *ngIf="isPatientPregnent">Pregnant</span>
+						<span class="patient-alert family-planning-alert-tag ml-2" *ngIf="patient?.family_planning_only == 1">Family Planning Only</span>
+						<span class="patient-alert aco-alert-tag ml-2" *ngIf="patient?.is_aco_patient == 1">{{patient?.aco_display_flag}}</span>
+						<span class="patient-alert qmb-alert-tag ml-2" *ngIf="patient?.is_qmb_patient == 1 && (current_practice_id == '204' || current_practice_id == '449')">QMB</span>
+					    <span class="patient-alert tp-alert-tag ml-2" *ngIf="patient?.is_test_patient" ngbTooltip="Test Patient">TP</span> 
+						<span class="patient-alert matrix-alert-tag ml-2" *ngIf="this.matrixCare && this.matrixCare.external_id>0">MC</span>
+					</div>
+					<div *ngIf="(patient?.patient_admission_discharge == 0 || patient?.patient_admission_discharge == '0') && patient?.admission_type && !this.is_patient_restricted">
+						<strong>Admission Status: </strong>
+						<span placement="right" [ngbTooltip]="'Patient\'s Admission Status is ' + (patient?.admission_type)">{{ patient?.admission_type?.length > 30 ? (patient?.admission_type | slice:0:30) + '...' : patient?.admission_type }}</span>
+					</div>
+					<div *ngIf="patient?.level_of_care_label && !this.is_patient_restricted" style="margin-top: 16px;margin-left: 39px;">
+						<strong>Level Of Care: </strong>
+						<span class="patient-alert adm-loc-alert-tag ml-2"  style="padding: 5px !important;">{{patient?.level_of_care_label}}</span>
+					</div>
+					
+					<div *ngIf="patient?.patient_group_color && patient?.patient_group_color.length > 0 && !is_patient_restricted" style="float: left;">
+						<div class="horizontal-container" style="margin-bottom: -16px"
+						   [ngClass]="{'ml-75':(this.currentStatusCode || !this.currentStatusCode) && (patient && patient.is_hospice && patient.is_hospice!='0' && patient.hospice_organization && patient && patient.is_homehealth && patient.is_homehealth!='0'),'ml-36':this.currentStatusCode && (patient && !patient.is_hospice && patient && !patient.is_homehealth),
+									   'ml-38':!this.currentStatusCode && (patient && !patient.is_hospice && patient && !patient.is_homehealth),
+									   'ml-57':(this.currentStatusCode || !this.currentStatusCode) && ((patient && patient.is_hospice && patient.is_hospice!='0' && patient.hospice_organization && !patient.is_homehealth)  || (patient && patient.is_homehealth && patient.is_homehealth!='0' && !patient.is_hospice))}">
+						<div *ngFor="let pat_color of patient?.patient_group_color">
+							<p style="overflow:hidden; max-height:21px;padding: 2px;" [ngClass]="{'mt-20':(patient?.admission_location_type && !patient?.admission_type)}">
+								<span class="btn-aside" [ngStyle]="{'background': pat_color.color}" placement="bottom" [ngbTooltip]="'Patient Group is ' + (pat_color.name)">
+									{{pat_color.name}}</span>
+							</p>
+						</div>
+					</div>
+				   </div>
+				</div>
+				</form>
+				 <div class="patient-topbar-careteam">
+					<div class="pull-right">
+						<button aria-label="Close" (click)="removeActivePatient()" class="close-gray" type="button">
+							<span aria-hidden="true"></span>
+						</button>
+					</div>
+					<!-- <label>Care team</label>
+					<ul>
+						<li *ngFor="let careMember of careteam"  placement="top" [ngbTooltip]="careMember.name">
+							 <img *ngIf="careMember.file==''&&(careMember.sex=='Male'||careMember.sex=='male')" src="assets/images/patient_male.svg" alt="" />
+							<img *ngIf="patient.file==''&&(patient.sex=='Female'||patient.sex=='female')" src="assets/images/patient_female.svg"  alt="" />
+							<img *ngIf="patient.file!=''" src="assets/images/placeholder_male.svg" alt="" /> 
+							<img  src="assets/images/placeholder_male.svg" alt="" />
+						</li>
+						
+						<li><a href="javascript:;"></a></li>
+
+					</ul>
+
+
+					 -->
+
+				</div>
+				<div class="clearfix"></div>
+			</div>
+			<div class="patient-content">
+				<div class="row">
+					<div class="col-3">
+						<ul>
+							<!-- (415) 555 1212 -->
+							<li *ngIf="!this.is_patient_restricted">{{patient?.Address1}}, <span *ngIf="patient?.Address2">{{patient?.Address2}},</span> {{patient?.City}} {{patient?.State}} {{patient?.ZipCode}}</li>
+							<li *ngIf="!this.is_patient_restricted"><strong>Phone: </strong>
+								<span *ngIf="patient && patient.phone_cell">{{patient['phone_cell']|mask:'(000) 000-0000'}}</span>
+								<span *ngIf="patient && !patient.phone_cell && patient.phone_home">{{patient['phone_home']|mask:'(000) 000-0000'}}</span>
+								<span *ngIf="patient && !patient.phone_cell && !patient.phone_home && patient.phone_biz">{{patient['phone_biz']|mask:'(000) 000-0000'}}
+									<span><strong>Ext. </strong>{{patient.phone_biz_ext}}</span>
+								</span>
+							</li>
+							<li>
+								<strong>MRN #:</strong> {{patient?.MRN}}
+								<strong class="ml-10" *ngIf="!this.is_patient_restricted">Gender:</strong> <span class="first-letter-capital"> {{patient?.sex}}</span>
+								
+							</li>
+						</ul>
+					</div>
+					<div class="col-3" *ngIf="!this.is_patient_restricted">
+						<ul>
+							<li *ngIf="insuranceInfo && insuranceInfo.name"><strong >Primary:</strong> {{insuranceInfo.name}}</li>
+							<li *ngIf="insuranceInfo && !insuranceInfo.name"><strong >Responsible:</strong> Patient / Self pay</li>
+							<li *ngIf="insuranceInfo && insuranceInfo.phone"><strong >Plan Contact:</strong> 
+								<span *ngIf="insuranceInfo.phone.work"> {{insuranceInfo.phone.work | mask:'(000) 000-0000'}}</span>
+								<span *ngIf="!insuranceInfo.phone.work && insuranceInfo.phone.mobile"> {{insuranceInfo.phone.mobile | mask:'(000) 000-0000'}}</span>
+								<span *ngIf="!insuranceInfo.phone.work && !insuranceInfo.phone.mobile && insuranceInfo.phone.home"> {{insuranceInfo.phone.home | mask:'(000) 000-0000'}}</span>
+							</li>
+							<li><strong>DOB:</strong> {{patient?.DOB |_Date:'MM/dd/yyyy'}} ({{patient?.Age}})</li>
+						</ul>
+					</div>
+					<div *ngIf="!this.is_patient_restricted" [ngClass]="{'col-4':!deceasedDate, 'col-3':deceasedDate}">
+						<ul>
+							<li *ngIf="patient && patient.Email"><strong>Email :</strong> {{patient.Email}}</li>
+							<li *ngIf="patient && patient.pcp_name"><strong>Primary Care Provider:</strong> {{patient?.pcp_name}}</li>
+							<li *ngIf="patient && patient.rendering_name"><strong>Provider:</strong> {{patient?.rendering_name}}</li>
+							<li>
+								<strong ><a class="customLink" (click)="openPatientPayments(patientPaymentsPopup,'plan')">Plan:</a></strong><span>{{planBalance | minusSignToParens }} , </span>
+								<strong><a class="customLink" (click)="openPatientPayments(patientPaymentsPopup,'debit')">Debit Balance:</a></strong><span>{{debitBalance|minusSignToParens }} , </span>
+                                <strong>Credit:</strong>
+								<span>{{(this.current_practice_id=='387' || this.current_practice_id=='102')?creditBalance:creditAll  | minusSignToParens}} , </span>
+                                <ng-container *ngIf="this.current_practice_id=='387' || this.current_practice_id=='102'">
+                                <strong>Unapplied:</strong><span>{{unAppliedBalance | minusSignToParens}}</span>
+                                </ng-container>
+							</li>
+						</ul>
+					</div>
+					<div *ngIf="!this.is_patient_restricted"  [ngClass]="{'col-3':deceasedDate, 'col-2':!deceasedDate}">
+						<ul>
+							<li *ngIf="deceasedDate" class="badge-danger deceasedDateBanner mb-2">
+								<span class="deceasedDate"> Deceased Date :  &nbsp;{{this.deceasedDate| _Date:'MM/dd/yyyy'}}</span>
+							</li>
+							<li *ngIf="lastEncounterDate" class="patient-counter">
+								Last Encounter <br />
+								<span>{{this.lastEncounterDate| _Date:'MM/dd/yyyy'}}</span>
+							</li>
+						</ul>
+					</div>
+				</div>
+				<div *ngIf="!this.is_patient_restricted">
+					<div class="patient-alert-text pull-left" *ngIf="patient?.is_patient_alert && patient?.patient_alert">{{ patient.patient_alert }}</div>
+					<div class="quick-nav-slider" *ngIf="this.patient && this.patient.pid && this.patient.name">
+						<a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+						<div class="quick-nav-slider-content">
+						  <ul [ngClass]="{'sm-slider-left':btnQuickLinksStatus==true,'sm-slider-right':btnQuickLinksStatus==false}">
+							<li><app-patient-aco-enrollment [pid]="this.pid" (acoStatusUpdated)=acoStatusUpdated($event)></app-patient-aco-enrollment></li>
+							<li><a ngbTooltip="Notes" (click)="openPatientNotes(patientNotesPopup)"  placement="top"class="filter-icon note-normal"></a></li> 
+							<li><a ngbTooltip="Patient Notes" [ngClass]="{'active-notes' : PatientFollowupNote!='Notes' }" (click)="openNotes(notesPopup)"  placement="top"class="filter-icon notes"></a></li> 
+							<li><app-hospice-popup [linkedHospice]="(patient?.is_hospice && patient?.hospice_organization)" [linkedHomehealth]="patient?.is_homehealth" [pid]="this.pid" (patientLinked)=patientLinked($event)></app-hospice-popup></li>
+							<li><a ngbTooltip="Copay-Payment" placement="top" class="filter-icon copay-payment" (click)="openCopayPayments(copayPaymentContent)"></a></li>
+							<li><a [ngbTooltip]="getTooltipTitle()" placement="top" class="filter-icon advanced-payment" (click)="openAdvancePayments(advancePaymentContent)"></a></li>
+							<li *ngIf="showPatientLedgerMenu"><a ngbTooltip="View Patient Ledger" (click)="openPatientLedger(patientLedgerTemplate)"  placement="top" class="filter-icon view-charge" ></a></li>
+							<li><a placement="top" ngbTooltip="Bulk Payments" class="filter-icon view-eob" (click)="openBulkPayments(paymentsBulkPopup)"></a></li>
+							<li><a ngbTooltip="Contacts" placement="top" (click)="openContactModal(contactsModal)" class="filter-icon contacts"></a></li>
+							<li><a ngbTooltip="SFS" placement="top" (click)="openFamilyModal(familyModal)" class="filter-icon family"></a></li>
+							<li><app-patient-previous-balance-popup [selectedPatient]="this.patient"></app-patient-previous-balance-popup></li>
+							<li *ngIf="this.current_practice_id=='204' || this.current_practice_id=='449' || this.current_practice_id=='111' || this.current_practice_id=='165'"><app-allocate-all-advaces-and-copay-popup [selectedPatient]="this.patient" [isPlanBalance]="-1"></app-allocate-all-advaces-and-copay-popup></li>
+						</ul>
+					  </div>
+					  </div>
+				</div>
+			</div>
+		</div>
+	</div>
+	
+</div>
+<!-- slider-left-transition':sidebarStatus==true&&stickyPanel==true -->
+<div [ngClass]="{'sm-patient-box fixed-top':stickyPanel==true,'m-l266 slider-left-transition':sidebarStatus==true&&stickyPanel==true}">
+<a (click)="removeActivePatient()" class="ic-close-patient"><i></i></a>
+<div class="sm-box" [hidden]="stickyPanel==false" >
+	<div class="row">
+		<div class="col-md-3">			
+			<div class="patient-profile-pic small-box">
+				<img  [src]="imageBaseUrl + '&attachment_id='+img_attachment_id" alt="" class="patient-large-image" ImgFallback [is_first]="(patient?.sex=='Male'||patient?.sex=='male')" ImgFallback1="assets/images/male_placeholder.svg" ImgFallback2="assets/images/female_placeholder.svg" />
+				<div class="upload-profile-btn">
+					<label for="patientProfilePic"><i class="fa fa-camera"></i></label>
+					<input (change)="updateProfilePicture($event)" id="patientProfilePic" type="file">
+				</div>
+			</div>
+			
+			
+		</div>
+		<div class="col-md-9">
+			<h2 fullNameDirective [fullName]="patient?.full_name">{{patient?.name}} &nbsp;|</h2>
+			<div class="checkbox" *ngIf="!this.is_patient_restricted" style="position: relative !important;bottom: 4px !important;">
+				<span class="patient-alert-sm badge-danger ml-2" *ngIf="patient?.is_active == false || patient?.patient_admission_discharge == 1 || patient?.patient_admission_discharge == '1' || (patient?.discharge_date != '' && patient?.discharge_date != '0000-00-00 00:00:00')">Discharged</span>
+				<span class="patient-alert-sm badge-danger ml-2" *ngIf="deceasedDate">Deceased</span>
+				<span class="patient-alert-sm pregnant-alert-tag ml-2" *ngIf="isPatientPregnent">Pregnant</span>
+				<span class="patient-alert-sm family-planning-alert-tag ml-2" *ngIf="patient?.family_planning_only == 1">Family Planning Only</span>
+				<span class="patient-alert-sm aco-alert-tag ml-2" *ngIf="patient?.is_aco_patient == 1">{{patient?.aco_display_flag}}</span>
+				<span class="patient-alert-sm qmb-alert-tag ml-2" *ngIf="patient?.is_qmb_patient == 1 && (current_practice_id == '204' || current_practice_id == '449')">QMB</span>
+			</div>
+			<div class="clearfix"></div>
+			<p *ngIf="insuranceInfo && insuranceInfo.name"><strong >Primary:</strong> {{insuranceInfo.name}}</p>
+			<p *ngIf="insuranceInfo && !insuranceInfo.name"><strong >Plan:</strong> Patient / Self pay</p>
+			<p *ngIf="insuranceInfo && insuranceInfo.phone"><strong >Plan Contact:</strong> 
+				<span *ngIf="insuranceInfo.phone.work">{{insuranceInfo.phone.work | mask:'(000) 000-0000'}}</span>
+				<span *ngIf="!insuranceInfo.phone.work && insuranceInfo.phone.mobile">{{insuranceInfo.phone.mobile | mask:'(000) 000-0000'}}</span>
+				<span *ngIf="!insuranceInfo.phone.work && !insuranceInfo.phone.mobile && insuranceInfo.phone.home">{{insuranceInfo.phone.home | mask:'(000) 000-0000'}}</span>
+			</p>
+			<p *ngIf="deceasedDate">
+				<span class="badge badge-danger deceasedDateStickyScroll"> Deceased Date :
+					{{this.deceasedDate| _Date:'MM/dd/yyyy'}}</span>
+			</p>
+			<div class="patient-banner-scroll-icons">
+				<span [ngbTooltip]="PatientFollowupNote" [ngClass]="{'active-notes' : PatientFollowupNote!='Notes' }" (click)="openNotes(notesPopup)"  placement="top"class="filter-icon notes sm-notes"></span>
+				<span ngbTooltip="Hospice" placement="top" *ngIf="patient && patient.is_hospice && patient.is_hospice!='0' && patient.hospice_organization" class="hospice_status_ic"></span>
+				<span ngbTooltip="Home Health" placement="top" *ngIf="patient && patient.is_homehealth && patient.is_homehealth!='0'" class="homeHealth_status_ic"></span>
+			</div>
+		</div>
+	</div>
+</div>	
+
+<ul class="main-tabs" [hidden]="this.is_patient_restricted">
+	<li>
+		<a [ngClass]="{'active': router.url == '/patient/'+this.pid+'/summary' || router.url == '/patient/'+this.pid}" [routerLink]="['/patient',pid,'summary']" >Summary</a>
+	</li>
+	<li>
+		<a  [ngClass]="{'active': router.url.indexOf('/patient/'+this.pid+'/profile') > -1}" [routerLink]="['/patient',pid,'profile']">Profile</a>
+	</li>
+	<li>
+		<a [ngClass]="{'active': router.url.indexOf('/patient/'+this.pid+'/billing') > -1 }" [routerLink]="['/patient',pid,'billing']">Billing</a>
+	</li>
+	<li>
+		<a [ngClass]="{'active': router.url.indexOf('/patient/'+this.pid+'/batch') > -1 }" [routerLink]="['/patient',pid,'batch']">Batch</a>
+	</li>
+	<!-- <li>
+		<a [ngClass]="{'active': router.url.indexOf('/patient/'+this.pid+'/clinical') > -1 }" [routerLink]="['/patient',pid,'clinical']" >Clinical</a>
+	</li> -->
+	<div class="clearfix"></div>
+</ul>
+<ul class="quick-links">
+  <!-- <li><a (click)="showQuickLinks = !showQuickLinks;showCareStream = false;">Quick Links <i></i></a>
+	<div style="border: 1px solid;position: absolute;right: 0;top:0;background-color:#fff; " id="quickLinksContainer" [hidden]="!showQuickLinks">
+		quick links
+	  </div>
+</li> -->
+<!-- (click)="showCareStream = !showCareStream;showQuickLinks = false;" -->
+<!-- [hidden]="!showCareStream" -->
+<!-- careStreamContainer -->
+  <!-- <li><a (click)="showCareStream = !showCareStream;showQuickLinks = false;" >Care Stream <i></i></a>
+	<div [ngClass]="{'careStreamSidebar-closed':showCareStream==false}"  id="careStreamSidebar" >
+		<div class="careStream"> 
+			<div class="careStream-header">
+				<a href="javascript;:" class="cross"><i></i></a>
+				<h3>Care Stream</h3>
+				<a href="javascript;:" class="add"><i></i></a>
+				<a href="javascript;:" class="filter"><i></i></a>
+				<div class="clearfix"></div>
+			</div>
+			<div class="careStream-body">
+				<h5>Today</h5>
+				<div class="small-wedgit">
+					<div class="small-wedgit-header">
+						<img src="../../../assets/images/chat-icon.png" alt="" />
+						<h6>Ricardo Berry</h6>
+						<span>03:14AM</span>
+						<div class="clearfix"></div>
+					</div>
+					<p>Cras quis nulla commodo, aliquam lectus sed, blandit augue. Cras ullamcorper bibendum bibendum. Duis. Cras ullamcorper bibendum bibendum. Duis.</p>
+				</div>
+				<div class="small-wedgit">
+					<div class="small-wedgit-header">
+						<img src="../../../assets/images/feedback-icon.png" alt="" />
+						<h6>Carl Joseph</h6>
+						<span>03:14AM</span>
+						<div class="clearfix"></div>
+					</div>
+					<p>Cras quis nulla commodo, aliquam lectus sed.</p>
+				</div>
+				<h5>Monday</h5>
+				<div class="small-wedgit">
+					<div class="small-wedgit-header">
+						<img src="../../../assets/images/small-call-icon.png" alt="" />
+						<h6>Flora Gordon</h6>
+						<span>03:14AM</span>
+						<div class="clearfix"></div>
+					</div>
+				</div>
+				<div class="small-wedgit">
+					<div class="small-wedgit-header">
+						<img src="../../../assets/images/feedback-icon.png" alt="" />
+						<h6>Virgie Wright</h6>
+						<span>03:14AM</span>
+						<div class="clearfix"></div>
+					</div>
+					<p>Cras quis nulla commodo, aliquam lectus sed, blandit augue.</p>
+				</div>
+				<h5>7 days ago</h5>
+				<div class="small-wedgit">
+					<div class="small-wedgit-header">
+						<img src="../../../assets/images/card-icon.png" alt="" />
+						<h6>Card Order</h6>
+						<span>03:14AM</span>
+						<div class="clearfix"></div>
+					</div>
+					<p>Donec facilisis tortor ut augue lacinia, at viverra est semper..</p>
+				</div>
+				<div class="small-wedgit">
+					<div class="small-wedgit-header">
+						<img src="../../../assets/images/wire-icon.png" alt="" />
+						<h6>Wire Transfer</h6>
+						<span>03:14AM</span>
+						<div class="clearfix"></div>
+					</div>
+					<p>Curabitur lobortis id lorem id bibendum. Ut id consectetur magna. Quisque.</p>
+				</div>
+				<div class="small-wedgit">
+					<div class="small-wedgit-header">
+						<img src="../../../assets/images/account-icon.png" alt="" />
+						<h6>New Account</h6>
+						<span>03:14AM</span>
+						<div class="clearfix"></div>
+					</div>
+					<p>Cras quis nulla commodo, aliquam lectus sed, blandit augue. Cras ullamcorper bibendum bibendum. Duis. Cras ullamcorper bibendum bibendum. Duis.</p>
+				</div>
+				<div class="small-wedgit">
+					<div class="small-wedgit-header">
+						<img src="../../../assets/images/report-icon.png" alt="" />
+						<h6>Report Generated</h6>
+						<span>03:14AM</span>
+						<div class="clearfix"></div>
+					</div>
+					<p>Cras quis nulla commodo, aliquam lectus sed, blandit augue. Cras ullamcorper bibendum bibendum. Duis. Cras ullamcorper bibendum bibendum. Duis.</p>
+				</div>
+
+
+			</div>
+		</div>
+	  </div>	  
+</li> -->
+  <!-- <li><a href="javascript;:">Care Stream <i></i></a></li> -->
+</ul>
+
+	<div class="clearfix"></div>
+</div>
+<div class="profile-holder" [hidden]="this.is_patient_restricted">
+    <router-outlet></router-outlet>
+</div>
+
+<div class="profile-holder" *ngIf="this.is_patient_restricted && (this.current_practice_id=='111' || this.current_practice_id=='165')">
+    <div class="patient_access mb-20">
+		<div>
+			<p class="empty_data">
+				You don't have permission to access this patient’s information. If this is an emergency, you can break the glass to get access.
+			</p>
+			<div class="mt10 text-center">
+				<button class="btn btn-primary btn-md fs16" (click)="openEmergencyAccessPopup(viewEmergencyAccessPopup)">
+					Break the glass / Get emergency access
+				</button>
+			</div>
+		</div>
+	  </div>
+</div>
+
+</div>
+
+<ng-template #patientPortalPopup let-c="close" let-d="dismiss">
+	<div class="modal-header">
+		<h4 class="modal-title" id="modal-basic-title">Patient Portal Access</h4>
+		<!-- <h4 class="modal-title" id="modal-basic-title">Invite Patient</h4> -->
+		
+		<button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+		<span aria-hidden="true"></span>
+		</button>
+	</div>
+		<div class="sm-modal-body" >
+			<span *ngIf="patient['patient_portal_account']==0 && patient['enable_inpatient']==true">Patient is already registered for patient portal, Do you want to reactivate his access?</span>
+			<form [formGroup]="patientPortalAccessForm">
+				
+				<div class="form-group" *ngIf="patient['enable_inpatient']==true && patient['patient_portal_account']==1">
+					<label for="comments">Reason</label>
+					<span class="fieldRequired">*</span>
+
+					<textarea name="reason" formControlName="reason" class="form-control" id="reason" rows="5" [ngClass]="{'is-invalid':patientPortalFormSubmitted==true && form.reason.status == 'INVALID'}"></textarea>
+					<div class="invalid-feedback">
+						Reason is required								 
+					</div>
+				</div>
+			<div *ngIf="patient['enable_inpatient']==false">
+			<div class="custom-control custom-radio">
+				<input formControlName="invite_type" value="email_invite" type="radio" class="custom-control-input" id="customControlValidation2">
+				<label class="custom-control-label" for="customControlValidation2">Invite Via Email</label>
+			</div>
+			<div class="custom-control custom-radio mb-3">
+				<input formControlName="invite_type" value="user_invite" type="radio" class="custom-control-input" id="customControlValidation3">
+				<label class="custom-control-label" for="customControlValidation3">Create User</label>
+				<div class="invalid-feedback">More example invalid feedback text</div>
+			</div>
+			</div>
+		</form>
+
+			
+		</div>
+		<div class="modal-footer">
+			<button *ngIf="this.patient['patient_portal_account']==0 && patient['enable_inpatient']==true" type="button" class="btn btn-default" (click)="c('Cross click')">No</button>
+			<button *ngIf="this.patient['patient_portal_account']==0 && patient['enable_inpatient']==true" type="button" class="btn btn-primary" (click)="reactivatePatientPortal()">Yes</button>
+			<button *ngIf="this.patient['patient_portal_account']==1 || patient['enable_inpatient']==false" type="button" class="btn btn-default" (click)="c('Cross click')">Cancel</button>
+			<button *ngIf="this.patient['patient_portal_account']==1 && patient['enable_inpatient']==true" type="button" class="btn btn-primary" (click)="savePatientPortalAccess()">Deactivate</button>
+			<button *ngIf="patient['enable_inpatient']==false" type="button" class="btn btn-primary" [disabled]="this.form.invite_type.value==null||this.form.invite_type.value==''" (click)="saveInvitation(invitationPopup)">Proceed</button>
+		</div>
+	
+</ng-template>
+
+
+<ng-template #invitationPopup let-c="close" let-d="dismiss">
+		<div class="modal-header">
+				<h4 class="modal-title" id="modal-basic-title" *ngIf="this.form.invite_type.value=='email_invite'">Create User</h4>
+				<h4 class="modal-title" id="modal-basic-title" *ngIf="this.form.invite_type.value=='user_invite'">Patient Portal Access</h4>
+			
+			<button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+			<span aria-hidden="true"></span>
+			</button>
+		</div>
+		<div class="sm-modal-body" >
+				<span *ngIf="this.form.invite_type.value=='user_invite'">Please fill the information below to Create User for this Patient.</span>
+				<span *ngIf="this.form.invite_type.value=='email_invite'">This patient is not a user at CareCinch. Please fill the information below to invite the patient for signup.</span>
+				<form [formGroup]="invitationForm">
+					<div *ngIf="this.form.invite_type.value=='email_invite'">
+
+					<div class="form-group">
+						<label for="email">Email</label>
+						<span class="fieldRequired">*</span>
+						<input name="email" formControlName="email" class="form-control" id="email"  [ngClass]="{'is-invalid':inviteFormSubmitted==true && inviteForm.email.status == 'INVALID'}">
+						<div class="invalid-feedback">
+							Email is required								 
+						</div>
+					</div>
+					<div class="form-group">
+						<label for="phone">Phone</label>
+						<span class="fieldRequired">*</span>
+						<input name="phone" formControlName="phone" mask="(000) 000-0000" [clearIfNotMatch]="true" class="form-control" id="phone"  [ngClass]="{'is-invalid':inviteFormSubmitted==true && inviteForm.phone.status == 'INVALID'}">
+						<div class="invalid-feedback">
+							Phone is required								 
+						</div>
+					
+					</div>
+					<div class="checkbox">
+							<input  formControlName="identity_check" type="checkbox" />
+							<label>I have confirmed this patient's identification. Skip identity verification.</label>
+						</div>
+					</div>
+					<div *ngIf="this.form.invite_type.value=='user_invite'">
+					<div class="form-group">
+						<label for="phone">Username</label>
+						<span class="fieldRequired">*</span>
+						<input name="username" formControlName="username" class="form-control" id="username"  [ngClass]="{'is-invalid':inviteFormSubmitted==true && inviteForm.username.status == 'INVALID'}">
+						<div class="invalid-feedback">
+							{{this.error_arr['username']}}								 
+						</div>
+					</div>
+						<div class="form-group">
+							<label for="phone">Password</label>
+							<span class="fieldRequired">*</span>
+							<input name="password" formControlName="password"  class="form-control" id="password"  [ngClass]="{'is-invalid':inviteFormSubmitted==true && inviteForm.password.status == 'INVALID'}">
+							<div class="invalid-feedback">
+							{{this.error_arr['password']}}								 
+																 
+							</div>
+						</div>
+						<div class="form-group">
+							<label for="phone">Confirm Password</label>
+							<span class="fieldRequired">*</span>
+							<input name="confirm_password" formControlName="confirm_password" class="form-control" id="confirm_password"  [ngClass]="{'is-invalid':inviteFormSubmitted==true && inviteForm.confirm_password.status == 'INVALID'}">
+							<div class="invalid-feedback">
+								Confirm Password is required								 
+							</div>
+						</div>
+					</div>
+				</form>
+	
+				
+			</div>
+			<div class="modal-footer">
+				<button  type="button" class="btn btn-default" (click)="c('Cross click')">No</button>
+				<button  type="button" class="btn btn-primary" (click)="sendInvitation()">Yes</button>
+				
+			</div>
+		
+	</ng-template>
+	<ng-template #contactsModal let-c="close" let-d="dismiss">
+        <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title">Contacts</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="modal-body">
+          <app-contact-listing [pid]="this.pid" (contactUpdated)="contactAdded($event)"></app-contact-listing>
+        </div>
+      </ng-template>
+	  <ng-template #advancePaymentContent let-c="close" let-d="dismiss">
+        <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title">{{this.current_practice_id=='165'?'Patient Payments':'Advance Payments'}}</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="modal-body">
+            <app-advance-payment-listing [view]="'popup'" [selectedPatient]="this.patient" ></app-advance-payment-listing>
+          </div>
+      </ng-template>
+	  <ng-template #copayPaymentContent let-c="close" let-d="dismiss">
+        <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title">Copay Payments</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="modal-body">
+            <app-copay-payment-listing [view]="'popup'" [selectedPatient]="this.patient" ></app-copay-payment-listing>
+          </div>
+      </ng-template>
+	  <ng-template #patientLedgerTemplate let-c="close" let-d="dismiss">
+        <div class="modal-header">
+                <h4 class="modal-title" id="modal-basic-title">Patient Ledger</h4>
+                <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+                  <span aria-hidden="true"></span>
+                </button>
+         </div>
+         <div class="modal-body">
+          <app-patient-ledger [currentPatient]="this.patient" [patient_id]="pid"></app-patient-ledger>
+         </div>
+      </ng-template>
+	  <ng-template #paymentsBulkPopup let-c="close" let-d="dismiss">
+		<div class="modal-header">
+			<h4 class="modal-title" id="modal-basic-title">Bulk Payments</h4>
+			<button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+			  <span aria-hidden="true"></span>
+			</button>
+		</div>
+		<div class="modal-body">
+			<app-bulk-payments-creation [currentPatient]="this.patient" ></app-bulk-payments-creation>
+		</div>
+	</ng-template>
+	<ng-template #notesPopup let-c="close" let-d="dismiss">
+		<div class="modal-header">
+				<h4 class="modal-title" id="modal-basic-title">Notes</h4>
+				<button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+				  <span aria-hidden="true"></span>
+				</button>
+		</div>
+		<div class="modal-body">
+			 <app-follow-up-notes  [popupSettings]="popupSettings" isPatientDemographic="true"  [pid]="pid" (onUpdate)="NoteUpdated($event)" ></app-follow-up-notes>
+		</div>
+	</ng-template>
+	<ng-template #patientNotesPopup let-c="close" let-d="dismiss">
+		<div class="modal-header">
+				<h4 class="modal-title" id="modal-basic-title">Notes</h4>
+				<button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+				  <span aria-hidden="true"></span>
+				</button>
+		</div>
+		<div class="modal-body">
+		   <app-note  [pid]="pid" (onUpdate)="NoteUpdated($event)" ></app-note>
+		</div>
+	</ng-template>
+	<ng-template #familyModal let-c="close" let-d="dismiss">
+        <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title">Sliding Fee Scale</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="modal-body">
+         <app-patient-family [pid]="this.pid" [patient]="this.patient" (familyUpdated)="patientFamilyUpdated($event)" ></app-patient-family>
+        </div>
+      </ng-template>
+
+	<ng-template #patientPaymentsPopup let-c="close" let-d="dismiss">
+		<div class="modal-header">
+				<h4 class="modal-title" id="modal-basic-title">{{ PaymentPopUpTitle }}</h4>
+				<button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+				  <span aria-hidden="true"></span>
+				</button>
+		</div>
+		<div class="modal-body">
+			<app-patient-payment-listing [isPlanBalance]="isPlanBalance" [pid]="pid" ></app-patient-payment-listing>
+		</div>
+	</ng-template>
+
+<ng-template #patientAlertPopup  let-c="close" let-d="dismiss">
+	<div class="modal-header">
+		<h4 class="modal-title" id="modal-basic-title">Alerts</h4>
+		<button type="button" class="close-gray"  aria-label="Close" (click)="c('Cross click')">
+			<span aria-hidden="true"></span>
+		</button>
+	</div>
+	
+    <div class="modal-body" >
+    <div class="my-3" *ngFor="let alert of patientAlert;let i=index">
+    <span class="alert-title">{{alert.title}}</span>
+    <div *ngFor="let alerts of alert.alerts;let i=index">
+    <div class="row" >
+        <div class="col-md-3">
+          <span class="switch-left-label">{{alerts.alert_name}}</span>
+        </div>
+        <div class="col-md-3" >
+          <label class="form-switch" *ngIf="this.Permissions.show_toggle_for_alerts">
+            <input type="checkbox" (change)="onToggleChange($event,alerts.id)" checked>
+            <span class="form-switch-slider round"></span>
+          </label>
+        </div>
+    </div>
+    <div class="row">
+        <div class="col-md-6">
+            {{alerts.comments}}
+        </div> 
+    </div>
+    </div>
+    </div>
+    </div>
+	<div class="modal-footer">
+	  <button type="button" class="btn-normal btn-primary" (click)="c('Cross click')">Close</button>	
+	</div>
+</ng-template>
+<ng-template #viewEmergencyAccessPopup let-c="close">
+	<div class="modal-header">
+	  <h4 class="modal-title" id="modal-basic-title">Break The Glass</h4>
+	  <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+		<span aria-hidden="true"></span>
+	  </button>
+	</div>
+	<div class="modal-body">
+	  <app-break-the-glass [patient]="this.patient" (patientEmergencyAccess)="patientEmergencyAccess($event)"></app-break-the-glass>
+	</div>
+  </ng-template>
+	
+
+	

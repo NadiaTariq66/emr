@@ -1,0 +1,38 @@
+.search-component{margin-left:5px;}
+.search-component a{
+    border: none;
+    padding: 0;
+    
+}
+.search-component a:hover{
+    background-color: transparent;
+}
+.search-component a i{
+	background: url(../../../../../assets/images/small-filter.svg) no-repeat scroll 0 0 transparent;
+	width: 21px;
+    height: 21px;
+    float: left;
+    margin-right: 14px;
+    background-size: 100%;
+}
+.search-component a:after{display: none;}
+.search-component a:hover i{
+    background: url(../../../../../assets/images/small-filter-green.svg) no-repeat scroll 0 0 transparent;
+    background-size: 100%;
+}
+.selectAllOptions{    border-bottom: 1px solid #ededed; margin-bottom: 10px;}
+.list-unstyled{
+    min-width: 188px;
+}
+.list-unstyled li{
+padding: 5px 10px;
+margin-bottom:0;
+}
+.list-unstyled li label{margin-bottom:0;}
+.list-unstyled li label input{margin-right: 5px;}
+
+.checkmark{
+    top: 0px !important;
+    height: 15px !important;
+    width: 15px !important;
+}

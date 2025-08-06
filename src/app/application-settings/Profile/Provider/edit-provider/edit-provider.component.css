@@ -1,0 +1,33 @@
+.id_field{width: 62%;float: right;margin-bottom: 0;} 
+.id_field:after, .id_field:before {
+    display: table;
+    content: " ";
+}
+.id_field:after{clear: both;}
+.sub-heading {
+    display: inline-block;
+}
+.sub-heading .section-heading {
+    float: left;
+    min-width: 185px;
+}
+.sub-heading .form-check{
+    float: left;  
+}
+.legend-section .section-heading {
+    margin-top: 15px;
+    margin-left: 20px;
+    font-weight: 600;
+}
+.checkbox_label-wraper .form-check {
+    float: left;
+}
+.checkbox_label-wraper .checkbox-label {
+    float: left;
+}
+.inline{
+    display: inline-block;
+}
+.custom-ordering-widget{
+    z-index: 1000  !important;
+}

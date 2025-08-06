@@ -1,0 +1,68 @@
+<div class="form-group {{cssClass}} mb-3">
+  <a (click)="openEditFeeSchedulePopup()" [ngClass]="{'customLink':(this.parentForm.get(this.controlID) && this.parentForm.get(this.controlID).value && !isMultiple)}" class="label-link">{{validationLabel}}</a>
+  <span *ngIf="fieldRequired" class="fieldRequired">*</span>
+  <div class="ng-select-lookup ng-select-loader" [formGroup]="parentForm">
+    <div class="input-group">
+      <ng-select
+      class="custom-select" 
+      #feeScheduleSearchLookup
+      bindLabel="name"
+      [items]="feeScheduleList$ | async"
+      [typeahead]="feeScheduleListLookup$"
+      placeholder="Type min. 3 characters" 
+      [formControlName]="controlName" 
+      [loading]="feeScheduleLoading"
+      [ngClass]="{'is-invalid':(formSubmitted && parentForm.get(this.controlName).status=='INVALID')||(searchFailed)}"
+      (blur)="onFocusOutInput(feeScheduleSearchLookup)"
+      (change)="onChangeFeeScheduleList($event)"
+       [clearable]="false" 
+      [multiple]="isMultiple"
+      >
+      <ng-template ng-multi-label-tmp let-items="items" let-clear="clear">
+          <div class="ng-value" *ngFor="let item of items | slice:0:5">
+              <span class="ng-value-label"> {{item.name}}</span>
+              <span class="ng-value-icon right" (click)="onTryRemoveFeeSchedule(item)" aria-hidden="true">×</span>
+          </div>
+          <div class="ng-value" *ngIf="items.length > 5">
+              <span class="ng-value-label" [ngbTooltip]="lookupTagsTooltip(items)" placement="top">{{items.length - 5}} more...</span>
+          </div>
+      </ng-template>
+      <ng-template ng-option-tmp let-feeSchedule="item" let-item$="item$" let-index="index">
+          {{ feeSchedule.name}}
+      </ng-template>
+      </ng-select>
+      <!--   -->
+      <div class="input-group-append">
+        <a (click)="openListPopup(feeScheduleListRef)" class="lookup-btn" ><i class="search_icon"></i></a>
+      </div>
+      <div class="invalid-feedback">
+        <span *ngIf="searchFailed">Sorry, suggestions could not be loaded.</span>
+        <span *ngIf="parentForm.get(this.controlName).hasError('required')">{{validationLabel}} {{helpingVerb}} required</span>
+        <span *ngIf="parentForm.get(this.controlName).hasError('minArrayLength')">Select atleast two users</span>
+      </div>
+    </div>
+  </div>
+</div>
+<ng-template #feeScheduleListRef let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Select {{validationLabel}}</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div id="fee-schedule-listing" class="modal-body">
+
+  </div>
+</ng-template>
+
+<ng-template #addFeeSchedulePopupRef let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">{{feeSchedulePopupSettings.mode=='Add'?'Add' : 'Edit'}} {{validationLabel}}</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div id="add-fee-schedule" class="modal-body">
+    <!-- <app-add-fee-schedule [feeSchedulePopupSettings]="this.medicareFQHCPpsPopupSettings" (providerUpdated)="providerUpdated($event)"></app-add-fee-schedule> -->
+  </div>
+</ng-template>

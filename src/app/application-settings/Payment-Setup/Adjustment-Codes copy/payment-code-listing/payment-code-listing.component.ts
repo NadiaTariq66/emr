@@ -1,0 +1,292 @@
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { SettingService, ShareDataService, api_params } from 'src/app/shared';
+import { ToastrService } from 'ngx-toastr';
+import { Router } from '@angular/router';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { pagination_setting } from 'src/environments/environment';
+
+@Component({
+  selector: 'app-payment-code-listing',
+  templateUrl: './payment-code-listing.component.html',
+  styleUrls: ['./payment-code-listing.component.css']
+})
+export class PaymentCodeListingComponent implements OnInit,OnDestroy {
+
+  pagination:any = {
+    page:1,
+    limit:pagination_setting.limit,
+    maxSize:pagination_setting.maxSize,
+    rotate : pagination_setting.rotate,
+    ellipses : pagination_setting.ellipses,
+    boundaryLinks : pagination_setting.boundaryLinks,
+
+    currentPage:1,
+    collectionSize:0
+  }
+  advancedSearchParams:any = {
+    page:this.pagination.page,
+    limit:this.pagination.limit,
+    type:'PTC'
+  };
+
+  searchType : string = 'all'
+  paymentCodeList = [];
+  selectedIndex = -1;
+  keywordPagination = false;
+  paymentCodeSearchField = '';
+  searchForm:any;
+  searchOptions:any = {
+    clearForm:0,
+    url:api_params.GET_ADJUSTMENT_CODE_LISTING_URL,
+    fields: [
+    {label:'Code',name:'code',value:'',type:'text'},
+    {label:'Description',name:'description',value:'',type:'text'},
+    {
+      type:'select',
+      name:'is_active',
+      label:'Status',
+      value:'',
+      options:[
+        {label:'All',value:null},
+        {label:'Active',value:'true'},
+        {label:'Inactive',value:'false'}
+      ]
+    }
+    
+
+  ]};
+
+  /*******************************************
+        Sorting Implementation
+   ******************************************/
+  path: string[] = [];
+  order : Array<any> =[]; //Asc on first click
+  sortTable(prop: string,currOrder) {
+    this.order = [];
+    if(currOrder){
+      this.order[prop] = currOrder;
+
+    }else{
+      this.order[prop] = -1;
+    }
+    this.path = prop.split('.')
+    this.order[prop] = this.order[prop] * (-1); // change order
+    return false; // do not reload
+  }
+  /*******************************************/
+  listSetting : any = {};
+  listSettingFlag : boolean = false;
+  defaultOptions : any = {};
+  defaultSearch = false;
+  constructor(    
+    private settingService : SettingService,
+    private toasterService : ToastrService,
+    private router : Router,
+    private modalService : NgbModal,
+    private shareData : ShareDataService) { }
+
+  ngOnInit() {
+    this.initListSettings();
+  }
+  initListSettings(){
+
+    this.listSetting = this.shareData.getLocalData('list-setting-payment-code')?this.shareData.getLocalData('list-setting-payment-code') : {};
+    this.selectedIndex = this.listSetting?(this.listSetting.id?this.listSetting.id : '') : ''
+    var page = this.listSetting?(this.listSetting.pagination?this.listSetting.pagination.page : this.pagination.page):this.pagination.page;
+    var limit = this.listSetting?(this.listSetting.pagination?this.listSetting.pagination.limit : this.pagination.limit):this.pagination.limit;
+    if(this.listSetting && (this.listSetting['keyword']||this.listSetting['keyword']=="")){
+      this.paymentCodeSearchField = this.listSetting['keyword'];
+      this.searchkeywordPaymentCode(page);
+
+    }else if(this.listSetting && this.listSetting['search-params']){
+      this.defaultOptions = Object.assign({},this.listSetting['search-params']);
+      this.advancedSearchParams.page = page;
+      this.advancedSearchParams.limit = limit;
+      this.defaultSearch = true;
+
+    }else{
+      this.searchPaymentCode(page);
+    }
+    if(this.listSetting && this.listSetting['orderBy']){
+      var order = this.listSetting['orderBy'];
+      this.sortTable(order.property,order.order);
+
+    }
+  }
+  setListSettings(){
+    this.listSettingFlag = true;
+    if(this.searchType=='keyword'){
+      this.listSetting['keyword'] = this.paymentCodeSearchField;
+    }else{
+      delete  this.listSetting['keyword'];
+    }
+    // console.log('pag:',this.advancedSearchParams);
+    if(this.path.length>0){
+      let orderBy = {order : (this.order[this.path[0]] * (-1)),property : this.path[0]}
+      this.listSetting['orderBy'] = orderBy;
+
+    }
+    this.listSetting['pagination'] = this.pagination
+    this.shareData.setLocalData('list-setting-payment-code',this.listSetting);
+  }
+  ngOnDestroy(){
+    if(!this.listSettingFlag){
+      this.shareData.clearLocalData('list-setting-payment-code');
+    }
+  }
+  searchPaymentCode(currPage = 1,keyword=""){
+    this.pagination.page = currPage;
+    var paramObj = {
+      params : {
+        page : this.pagination.page,
+        start : '0',
+        limit : this.pagination.limit,
+        type:'PTC'
+      }
+    }
+    if(keyword){
+      paramObj.params['keyword'] = keyword;
+    }
+   
+    this.shareData.showHideLoader('show');
+    this.settingService.getAdjustmentCodeListing(paramObj).subscribe(res=>{
+    var response = res['response'];
+    this.shareData.showHideLoader('hide');
+     
+      if(response.code==0){
+        this.pagination.collectionSize = response['meta']['total'];
+        if(response.data){
+          this.paymentCodeList = response.data;
+
+        }
+      }else{
+        this.toasterService.error(response.msg);
+      }
+    },err=>{
+    this.shareData.showHideLoader('hide');
+    this.toasterService.error(err.message);
+    });
+   
+  }
+  addPaymentCode(){
+    this.router.navigate(['setting/payment-setup/add-payment-code']);
+  }
+  // CHANGE STATUS ACTIVE / DEACTIVE 
+  changePaymentCodeStatus(paymentCode){
+    var obj = {}
+    if(paymentCode.is_active==true){
+      obj['is_active'] = 0;
+    }else{
+      obj['is_active'] = 1;
+    }
+    obj['id'] = paymentCode.id
+    this.shareData.showHideLoader('show');
+    this.settingService.updateAdjustmentCodeStatus(obj).subscribe(res=>{
+    var response = res['response'];
+    this.shareData.showHideLoader('hide');
+      if(response.code==0){ 
+        this.toasterService.success(response.msg);
+        this.searchPaymentCode(this.pagination.currentPage);
+
+      }else{
+        this.toasterService.error(response.msg);
+
+      }
+    },err=>{
+      this.toasterService.error(err.message);
+      this.shareData.showHideLoader('hide');
+
+
+    });
+    
+
+  }
+  
+  //  REMOVE ACTION 
+  deletePaymentCode(id , popupRef){
+
+    var obj = {id : id};
+    this.modalService.open(popupRef,{ariaLabelledBy: 'modal-basic-title' , backdrop : 'static' , keyboard : false}).result.then(res=>{
+      if(res=='delete'){
+        this.shareData.showHideLoader('show');
+
+        this.settingService.removeAdjustmentCode(obj).subscribe(res=>{
+        var response = res['response'];
+        this.shareData.showHideLoader('hide');
+
+          if(response.code==0){
+            this.toasterService.success(response.msg);
+            this.searchPaymentCode(this.pagination.currentPage);
+          }else{
+            this.toasterService.error(response.msg);
+            
+          }
+        },err=>{
+          this.shareData.showHideLoader('hide');
+          this.toasterService.error(err.message);
+
+
+        });
+      }
+    });
+    
+  }
+
+  // SEARCH BY KEYWORD //
+  searchkeywordPaymentCode(currPage = 1){
+    this.searchType = 'keyword';
+    this.pagination.page = currPage
+    this.pagination.currentPage = currPage
+    this.searchPaymentCode(currPage,this.paymentCodeSearchField)
+  }
+
+  checkKeywordSearch(event){
+    if(this.paymentCodeSearchField=="" && event.key!="Enter"){
+      this.searchkeywordPaymentCode();
+    }
+  }
+  clearKeywordSearch(){
+    this.paymentCodeSearchField="";
+    this.searchkeywordPaymentCode();
+  }
+  getFormObject(formData){
+    this.searchForm = formData;
+  }
+  getAdvancedSearchResults(res){
+    this.listSetting['search-params'] = {};
+    if(res){
+      if(res.searchOptions){
+        this.searchOptions = Object.assign({}, res.searchOptions);
+        this.searchPaymentCode();
+      }else if(res.code == 0){
+        if(this.searchType != 'advanced'){
+          this.searchType = 'advanced';
+          this.pagination.page = 1;
+          this.pagination.currentPage = 1;
+        }
+        
+        this.pagination.collectionSize = res['meta']['total'];
+        this.paymentCodeList = res.data;
+        this.pagination.page = res['meta']['page'];
+        this.listSetting['search-params'] = res['search-params']?(res['search-params'].params?res['search-params'].params : res['search-params']) : {}
+      }
+    }    
+  }
+  loadPaymentCodeListing(pageNo){
+    this.pagination.currentPage = pageNo;
+    if(this.searchType=='all'){
+      this.searchPaymentCode(pageNo);
+    }else if(this.searchType=='keyword'){
+      this.searchkeywordPaymentCode(pageNo);
+
+    }else if(this.searchType=='advanced'){
+      this.advancedSearchParams.page = pageNo;
+      this.advancedSearchParams = Object.assign({},this.advancedSearchParams);
+    }
+  }
+  editPaymentCode(paymentCode){
+    this.setListSettings();
+    this.router.navigate(['/setting/payment-setup/edit-payment-code'], { queryParams: { id: paymentCode.id } });
+  }
+
+}

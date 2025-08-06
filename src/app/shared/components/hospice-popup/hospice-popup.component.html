@@ -1,0 +1,280 @@
+<ng-template #content let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">{{type == 'Hospice' ? 'Hospice' : 'Home Health'}}</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('close')">
+      <span aria-hidden="true"></span>
+    </button>
+
+  </div>
+  <div class="modal-body">
+    <ngb-tabset class="popup-tabs" (tabChange)="tabChangeEvt($event)">
+      <ngb-tab id="hospice-popup" title="{{type == 'Hospice' ? 'Hospice' : 'Home Health'}}">
+        <ng-template ngbTabContent>
+          
+          
+          <form class="needs-validation mt-28" novalidate=""  [formGroup]="hospiceLinkForm" >
+              <div *ngIf="(type == 'Hospice' && !isHospiceLinked) || (type == 'Home Health' && !isHomeHealthLinked)">
+                
+                  <div class="form-row">
+                    <div class="form-group col-sm-6 mb-3">
+                      <label for="organization">Organization</label>
+                      <span class="fieldRequired">*</span>
+                     <div class="form-row">
+                      <div class="col-11">
+                        <div class="ng-select-wrap" [ngClass]="{'is-invalid' : linkFormSubmitted && hospiceLinkForm.controls['hospice_organization_id'].status=='INVALID'}">
+                          <ng-select formControlName="hospice_organization_id" [loading]="listLoader" placeholder="Choose.." [items]="organizationList" bindLabel="name" bindValue="id" class="custom" [ngClass]="{'is-invalid' : linkFormSubmitted && hospiceLinkForm.controls['hospice_organization_id'].status=='INVALID'}"></ng-select>
+                          <div class="invalid-feedback">
+                              Organization name is required.
+                          </div>
+                        </div>
+  
+                      </div>
+                      <div class="col-1">
+                        <div class="add-patient-dropdown mt6">
+                          <a (click)="addOrganization(addContent);" placement="top" ngbTooltip="Add Organization"  class="ic_add_large"></a>
+                      </div>
+  
+                      </div>
+                    </div>
+                    
+                    </div>
+                     
+                  </div>
+                  <div class="form-row" *ngIf="type == 'Hospice'">
+                    <div class="form-group col-md-6">
+                      <label for="discharged_from_snomed_code">Discharged From</label>
+                      <div class="ng-select-wrap" [ngClass]="{'is-invalid' : linkFormSubmitted && hospiceLinkForm.controls['discharged_from_snomed_code'].status=='INVALID'}">
+                        <ng-select [searchable]="false" [clearable]="false" formControlName="discharged_from_snomed_code" class="custom mr-2" appendTo="body" id="discharged_from_snomed_code" [ngClass]="{ 'is-invalid': linkFormSubmitted && hospiceLinkForm.controls['discharged_from_snomed_code'].status=='INVALID'}">
+                          <ng-option value="">Select</ng-option>
+                          <ng-option *ngFor="let dischargedFrom of dischargedFromList" [value]="dischargedFrom.id">{{dischargedFrom.title}}</ng-option>
+                        </ng-select>
+                      </div>
+                    </div>
+                    <div class="form-group col-md-6" *ngIf="this.hospiceForm.discharged_from_snomed_code.value">
+                      <label for="discharged_from_name">Name</label>
+                      <input type="text" formControlName="discharged_from_name" class="form-control" id="discharged_from_name" placeholder="Name" [ngClass]="{'is-invalid' : linkFormSubmitted && hospiceLinkForm.controls['discharged_from_name'].status=='INVALID'}">
+                    </div>
+                  </div>
+                  <div class="form-row" *ngIf="type == 'Hospice'">
+                    <div class="form-group col-md-6">
+                      <label for="discharged_to_title">Discharged To</label>
+                      <div class="ng-select-wrap" [ngClass]="{'is-invalid' : linkFormSubmitted && hospiceLinkForm.controls['discharged_to_title'].status=='INVALID'}">
+                        <ng-select [searchable]="false" [clearable]="false" formControlName="discharged_to_title" class="custom mr-2" appendTo="body" id="discharged_to_title" [ngClass]="{ 'is-invalid': linkFormSubmitted && hospiceLinkForm.controls['discharged_to_title'].status=='INVALID'}">
+                          <ng-option value="">Select</ng-option>
+                          <ng-option *ngFor="let dischargedTo of dischargedToList" [value]="dischargedTo.id">{{dischargedTo.title}}</ng-option>
+                        </ng-select>
+                      </div>
+                    </div>
+                    <div class="form-group col-md-6" *ngIf="this.hospiceForm.discharged_to_title.value && this.hospiceForm.discharged_to_title.value != 'Home'">
+                      <label for="discharged_to_name">Name</label>
+                      <input type="text" formControlName="discharged_to_name" class="form-control" id="discharged_to_name" placeholder="Name" [ngClass]="{'is-invalid' : linkFormSubmitted && hospiceLinkForm.controls['discharged_to_name'].status=='INVALID'}">
+                    </div>
+                  </div>
+                  <div class="form-row" *ngIf="type == 'Home Health'">
+                    <div class="form-group col-md-8">
+                      <label for="services">Services</label>
+                      <span class="fieldRequired">*</span>
+                      <div class="ng-select-wrap" [ngClass]="{'is-invalid' : linkFormSubmitted && hospiceLinkForm.controls['services'].status=='INVALID'}">
+                        <ng-select [searchable]="false" [clearable]="false" [multiple]="true" formControlName="services" class="custom mr-2" appendTo="body" id="services" [ngClass]="{ 'is-invalid': linkFormSubmitted && hospiceLinkForm.controls['services'].status=='INVALID'}">
+                          <ng-option *ngFor="let organization_service of organization_services" [value]="organization_service.id">{{organization_service.title}}</ng-option>
+                        </ng-select>
+                        <div class="invalid-feedback">
+                          <span *ngIf="hospiceLinkForm.controls['services']?.errors?.required">Services required.</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="col-md-4 mb-4">
+                      <label for="start_date">Effective Start</label>
+                      <span class="fieldRequired">*</span>
+                      <input type="text" name="start_date" [maxDate]="getToday()" formControlName="start_date" class="form-control" (click)="start_date.toggle();" ngbDatepicker #start_date="ngbDatepicker" id="start_date" placeholder="MM/DD/YYYY" [ngClass]="{ 'is-invalid': linkFormSubmitted && this.hospiceForm.start_date.status=='INVALID' }">
+                      <div class="invalid-feedback">
+                        <span *ngIf="hospiceLinkForm.controls['start_date']?.errors?.required">Effective start date is required.</span>
+                        <span *ngIf="hospiceLinkForm.controls['start_date']?.errors?.ngbDate">Effective start date is invalid.</span>
+                      </div>
+                    </div>
+                    <div class="col-md-4 mb-4">
+                      <label for="end_date">Effective End</label>
+                      <input type="text" [minDate]="this.hospiceForm.start_date.value" name="end_date" formControlName="end_date" class="form-control" (click)="end_date.toggle();" ngbDatepicker #end_date="ngbDatepicker" id="end_date" placeholder="MM/DD/YYYY">
+                      <!-- <div class="invalid-feedback">
+                        <span *ngIf="hospiceLinkForm.controls['end_date']?.errors?.ngbDate">Effective End Date is invalid.</span>
+                      </div> -->
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group col-sm-6">
+                      <label>Comments</label>
+                      <textarea formControlName="comments" class="form-control comments"></textarea> 
+                    </div>
+                  </div>
+              </div>
+              <div *ngIf="(type == 'Hospice' && isHospiceLinked) || (type == 'Home Health' && isHomeHealthLinked)" class="hospice-list popup-scroller">
+                <div class="row">
+                  <div class="col-12" *ngIf="type == 'Hospice'">
+                      <strong>Discharged From:</strong> {{linkedOrganizationData?.discharged_from_title}} 
+                    </div>
+              </div>
+              <div class="row">
+                <div class="col-12" *ngIf="type == 'Hospice'">
+                  <strong>Discharged To:</strong> {{linkedOrganizationData?.discharged_to_title}}
+                </div>
+              </div>
+                <div class="row">
+                    <div class="col-12" *ngIf="linkedOrganizationData?.name">
+                        <strong>Organization:</strong> {{linkedOrganizationData?.name}} 
+                      </div>
+                </div>
+                <div class="row">
+                  <div class="col-12" *ngIf="type == 'Home Health' && linkedOrganizationData?.services && linkedOrganizationData?.services!=undefined && linkedOrganizationData?.services!='undefined'">
+                      <strong>Services:</strong> {{linkedOrganizationData?.services}} 
+                    </div>
+              </div>
+                <div class="row">
+                  <div class="col-12" *ngIf="linkedOrganizationData?.start_date">
+                      <strong>Effectivity:</strong> {{linkedOrganizationData?.start_date | _Date:'MM/dd/yyyy'}}
+                      <span *ngIf="linkedOrganizationData.end_date =='0000-00-00' || linkedOrganizationData.end_date ==''">- To Date</span>
+                      <span *ngIf="linkedOrganizationData.end_date !='0000-00-00'">- {{linkedOrganizationData?.end_date | _Date:'MM/dd/yyyy'}}</span>
+                    </div>
+                </div>
+                <div class="row">
+                  <div class="col-6" *ngIf="linkedOrganizationData?.complete_address">
+                      <strong>Address:</strong> {{linkedOrganizationData?.complete_address}}
+                    </div>
+                    <div class="col-3" *ngIf="linkedOrganizationData?.phone">
+                      <strong>Phone:</strong> {{linkedOrganizationData?.phone}} 
+                  </div>
+                  <div class="col-3" *ngIf="linkedOrganizationData?.fax">
+                    <strong>Fax:</strong> {{linkedOrganizationData?.fax}} 
+                  </div>
+                </div>
+                    
+                <div class="row">
+                  <div class="col-12 table">
+                      <strong>Comments:</strong> 
+                      <div class="hospiceCommentsHistoryListCls" *ngIf="linkedOrganizationData?.comments_history">
+                      <div class="bx-content-custom" *ngFor="let history of linkedOrganizationData.comments_history">
+                      <div>{{history?.comments}}</div>
+                      <div class="text-right mt5">By {{history?.created_by_user}} on {{history?.created | _Date:'MM/dd/yyyy hh:mm a'}}</div>
+                    </div>
+                  </div>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <textarea formControlName="comments" [ngClass]="{'is-invalid' : linkFormSubmitted && hospiceLinkForm.controls['comments'].status=='INVALID'}" class="form-control" id="comments" rows="5"></textarea>
+              </div>
+              </div>
+          </form>
+
+
+
+
+        </ng-template>
+      </ngb-tab>
+      <ngb-tab id="history-popup" title="History">
+        <ng-template ngbTabContent>
+          <div class="non-sorting-table popup-scroller">
+            <div [ngClass]="{'isHomeHealth' : type == 'Home Health'}" class="list history-list mt-20" >
+                <ul>
+                    <li *ngIf="type == 'Hospice'">Discharged From</li>
+                    <li *ngIf="type == 'Hospice'">Discharged To</li>
+                    <li>Organization</li>
+                    <li *ngIf="type == 'Home Health'">Services</li>
+                    <li>Effectivity</li>
+                    <li>Updated By</li>
+                    <li>Comments</li>
+                </ul>
+            </div>
+            <div class="list-body history-list-body list-body active" [ngClass]="{'isHomeHealth' : type == 'Home Health'}" *ngFor="let history of hospiceHistoryList">
+                <a>
+                  <div *ngIf="type == 'Hospice'">{{history.discharged_from_title}}</div>
+                  <div *ngIf="type == 'Hospice'">{{history.discharged_to_title}}</div>
+                  <div>{{history.name}}</div>
+                  <div *ngIf="type == 'Home Health'">{{history.services}}</div>
+                  <div>{{history.start_date | _Date:'MM/dd/yyyy'}} 
+                   <span *ngIf="history.end_date =='0000-00-00' || history.end_date ==''"> - To Date</span>
+                   <span *ngIf="history.end_date !='0000-00-00'"> - {{history.end_date | _Date:'MM/dd/yyyy'}}</span>
+                  </div>
+                  <div style="padding-right: 26px;">{{history.created_by_name}} on {{history.updated | _Date:'MM/dd/yyyy h:mm a'}}</div>
+                  <div *ngIf="type == 'Hospice'" style="text-align: center;"><app-comments-detail [title]="'Hospice Notes'" [comments]="history.comments"></app-comments-detail></div>
+                  <div *ngIf="type == 'Home Health'" style="text-align: center;"><app-comments-detail [title]="'Home Health Notes'" [comments]="history.comments"></app-comments-detail></div>
+                </a>
+            </div>
+          </div>
+        </ng-template>
+      </ngb-tab>
+    </ngb-tabset>
+  </div>
+  <div class="modal-footer">
+    <button *ngIf="(type == 'Hospice' && !isHospiceLinked && !isHistoryTab) || (type == 'Home Health' && !isHomeHealthLinked && !isHistoryTab)" type="button" (click)="linkPatientHospice()" class="btn btn-primary">Save</button>
+    <button *ngIf="(type == 'Hospice' && isHospiceLinked && !isHistoryTab) || (type == 'Home Health' && isHomeHealthLinked && !isHistoryTab)" [disabled]="this.hospiceForm.comments.value == null || this.hospiceForm.comments.value == ''" class="btn btn-primary" (click)="updatePatientHospiceHomeHealthCommentsHistory()">Update</button>
+    <button *ngIf="(type == 'Hospice' && isHospiceLinked && !isHistoryTab) || (type == 'Home Health' && isHomeHealthLinked && !isHistoryTab)" class="btn btn-primary" (click)="openInactivePatientPopup(inactivePopupContent)">Inactivate</button>
+  </div>
+</ng-template>
+
+<ng-template #addContent let-c="close" let-d="dismiss">
+        <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title">{{type == 'Hospice' ? 'Hospice' : 'Home Health'}}</h4>
+          <!-- <h4 *ngIf="!patientStatus" class="modal-title" id="modal-basic-title">Active Patient</h4> -->
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+    
+        </div>
+        <div class="sm-modal-body">
+            <app-add-organization [view]="'popup'" [hospice_or_home_health_page_title]="this.type" [organization_types]="this.organization_types" (organizationAdded)="organizationAdded($event)"></app-add-organization>
+        </div>
+        <div class="modal-footer">
+            <!-- <button type="submit" class="btn btn-primary">Save</button> -->
+        </div>
+</ng-template>
+<ng-template #inactivePopupContent let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">{{type == 'Hospice' ? 'Hospice' : 'Home Health'}}</h4>
+      <!-- <h4 *ngIf="!patientStatus" class="modal-title" id="modal-basic-title">Active Patient</h4> -->
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('inactive')">
+        <span aria-hidden="true"></span>
+      </button>
+
+    </div>
+    <div class="sm-modal-body">
+        <form class="needs-validation" [formGroup]="hospiceLinkForm" >
+       <div class="normal-font mb-15">
+            <span>Are you sure you want to inactivate patient from the {{linkedOrganizationData?.name}} organization?</span>
+        </div>
+        <div class="form-row">
+          <div class="form-group col-md-12 mb-12">
+            <label for="end_date">Effective End</label>
+            <span class="fieldRequired">*</span>
+            <input type="text" name="end_date" formControlName="end_date" class="form-control" (click)="end_date.toggle();" ngbDatepicker #end_date="ngbDatepicker" id="end_date" placeholder="MM/DD/YYYY" [ngClass]="{ 'is-invalid': linkFormSubmitted && this.hospiceForm.end_date.status=='INVALID' }">
+          <div class="invalid-feedback">
+            <span *ngIf="hospiceLinkForm.controls['end_date']?.errors?.required">Effective end date is required.</span>
+            <span *ngIf="hospiceLinkForm.controls['end_date']?.errors?.ngbDate">Effective end date is invalid.</span>
+          </div>
+          </div>
+        </div>
+        <div class="form-row">
+        <div class="form-group col-md-12 mb-12">
+            <label for="comments">Reason</label>
+            <span class="fieldRequired">*</span>
+            <textarea formControlName="inactive_reason" [ngClass]="{'is-invalid' : linkFormSubmitted && hospiceLinkForm.controls['inactive_reason'].status=='INVALID'}" class="form-control" id="comments" rows="5"></textarea>
+            <div class="invalid-feedback"> 
+              Reason is required
+            </div>
+        </div>
+      </div>
+        </form>
+    </div>
+    
+    <div class="modal-footer">
+        <button type="button" class="btn btn-primary" (click)="inactivatePatientLink()">Yes</button>
+    </div>
+</ng-template>
+
+
+<a 
+  [ngClass]="{'active':(isHomeHealthLinked),'' : !isHomeHealthLinked}" placement="top" ngbTooltip="Home Health" (click)="open(content,'Home Health')"><i class="ic_home_health"></i>
+</a>
+<a 
+  [ngClass]="{'active':(isHospiceLinked),'' : !isHospiceLinked}" placement="top" ngbTooltip="Hospice" (click)="open(content,'Hospice')"><i class="ic_hospice"></i>
+</a>

@@ -1,0 +1,116 @@
+.pdf-container{
+    margin-top: 20px;
+    max-height: 2500px;
+}
+.extra-action-btn {
+    float: left;
+    padding: 8px 0;
+    padding-left: 11px;
+}
+.quick-nav-slider {
+    float: left;
+}
+.pms-table {
+	width: 100%;
+	max-width: 100%;
+	border-collapse: collapse;
+    border-spacing: 0;
+    font-size: 13px;
+}
+.pms-table thead > tr td, .pms-table thead > tr th {
+	background: -webkit-linear-gradient(45deg, #14BD7D 0%, #0EB179 100%);
+	background: -moz-linear-gradient(45deg, #14BD7D 0%, #0EB179 100%);
+	background: -o-linear-gradient(45deg, #14BD7D 0%, #0EB179 100%);
+	background: linear-gradient(45deg, #14BD7D 0%, #0EB179 100%);
+	padding: 15px 10px;
+    color: #fff;
+    font-size: 12px;
+    font-weight: normal;
+}
+.pms-table tbody>tr>td, .pms-table tbody>tr>th {
+	padding: 10px 5px;
+	vertical-align: top;
+    border-top: 1px solid #ddd;
+    font-size: 13px;
+    font-weight: 300;
+}
+.pms-table tbody tr.entry-row .form-group {
+    margin-bottom: 0;
+}
+.pms-table tbody tr.entry-row:hover{
+    background-color: #f2fef6;
+}
+.bottom-summary-section {
+    margin-top:30px; 
+}
+.bottom-summary-section h4 {
+    font-size: 18px;
+    margin-bottom: 15px;
+}
+.bottom-summary-section > table {
+    border: 1px solid #ddd;
+}
+.bottom-summary-section table th, .bottom-summary-section table td{
+    border: 1px solid #ddd;
+    padding: 7px 8px !important;
+}
+
+.bottom-summary-section .total-row td {
+    background-color: #ccc;
+    font-weight: 600 !important;
+}
+.report-main-table .detailed-row td {
+    background-color: #FAFAFA;
+    color: #666;
+}
+/* .report-main-table .detailed-row.provider-total td {
+    background-color: #dfdfdf;
+} */
+.report-main-table .detailed-row td span {
+    font-weight: 600;
+}
+.main-report-listing {
+    margin-top: 20px;
+
+}
+.quick-nav-slider-content ul li ul {
+    left: auto;
+    right: 32px;
+    min-width: 160px;
+}
+.quick-nav-slider-content ul li ul::before {
+    right: 8px;
+}
+.quick-nav-slider-content ul li ul li a span {
+    width: 120px;
+}
+/* .main-report-listing {
+    overflow: scroll;
+    max-height: 500px;
+} */
+.main-report-listing table thead th {
+    position: sticky; top: 0
+}
+.main-report-listing table {
+    width: 1900px;
+}
+@media print {
+    body{
+        width:100%;
+        height:100%;
+
+     }
+    .main-report-listing table thead th {
+        position: static;
+    }
+    .main-report-listing table {
+        width: 100%;
+    }
+ 
+    .main-report-listing {
+        overflow: visible;
+        max-height: auto;
+        height: auto;
+    }
+    
+}

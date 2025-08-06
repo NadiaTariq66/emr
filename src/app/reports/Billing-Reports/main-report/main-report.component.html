@@ -1,0 +1,71 @@
+<div class="card-widget mb-15">
+  <div class="card-widget-header"> <i class="ic_grain"></i> {{this.reportLabel}}
+    <app-search-options  [selectAll]="selectAllOptions" [defaultOptions]="defaultOptions"  [searchOptions]="searchOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+    <div class="pull-right">
+      <div class="quick-nav-slider pull-right mt7">
+          <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+          <div class="quick-nav-slider-content bulk-action-menu">
+            <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+                <!-- <li><a class="filter-icon exportas-excel" (click)="exportReport()" placement="top" ngbTooltip="Export As Excel"></a></li> -->
+                <li><a class="filter-icon report-filter" (click)="openDefaultFilterPopup(defaultFilterPopup)" placement="top" ngbTooltip="Default Report Filters"></a></li>
+                <li><a class="filter-icon exportas-csv" (click)="exportReport(true)" placement="top" ngbTooltip="Export As CSV"></a></li>
+            </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card-widget-body"> 
+  <app-search-form [showSearchButton]="showSearchButton" [isSearchApplicable]="false" [additionalButtons]="additionalButtons"  [submitButtonLabel]="'Preview'" [formData]="searchForm" [defaultSearch]="defaultSearch"  [extraParams]="advancedSearchParams" [reportName]="this.name" [isReportExported]="this.isReportExported" (results)="getAdvancedSearchResults($event)"></app-search-form>
+  <div class="pdf-container" *ngIf="reportURL && reportURL!=''">
+      <object type="text/html" target="_parent" (load)="pdfLoaded()" width="100%" height="600px"  trusted="yes" [data]="this.reportURL | SafeUrl"></object>
+  </div>
+  </div>
+</div>
+
+<ng-template #demographicsPopup let-c="close">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Edit Patient</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-demographics [popupSettings]="popupSettings" (patientAdded)="patientAdded($event);"></app-demographics>
+  </div>
+</ng-template>
+
+<ng-template #chargePopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title"> Edit Charge</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+  </div>
+  <div class="modal-body">
+       <app-add-charge [componentName]="'charge'" [popupSettings]="popupSettings" [view]="'popup'" [chargeId]="this.popupSettings.ChargeId" ></app-add-charge>
+  </div>
+</ng-template>
+
+<ng-template #patientPaymentsPopup let-c="close" let-d="dismiss" >
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title"> Patient Payments</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-add-patient-payment [view]="'popup'" [chargeId]="this.popupSettings.ChargeId" [postPaymentPopup]="this.popupSettings.modal"></app-add-patient-payment>
+  </div>
+</ng-template>
+
+<ng-template #defaultFilterPopup let-c="close">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Default Report Filters</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-default-report-filters [report_filters]="this.defaultReportFilters['fields']" [report_name]="this.name" (filtersApplied)="defaultFiltersApplied($event)"></app-default-report-filters>
+  </div>
+</ng-template>

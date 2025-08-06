@@ -1,0 +1,101 @@
+<div class="card-widget mb-15" [ngClass]="{ 'listing-view' : popupSettings.view=='popup' }">
+  <div class="card-widget-body mb-4">
+
+    <app-add-income [popupSettings]="popupSettings" [incomeFormObj]="incomeFormObj" [income]="income"  [pid]="pid" [PeriodsList]="PeriodsList" [FamilyIncomeList]="FamilyIncomeList" [SourceVerificationList]="SourceVerificationList" [FamilyMembersList]="FamilyMembersList" (addIncomeUpdated)="addIncomeUpdated($event)" (grossIncomeToggled)="grossIncomeToggled($event)"></app-add-income>
+
+      <form [formGroup]="incomeForm" >
+            <div class="col-md-12">
+                    <div class="topForm">
+                      <!-- <div class="listing-view'" >
+                        <div class="card-widget-header">
+                          <div class="card-widget-heading">
+                            <div class="add-patient-dropdown">
+                              <div ngbDropdown class="dropdown">
+                                  <a placement="top" ngbTooltip="Add Income" (click)="openAddIncome();" class="ic_add_large"></a>
+                                </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div> -->
+                    
+                      <div class="list family-list mt-20" [ngClass]="{'gross-income' : this.form.gross_income.value}">
+                        <ul>
+                          <li>{{this.form.gross_income.value?'Total Family Member' : 'Family Member'}}</li>
+                          <li>{{this.form.gross_income.value?'Total Income' : 'Income'}}</li>
+                          <li>Period</li>
+                          <li>Effective From</li>
+                          <li>Effective To</li>
+                          <li *ngIf="!this.form.gross_income.value">Employer</li>
+                        </ul>
+                      </div>
+                      <div class="list-body family-list-body active" [ngClass]="{'gross-income' : this.form.gross_income.value}" *ngFor="let income of this.FamilyIncomeList ; let i = index; ">
+                          <a>
+                            <div>
+                                <span *ngIf="!this.form.gross_income.value && income.childs && income.childs.length > 0" class="col-sm-1">
+                                      <a  class="collapse-link" [ngClass]="{'ic-sm-plus':(incomeCollapsible[i]==false||!incomeCollapsible[i]),'ic-sm-minus':incomeCollapsible[i]==true}"  (click)="incomeCollapsible[i] = !incomeCollapsible[i]"></a>
+                                </span>
+                                <span *ngIf="income.name">{{income.name}}</span>
+                                <span *ngIf="!income.name">{{income.family_members_count}}</span>
+                            </div>
+                            <div amountFormat [amount]=income.income></div>
+                            <div>{{income.period | titlecase}}</div>
+                            <div>{{income.effective_from | _Date:'MM/dd/yyyy' }}</div>
+                            <div>{{income.effective_to | _Date:'MM/dd/yyyy' }}</div>
+                            <div *ngIf="!this.form.gross_income.value">{{income.employer}}</div>
+                          </a>
+                          <ul *ngIf="income.id" ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                                <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                                  <li *ngIf="income.id"><a class="dropdown-item" (click)="openAddIncome(income)" ><i class="action-edit"></i> Edit</a></li>
+                                  <li *ngIf="!this.form.gross_income.value && income.id"><a class="dropdown-item"  (click)="deleteIncome(income,deleteIncomePopup)"><i class="action-remove"></i>Remove</a></li>
+                                </ul>
+                            </li>
+                          </ul>
+                          <ng-container  *ngIf="(incomeCollapsible[i]==true && !this.form.gross_income.value)">
+                            <div *ngFor="let item of income.childs; let j = index;" class="collapse-panel mb-2 mt-2">
+                              <div class="collapse-grid-row">
+                                <div class="collapse-grid-cell"> 
+                                    <div>&nbsp;</div>
+                                    <!-- <div>{{item.family_members_count}}</div> -->
+                                    <div amountFormat [amount]=item.income></div>
+                                    <div>{{item.period | titlecase}}</div>
+                                    <div>{{item.effective_from | _Date:'MM/dd/yyyy' }}</div>
+                                    <div>{{item.effective_to | _Date:'MM/dd/yyyy' }}</div>
+                                    <div>{{item.employer }}</div>
+                                    <!-- <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+                                      <li class="nav-item dropdown">
+                                          <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+                                          <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                                            <li *ngIf="item.id"><a class="dropdown-item"  (click)="openAddIncome(item)" ><i class="action-edit"></i> Edit</a></li>
+                                            <li><a class="dropdown-item"  (click)="deleteIncome(item,deleteIncomePopup)"><i class="action-remove"></i>Remove</a></li>
+                                          </ul>
+                                      </li>
+                                    </ul> -->
+                                </div>
+                              </div>
+                            </div>
+                          </ng-container>
+                      </div>
+                    </div>
+                  
+            </div>
+      </form>
+  </div>
+</div>
+
+<ng-template #deleteIncomePopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">Remove income</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="sm-modal-body">
+    <span>Are you sure you want to remove this income?</span>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+    <button type="button" class="btn btn-default" (click)="c('no')">No</button>
+  </div>
+</ng-template>

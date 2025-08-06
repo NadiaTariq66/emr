@@ -1,0 +1,437 @@
+<!-- <button class="print-btn" [useExistingCss]="true" printSectionId="print-patient-summary" ngxPrint>
+	<i class="fa fa-print ml-20"></i>
+</button>  -->
+<div class="quick-nav-slider pull-right mt7">
+	<a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+	<div class="quick-nav-slider-content">
+	  <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+		<li>
+			<a ngbTooltip="Print" placement="top" class="filter-icon print-transparent" (click)="openPrintPopup(printSummaryContent,btnPrint);" ></a>
+			<button #btnPrint class="print-btn" [useExistingCss]="true" printSectionId="print-patient-summary" ngxPrint>
+				<i class="filter-icon.print"></i>
+			</button> 
+		</li>
+	  </ul>
+  </div>
+</div>
+
+<div class="clearfix"></div>
+
+<div class="sm-ds-view">
+	<div class="row mb-14" *ngIf="currentPatient && view == 'print'">
+		<div class="col-3 pr-0" *ngIf="currentPatient && currentPatient['name']">
+			<strong>Patient:</strong><span class="pl-1" fullNameDirective [fullName]="currentPatient.full_name">{{currentPatient.name}}</span> 
+		</div>
+		<div class="col-3">
+			<span *ngIf="currentPatient && currentPatient['MRN']">
+				<strong>MRN #:</strong> {{currentPatient.MRN}}
+			</span>
+			<span class="pull-right mr-26" *ngIf="currentPatient && currentPatient['DOB']">
+				<strong>DOB:</strong> {{currentPatient?.DOB | _Date:'MM/dd/yyyy'}}
+			</span>
+		</div>
+		<div class="col-3 pr-0">
+			<span *ngIf="currentPatient && currentPatient['Insurance'] && currentPatient['Insurance']['primary']">
+				<strong>Primary:</strong> {{currentPatient['Insurance']['primary']['plan_name']}}
+			</span>
+			<br>
+			<span *ngIf="currentPatient && currentPatient['Insurance'] && currentPatient['Insurance']['secondary']">
+				<strong>Secondary:</strong> {{currentPatient['Insurance']['secondary']['plan_name']}}
+			</span>
+			<span *ngIf="(currentPatient && !currentPatient['Insurance'])||(currentPatient && currentPatient['Insurance'] && !currentPatient['Insurance']['primary'])">
+				<strong>Responsible:</strong> Patient / Self pay
+			</span>
+		</div>
+		<div class="col-3 pr-0" *ngIf="practice_name">
+			<strong>Practice:</strong> {{practice_name}}
+		</div>
+	</div>
+	
+	<div class="row">
+	<div class="col-3 pr-0">
+		<div class="card-widget">
+		<div class="card-widget-header">
+			<i class="ic_grain"></i> Number of Visits
+		</div>
+		<div class="card-widget-body border-bottom-blue">
+			<h2 class="heading-card" amountFormat [amount]=PatientSummaryData.no_of_visits?.total_charge_amount></h2>
+			<p class="text-card">{{ PatientSummaryData.no_of_visits?.no_of_charges }} Bills</p>
+		</div>
+		</div>
+		
+	</div>
+	<div class="col-3 pr-0">
+		<div class="card-widget">
+		<div class="card-widget-header">
+			<i class="ic_grain"></i> Open to Insurance
+		</div>
+		<div class="card-widget-body border-bottom-red">
+			<h2 class="heading-card" amountFormat [amount]=PatientSummaryData.open_to_insurance?.total_charge_amount></h2>
+			<p class="text-card">{{ PatientSummaryData.open_to_insurance?.no_of_charges }} Bills</p>
+		</div>
+		</div>
+		
+	</div>
+	<div class="col-3 pr-0">
+		<div class="card-widget">
+		<div class="card-widget-header">
+			<i class="ic_grain"></i> Open to Patient
+		</div>
+		<div class="card-widget-body border-bottom-green">
+			<h2 class="heading-card" amountFormat [amount]=PatientSummaryData.open_to_patient?.total_charge_amount></h2>
+			<p class="text-card">{{ PatientSummaryData.open_to_patient?.no_of_charges }} Bills</p>
+		</div>
+		</div>
+		
+	</div>
+	<div class="col-3">
+		<div class="card-widget">
+		<div class="card-widget-header">
+			<i class="ic_grain"></i> Settled
+		</div>
+		<div class="card-widget-body border-bottom-yellow">
+			<h2 class="heading-card" amountFormat [amount]=PatientSummaryData.settled_by_insurance?.total_charge_amount></h2>
+			<p class="text-card">{{ PatientSummaryData.settled_by_insurance?.no_of_charges }} Bills</p>
+		</div>
+		</div>
+		
+	</div>
+	</div>
+	<div class="row">
+		<div *ngIf="((view == 'print' && PatientSummaryData.patient_summary_print_btns.advance_payments_print)||view!='print')" class="col-6 gr-print pr-0  my-3" [class.d-print-none]="!PatientSummaryData.patient_summary_print_btns.advance_payments_print">
+			<div class="card-widget">
+				<div class="card-widget-header">
+					<i class="ic_grain"></i> Advance Payments
+					<div *ngIf="view!='print'" class="form-check mt-8 pull-right">
+						<input  class="form-check-input" id="" [(ngModel)]="PatientSummaryData.patient_summary_print_btns.advance_payments_print" type="checkbox" >
+						<span class="checkmark"></span>
+						<label class="form-check-label" for=""> Print </label>
+					</div>
+				</div>
+				<div class="card-widget-body">
+					<ul class="p-s-list-heading-5col">
+						<li>Payment Date</li>
+						<li>Payment Method</li>
+						<li>Collected Amount</li>
+						<!-- <li>Status</li> -->
+						<li>DOS</li>
+						<li>Balance</li>
+					</ul>
+					<div class="top-container" [perfectScrollbar]="scrollConfig">
+						<ul class="p-s-list-content-5col" *ngFor="let item of PatientSummaryData.patient_summary_detail.advances;">
+							<li>{{ item.payment_date | _Date:'MM/dd/yyyy' }}</li>
+							<li>{{ item.payment_method }}</li>
+							<li amountFormat [amount]=item.amount></li>
+							<!-- <li><span [ngClass]="{ 'text-light' : item.status!='Charged' , 'bg-warning': item.status=='Partial Paid' , 'bg-success' : item.status=='Full Paid' }">{{ item.status }}</span></li> -->
+							<li [innerHTML]="item.dos"></li>
+							<li amountFormat [amount]=item.balance></li>
+						</ul>
+						<div class="no-record" *ngIf="PatientSummaryData.patient_summary_detail.advances.length==0">No Record Found</div>
+					</div>
+					
+					<ul class="p-s-list-total-5col">
+						<li>Total</li>
+						<li></li>
+						<li amountFormat [amount]=PatientSummaryData.advance_payments_totals.total_amount_paid></li>
+						<!-- <li></li> -->
+						<li></li>
+						<li amountFormat [amount]=PatientSummaryData.advance_payments_totals.total_balance></li>
+					</ul>
+				</div>
+				</div>
+		</div>
+		<div *ngIf="((view == 'print' && PatientSummaryData.patient_summary_print_btns.copay_payments_print)||view!='print')" class="col-6 gr-print  my-3" [class.d-print-none]="!PatientSummaryData.patient_summary_print_btns.copay_payments_print">
+			<div class="card-widget">
+				<div class="card-widget-header">
+					<i class="ic_grain"></i> Copay Payments
+					<div *ngIf="view!='print'" class="form-check mt-8 pull-right">
+						<input  class="form-check-input" id="" [(ngModel)]="PatientSummaryData.patient_summary_print_btns.copay_payments_print" type="checkbox" >
+						<span class="checkmark"></span>
+						<label class="form-check-label" for=""> Print </label>
+					</div>
+				</div>
+				<div class="card-widget-body">
+					<ul class="p-s-list-heading-5col">
+						<li>Payment Date</li>
+						<li>Payment Method</li>
+						<li>Collected Amount</li>
+						<!-- <li>Status</li> -->
+						<li>DOS</li>
+						<li>Balance</li>
+					</ul>
+					<div class="top-container" [perfectScrollbar]="scrollConfig">
+						<ul class="p-s-list-content-5col" *ngFor="let item of PatientSummaryData.patient_summary_detail.copay;">
+							<li>{{ item.payment_date | _Date:'MM/dd/yyyy' }}</li>
+							<li id="paymentMethod" class="capitalized">{{ item.payment_type_text }}</li>
+							<li amountFormat [amount]=item.amount></li>
+							<!-- <li><span [ngClass]="{ 'text-light' : item.status!='Charged' , 'bg-warning': item.status=='Partial Paid' , 'bg-success' : item.status=='Full Paid' }">{{ item.status }}</span></li> -->
+							<li [innerHTML]="item.dos"></li>
+							<li>${{item.is_payment_voided =='0'?item.balance:0}}<span class="void-tag" *ngIf="item.is_payment_voided =='1'">Voided</span></li>
+						</ul>
+						<div class="no-record" *ngIf="PatientSummaryData.patient_summary_detail.copay.length==0">No Record Found</div>
+					</div>
+					<ul class="p-s-list-total-5col">
+						<li>Total</li>
+						<li></li>
+						<li amountFormat [amount]=PatientSummaryData.copay_payments_totals.total_amount_paid></li>
+						<!-- <li></li> -->
+						<li></li>
+						<li amountFormat [amount]=PatientSummaryData.copay_payments_totals.total_balance></li>
+					</ul>
+				</div>
+				</div>
+		</div>
+		<div class="col-6  gr-print pr-0  my-3" *ngIf="((view == 'print' && PatientSummaryData.patient_summary_print_btns.patient_payments_print)||view!='print')"  [class.d-print-none]="!PatientSummaryData.patient_summary_print_btns.patient_payments_print">
+		<div class="card-widget">
+			<div class="card-widget-header">
+				<i class="ic_grain"></i> Patient Payments
+				<div  *ngIf="view!='print'" class="form-check mt-8 pull-right">
+					<input  class="form-check-input" id="" [(ngModel)]="PatientSummaryData.patient_summary_print_btns.patient_payments_print" type="checkbox" >
+					<span class="checkmark"></span>
+					<label class="form-check-label" for=""> Print </label>
+				</div>
+			</div>
+			<div class="card-widget-body">
+				<ul class="p-s-list-heading-5col">
+					<li>Payment Date</li>
+					<li>Type</li>
+					<li>Collected Amount</li>
+					<!-- <li>Status</li> -->
+					<li>DOS</li>
+					<li>Balance</li>
+				</ul>
+				<div class="top-container" [perfectScrollbar]="scrollConfig">
+					<ul class="p-s-list-content-5col" *ngFor="let item of PatientSummaryData.patient_summary_detail.patient_payments;">
+						<li>{{ item.payment_date | _Date:'MM/dd/yyyy' }}</li>
+						<li>{{ item.type }}</li>
+						<li amountFormat [amount]=item.amount_paid></li>
+						<!-- <li><span [ngClass]="{ 'text-light' : item.status!='Charged' , 'bg-warning': item.status=='Partial Paid' , 'bg-success' : item.status=='Full Paid' }">{{ item.status }}</span></li> -->
+						<li>{{ item.dos | _Date:'MM/dd/yyyy' }}</li>
+						<li amountFormat [amount]=item.balance></li>
+					</ul>
+					<div class="no-record" *ngIf="PatientSummaryData.patient_summary_detail.patient_payments.length==0">No Record Found</div>
+				</div>
+				
+				<ul class="p-s-list-total-5col">
+					<li>Total</li>
+					<li></li>
+					<li amountFormat [amount]=PatientSummaryData.patient_payments_totals.total_amount_paid></li>
+					<!-- <li></li> -->
+					<li></li>
+					<li amountFormat [amount]=PatientSummaryData.patient_payments_totals.total_balance></li>
+				</ul>
+			</div>
+			</div>
+		</div>
+		<div class="col-6 gr-print  my-3" *ngIf="((view == 'print' && PatientSummaryData.patient_summary_print_btns.insurance_payments_print)||view!='print')"  [class.d-print-none]="!PatientSummaryData.patient_summary_print_btns.insurance_payments_print">
+		<div class="card-widget">
+			<div class="card-widget-header">
+				<i class="ic_grain"></i> Insurance Payments
+				<div  *ngIf="view!='print'" class="form-check mt-8 pull-right">
+					<input  class="form-check-input" id="" [(ngModel)]="PatientSummaryData.patient_summary_print_btns.insurance_payments_print" type="checkbox" >
+					<span class="checkmark"></span>
+					<label class="form-check-label" for=""> Print </label>
+				</div>
+			</div>
+			<div class="card-widget-body">
+				<ul class="p-s-list-heading-5col">
+					<li>DOS</li>
+					<li>Insurance</li>
+					<li>Charge Amount</li>
+					<li>Paid</li>
+					<li>Balance</li>
+				</ul>
+				<div class="top-container" [perfectScrollbar]="scrollConfig">
+					<ul class="p-s-list-content-5col" *ngFor="let item of PatientSummaryData.patient_summary_detail.settled_by_insurance;">
+						<li>{{ item.dos_date | _Date:'MM/dd/yyyy' }}</li>
+						<li>{{ item.insurance_name }}</li>
+						<li amountFormat [amount]=item.charge_amount></li>
+						<li amountFormat [amount]=item.paid></li>
+						<li amountFormat [amount]=item.balance></li>
+					</ul>
+					<div class="no-record" *ngIf="PatientSummaryData.patient_summary_detail.settled_by_insurance.length==0">No Record Found</div>
+				</div>
+				<ul class="p-s-list-total-5col">
+					<li>Total</li>
+					<li></li>
+					<li amountFormat [amount]=PatientSummaryData.settled_by_insurance_totals.total_charge_amount></li>
+					<li amountFormat [amount]=PatientSummaryData.settled_by_insurance_totals.total_paid></li>
+					<li amountFormat [amount]=PatientSummaryData.settled_by_insurance_totals.total_balance></li>
+				</ul>
+			</div>
+			</div>
+		</div>
+		<div class="col-6  gr-print  pr-0 my-3" *ngIf="((view == 'print' && PatientSummaryData.patient_summary_print_btns.patient_adjustments_print)||view!='print')"  [class.d-print-none]="!PatientSummaryData.patient_summary_print_btns.patient_adjustments_print">
+			<div class="card-widget">
+				<div class="card-widget-header">
+					<i class="ic_grain"></i> Patient Adjustments
+					<div *ngIf="view!='print'" class="form-check mt-8 pull-right">
+						<input  class="form-check-input" id="" [(ngModel)]="PatientSummaryData.patient_summary_print_btns.patient_adjustments_print" type="checkbox" >
+						<span class="checkmark"></span>
+						<label class="form-check-label" for=""> Print </label>
+					</div>
+				</div>
+				<div class="card-widget-body">
+					<ul class="p-s-list-heading-4col">
+						<li>Payment Date</li>
+						<li>Type</li>
+						<li>Adjustment Amount</li>
+						<!-- <li>Status</li> -->
+						<li>DOS</li>
+						<!-- <li>Balance</li> -->
+					</ul>
+					<div class="top-container" [perfectScrollbar]="scrollConfig">
+						<ul class="p-s-list-content-4col" *ngFor="let item of PatientSummaryData.patient_summary_detail.patient_adjustments;">
+							<li>{{ item.payment_date | _Date:'MM/dd/yyyy' }}</li>
+							<li>{{ item.type }}</li>
+							<li amountFormat [amount]=item.amount_paid></li>
+							<!-- <li><span [ngClass]="{ 'text-light' : item.status!='Charged' , 'bg-warning': item.status=='Partial Paid' , 'bg-success' : item.status=='Full Paid' }">{{ item.status }}</span></li> -->
+							<li>{{ item.dos | _Date:'MM/dd/yyyy' }}</li>
+							<!-- <li amountFormat [amount]=item.balance></li> -->
+						</ul>
+						<div class="no-record" *ngIf="PatientSummaryData.patient_summary_detail.patient_adjustments.length==0">No Record Found</div>
+					</div>
+					
+					<ul class="p-s-list-total-4col">
+						<li>Total</li>
+						<li></li>
+						<li amountFormat [amount]=PatientSummaryData.patient_adjustment_totals.total_paid></li>
+						<!-- <li></li> -->
+						<li></li>
+						<!-- <li amountFormat [amount]=PatientSummaryData.patient_payments_totals.total_balance></li> -->
+					</ul>
+				</div>
+				</div>
+		</div> 
+		<div class="col-6 gr-print  my-3" *ngIf="((view == 'print' && PatientSummaryData.patient_summary_print_btns.insurance_adjustments_print)||view!='print')"  [class.d-print-none]="!PatientSummaryData.patient_summary_print_btns.insurance_adjustments_print">
+			<div class="card-widget">
+				<div class="card-widget-header">
+					<i class="ic_grain"></i> Insurance Adjustments
+					<div *ngIf="view!='print'" class="form-check mt-8 pull-right">
+						<input  class="form-check-input" id="" [(ngModel)]="PatientSummaryData.patient_summary_print_btns.insurance_adjustments_print" type="checkbox" >
+						<span class="checkmark"></span>
+						<label class="form-check-label" for=""> Print </label>
+					</div>
+				</div>
+				<div class="card-widget-body">
+					<ul class="p-s-list-heading-4col">
+						<li>DOS</li>
+						<li>Insurance</li>
+						<li>Charge Amount</li>
+						<li>Paid</li>
+						<!-- <li>Balance</li> -->
+					</ul>
+					<div class="top-container" [perfectScrollbar]="scrollConfig">
+						<ul class="p-s-list-content-4col" *ngFor="let item of PatientSummaryData.patient_summary_detail.insurance_adjustment;">
+							<li>{{ item.dos_date | _Date:'MM/dd/yyyy' }}</li>
+							<li>{{ item.insurance_name }}</li>
+							<li amountFormat [amount]=item.charge_amount></li>
+							<li amountFormat [amount]=item.paid></li>
+							<!-- <li amountFormat [amount]=item.balance></li> -->
+						</ul>
+						<div class="no-record" *ngIf="PatientSummaryData.patient_summary_detail.insurance_adjustment.length==0">No Record Found</div>
+					</div>
+					<ul class="p-s-list-total-4col">
+						<li>Total</li>
+						<li></li>
+						<li amountFormat [amount]=PatientSummaryData.insurance_adjustment_totals.total_charge_amount></li>
+						<li amountFormat [amount]=PatientSummaryData.insurance_adjustment_totals.total_paid></li>
+						<!-- <li amountFormat [amount]=PatientSummaryData.open_to_patient_totals.total_balance></li> -->
+					</ul>
+				</div>
+				</div>
+		</div>
+		<div class="col-6  gr-print pr-0  my-3"  *ngIf="((view == 'print' && PatientSummaryData.patient_summary_print_btns.open_insurance_print)||view!='print')"  [class.d-print-none]="!PatientSummaryData.patient_summary_print_btns.open_insurance_print">
+			<div class="card-widget">
+				<div class="card-widget-header">
+				<i class="ic_grain"></i> Open to Insurance 
+				<div *ngIf="view!='print'" class="form-check mt-8 pull-right">
+					<input  class="form-check-input" id="" [(ngModel)]="PatientSummaryData.patient_summary_print_btns.open_insurance_print" type="checkbox" >
+					<span class="checkmark"></span>
+					<label class="form-check-label" for=""> Print </label>
+				</div>
+				</div>
+				<div class="card-widget-body">
+				<ul class="p-s-list-heading-4col">
+					<li>DOS</li>
+					<li>Insurance</li>
+					<li>Charge Amount</li>
+					<!-- <li>Paid</li> -->
+					<li>Balance</li>
+				</ul>
+				<div class="top-container" [perfectScrollbar]="scrollConfig">
+					<ul class="p-s-list-content-4col" *ngFor="let item of PatientSummaryData.patient_summary_detail.open_to_insurance;">
+						<li>{{ item.dos_date | _Date:'MM/dd/yyyy' }}</li>
+						<li>{{ item.insurance_name }}</li>
+						<li amountFormat [amount]=item.charge_amount></li>
+						<!-- <li amountFormat [amount]=item.paid></li> -->
+						<li amountFormat [amount]=item.balance></li>
+					</ul>
+					<div class="no-record" *ngIf="PatientSummaryData.patient_summary_detail.open_to_insurance.length==0">No Record Found</div>
+				</div>
+				<ul class="p-s-list-total-4col">
+					<li>Total</li>
+					<li></li>
+					<li amountFormat [amount]=PatientSummaryData.open_to_insurance_totals.total_charge_amount></li>
+					<!-- <li amountFormat [amount]=PatientSummaryData.open_to_insurance_totals.total_paid></li> -->
+					<li amountFormat [amount]=PatientSummaryData.open_to_insurance_totals.total_balance></li>
+				</ul>
+				</div>
+			</div>
+		</div>
+		<div class="col-6 gr-print  my-3"  *ngIf="((view == 'print' && PatientSummaryData.patient_summary_print_btns.open_patient_print)||view!='print')"  [class.d-print-none]="!PatientSummaryData.patient_summary_print_btns.open_patient_print">
+			<div class="card-widget">
+				<div class="card-widget-header">
+					<i class="ic_grain"></i> Open to Patient 
+					<div *ngIf="view!='print'" class="form-check mt-8 pull-right">
+						<input  class="form-check-input" [(ngModel)]="PatientSummaryData.patient_summary_print_btns.open_patient_print" id="" type="checkbox" >
+						<span class="checkmark"></span>
+						<label class="form-check-label" for=""> Print </label>
+					</div>
+				</div>
+				<div class="card-widget-body">
+					<ul class="p-s-list-heading-4col">
+						<li>DOS</li>
+						<li>Insurance</li>
+						<li>Charge Amount</li>
+						<!-- <li>Paid</li> -->
+						<li>Balance</li>
+					</ul>
+					<div class="top-container" [perfectScrollbar]="scrollConfig">
+						<ul class="p-s-list-content-4col" *ngFor="let item of PatientSummaryData.patient_summary_detail.open_to_patient;">
+							<li>{{ item.dos_date | _Date:'MM/dd/yyyy' }}</li>
+							<li>{{ item.insurance_name }}</li>
+							<li amountFormat [amount]=item.charge_amount></li>
+							<!-- <li amountFormat [amount]=item.paid></li> -->
+							<li amountFormat [amount]=item.balance></li>
+						</ul>
+						<div class="no-record" *ngIf="PatientSummaryData.patient_summary_detail.open_to_patient.length==0">No Record Found</div>
+					</div>
+					<ul class="p-s-list-total-4col">
+						<li>Total</li>
+						<li></li>
+						<li amountFormat [amount]=PatientSummaryData.open_to_patient_totals.total_charge_amount></li>
+						<!-- <li amountFormat [amount]=PatientSummaryData.open_to_patient_totals.total_paid></li> -->
+						<li amountFormat [amount]=PatientSummaryData.open_to_patient_totals.total_balance></li>
+					</ul>
+				</div>
+				</div>
+		</div>	
+
+    </div>
+</div>
+
+
+
+
+<ng-template #printSummaryContent let-c="close" let-d="dismiss">
+	<div class="modal-header">
+	  <h4 class="modal-title" id="modal-basic-title">Print Patient Summary</h4>
+	  <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+		<span aria-hidden="true"></span>
+	  </button>
+	</div>
+	<div class="modal-body">
+		<app-patient-summary id="print-patient-summary" [view]="'print'" [PatientSummaryData]="PatientSummaryData"></app-patient-summary>
+	  </div>
+</ng-template>

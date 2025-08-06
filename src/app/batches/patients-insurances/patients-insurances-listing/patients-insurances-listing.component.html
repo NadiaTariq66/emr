@@ -1,0 +1,93 @@
+<div class="card-widget mb-15">
+  <div class="card-widget-header">
+          <i class="ic_grain"></i> Patient Insurances
+          <app-search-options [searchOptions]="searchOptions"  [defaultOptions]="defaultOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+          
+          
+      <div class="pull-right">
+      <div class="patient-search pull-right">
+          <form (ngSubmit)="searchkeywordEligibilities()">
+                  <input (keyup)="checkKeywordSearch($event)" autocomplete="off" type="text" class="form-control" name="insuranceSearch" id="insuranceSearch" aria-describedby="insuranceSearch" placeholder="Search your Insurance by Patient Name, Plan, Type..." [(ngModel)]="patientInsuranceSearchField" />
+                  <button (click)="clearKeywordSearch()" *ngIf="patientInsuranceSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+                          <span aria-hidden="true"></span>
+                  </button>
+                  <button  class="btn patient-search-btn" type="submit"><i></i></button>
+                  <div class="clearfix"></div>
+          </form>
+      </div>
+      <div class="quick-nav-slider pull-right mt7">
+        <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+          <div class="quick-nav-slider-content bulk-action-menu">
+            <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+                <li><a class="filter-icon exportas-excel" (click)="exportAsCSV()" placement="top" ngbTooltip="Export As Excel"></a></li>
+            </ul>
+          </div>
+      </div>
+      </div>
+      <div class="clearfix"></div>
+      </div>
+<div class="card-widget-body non-sorting-table">
+
+  <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch" [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" (getAdvanceSearchFormValue)="getAdvanceSearchFormValue($event)"></app-search-form>
+
+<div class="list insurances-list mt-20">
+    <ul>
+      <li>MRN</li>
+      <li>Patient</li>
+      <li>DOB</li>
+      <li>Subscriber Name</li>
+      <li>Plan</li>
+      <li>Member ID</li>
+      <li>Group ID</li>
+      <li>Priority</li>
+      <li>Relationship</li>
+      <li>Default Insurance</li>
+      <li>Status</li>
+    </ul>
+</div>
+<div class="list-body insurances-list-body list-body active"  *ngFor="let patientsInsurance of patientsInsurancesList">
+  <a (click)="selectedIndex=patientsInsurance.insurance_id" [ngClass]="{'active':selectedIndex==patientsInsurance.insurance_id}">
+    <div>{{patientsInsurance.patient_mrn}}</div>
+    <div fullNameDirective [fullName]="patientsInsurance.full_name">{{patientsInsurance.patient_name}}</div>
+    <div>
+      <span class="pull-left">{{patientsInsurance.patient_dob | _Date:'MM/dd/yyyy'}}</span>
+      <span class="pull-right"><i *ngIf="patientsInsurance.msp_type" class="fa fa-info-circle info-icon" aria-hidden="true" placement="top"  [ngbTooltip]="mspTitleTooltip(patientsInsurance)"></i></span>
+    </div>
+    <div>{{patientsInsurance.subscriber_relationship_title == 'Self'? patientsInsurance.patient_name : patientsInsurance.subscriber_name}}</div>
+    <div>{{patientsInsurance.plan_name}}</div>
+    <div>{{patientsInsurance.member_id}}</div>
+    <div>{{patientsInsurance.group_id}}</div>
+    <div>{{patientsInsurance.type_title}}</div>
+    <div>{{patientsInsurance.subscriber_relationship_title}}</div>
+    <div *ngIf="patientsInsurance.is_default==1"> Yes</div>
+    <div *ngIf="patientsInsurance.is_default==0"> No</div>
+    <div *ngIf="patientsInsurance.active==1"><span class="status-icon active"></span> Active
+      <span>{{patientsInsurance.plan_type == 1 ? '(P)' : (patientsInsurance.plan_type == 2 ? '(D)' : (patientsInsurance.plan_type == 4 ? '(I)' : (patientsInsurance.plan_type == 5 ? '(V)' : ''))) }}</span>
+    </div>
+    <div *ngIf="patientsInsurance.active==0"><span class="status-icon"></span> Inactive
+      <span>{{patientsInsurance.plan_type == 1 ? '(P)' : (patientsInsurance.plan_type == 2 ? '(D)' : (patientsInsurance.plan_type == 4 ? '(I)' : (patientsInsurance.plan_type == 5 ? '(V)' : ''))) }}</span>
+    </div>
+    </a>
+
+    <ul #listDropdown="ngbDropdown" ngbDropdown class="navbar-nav actionLinks">
+      <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+          <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+						<li><a class="dropdown-item" (click)="editPatientInsurance(patientsInsurance);" ><i class=" action-edit"></i> Edit</a></li>
+            <li *ngIf="patientsInsurance.active==1"><a  class="dropdown-item action-deactivate" (click)="changeInsurancesStatus(patientsInsurance)"><i class="action-deactivate"></i> Deactivate</a></li>
+            <li *ngIf="patientsInsurance.active==0"><a  class="dropdown-item action-active" (click)="changeInsurancesStatus(patientsInsurance)"><i class="action-active"></i> Activate</a></li> 
+        </ul>
+      </li>
+  </ul>
+</div>
+
+</div>
+</div>
+<div class="pagination-listing" *ngIf="this.patientsInsurancesList.length!=0">
+<ngb-pagination class="d-flex justify-content-center" (pageChange)=loadPatientsInsurancesListing($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+<div class="pagination-counter">
+      Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}
+</div>
+</div>
+
+

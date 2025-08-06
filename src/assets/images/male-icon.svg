@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="15px" height="15px" viewBox="0 0 15 15" version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
+    <!-- Generator: Sketch 51.3 (57544) - http://www.bohemiancoding.com/sketch -->
+    <title>male [#1364]</title>
+    <desc>Created with Sketch.</desc>
+    <defs></defs>
+    <g id="Page-1" stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+        <g id="patient_listing" transform="translate(-735.000000, -207.000000)" fill="#B0B0B0">
+            <g id="patient-lists" transform="translate(77.000000, 123.000000)">
+                <g id="patient-listing" transform="translate(0.000000, 62.000000)">
+                    <g id="Group">
+                        <g id="patient_1" transform="translate(76.000000, 5.000000)">
+                            <g id="gender" transform="translate(547.000000, 15.000000)">
+                                <path d="M40.25,15.50375 C38.18225,15.50375 36.5,13.8215 36.5,11.75375 C36.5,9.686 38.18225,8.00375 40.25,8.00375 C42.31775,8.00375 44,9.686 44,11.75375 C44,13.8215 42.31775,15.50375 40.25,15.50375 L40.25,15.50375 Z M44,2 L44,3.5 L47.4395,3.5 L43.3895,7.5515 C42.5135,6.89525 41.429,6.503 40.25,6.503 C37.3505,6.503 35,8.8535 35,11.753 C35,14.6525 37.3505,17.00375 40.25,17.00375 C43.1495,17.00375 45.5,14.65325 45.5,11.75375 C45.5,10.57475 45.10625,9.49025 44.45075,8.6135 L48.5,4.56425 L48.5,8 L50,8 L50,2 L44,2 Z" id="male-[#1364]"></path>
+                            </g>
+                        </g>
+                    </g>
+                </g>
+            </g>
+        </g>
+    </g>
+</svg>

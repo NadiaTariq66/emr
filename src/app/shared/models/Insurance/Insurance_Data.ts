@@ -1,0 +1,83 @@
+import { InsuranceAddress } from "./Insurance_Address";
+import { insuranceCompany } from "./Insurance_Company";
+
+export class InsuranceData{
+    // public InsuranceData(){
+        
+    // }
+    constructor(
+        public Address  =new InsuranceAddress(),
+        public InsuranceCompany  = new insuranceCompany(),
+        public accept_assignment : string = '',
+        public  active : boolean = false,
+        public  address_id : string = '',
+        public  back_image : string = '',
+        public  copay : string = null,
+        public  copay_amount: string = '0',
+        public  copay_values: object = {
+            Emergency_Room: "0",
+            Other: '0',
+            Primary_Care: '0',
+            Procedure: "0",
+            Specialist: "0",
+            Urgent_Care: '0'
+        },
+        public  deductible : string = null,
+        public  deductible_amount: any = 0,
+        public  deductible_values: object = {
+            In_Network: "0",
+            Out_Of_Network: '0'
+        },
+        public  date : string = null,
+        public  expiry_date : string = null,
+        public  file_sign_date : string = null,
+        public  front_image : string = '',
+        public  group_name : string = '',
+        public  group_number : string = '',
+        public  id : string = '',
+        public  insurance_type_code : string = '',
+        public  is_default : boolean = false,
+        public  pid : string = '',
+        public  plan_name : string = '',
+        public  policy_number : string = '',
+        public  policy_type : string = '',
+        public  priority : string = '',
+        public  provider : string = '',
+        public  subscriber_DOB : string = null,
+        public  subscriber_city : string = '',
+        public  subscriber_country : string = '',
+        public  subscriber_employer : string = '',
+        public  subscriber_employer_id : string = '',
+        public  subscriber_employer_city : string = '',
+        public  subscriber_employer_country : string = '',
+        public  subscriber_employer_postal_code : string = '',
+        public  subscriber_employer_state : string = null,
+        public  subscriber_employer_street : string = '',
+        public  subscriber_employer_street2 : string = '',
+        public  subscriber_fname : string = '',
+        public  subscriber_gender : string = '',
+        public  subscriber_lname : string = '',
+        public  subscriber_mname : string = '',
+        public subscriber_phone : object =  { home : ""  , work :"", mobile : "", fax : ""},
+        public subscriber_phone_type = '',
+        public subscriber_policy_number : string = '',
+        public subscriber_postal_code : string = '',
+        public subscriber_relationship : string = '',
+        public subscriber_sex : string = '',
+        public subscriber_ss : string = '',
+        public subscriber_state : string = null,
+        public subscriber_street : string = '',
+        public subscriber_street2 : string = '',
+        public subscriber_title : string = '',
+        public type : string = '',
+        public insurance_name : string = '',
+        public msp_type : string = null,
+        public plan_type : string = '',
+        public co_insurance : string = '',
+        public is_oop : boolean = false,
+        public total_oop : any = 0,
+        public oop_met : any = 0,
+        public deductible_met : any = 0,
+        public comments : string = ''
+    ){}
+}

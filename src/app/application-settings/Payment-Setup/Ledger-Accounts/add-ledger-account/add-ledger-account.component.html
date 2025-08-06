@@ -1,0 +1,91 @@
+<div class="card-widget mt-15 mb-15">
+  <div class="card-widget-header">
+      <span *ngIf="ledgerAccountID && ledgerAccountID!=''"><i class="ic_grain" ></i> Edit Ledger Account</span>
+      <span *ngIf="!ledgerAccountID"><i class="ic_grain" ></i> Add Ledger Account</span>
+  <div class="pull-right">
+      <button type="button" class="close-gray" aria-label="Close" (click)="closeLedgerAccount()">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+  </div>
+  <div class="card-widget-body">
+		<form class="needs-validation" novalidate="" [formGroup]="ledgerAccountForm" (submit)="saveLedgerAccount()">
+            <div class="form-row">
+              <div class="form-group col-md-3 mb-3">
+                <label>Short Name</label>
+                <span class="fieldRequired">*</span>
+                <input formControlName="short_name" type="text" class="form-control" id="short_name" placeholder="Enter Short Name" [ngClass]="{ 'is-invalid': formSubmitted && ledgerAccountForm.controls['short_name'].status=='INVALID' }">
+               
+                <div class="invalid-feedback">
+                  <span *ngIf="ledgerAccountForm.controls['short_name']?.errors?.required">Short name is required.</span>
+                  <span *ngIf="ledgerAccountForm.controls['short_name']?.errors?.maxlength">Short name length is invalid</span>
+                </div>
+              </div>
+              <div class="form-group col-md-3 mb-3">
+                <label>Description</label>
+                <input formControlName="description" autocomplete="off" type="text" class="form-control" id="description" placeholder="Enter Description">
+              </div>
+            
+              <div class="form-group col-md-3 mb-3">
+                <label>Type</label>
+                <span class="fieldRequired">*</span>
+                <div class="ng-select-wrap" [ngClass]="{'is-invalid':formSubmitted && ledgerAccountForm.controls['type'].status == 'INVALID'}">
+                  <ng-select placeholder="Choose..."  [clearable]="false"  [searchable]=false formControlName="type" class="custom" [ngClass]="{'is-invalid':formSubmitted && ledgerAccountForm.controls['type'].status == 'INVALID'}">
+                    <ng-option value="">Choose...</ng-option>
+                    <ng-option *ngFor="let type of ledgerAccountTypeList" [value]="type.option_id">{{type.title}}</ng-option>
+                  </ng-select>
+                  <div class="invalid-feedback">
+                    <span>Type is required.</span>
+                  </div>
+                 </div>
+
+                 
+                
+              </div>
+              <div class="form-group col-md-3 mb-3">
+                <label>Apply To</label>
+                <span class="fieldRequired">*</span>
+                <div class="ng-select-wrap" [ngClass]="{'is-invalid':formSubmitted && ledgerAccountForm.controls['apply_to'].status == 'INVALID'}">
+                  <ng-select placeholder="Choose..."   [clearable]="false" [searchable]=false formControlName="apply_to" class="custom" [ngClass]="{'is-invalid':formSubmitted && ledgerAccountForm.controls['apply_to'].status == 'INVALID'}">
+                    <ng-option value="">Choose...</ng-option>
+                    <ng-option *ngFor="let apply_to of applyToList" [value]="apply_to.option_id">{{apply_to.title}}</ng-option>
+                  </ng-select>
+                  <div class="invalid-feedback">
+                    <span>Type is required.</span>
+                  </div>
+                 </div>
+              </div>
+
+         
+            </div>
+            <div class="form-row">
+         
+              <div class="form-group col-md-3 mb-3">
+                <label>System Category</label>
+                <div class="ng-select-wrap">
+                  <ng-select placeholder="Choose..." [clearable]="false"  [searchable]=false formControlName="system_category" class="custom">
+
+                    <ng-option value="">Choose...</ng-option>
+                    <ng-option *ngFor="let system_category of systemCategoryList" [value]="system_category.option_id">{{system_category.title}}</ng-option>
+                  </ng-select>
+                 </div>
+                
+              </div>
+              <div class="col-md-1">
+	              <div class="form-check mt-35">
+	              	<input formControlName="is_active" class="form-check-input" id="" type="checkbox" >
+                  <span class="checkmark"></span>
+	              	<label class="form-check-label" for=""> Active </label>
+	              </div>
+          	  </div>
+
+            </div>
+         
+
+           
+            
+            <div *ngIf="!this.ledgerAccountForm.get('is_system').value" class="text-right mt-15"><button class="btn-normal btn-primary" type="submit">Save</button></div>
+
+          </form>
+	  </div>
+  </div>

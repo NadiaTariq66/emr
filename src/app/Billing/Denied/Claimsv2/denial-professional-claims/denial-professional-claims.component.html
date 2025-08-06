@@ -1,0 +1,55 @@
+
+<ng-container *ngIf="popupSettings.view=='template'">
+  <div class="billing-era">
+    <div class="profile-holder">
+      <div class="sub-tabs-content">
+          <ul class="sub-tabs">
+              <li>
+                <a [ngClass]="{'active': this.router.url == '/billing/denied-claims/professional/pending' || this.router.url == '/billing/denied-claims'}"  [routerLink]="['/billing','denied-claims','professional', 'pending']">Pending</a>
+              </li>
+              <li>
+                <a [ngClass]="{'active': router.url == '/billing/denied-claims/professional/resolved'}" [routerLink]="['/billing', 'denied-claims','professional', 'resolved']">Resolved</a>
+              </li>
+              <li>
+                <a [ngClass]="{'active': router.url == '/billing/denied-claims/professional/history'}" [routerLink]="['/billing', 'denied-claims','professional', 'history']">History</a>
+              </li>
+              <div class="clearfix"></div>
+          </ul>
+          <router-outlet></router-outlet>
+        </div>
+    </div>
+  </div>
+</ng-container>
+
+<ng-container *ngIf="popupSettings.view=='popup'">
+  <div class="billing-era">
+    <div class="profile-holder">
+      <div class="sub-tabs-content">
+          <ul class="sub-tabs">
+              <li>
+                <a [ngClass]="{'active': current_Tab == 'pending' }" (click)="current_Tab='pending'">Pending</a>
+              </li>
+              <li>
+                <a [ngClass]="{'active': current_Tab == 'resolved' }" (click)="current_Tab='resolved'">Resolved</a>
+              </li>
+              <li>
+                <a [ngClass]="{'active': current_Tab == 'history' }" (click)="current_Tab='history'">History</a>
+              </li>
+              <div class="clearfix"></div>
+          </ul>
+          <div *ngIf="current_Tab == 'pending'">
+            <app-denial-claims-pending [type]="'professional'" [patient_id]="patient_id" [popupSettings]="popupSettings"></app-denial-claims-pending>
+          </div>
+          <div *ngIf="current_Tab == 'resolved'" >
+            <app-denial-claims-resolved [type]="'professional'" [patient_id]="patient_id" [popupSettings]="popupSettings"></app-denial-claims-resolved>
+          </div>
+          <div *ngIf="current_Tab == 'history'" >
+            <app-denial-claims-history [type]="'professional'" [patient_id]="patient_id" [popupSettings]="popupSettings"></app-denial-claims-history>
+          </div>
+        </div>
+    </div>
+  </div>
+</ng-container>
+
+
+   

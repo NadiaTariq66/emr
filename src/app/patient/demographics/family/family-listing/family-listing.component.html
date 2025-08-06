@@ -1,0 +1,116 @@
+<div class="card-widget mb-15" [ngClass]="{ 'listing-view' : popupSettings.view=='popup' }">
+  <div class="card-widget-header">
+    <div class="card-widget-heading">
+      <span><i class="ic_grain"></i>Family</span>
+      <div class="add-patient-dropdown">
+        <div ngbDropdown class="dropdown">
+            <a placement="top" ngbTooltip="Add Family Member" class="ic_add_large" ngbDropdownToggle></a>
+            <div ngbDropdownMenu aria-labelledby="dropdownBasic1">
+                <a class="dropdown-item" ngbDropdownItem (click)="addFamilyMember(true);">Add Registered Family Member</a>
+                <a class="dropdown-item" ngbDropdownItem (click)="addFamilyMember(false);">Add Unregistered Family Member</a>
+            </div>
+          </div>
+      </div>
+      <div class="pull-right">
+        <div class="patient-search pull-left">
+        </div>
+      </div>
+      <div class="clearfix"></div>
+    </div>
+  </div>
+
+<div class="card-widget-body">
+
+
+<div class="list family-list mt-20">
+  <ul>
+    <li (click)="sortTable('name',order['name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='name') , 'asc': (order[path[0]] == 1 && path[0]=='name')}">Family Member</li>
+    <li (click)="sortTable('relation',order['relation'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='relation') , 'asc': (order[path[0]] == 1 && path[0]=='relation')}">Relationship</li>
+    <li (click)="sortTable('address',order['address'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='address') , 'asc': (order[path[0]] == 1 && path[0]=='address')}">Address</li>
+    <li (click)="sortTable('phone_home',order['phone_home'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='phone_home') , 'asc': (order[path[0]] == 1 && path[0]=='phone_home')}">Phone</li>
+    <li (click)="sortTable('patient_portal_status',order['patient_portal_status'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='patient_portal_status') , 'asc': (order[path[0]] == 1 && path[0]=='patient_portal_status')}">Portal Status</li>
+  </ul>
+</div>
+<div *ngIf="this.patient" class="list-body family-list-body" >
+  <a class="active">
+    <div>{{patient.name}}</div>
+    <div>Self</div>
+    <div>{{patient.Address1}}</div>
+    <div>{{patient.phone_home | mask:'(000) 000-0000' }}</div>
+    <div></div>
+  </a>
+</div>
+<div class="list-body family-list-body" *ngFor="let family of this.familyList | Sorting:path:order[path[0]]">
+    <a>
+      <div>{{family.name}}</div>
+      <div>{{family.relation}} </div>
+      <div>{{family.address}}</div>
+      <div>{{family.phone_home | mask:'(000) 000-0000' }}</div>
+      <div>{{family.patient_portal_status}}</div>
+    </a>
+    <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+      <li class="nav-item dropdown">
+          <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+          <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+            <li><a class="dropdown-item" (click)="openFamilyPopup(family,false,true)" ><i class=" action-edit"></i> Edit</a></li>
+            <li><a class="dropdown-item"  (click)="deleteFamily(family,deleteFamilyPopup)"><i class=" action-remove"></i> Remove from family</a></li>
+            <li *ngIf="family.is_registered == '0' && !family.is_patient" ><a class="dropdown-item"  (click)="registerPatient(family,patientPopup)"><i class=" action-remove"></i> Register Patient</a></li>
+            <li *ngIf="family.is_registered == '1' && family.is_patient == 1" ><a class="dropdown-item"  (click)="viewPatient(family.pid,patientPopup)"><i class=" action-remove"></i> View Patient</a></li>
+          </ul>
+      </li>
+    </ul>
+</div>
+
+</div>
+</div>
+
+<ng-template #deleteFamilyPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">Remove Family</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="sm-modal-body">
+    <span>Are you sure you want to remove this member from the family?</span>
+  </div>
+  <div class="modal-footer">
+    <button type="button" class="btn btn-primary" (click)="c('delete')">Yes</button>
+    <button type="button" class="btn btn-default" (click)="c('no')">No</button>
+  </div>
+</ng-template>
+
+<ng-template #patientPopup let-c="close" let-d="dismiss" >
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title" *ngIf="this.popupSettings.patient">Edit Patient</h4>
+    <h4 class="modal-title" id="modal-basic-title" *ngIf="!this.popupSettings.patient">Add Patient</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-demographics [popupSettings]="popupSettings" (patientAdded)="patientAdded($event);"></app-demographics>
+  </div>
+</ng-template>
+<ng-template #choosePatientPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Select Patient</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('close')">
+        <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="lg-modal-body">
+    <app-patient-listing [view]="'popup'" (selectedPatient)="selectPatientFromList($event)"></app-patient-listing>
+  </div>
+</ng-template>
+<ng-template #familyPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Add Family Member</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('close')">
+        <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="lg-modal-body">
+    <app-add-family [popupSettings]="popupSettings" (onFamilySaved)="onFamilySaved($event)"></app-add-family>
+  </div>
+</ng-template>

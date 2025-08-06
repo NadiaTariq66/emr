@@ -1,0 +1,16 @@
+
+.ng-option span
+{
+    display: none !important;
+}
+.red-text{
+    color: red;
+}
+.def-ins{
+    color: #14bd7d !important;
+    font-size: 15px;
+}
+.disable-def-ins{
+    color: #CCCCCC !important;
+    font-size: 15px;
+}

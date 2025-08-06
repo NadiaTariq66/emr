@@ -1,0 +1,238 @@
+<div class="card-widget mt-15 mb-15">
+    <div class="card-widget-header">
+        <span *ngIf="practiceID && practiceID!=''"><i class="ic_grain" ></i> Edit Practice</span>
+        <span *ngIf="!practiceID"><i class="ic_grain" ></i> Add Practice</span>
+    <div class="pull-right">
+        <button type="button" class="close-gray" aria-label="Close" (click)="closePractice()">
+          <span aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
+    <div class="card-widget-body">
+      <form scrollToFirstInvalid class="needs-validation" novalidate="" [formGroup]="practiceForm" (submit)="savePractice()">
+        <div class="row">
+          <div class="col-md-6">
+              <div class="form-row">
+                  <div class="form-group col-md-6 mb-3">
+                      <label>Practice Type</label>
+                      <span class="fieldRequired">*</span>
+                      <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && this.form.practice_type_id.status=='INVALID'}">
+                        <ng-select [clearable]="false"  class="custom" placeholder="Choose.." [searchable]="false" formControlName="practice_type_id" [ngClass]="{ 'is-invalid': formSubmitted && this.form.practice_type_id.status=='INVALID'}">
+                            <ng-option value="">Choose..</ng-option>
+                            <ng-option [value]="practiceType.id" *ngFor="let practiceType of practiceTypes">{{practiceType.title}}</ng-option>
+                        </ng-select> 
+                        <div class="invalid-feedback">
+                          Practice Type is required
+                        </div>
+                      </div>
+                    </div>
+                    <div class="form-group col-md-6 mb-3">
+                        <label>Practice Name</label>
+                        <span class="fieldRequired">*</span>
+                        <input formControlName="name" autocomplete="practice_name" name="practice_name"  type="text" class="form-control" id="name" placeholder="Enter Practice Name" [ngClass]="{ 'is-invalid': formSubmitted && this.form.name.status=='INVALID' }">
+                        <div class="invalid-feedback">
+                          <span *ngIf="this.form.name.errors?.required">Practice Name is required.</span>
+                        </div>
+                      </div>
+              </div>
+              <div class="form-row">
+                  <div class="form-group col-md-6 mb-3">
+                      <label>Tax ID</label>
+                      <span class="fieldRequired">*</span>
+                      <input formControlName="tax_id" mask="0*"  type="text" class="form-control" id="tax_id" placeholder="Enter Tax ID" [ngClass]="{ 'is-invalid': formSubmitted && this.form.tax_id.status=='INVALID' }">
+                      <div class="invalid-feedback">
+                        <span *ngIf="this.form.tax_id.errors?.required">Tax ID is required.</span>
+                      </div>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                      <label for="home_phone">Contact Person</label>
+                      <span class="fieldRequired">*</span>
+                      <input formControlName="contact_person" autocomplete="practice_contact" name="practice_contact" placeholder="Enter Contact Person" type="text" class="form-control" id="contact_person" value="" [ngClass]="{ 'is-invalid': formSubmitted && this.form.contact_person.status=='INVALID'}">
+                      <div class="invalid-feedback">
+                          Contact person is required
+                      </div>
+                    </div>  
+              </div>
+              <div class="form-row">
+                <div class="col-md-6 mb-3">
+                  <label for="home_phone">Email</label>
+                  <input formControlName="contact_email" autocomplete="practice_email" name="practice_email" placeholder="Enter Email Address" type="text" class="form-control" id="contact_email" value="" [ngClass]="{ 'is-invalid': formSubmitted && this.form.contact_email.status=='INVALID'}">
+                  <div class="invalid-feedback">
+                      <span *ngIf="this.form.contact_email?.hasError('email')">Invalid Email Address.</span>
+                  </div>
+                </div>
+                <div class="form-group col-md-6 mb-3">
+                  <label>Billing Client ID</label>
+                  <input formControlName="billing_client_id" type="text" class="form-control" id="billing_client_id" placeholder="Enter Billing Client ID" [ngClass]="{ 'is-invalid': formSubmitted && this.form.billing_client_id.status=='INVALID' }" disabled>
+                  <div class="invalid-feedback">
+                    <span *ngIf="this.form.billing_client_id?.errors?.required">Clinic ID is required.</span>
+                  </div>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="col-md-4 mb-3">
+                  <div class="form-check mt33">
+                      <input formControlName="is_institutional" class="form-check-input" id="is_institutional" type="checkbox" >
+                      <span class="checkmark"></span>
+                      <label class="form-check-label" for="is_institutional"> Institutional Enabled</label>
+                  </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <div class="form-check mt33">
+                      <input formControlName="is_financial_class" class="form-check-input"  id="financial_class_enabled" type="checkbox" >
+                      <span class="checkmark"></span>
+                      <label class="form-check-label" for="financial_class_enabled"> Financial Class Enabled</label>
+                    </div>
+                </div>
+                <div class="col-md-4 mb-3" >
+                  <div class="form-check mt33">
+                      <input formControlName="is_scan_insurance_card_enabled" class="form-check-input" (change)="isInsuranceScanCard_Enabled($event.target.checked)" id="is_scan_insurance_card_enabled" type="checkbox" >
+                      <span class="checkmark"></span>
+                      <label class="form-check-label" for="is_scan_insurance_card_enabled"> Scan Insurance Card</label>
+                    </div>
+                </div>
+              </div>
+              <div class="form-row">
+                <div class="col-md-4 mb-3">
+                  <div class="form-check mt33">
+                      <input formControlName="is_servicing_provider" class="form-check-input" id="is_servicing_provider" type="checkbox" >
+                      <span class="checkmark"></span>
+                      <label class="form-check-label" for="is_servicing_provider"> Servicing Provider Enabled</label>
+                  </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <div class="form-check mt33">
+                      <input formControlName="enable_esuperbill_review" class="form-check-input" id="enable_esuperbill_review" type="checkbox" >
+                      <span class="checkmark"></span>
+                      <label class="form-check-label" for="enable_esuperbill_review"> Review eSuperbill Enabled</label>
+                  </div>
+                </div>
+                <div class="col-md-4 mb-3">
+                  <div class="form-check mt33">
+                      <input formControlName="is_audit_log_enabled" class="form-check-input" id="is_audit_log_enabled" type="checkbox" >
+                      <span class="checkmark"></span>
+                      <label class="form-check-label" for="is_audit_log_enabled"> Audit Log Enabled</label>
+                  </div>
+                </div>
+              </div>
+          </div>
+          <div class="col-md-6">
+              <div class="form-row">
+                  <div class="col-md-6">
+                    <label for="address1">Address</label>
+                    <span class="fieldRequired">*</span>
+                    <input [patterns]="alphaNumericPatterns" name="practice_address1" autocomplete="practice_address1"  mask="L*" [specialCharacters]="[' ']" [dropSpecialCharacters]="false" formControlName="address1" type="text" class="form-control" id="address1" placeholder="Line 1" [ngClass]="{ 'is-invalid': formSubmitted && this.form.address1.status=='INVALID' }">
+                    <div class="invalid-feedback">
+                      <span>Address is required</span>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <label for="address2">&nbsp;</label>
+                    <input [patterns]="alphaNumericPatterns" name="practice_address1" autocomplete="practice_address1" mask="L*" [specialCharacters]="[' ']" [dropSpecialCharacters]="false" formControlName="address2" type="text" class="form-control" id="address2" placeholder="Line 2" value="">
+                  </div>
+                </div>
+                <app-zip [form]="practiceForm" [zip]="'zip'" [state]="'state'" class="col-md-6" [cssClass]="'col-md-4 mb-0'" [city]="'city'" [formSubmitted]="formSubmitted" ></app-zip>
+                <div class="form-row">
+                    <div class="col-md-4 mb-3">
+                        <label for="home_phone">Phone Number</label>
+                        <span class="fieldRequired">*</span>
+                        <input formControlName="tel" name="practice_tel" autocomplete="practice_tel" mask="(000) 000-0000" placeholder="(___) ___-____" [clearIfNotMatch]="true" type="text" class="form-control" id="home_phone" value="" [ngClass]="{ 'is-invalid': formSubmitted && this.form.contact_phone.status=='INVALID'}">
+                        <div class="invalid-feedback">
+                            Phone Number is required
+                        </div>
+                      </div>
+                </div>
+                <div class="form-row">
+                  <div class="col-md-3 mb-3" >
+                    <div class="form-check mt33">
+                        <input formControlName="is_billing" class="form-check-input" id="is_billing" type="checkbox" >
+                        <span class="checkmark"></span>
+                        <label class="form-check-label" for="is_billing"> Billing Enabled</label>
+                      </div>
+                  </div>
+                  <div class="col-md-3 mb-3" >
+                    <div class="form-check mt33">
+                        <input formControlName="is_dental" class="form-check-input" id="is_dental" type="checkbox" >
+                        <span class="checkmark"></span>
+                        <label class="form-check-label" for="is_dental"> Dental Enabled</label>
+                      </div>
+                  </div>
+                  <div class="col-md-3 mb-3" >
+                    <div class="form-check mt33">
+                        <input formControlName="is_vezo" class="form-check-input" id="is_vezo" type="checkbox">
+                        <span class="checkmark"></span>
+                        <label class="form-check-label" for="is_vezo"> Vezo Enabled</label>
+                      </div>
+                  </div>
+                  <div class="col-md-3 mb-3" >
+                    <div class="form-check mt33">
+                        <input formControlName="is_nursing_chat_enabled" class="form-check-input" id="is_nursing_chat_enabled" type="checkbox" >
+                        <span class="checkmark"></span>
+                        <label class="form-check-label" for="is_nursing_chat_enabled"> Nursing Chat Enabled</label>
+                      </div>
+                  </div>
+                </div>
+          </div>
+        </div>
+        <div class="sub-heading"><i class="ic_grain"></i>Electronic Prescribing</div>
+        <div class="form-row">
+          <div class="col-md-2 mb-3">
+              <div class="form-check mt33">
+                <input formControlName="ePrescribing" (change)="changeEPrescribe()" class="form-check-input" id="ePrescribing" type="checkbox">
+                <span class="checkmark"></span>
+                <label class="form-check-label" for="ePrescribing">ePrescribing</label>
+              </div>
+          </div>
+          <div class="form-group col-md-3 mb-3">
+            <label>Rcopia Vendor Name</label>
+            <span class="fieldRequired">*</span>
+            <input formControlName="rcopia_vendor_name" autocomplete="practice_vendor" name="practice_vendor" type="text" class="form-control" id="rcopia_vendor_name" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && this.form.rcopia_vendor_name.status=='INVALID' }">
+            <div class="invalid-feedback">
+              <span *ngIf="this.form.rcopia_vendor_name.errors?.required">Rcopia Vendor Name is required.</span>
+            </div>
+          </div>
+          <div class="form-group col-md-3 mb-3">
+            <label>Rcopia Vendor Password</label>
+            <input formControlName="rcopia_vendor_password" autocomplete="off" name="practicePassword" type="text" class="form-control" id="rcopia_vendor_password" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && this.form.rcopia_vendor_password.status=='INVALID' }">
+            <div class="invalid-feedback">
+              <span *ngIf="this.form.rcopia_vendor_password.errors?.required">Rcopia Vendor Password is required.</span>
+            </div>
+          </div>
+          <div class="form-group col-md-3 mb-3">
+            <label>Rcopia Username</label>
+            <span class="fieldRequired">*</span>
+            <input formControlName="practice_rcopia_username" autocomplete="practice_username" name="practice_username" type="text" class="form-control" id="practice_rcopia_username" placeholder="Type Here.." [ngClass]="{ 'is-invalid': formSubmitted && this.form.practice_rcopia_username.status=='INVALID' }">
+            <div class="invalid-feedback">
+              <span *ngIf="this.form.practice_rcopia_username.errors?.required">Rcopia Username is required.</span>
+            </div>
+          </div>
+        </div>
+        <div class="sub-heading"><i class="ic_grain"></i>Online Payment Settings</div>
+          <div class="form-row">
+            <div class="form-group col-md-3 mb-3">
+            <label>Omni Payment Mode</label>
+            <div>
+              <span class="switch-left-label">Sandbox</span>
+              <label class="form-switch">
+                <input type="checkbox" formControlName="omni_payment_mode" id="omni_payment_mode">
+                <span class="form-switch-slider round"></span>
+              </label> 
+              <span class="switch-right-label">Live</span>
+            </div>
+            </div>
+          </div>
+          <div class="sub-heading"><i class="ic_grain"></i>Immunization Registry</div>
+          <div class="form-row">
+            <div class="col-md-4 mb-3">
+              <div class="form-check mt10">
+                  <input formControlName="send_immunization_registry" class="form-check-input" id="send_immunization_registry" type="checkbox" >
+                  <span class="checkmark"></span>
+                  <label class="form-check-label" for="send_immunization_registry"> Send Immunization records to state Immunization registry</label>
+              </div>
+            </div>
+          </div>
+        <div class="text-right mt-15"><button class="btn-normal btn-primary" type="submit">Save</button></div>
+    </form>
+  </div>
+</div>
+  

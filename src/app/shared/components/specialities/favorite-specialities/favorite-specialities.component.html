@@ -1,0 +1,105 @@
+<ng-template #specialityContent let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="speciality-modal-basic-title">Specialities</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="closeSpecialtiesPopup()">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body pb-0">
+      <div class="mobel-body-content">
+        <div class="row">
+            <div class="col-6">
+              <div class="specialitiesContainer">
+                <div class="sub-title">
+                  <h5 class="pull-left">Choose Specialties</h5>
+                  <div class="search-item pull-right">
+                    <i></i>
+                    <!-- [(ngModel)]="allSpecialities.filter" -->
+                    <input type="text" class="form-control searchField" placeholder=""  (paste)="onPaste($event)" (keyup)="filterList(allSpecialities,$event)" >
+                  </div>
+                  <div class="clearfix"></div>
+                </div>
+  
+                <div class="sub-header">
+                  <div class="row">
+                    <div class="col-7">
+                      <div class="form-check">
+                        <input class="form-check-input" type="checkbox" (change)="toggleSelectAll(allSpecialities)" [(ngModel)]="allSpecialities.selectAll" >
+                          <span class="checkmark"></span>
+                          <a (click)="sortList(allSpecialities,'title')">Name <i [hidden]="allSpecialities.list.length == 0 || allSpecialities.sortBy != 'title'" class="fa fa-arrow-{{allSpecialities.ascending?'up':'down'}}"> </i></a>
+
+                        </div>
+                      
+                    </div>
+                    <div class="col-5 pl-0">
+                      <a (click)="sortList(allSpecialities,'taxonomy_code')">Taxonomy Code  <i [hidden]="allSpecialities.list.length == 0 || allSpecialities.sortBy != 'taxonomy_code'" class="fa fa-arrow-{{allSpecialities.ascending?'up':'down'}}"></i></a>
+                    </div>
+                  </div>
+                </div>
+              <ul class="list-unstyled">
+                <li *ngFor="let s of allSpecialities.list ; let i = index">
+                  <div class="row">
+                    <div class="col-7">
+                      <div class="form-check" >
+                        <input  *ngIf="s.taxonomy_code" class="form-check-input" type="checkbox" [checked]="s.selected" [(ngModel)]="s.selected" (change)="toggleSpeciality(allSpecialities,s)" name="specialities[]" >
+                          <span *ngIf="s.taxonomy_code" class="checkmark"></span>
+                          <label class="form-check-label" for="defaultCheck1">
+                            {{s.title}}
+                          </label>
+
+                        </div>
+                    </div>
+                    <div class="col-5">
+                      {{s.taxonomy_code}}
+                    </div>
+                  </div>
+                </li>
+              </ul>
+            </div>
+            <div class="next-btn"><button (click)="moveSpecialitiesToList(allSpecialities,selectedSpecialities)"><i class="fa fa-arrow-right"></i></button></div>
+            </div>
+            <div class="col-6">
+              <div class="specialitiesContainer">
+              <div class="sub-title">
+                <h5>Selected Specialities</h5>
+              </div>
+              <div class="sub-header">
+                <div class="row">
+                  <div class="col-7">
+
+                    <div class="form-check">
+                        <input type="checkbox" (change)="toggleSelectAll(selectedSpecialities)" [(ngModel)]="selectedSpecialities.selectAll" />
+                          <span class="checkmark"></span>
+                          <a (click)="sortList(selectedSpecialities,'title')">Name <i [hidden]="selectedSpecialities.list.length == 0 || selectedSpecialities.sortBy != 'title'" class="fa fa-arrow-{{selectedSpecialities.ascending?'up':'down'}}"></i></a>
+
+                        </div>
+
+                  </div>
+                  <div class="col-5 pl-0">
+                    <a (click)="sortList(selectedSpecialities,'taxonomy_code')">Taxonomy Code  <i [hidden]="selectedSpecialities.list.length == 0 || selectedSpecialities.sortBy != 'taxonomy_code'" class="fa fa-arrow-{{selectedSpecialities.ascending?'up':'down'}}"></i></a>
+                  </div>
+                </div>
+              </div>
+              <ul class="list-unstyled">
+                  <li *ngFor="let s of selectedSpecialities.list; let i = index">
+                    <div class="form-check">
+                      <input class="form-check-input" type="checkbox" [checked]="s.selected" [(ngModel)]="s.selected" (change)="toggleSpeciality(selectedSpecialities,s)" name="selSpecialities[]" >
+                      <span class="checkmark"></span>
+                        <label class="form-check-label" for="defaultCheck1">
+                          {{s.title}} --- {{s.taxonomy_code}}
+                        </label>
+                      </div>
+                  </li>
+                </ul>
+            </div>
+            <div class="back-btn"><button (click)="moveSpecialitiesToList(selectedSpecialities,allSpecialities)"><i class="fa fa-arrow-left"></i></button></div>
+          </div>
+          </div>
+        </div>
+          <!-- <div class="modal-body-circle"></div> -->
+    </div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-success" [disabled]="selectedSpecialities.list.length == 0" (click)="saveList()">Save</button>
+    </div>
+  </ng-template>
+  <a (click)="openSpecialitiesPopup(specialityContent)"><i class="search_icon"></i></a>

@@ -1,0 +1,48 @@
+import { PaymentDetails } from "./PaymentDetails";
+
+export class ChargeProcedurePayment {
+    constructor(
+        public id:string = "",
+        public pid:string = "",
+        public billing_charge_id:string = "",
+        public billing_claim_id:string = null,
+        public appointment_id:string = "",
+        public encounter_id:string = "",
+        public payment_batch_id:string = "",
+        public payment_date:any = null,
+        public payment_by:string = null,
+        public payment_by_name:string = "",
+        public created_by_name:string = "",
+        public is_active:boolean = true,
+        public next_responsibility_id :string = null,
+        public next_responsibility :string = null,
+        public cross_over :boolean = false,
+        public claim_control_number:string = "",
+        public interest_amount:string = "",
+        public payment_type_id:string = null,
+        public next_responsible_type:string = null,
+        public method :string = null,
+        public comments :string = "",
+        public bank:string = "",
+        public check_number :string = "",
+        public check_date :any = null,
+        public card_number :string = "",
+        public card_type_id :string = null,
+        public card_type :string = null,
+        public card_expiry_date :any = null,
+        public ProcedurePayment:Array<PaymentDetails> = [],
+        public payment_detail = [],
+        public unapplied_amount= '',
+        public allocated_amount= '',
+        public next_responsibility_plan_id= '',
+        public responsible_party= '',
+        public batch_number= '',
+        public check_unpaid_amount= 0.00,
+        public check_amount= '',
+        public created:any = null,
+        public payment_by_plan_id= '',
+        public charge_responsible_party='',
+        
+    ){}
+
+}

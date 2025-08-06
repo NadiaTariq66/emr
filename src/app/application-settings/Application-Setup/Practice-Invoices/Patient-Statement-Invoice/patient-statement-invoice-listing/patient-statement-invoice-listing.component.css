@@ -1,0 +1,17 @@
+.patient-statement-invoice-list > ul li:nth-child(1), .patient-statement-invoice-list-body a > div:nth-child(1){
+    width: 20%;
+}
+.patient-statement-invoice-list > ul li:nth-child(2), .patient-statement-invoice-list-body a > div:nth-child(2){
+    width: 20%;
+}
+.patient-statement-invoice-list > ul li:nth-child(3), .patient-statement-invoice-list-body a > div:nth-child(3){
+    width: 20%;
+}
+.patient-statement-invoice-list > ul li:nth-child(4), .patient-statement-invoice-list-body a > div:nth-child(4){
+    width: 20%;
+}
+.patient-statement-invoice-list > ul li:nth-child(5), .patient-statement-invoice-list-body a > div:nth-child(5){
+    width: 20%;
+}
+
+

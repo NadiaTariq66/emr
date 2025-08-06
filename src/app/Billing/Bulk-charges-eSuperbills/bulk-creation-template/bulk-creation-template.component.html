@@ -1,0 +1,174 @@
+<div class="mt-15 mb-15">
+  <div class="card-widget-body">
+      <form  [formGroup]="templateForm">
+          <div class="form-section-wrap">
+            <div class="row">
+                <div class="col-md-12">
+                      <div class="form-row">
+                            <div class="form-group mb-3 col-md-3">
+                              <label>Date of Service From</label>
+                              <span class="fieldRequired">*</span>
+                              <input (click)="dos_date_from.toggle();"  
+                              [ngClass]="{'is-invalid' : formSubmitted && this.form.dos_date_from?.status=='INVALID'}"
+                              formControlName="dos_date_from" [maxDate]="getToday()"  ngbDatepicker #dos_date_from="ngbDatepicker" type="text" class="form-control" id="serviceDateFrom"  placeholder="MM/DD/YYYY" [ngClass]="{'is-invalid':formSubmitted && this.form.dos_date_from.status=='INVALID'}">
+                              <div class="invalid-feedback">
+                                  <span *ngIf="this.form.dos_date_from?.errors?.ngbDate">Invalid date of service</span>
+                                  <span *ngIf="this.form.dos_date_from?.errors?.required">DOS From is required.</span>
+                              </div>
+                            </div>
+                            <div class="form-group col-md-3 mb-3">
+                              <label>Date of Service To</label>
+                              <span class="fieldRequired">*</span>
+                              <input  type="text" (click)="dos_date_to.toggle();" 
+                              [ngClass]="{'is-invalid' : formSubmitted && this.form.dos_date_to?.status=='INVALID'}"
+                              formControlName="dos_date_to" [maxDate]="getToday()"  [minDate]="this.form.dos_date_from.value" ngbDatepicker #dos_date_to="ngbDatepicker" class="form-control" id="serviceDateTo"  placeholder="MM/DD/YYYY" [ngClass]="{'is-invalid':formSubmitted && this.form.dos_date_to.status=='INVALID'}">
+                              <div class="invalid-feedback">
+                                  <span *ngIf="this.form.dos_date_to?.errors?.ngbDate">Invalid date of service</span>
+                                  <span *ngIf="this.form.dos_date_to?.errors?.required">DOS To is required.</span>
+                              </div>
+                            </div>
+                
+                          <div id="rendering_provider_name"  class="col-md-3  mb-3 autocomplate-scroller checkbox-label-wrap" [ngClass]="{'disable' : templateForm.controls['rendering_provider_name'].status=='DISABLED'}">
+                            <label *ngIf="!templateForm.controls['rendering_provider_id'].value || templateForm.controls['rendering_provider_id'].value == ''" for="rendering_provider">Rendering Provider</label>
+                            <a *ngIf="templateForm.controls['rendering_provider_id'].value && templateForm.controls['rendering_provider_id'].value != ''" class="customLink label-link" (click)="openEditProvider(editDemographicsProvider,'rendering_provider_id','rendering_provider_name','rendering',templateForm)">Rendering Provider</a>
+                            <span class="fieldRequired">*</span>
+                            <app-provider-search [form]="templateForm" [providerType]="'rendering'" [name]="'rendering_provider_name'"  [formSubmitted]="formSubmitted"></app-provider-search>
+                          </div>
+                          <div class="form-group col-md-3 mb-3" [ngClass]="{'disable' : templateForm.controls['rendering_provider_specialty_id'].status=='DISABLED'}" >
+                            <label for="lastName">Specialty</label>
+                            <span *ngIf="templateForm.controls['rendering_provider_specialty_id'].errors?.required" class="fieldRequired">*</span>
+                            <app-speciality-lookup [bindSpValue]="'specialty_id'" [form]="templateForm" [userId]="renderingProviderID" [submitted]="formSubmitted" [inputFormControl]="templateForm.controls['rendering_provider_specialty_id']" [speciality]="renderingProviderSpTitle" ></app-speciality-lookup>
+                          </div>
+                          <div class="col-md-3 mb-3">
+                              <label for="location">Location</label>
+                              <span class="fieldRequired">*</span>
+                              <div class="ng-select-wrap"  [ngClass]="{ 'is-invalid': formSubmitted && this.form.location_id.status=='INVALID' }">
+                                <ng-select
+                                  bindLabel="name" 
+                                  id="location_id"
+                                  [items]="locationList"
+                                  (change)="onLocationChange($event,true)" 
+                                  [clearable]="false"  class="custom" placeholder="Choose.." 
+                                  [searchable]="false" formControlName="location_id"
+                                  [ngClass]="{ 'is-invalid': formSubmitted && this.form.location_id.status=='INVALID'}">
+                                </ng-select> 
+                                <div class="invalid-feedback">
+                                  Location is required
+                                </div>
+                              </div>
+                            </div>
+                          <!-- <div class="col-md-3 mb-3 autocomplate-scroller" >
+                            <label *ngIf="!form.ordering_provider_id.value || form.ordering_provider_id.value == '' ||  form.ordering_provider_id.status=='DISABLED' " for="rendering_provider">Ordering Provider</label>
+                            <a *ngIf="form.ordering_provider_id.value && form.ordering_provider_id.value != '' && form.ordering_provider_id.status!='DISABLED'" class="customLink label-link" (click)="openEditProvider(editDemographicsProvider,'ordering_provider_id','ordering_provider_name','rendering',templateForm)">Ordering Provider</a>
+                            <app-provider-search [form]="templateForm" [providerType]="'rendering'" [name]="'ordering_provider_name'" [formSubmitted]="formSubmitted" (selectedProvider)="selectedProvider($event)"></app-provider-search>
+                          </div> -->
+                          <div class="col-md-3 mb-3 autocomplate-scroller" [ngClass]="{'disable' : form.ordering_provider_name.status=='DISABLED'}" >
+                            <label *ngIf="!form.ordering_provider_id.value || form.ordering_provider_id.value == '' ||  form.ordering_provider_id.status=='DISABLED' " for="rendering_provider">Ordering Provider</label>
+                            <a *ngIf="form.ordering_provider_id.value && form.ordering_provider_id.value != '' && form.ordering_provider_id.status!='DISABLED'" class="customLink label-link" (click)="openEditOrderingProvider(editOrderingProvider,'ordering_provider_id')">Ordering Provider</a>
+                            <app-ordering-provider-search id="ordering_provider_name" [form]="templateForm" [name]="'ordering_provider_name'" [idControlValue]="this.form.ordering_provider_id.value" [formSubmitted]="formSubmitted" (result)="getOrderingProviderResult($event)"></app-ordering-provider-search>
+                          </div>
+                          <!-- <div class="col-md-3 mb-3 autocomplate-scroller">
+                            <label *ngIf="!templateForm.controls['referring_provider_id'].value || !templateForm.controls['referring_provider_id'].value" for="referring_provider">Referring Provider</label>
+                            <label *ngIf="templateForm.controls['referring_provider_id'].value && templateForm.controls['referring_provider_id'].value">
+                              <a class="customLink" (click)="openEditRefProvider(editDemographicsRefProvider,'referring_provider_id')">Referring Provider</a>
+                            </label>
+                            <app-referring-provider-search id="referring_provider_name" [form]="templateForm" [name]="'referring_provider_name'" (result)="getReferringProviderResult($event)" [formSubmitted]="formSubmitted"></app-referring-provider-search>
+                          </div> -->
+                          <div class="form-group col-md-3 mb-3 autocomplate-scroller">
+                            <label *ngIf="!templateForm.controls['supervising_provider_id'].value || templateForm.controls['supervising_provider_id'].value == ''" for="rendering_provider">Supervising Provider</label>
+                            <a *ngIf="templateForm.controls['supervising_provider_id'].value && templateForm.controls['supervising_provider_id'].value != ''" class="customLink label-link" (click)="openEditProvider(editDemographicsProvider,'supervising_provider_id','supervising_provider_name','supervising',templateForm)">Supervising Provider</a>
+                            <!-- <span class="fieldRequired">*</span> -->
+                            <app-provider-search [form]="templateForm" [providerType]="'supervising'" [name]="'supervising_provider_name'" (selectedProvider)="selectedProvider($event)"></app-provider-search>
+                          </div>
+                          <div class="col-md-3 mb-3 autocomplate-scroller">
+                            <div class="pull-left">
+                                <label *ngIf="!templateForm.controls['billing_provider_id'].value || templateForm.controls['billing_provider_id'].value == ''" for="rendering_provider">Billing Provider</label>
+                                <a *ngIf="templateForm.controls['billing_provider_id'].value && templateForm.controls['billing_provider_id'].value != ''" class="customLink label-link" (click)="openEditProvider(editDemographicsProvider,'billing_provider_id','billing_provider_name','billing',templateForm)">Billing Provider</a>
+                                <span class="fieldRequired">*</span>
+                              </div>
+                              <div class="pull-left label-radio provider-radiso">
+                                <div class="custom-control custom-radio custom-control-inline">
+                                  <input formControlName="is_billing_provider_individual"  value="1"  type="radio" class="custom-control-input" id="provider_individual1">
+                                  <label class="custom-control-label" for="provider_individual1">Individual</label>
+                                </div>
+                                <div class="custom-control custom-radio custom-control-inline padding-0">
+                                  <input formControlName="is_billing_provider_individual"  value="0"  type="radio" class="custom-control-input" id="provider_group1">
+                                  <label class="custom-control-label" for="provider_group1">Group</label>
+                                </div>
+                              </div>
+                            <app-provider-search [validationLabel]="'Billing Provider'" [form]="templateForm" [providerType]="'billing'" [name]="'billing_provider_name'" [formSubmitted]="formSubmitted" (selectedProvider)="selectedProvider($event)" ></app-provider-search>
+                            <div class="ng-radio invalid-feedback" [ngClass]="{ 'is-invalid': formSubmitted && templateForm.controls['is_billing_provider_individual'].status=='INVALID' }">
+                                <span *ngIf="templateForm.controls['is_billing_provider_individual'].hasError('pattern')"> {{ templateForm.controls['is_billing_provider_individual']?.custom_message }}</span>
+                            </div>
+                          </div>
+                          <div class="form-group col-md-3 mb-3">
+                            <div class="autocomplate-scroller">
+                              <label for="service_type">Place of Service</label>
+                              <span *ngIf="form['place_of_service_id']?.errors?.required" class="fieldRequired">*</span>
+                              <div class="ng-select-wrap" [ngClass]="{ 'is-invalid': formSubmitted && templateForm.controls['place_of_service_id'].status=='INVALID' }">
+                              <ng-select placeholder="Choose.." class="custom" [searchable]="true" formControlName="place_of_service_id" [ngClass]="{ 'is-invalid': formSubmitted && templateForm.controls['place_of_service_id'].status=='INVALID' }">
+                                  <ng-option [value]="posCode.option_id" *ngFor="let posCode of posCodeFilteredList">{{posCode.title}}</ng-option>
+                              </ng-select>
+                              <div class="invalid-feedback">
+                                Place of service is required
+                              </div>
+                            </div>
+                            </div>
+                          </div>
+                      </div>
+                      <!-- <div class="form-row">
+                        <div class="form-group col-md-3 mb-3">
+                            <label>Admission Date</label>
+                            <span *ngIf="isPOS21" class="fieldRequired">*</span>
+                            <input (click)="admission_date.toggle();" formControlName="admission_date" [maxDate]="getToday()" ngbDatepicker #admission_date="ngbDatepicker" type="text" class="form-control" id="admission_date"  placeholder="MM/DD/YYYY" [ngClass]="{'is-invalid':formSubmitted && this.form.admission_date.status=='INVALID'}">
+                            <div class="invalid-feedback">
+                              <span *ngIf="this.form.admission_date?.errors?.ngbDate">Invalid admission date</span>
+                              <span *ngIf="this.form.admission_date?.errors?.required">Admission date is required</span>
+                            </div>
+                        </div>
+                      </div> -->
+                </div>
+            </div>
+          </div>
+
+      <div class="text-right mt-20">
+        <button class="btn-normal btn-primary" type="button" (click)="saveBulkTemplate()">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+<ng-template #editDemographicsProvider let-c="close" let-d="dismiss">
+  <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Edit Provider</h4>
+      <button type="button"class="close-gray" aria-label="Close" (click)="d('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <app-edit-provider [popupSettings]="popupSettings" (userUpdated)="popupUserAdded($event, true)" (specialtyUpdated)="updateSpecialtyList($event)"></app-edit-provider>
+  </div>
+</ng-template>
+
+<ng-template #editDemographicsRefProvider let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Edit Referring Provider</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-add-referring-provider [popupSettings]="popupSettings" (userAdded)="popupReferringAdded($event)"></app-add-referring-provider>
+  </div>
+</ng-template>
+
+<ng-template #editOrderingProvider let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Edit Ordering Provider</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="d('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-add-ordering-provider [popupSettings]="popupSettings" (userAdded)="popupOrderingAdded($event)"></app-add-ordering-provider>
+  </div>
+</ng-template>

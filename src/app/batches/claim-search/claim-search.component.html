@@ -1,0 +1,170 @@
+<div class="card-widget mb-15">
+  <div class="card-widget-header">
+      <i class="ic_grain"></i> Claims
+      <div class="add-patient-dropdown">
+      </div>
+      <app-search-options [searchOptions]="searchOptions"  [defaultOptions]="defaultOptions"  (dynamicForm)="getFormObject($event)"></app-search-options>
+      <div class="pull-right">
+        <div class="patient-search pull-right">
+            <form (ngSubmit)="searchByKeyWord()">
+                  <input (keyup)="checkKeywordSearch($event)" autocomplete="off" type="text" class="form-control" name="claimsSearch" id="claimsSearch" aria-describedby="claimsSearch" placeholder="Search by Patient, Date Of Service, Plan, Claim Number..." [(ngModel)]="KeywordSearchField" />
+                  <button (click)="clearKeywordSearch()" *ngIf="KeywordSearchField!=''" type="button" class="close-gray clear-input-group" aria-label="Close">
+                          <span aria-hidden="true"></span>
+                  </button>
+                  <button  class="btn patient-search-btn" type="submit"><i></i></button>
+                  <div class="clearfix"></div>
+            </form>
+          </div>
+          <div class="quick-nav-slider pull-right mt7">
+            <a [ngClass]="{'active':btnQuickLinksStatus==true}" class="action-icon-unselected" (click)="btnQuickLinksStatus =!btnQuickLinksStatus"></a>
+            <div class="quick-nav-slider-content bulk-action-menu">
+              <ul [ngClass]="{'sm-slider-right':btnQuickLinksStatus==true,'sm-slider-left':btnQuickLinksStatus==false}">
+                <li><a placement="top" [ngClass]="{'disable_a': !isAllProfessionalClaimSelected && !this.isAllInstitutionalClaimSelected}"  [ngbTooltip]="ViewHCFAOptionTitle" (click)="generateHCFA(null,1)" class="filter-icon paper"></a></li>
+                <li><a class="filter-icon exportas-excel" (click)="exportAsCSV()" placement="top" ngbTooltip="Export As Excel"></a></li>
+              </ul>
+            </div>
+          </div>
+      </div>
+      
+    <div class="clearfix"></div>
+  </div>
+    <div class="card-widget-body">
+      <app-search-form [formData]="searchForm" [defaultSearch]="defaultSearch"  [extraParams]="advancedSearchParams" (results)="getAdvancedSearchResults($event)" (getAdvanceSearchFormValue)="getAdvanceSearchFormValue($event)"></app-search-form>
+        <div class="list claims-search-list mt-20">
+          <ul>
+              <li [style.display]="isAnyClaimToSelect ? '' : 'none'" class="checkbox-col">
+                <div class="form-check">
+                  <input class="form-check-input" [checked]="isSelectAll" (click)="selectAll()" type="checkbox" >
+                  <span class="checkmark"></span>
+                  <label class="form-check-label" for=""> </label>
+                </div>
+              </li> 
+              <li (click)="sortTable('patient_name',order['patient_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='patient_name') , 'asc': (order[path[0]] == 1 && path[0]=='patient_name')}">Patient</li>
+              <li (click)="sortTable('dos_date',order['dos_date'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='dos_date') , 'asc': (order[path[0]] == 1 && path[0]=='dos_date')}">DOS - Encounter ID</li>
+              <li (click)="sortTable('last_billed_date',order['last_billed_date'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='last_billed_date') , 'asc': (order[path[0]] == 1 && path[0]=='last_billed_date')}">Submission Date</li>
+              <li (click)="sortTable('insurance_name',order['insurance_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='insurance_name') , 'asc': (order[path[0]] == 1 && path[0]=='insurance_name')}">Plan</li>
+              <li (click)="sortTable('claim_no',order['claim_no'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='claim_no') , 'asc': (order[path[0]] == 1 && path[0]=='claim_no')}">Claim Number</li>
+              <li (click)="sortTable('rendering_provider_name',order['rendering_provider_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='rendering_provider_name') , 'asc': (order[path[0]] == 1 && path[0]=='rendering_provider_name')}">Rendering Provider</li>
+              <li (click)="sortTable('billing_provider_name',order['billing_provider_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='billing_provider_name') , 'asc': (order[path[0]] == 1 && path[0]=='billing_provider_name')}">Billing Provider</li>
+              <li (click)="sortTable('location_name',order['location_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='location_name') , 'asc': (order[path[0]] == 1 && path[0]=='location_name')}">Location</li>
+              <li (click)="sortTable('charges',order['charges'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='charges') , 'asc': (order[path[0]] == 1 && path[0]=='charges')}">Charge Amount</li>
+              <li (click)="sortTable('balance',order['balance'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='balance') , 'asc': (order[path[0]] == 1 && path[0]=='balance')}">Balance</li>
+              <li (click)="sortTable('appointment_type_name',order['appointment_type_name'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='appointment_type_name') , 'asc': (order[path[0]] == 1 && path[0]=='appointment_type_name')}">Type</li>
+              <li (click)="sortTable('billing_claim_status_title',order['billing_claim_status_title'])" [ngClass]="{ 'desc': (order[path[0]] == -1 && path[0]=='billing_claim_status_title') , 'asc': (order[path[0]] == 1 && path[0]=='billing_claim_status_title')}">Claim Status</li>
+          </ul>
+        </div>
+        <div class="list-body claims-search-list-body list-body" *ngFor="let claim of claimsList | Sorting:path:order[path[0]]" >
+          <a>
+            <div [style.display]="isAnyClaimToSelect ? '' : 'none'" class="checkbox-col">
+              <div class="form-check">
+                <input class="form-check-input" [checked]="claim.selected" type="checkbox" (click)="selectClaim(claim,$event)" >
+                <span [style.display]="(claim.id) ? 'block' : 'none'" class="checkmark"></span>
+                <label class="form-check-label" for=""> </label>
+              </div>
+            </div>
+          <div fullNameDirective [fullName]="claim.full_name">{{ claim.patient_name }}</div>
+          <div> 
+            <a class="customLink" (click)="editCharge(claim.id,claim.billing_charge_id,claim.appointment_type_id)">
+              {{claim.dos_date | _Date:'MM/dd/yyyy'}}
+            </a>
+            <span class="pull-left" *ngIf="claim.serial_number" placement="top" [ngbTooltip]="claim.serial_number.length > 5 ? claim.serial_number : ''"> - {{claim.serial_number.length > 5 ? claim.serial_number.substr(0,5) + '...' : claim.serial_number}} </span>
+          </div>
+          <div>{{claim.last_billed_date | _Date:'MM/dd/yyyy'}}</div>
+          <div *ngIf="claim.insurance_name == 'Self Pay' || claim.insurance_name == 'Patient'">{{claim.insurance_name}}</div>
+          <div *ngIf="claim.insurance_name != 'Self Pay' && claim.insurance_name != 'Patient'">{{claim.insurance_name}} &nbsp; ({{claim.responsible_party}})</div>
+          <div>{{ claim.claim_no }}</div>
+          <div>{{ claim.rendering_provider_name }} </div>
+          <div>{{ claim.billing_provider_name }}</div>
+          <div>{{ claim.location_name }}</div>
+          <div>${{claim.charges}}</div>
+          <div>${{claim.balance}}</div>
+          <div>
+            <span class="badge badge-primary custom-tag"   [ngClass]="{'professional' : claim.appointment_type_id == 1, 'dental' : claim.appointment_type_id == 2}" >{{ claim.appointment_type_name }}</span> 
+          </div>
+          <div>{{claim.billing_claim_status_title}}</div>
+        </a>
+        <ul ngbDropdown #listDropdown="ngbDropdown" class="navbar-nav actionLinks">
+          <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" ngbDropdownToggle ></a>
+              <ul ngbDropdownMenu class="dropdown-menu" aria-labelledby="navbarDropdown">
+                <li><a (click)="viewDeail(claim.id,viewDetailPopup)" class="dropdown-item"><i class="fa fa-eye"></i>View Claim History</a></li>
+                <li><a class="dropdown-item" (click)="viewEOBDetail(viewEOBModal, claim.era_claim_id)"><i class="fa fa-eye"></i>View EOB</a></li>
+                <li><a class="dropdown-item" (click)="generateHCFA(claim,1)" ><i class="action-view-file"></i>View HCFA</a></li>
+                <li><a class="dropdown-item" (click)="generateHCFA(claim,0)" ><i class="fa fa-print"></i>Print HCFA</a></li>
+                <li><a *ngIf="claim.edi_837_string" class="dropdown-item" (click)="viewFile(claim,viewFilePopup)" ><i class="action-view-file"></i>View EDI File</a></li>
+                <li><a class="dropdown-item" (click)="viewEOBAttachments(viewEOBAttachmentsRef,claim.id,claim.billing_charge_id)"><i class="fa fa-paperclip"></i>EOB Attachments</a></li>
+              </ul>
+          </li>
+          <span *ngIf="claim.attachment" class="fa fa-paperclip attachmentIcon"></span>
+        </ul>
+        </div>
+        <!-- Begin Pagination -->
+        <div class="clearfix"></div>
+            <div class="pagination-listing" *ngIf="claimsList.length > 0">
+            <ngb-pagination class="d-flex justify-content-center" (pageChange)=claimsListingPage($event) [rotate]="pagination.rotate" [ellipses]="pagination.ellipses"  [maxSize]="pagination.maxSize" [collectionSize]="this.pagination.collectionSize" [pageSize]="this.pagination.limit"  [(page)]="this.pagination.page" [boundaryLinks]="pagination.boundaryLinks" aria-label="Default pagination"></ngb-pagination>
+            <div class="pagination-counter">Displaying {{((pagination.page * pagination.limit)-pagination.limit)+1}} - {{(pagination.limit*pagination.page) > pagination.collectionSize?pagination.collectionSize:pagination.limit*pagination.page}} of {{ pagination.collectionSize}}</div>
+         </div>
+        <!-- End Pagination -->
+         <!-- Workaround: Adds extra space to prevent scrollbar jump when few records and pid is set -->
+         <div *ngIf="this.pid" style="margin-top: 70px;"></div>
+    </div>
+</div>
+<ng-template #viewFilePopup let-c="close" let-d="dismiss">
+  <app-view-edi-file [popupSettings]="popupSettings"></app-view-edi-file>
+</ng-template>
+<ng-template #viewEOBModal let-c="close">
+  <div class="modal-header">
+    <h4 class="modal-title" id="modal-basic-title">Explanation of Benefits</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+      <span aria-hidden="true"></span>
+    </button>
+  </div>
+  <div class="modal-body">
+    <app-eob-detail [InputParameters]="eobParameters"></app-eob-detail>
+  </div>
+</ng-template>
+<ng-template #viewDetailPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+      <h4 class="modal-title" id="specialty-modal-basic-title">Claim History</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+          <span aria-hidden="true"></span>
+      </button>
+  </div>
+  <div class="sm-modal-body">
+    <app-claim-detail [claim_id]="claim_id" ></app-claim-detail>
+  </div>
+</ng-template>
+<ng-template #hcfaPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+          <h4 class="modal-title" id="modal-basic-title"> HCFA 1500 Form</h4>
+          <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+            <span aria-hidden="true"></span>
+          </button>
+  </div>
+  <div class="modal-body">
+       <app-hcfa [is_preview]="is_preview"  [hcfa_errors_list]="hcfa_errors_list" [pdf_url]="hcfa_pdf_url" [hcfa_pdf_uuid]="hcfa_pdf_uuid" [appointment_type_id]="this.current_appointment_type_id" [HCFASelectedClaimID]="HCFASelectedClaims"></app-hcfa>
+  </div>
+</ng-template>
+<ng-template #hcfaStatusAlertPopup let-c="close" let-d="dismiss">
+  <div class="modal-header">
+    <h4 class="modal-title" id="specialty-modal-basic-title">HCFA Status Alert</h4>
+    <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click')">
+        <span aria-hidden="true"></span>
+    </button>
+</div>
+<div class="sm-modal-body">
+  <app-hcfa-status-alert [hcfa_errors_list]="hcfa_errors_list"></app-hcfa-status-alert>
+</div>
+</ng-template>
+
+<ng-template #viewEOBAttachmentsRef let-c="close" let-d="dismiss">
+  <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">EOB Attachments</h4>
+      <button type="button"class="close-gray" aria-label="Close" (click)="d('Cross click')">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+      <app-billing-documents-list [component]="'claim'" [claim_id]="eobAttachedClaimID" [billing_charge_id]="this.eobAttachedBillingChargeID" [view]="'popup'"></app-billing-documents-list>
+  </div>
+</ng-template>

@@ -1,0 +1,9 @@
+export { UserService } from './user/user.service';
+export { PatientService } from './patient/patient.service';
+export { CommonSearchService } from './common/common-search.service';
+export { ShareDataService } from './share-data/share-data.service';
+export { CommonService } from './common/common.service';
+export { SettingService } from './setting/setting.service';
+export { api_params } from './serviceUrls';
+export { BatchesService } from './batches/batches.service';
+export { AdvanceSearchTemplateService } from './common/advance-search-templates.service';

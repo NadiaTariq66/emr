@@ -1,0 +1,85 @@
+<div class="dropdown sm-dropdown" (openChange)="dropDownStatus()" ngbDropdown #addPatientDropdown="ngbDropdown">
+ <!-- (click)="checkAddPatientDropdown()"  -->
+  <button *ngIf="this.addPatientType=='globalAddPatient'"  ngbTooltip="Add Patient" placement="top"  class="btn btn-user dropdown-toggle pull-right" ngbDropdownToggle type="button" id="dropdownMenu2" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+    <i></i>
+  </button>
+  <button *ngIf="this.addPatientType=='listingAddPatient'"   ngbTooltip="Add Patient"  class="ic_add_large" ngbDropdownToggle type="button" id="dropdownMenu3" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+    <i></i>
+  </button>
+ 
+
+  <!-- <a *ngIf="this.addPatientType=='listingAddPatient'" placement="right-top" ngbTooltip="Add Patient" ngbDropdownToggle type="button" placement="top"  class="ic_add_large"></a> -->
+  <div [ngClass]="{'dropdown-menu-right right-dropdown':addPatientType=='globalAddPatient','dropdown-menu-left left-dropdown':addPatientType=='listingAddPatient'}" class="dropdown-menu dropdown-menu-right right-dropdown dropdown-custom" ngbDropdownMenu aria-labelledby="dropdownMenu2">
+      <!-- <i (click)="addPatientDropdown.close();showAddPatientForm=false;" class="dropdown-cross-check"></i> -->
+    <ul [hidden]="showAddPatientForm" class="add-patient-links">
+      
+      <li><a href="javascript;:"><i></i> Import CCD</a></li>
+      <!-- showAddPatientForm=!showAddPatientForm -->
+      <li><a (click)="addPatientManually()"><i></i> Add Manual</a></li>
+      <div class="clearfix"></div>
+      
+    </ul>
+
+    <div [hidden]="!showAddPatientForm" class="add-patient-form">
+      <h3>Search | Add Patient</h3>
+      <form [formGroup]="patientSearchform"  (ngSubmit)="searchPatient();">
+      <div class="row">
+        <div class="col">
+          <input formControlName="fname" type="text" class="form-control" id="fname" placeholder="First Name" [ngClass]="{ 'is-invalid': formSubmitted && error_arr['fname']}">
+          <div class="invalid-feedback">
+            {{error_arr['fname']}}
+           </div>
+        </div>
+        <div class="col">
+          <input formControlName="lname" type="text" class="form-control" id="lname" placeholder="Last Name" [ngClass]="{ 'is-invalid': formSubmitted && error_arr['lname']}">
+          <div class="invalid-feedback">
+            {{error_arr['lname']}}
+           </div>
+        </div>
+      </div>
+      <div class="row">
+        <div class="col">
+          <select formControlName="sex" class="form-control" id="exampleFormControlSelect1" [ngClass]="{ 'is-invalid': formSubmitted && error_arr['sex']}">
+            <option value="">Choose...</option>
+            <option *ngFor="let gender of genderList" [value]="gender.id">{{gender.title}}</option>
+          </select>
+          <div class="invalid-feedback">
+            {{error_arr['sex']}}
+           </div>
+        </div>
+        <div class="col">
+          <!-- <select formControlName="DOB"  class="form-control" id="exampleFormControlSelect1">
+          </select> -->
+          <input formControlName="DOB" (click)="dp.toggle();" [maxDate]="getToday()" ngbDatepicker #dp="ngbDatepicker" type="text" class="form-control" id="DOB" placeholder="MM/DD/YYYY" [ngClass]="{ 'is-invalid': formSubmitted && error_arr['DOB']}">
+          <div class="invalid-feedback">
+            {{error_arr['DOB']}}
+           </div>
+        </div>
+      </div>
+      <button type="submit" class="btn btn-primary mb-2">Search</button>
+    </form>
+      <p>or</p>
+      <p><a href="javascript;:">Import CCD</a></p>
+    </div>
+
+  </div>
+</div>
+
+
+<ng-template #content let-c="close" let-d="dismiss">
+    <div class="modal-header">
+      <h4 class="modal-title" id="modal-basic-title">Add Patient</h4>
+      <button type="button" class="close-gray" aria-label="Close" (click)="c('Cross click');checkAddPatientDropdown();">
+        <span aria-hidden="true"></span>
+      </button>
+    </div>
+    <div class="modal-body">
+        <span *ngIf="!patientFound">Patient not found. Do you want to create?</span>
+        <span *ngIf="patientFound">Patient found. Do you want to view demographics or create new encounter.</span>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-default" (click)="c('Cross click');checkAddPatientDropdown();">Cancel</button>
+        <button *ngIf="!patientFound" type="button" (click)="createNewPatient()" class="btn btn-primary">Create</button>
+        <button *ngIf="patientFound" type="button" (click)="openPatient()" class="btn btn-primary">View</button>
+    </div>
+  </ng-template>
